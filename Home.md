@@ -1,18 +1,17 @@
 ---
 cssclasses: workbench
-generated: 2026-10-31
-painting-url: "https://commons.wikimedia.org/wiki/Special:FilePath/Osman%20Hamdi%20Bey%20-%20The%20Tortoise%20Trainer%20-%20Google%20Art%20Project.jpg?width=960"
-painting-title: "奥斯曼·哈姆迪贝伊《驯龟人》(1906年)"
-painting-intro: "一个穿红袍的老人试图驯服慢吞吞的乌龟:哈姆迪贝伊把日常荒诞画成一幅庄重的奥斯曼室内景。"
-painting-guide: "背景:1906年,奥斯曼帝国画家、考古学家奥斯曼·哈姆迪贝伊创作《驯龟人》,现藏伊斯坦布尔佩拉博物馆;这幅油画高约221.5厘米、宽120厘米。\n故事:红衣老人试图训练几只乌龟,题材看似荒诞。作品常被解读为对改革步伐迟缓的讽刺,但这是后人的解释,不等于画家亲口确认的唯一寓意。\n怎么看:先看老人低头俯视的姿势,再找地面缓慢爬行的乌龟;老人身上的鲜红与室内的暗绿形成对照。笛子和龟的行动速度让画面产生幽默的时间差。\n画派:哈姆迪贝伊受欧洲学院派绘画训练,常以奥斯曼生活与建筑为题,也被放进东方主义绘画的讨论。细致的服饰、空间和光影,让一件怪事看起来像严肃的历史画。\n资料:佩拉博物馆藏品页 https://www.peramuseum.org/artwork/the-tortoise-trainer/15/92 ; Wikimedia Commons 文件 https://commons.wikimedia.org/wiki/File:Osman_Hamdi_Bey_-_The_Tortoise_Trainer_-_Google_Art_Project.jpg ; 已核画家、1906年、馆藏、图像,讽刺解读非定论。"
+generated: 2026-11-01
+painting-url: "https://commons.wikimedia.org/wiki/Special:FilePath/La%20Boh%C3%A9mienne%20endormie.jpg?width=1280"
+painting-title: "亨利·卢梭《沉睡的吉普赛人》(素人艺术、1897年)"
+painting-intro: "月光下,穿彩条长袍的旅人睡在荒漠里,狮子俯身嗅闻却没有袭击。卢梭用平静的色块把危险画得像梦。"
+painting-guide: "背景:1897年,法国自学画家亨利·卢梭画了《沉睡的吉普赛人》,并在巴黎独立艺术家沙龙展出。作品现藏纽约现代艺术博物馆(MoMA)。\n故事:1898年卢梭曾写信给故乡拉瓦尔市,希望市政府收藏这幅画,却遭拒绝。他自己解释:狮子闻到旅人的气味,却没有吃她;这比替画面编一个确定的寓意更可靠。\n怎么看:先看下方穿彩条长袍的睡者,旁边放着曼陀林琴和水罐;再看狮子低头靠近她,眼睛睁着,却没有扑上去。右上角的圆月、远处的低山和大片空地,把危险的一瞬间变得安静。\n画派:卢梭是自学画家,常被归为素人艺术:不像学院派那样追求复杂透视和细密写实,而爱用清楚的轮廓、平整的色块和舞台布景似的空间。这里的人物与狮子像剪纸般分明,既天真又有悬念。\n资料:纽约现代艺术博物馆 https://www.moma.org/artists/5056 ; Wikimedia Commons 文件 https://commons.wikimedia.org/wiki/File:La_Boh%C3%A9mienne_endormie.jpg ; 作品史料 https://parisatlas.com/works/the-sleeping-gypsy"
 ---
 
-🎴 10/31 看懂自己记忆库的最小技术路径 #工作台
-· 为什么这篇笔记把「能读懂一次改动」排在「能写代码」前面?
-📖 核查 · 焙茶的低咖啡因神话,被日本成分表推翻
+🎴 11/1 消费额度框架-从可支配倒推、愿望清单不是… #工作台
+· 为什么消费额度要从「到手 − 必需」算,而不…
+📖 对撞 · 说清立场,不等于把喜好送上法庭
 ​
 ​
-
 ```dataviewjs
 const bar = dv.container.createEl("div", { cls: "wb-infobar" });
 const left = bar.createEl("div");
@@ -487,28 +486,28 @@ if (window.MutationObserver) {
 ```
 
 > [!feed] 📰 简讯
-> **Beijing Queer film festival cancelled after harassment from authorities**
-> 北京独立酷儿电影节在开幕前取消 · [Guardian](https://www.theguardian.com/world/2026/oct/30/beijing-queer-film-festival-cancelled-after-police-harassment)
+> **China's factory activity shrinks in October, third contraction in four months**
+> 中国10月制造业景气指数重回收缩区间 · [Reuters](https://www.reuters.com/world/asia-pacific/chinas-october-factory-activity-contracts-fastest-pace-3-months-pmi-survey-shows-2026-10-31/)
 >
-> 据《卫报》10月30日报道,原定当天在北京开始的 Love Queer Film Week 宣布取消。组织者在社交媒体致歉;报道引述知情情况称,近几周警方多次电话施压。该活动源于2001年北大学生发起的独立电影展,长期为性少数题材提供公共放映与讨论空间。北京警方未就报道回应。影响:独立文化活动的举办空间可能进一步收窄,但取消的具体决策过程尚不能仅凭报道完全还原(推论)。
->
-> ---
-> **Xiaomi follows Li Auto with planned Sunwoda EVB investment to deepen battery ties**
-> 小米拟出资17亿元入股欣旺达动力电池业务 · [CnEVPost](https://cnevpost.com/2026/10/30/xiaomi-planned-sunwoda-evb-investment-battery-ties/)
->
-> 据 CnEVPost 10月30日报道,小米拟通过全资投资公司向欣旺达动力电池子公司增资17亿元,交易完成后持股5.34%,成为第三大股东;欣旺达还宣布终止自身赴港上市计划。增资协议已签署,但仍需欣旺达股东批准;拟议董事会调整后,欣旺达将不再控制该电池子公司。影响:车企从采购电芯走向持股供应商,可能增强研发和产能协作,但这笔交易目前不能写成已经交割(推论)。
+> 据路透社10月31日报道,中国官方制造业采购经理指数(PMI)从9月的50.1降到10月的49.3。PMI是企业采购负责人对订单、生产等情况的调查,50以上通常表示扩张,低于50表示收缩,不是说产量直接下降了0.7%。新订单和出口订单偏弱,服务业与建筑业合计的非制造业指数也降至49.7。影响:制造业和内需承压,可能增加稳需求政策的压力;单月数据还不能断定长期趋势(推论)。
 >
 > ---
-> **How can Israel break its election deadlock?**
-> 以色列大选计票结束,组阁仍无多数 · [Al Jazeera](https://www.aljazeera.com/news/2026/10/30/how-can-israel-break-its-election-deadlock)
+> **Tesla launches new financing plan in China, halving minimum down payments**
+> 特斯拉在华推低首付购车方案,部分车型首付降至3.99万元 · [CnEVPost](https://cnevpost.com/2026/10/30/tesla-launches-new-financing-plan-china/)
 >
-> 半岛电视台10月30日报道,以色列10月27日选举完成计票:内塔尼亚胡阵营获得120席议会中的53席,艾森科特领导的反对派阵营48席,两大阿拉伯政党名单合计19席,均未凑齐组阁所需61席。各方正在谈判联盟,而多名政治人物排除与阿拉伯政党合作;若组阁程序失败,仍可能再次选举。影响:下一届政府取决于跨阵营谈判而非单一阵营胜出,政治僵局可能持续(推论)。
+> 据 CnEVPost 10月30日报道,特斯拉在中国为部分 Model 3 和 Model Y 车型推出新的五年免息分期方案,最低首付降至39,900元,约为此前的一半。部分方案采用「尾款」结构:月供降低,但五年期满仍需支付一笔较大的款项;贷款仍需金融机构审批。活动适用于10月30日至11月30日下单的合资格客户。影响:车企通过降低购车时的现金门槛争取订单,但低月供不等于车价更便宜,买车时还得算上最后那笔尾款。
 >
 > ---
-> **Oil flows are up as Iran war turmoil eases. Why do prices keep rising?**
-> 海湾原油出口回升,油价却仍处高位 · [Al Jazeera](https://www.aljazeera.com/economy/2026/10/30/oil-flows-are-up-as-iran-war-turmoil-eases-why-do-prices-keep-rising)
+> **US cancels G20 ‘family photo’ after Australia, UK and others refuse to appear with Russia**
+> 多国拒与俄外长合影,美国取消G20外长会集体照 · [Guardian](https://www.theguardian.com/world/2026/oct/31/us-cancels-g20-family-photo-after-australia-uk-and-others-refuse-to-appear-with-russia)
 >
-> 半岛电视台10月30日援引Kpler数据称,截至10月18日一周,海湾原油出口平均每天约2460万桶,超过战前水平;但布伦特原油12月交割合约当天一度超过每桶117美元,较战前高逾60%。报道指出霍尔木兹海峡航运风险、保险及转运成本和库存下降仍在推高价格,出口量恢复不等于运输恢复正常。影响:能源成本对全球物价和运输的压力短期难以随出口回升同步消失(推论)。
+> 据《卫报》10月31日报道,在美国亚特兰大举行的二十国集团(G20)外长会议上,澳大利亚、英国及部分欧洲国家表示不愿与俄罗斯外长拉夫罗夫同框,美方于是取消惯例中的集体合影。G20是主要经济体协调全球经济议题的论坛,这次争议源于俄罗斯持续对乌克兰作战及各国对如何与俄接触的分歧。与会各方仍继续开会,但预计难以发表一致的联合公报。影响:成员国在重大安全议题上的分裂,正削弱G20对外展示共同立场的能力(推论)。
+>
+> ---
+> **US, South Korea, Japan call for ‘complete denuclearisation’ of North Korea**
+> 美日韩重申朝鲜必须完全无核化 · [Al Jazeera](https://www.aljazeera.com/news/2026/10/31/us-south-korea-japan-call-for-complete-denuclearisation-of-north-korea)
+>
+> 半岛电视台10月31日报道,美国、韩国和日本外长在G20会议期间发表联合声明,重申要求朝鲜「完全无核化」,并执行联合国安理会限制其核武和导弹计划资金来源的决议。「无核化」指放弃核武器及相关计划,而朝鲜已将拥核地位写入法律,拒绝这一要求。与此同时,美国总统特朗普仍表示希望再次会见朝鲜领导人金正恩,外交接触与核政策立场并行。影响:东北亚安全谈判仍面临根本分歧,短期内联合声明本身难以改变朝鲜的核立场(推论)。
 
 ```dataviewjs
 // ✅ 每日习惯:清单、频率、已练成、打卡记录全在 Profile/习惯打卡.md,纯 markdown。
@@ -710,22 +709,28 @@ if (!file) {
 ```
 
 
-> [!draw] 🎴 今日抽卡 · 看懂改动,不是学会写代码
-> [[Notes/练习/技术/看懂自己记忆库的最小技术路径-读代码不是写代码|看懂自己记忆库的最小技术路径]]
+> [!draw] 🎴 今日抽卡 · 先给消费画出边界
+> [[Notes/个人/日常/消费额度框架-从可支配倒推、愿望清单不是进度条|消费额度框架-从可支配倒推、愿望清单不是进度条]]
 >
-> 1. 为什么这篇笔记把「能读懂一次改动」排在「能写代码」前面?
-> 2. Git 是一连串快照,这和「每次只保存一份改动列表」的想象有什么不同?
-> 3. 当一个自动化修改了笔记,你会先检查 frontmatter、提交 diff,还是运行结果?为什么?
+> 1. 为什么消费额度要从「到手 − 必需」算,而不是直接按税前工资的比例划?
+> 2. 为什么愿望清单应该是会进会出的「池子」,而不是必须清零的进度条?
+> 3. 三账户方案里,发薪日先转走哪笔钱,才能不必每笔消费都重新审判一次?
 
-> [!seed] 🌱 今日延伸 · 创作的转化,不自动等于版权合理使用
-> 关于 [[Concepts/创造即重组|创造即重组]]:2023年美国最高法院审理沃霍尔基金会与摄影师 Goldsmith 的争议时,聚焦的是《橙色王子》被商业授权给杂志作人物配图这一**具体用途**。即便二创有新表达,如果与原作争取的是相同商业用途,「转化」也未必让合理使用的第一项因素成立;这不等于法院判了所有沃霍尔作品侵权。艺术上产生新意义与法律上获得使用许可,是两道不同的门槛。[事实,已联网核查:[判决原文](https://www.supremecourt.gov/opinions/22pdf/21-869_87ad.pdf)] 已同步写进概念页延伸区。
+> [!seed] 🌱 今日延伸 · 被记住之后,还得有线索叫回来
+> 关于 [[Concepts/记忆点|记忆点]]:Tulving 与 Thomson 1973 年在《Psychological Review》提出「编码特异性」原则:回忆线索好不好用,取决于它和当初记住内容时建立的联系是否匹配,并非一个词越醒目就越容易在任何场合被想起。[事实,已联网核查:[论文](https://doi.org/10.1037/h0020071)] 因而「有记忆点」和「别人遇到某个场景会想起你」是两步:一个独特细节还要挂上可触发它的场景线索,才更容易在需要时被提取。[推论] 已同步写进概念页延伸区。
 
-> [!read] 📖 今日一读 · 核查 · 焙茶真的比煎茶低因八九成吗?
-> [[Notes/个人/日常/低咖啡因又好喝的茶怎么选-焙茶博士茶与看链接的判据|低咖啡因又好喝的茶怎么选]] 里原先有一句很确定的话:焙茶在高温下会挥发掉大部分咖啡因,一杯只剩7–15mg,所以晚上喝也不会影响睡眠。它被标作「已联网核查」,但引用的是茶商的宣传资料。
+> [!read] 📖 今日一读 · 对撞 · 说清立场,不等于把喜好送上法庭
+> > [!note] 📄 两篇笔记的原判断
+> > [[Notes/思考/哲学与自我/立场不需要保证正确-能被反驳才说明它说了东西|立场不需要保证正确]] 说:有内容的判断就要允许反驳,否则只剩一句永远正确的空话。(source: Claude 对话,2026-09-01; verified: false,未联网核查)
+> > [[Notes/思考/哲学与自我/自我认可够不够用-只有要世俗结果的事才需要送外部检验|自我认可够不够用]] 却说:有些事只要自己喜欢,不图世俗结果就不必送外部检验。(source: 工作台问答,2026-08-08; checkable: false,不是已核实的普遍事实)
 >
-> 这次换成日本文部科学省《日本食品标准成分表(八订)增补2023年》核对:标准浸泡条件下,焙茶浸出液的咖啡因约 **20mg/100mL**,与煎茶表列值相同;150mL约30mg。两者冲泡条件略有差异,不能据此证明每款焙茶都与每款煎茶一样,但已经足以推翻「焙茶普遍低80–90%」的断言。[日本官方食品数据库](https://fooddb.mext.go.jp/details/foodInfo.pl?ITEM_NO=16_16040_6&VIEW_POPUP=1) · [日本焙茶协会整理的试验条件](https://japan-hojicha.org/en/data/caffeine-public-values)
+> 两边看似打架:一边催你把话说清、交给别人检验;另一边允许你关上门,自己喜欢就够了。真正混在一起的是三种不同的话——「我喜欢这幅画」是在报告感受,「这幅画构图好」是在给理由,「这幅画人人都该喜欢」才是在替别人下结论。它们不能用同一把尺子量。
 >
-> 更值得警惕的是推理链:「咖啡因约178°C升华」是一个物理性质,不等于「茶叶焙火到200°C就会去掉八九成」;高知县试验所的深焙样本仅观察到约6–13%的下降。玄米茶在官方表里反而约10mg/100mL,也与原笔记的排序相反。**落点:**焙茶可以因香气好喝而买,不能拿「焙茶」这个品类替代具体咖啡因数据;需要零因时优先选明确无咖啡因的饮品。相关误判与历史出处已回写原笔记。
+> [事实,已联网核查] 哲学家休谟在1757年的《论趣味的标准》里没有把「喜欢」硬改成科学定理,却认为审美判断可以借练习、比较和减少偏见变得更有根据。[斯坦福哲学百科](https://plato.stanford.edu/entries/hume-aesthetics/) 这提供了两篇笔记都没说透的中间层:主观感受不需要法庭式证明,但「为什么觉得好」仍可以拿出来讨论,让眼光变准。
+>
+> [推论] 因此,外部反馈不只有「别人认可我」和「客观证明我对」两种。你可以坚持自己的偏好,同时借别人的观察看见原本没看到的细节;反过来,别人给出高分也不能替你决定喜不喜欢。
+>
+> **落点：**说「我喜欢」不用辩护;说「它为什么好」就拿出具体可讨论的理由;说「别人也该喜欢」才需要更强的证据。把这三句分开,既不会因怕错而不敢表达,也不会把每份喜好都交出去等批准。
 
 > [!write] 📔 今日日记
 >
