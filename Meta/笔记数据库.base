@@ -1,35 +1,35 @@
 views:
   - type: table
-    name: 全部笔记
+    name: "全部笔记"
     filters:
       or:
-        - file.inFolder("Notes")
+        - 'file.inFolder("Notes")'
         - and:
-            - file.inFolder("Works")
-            - file.path != "Works/README.md"
+            - 'file.inFolder("Works")'
+            - 'file.path != "Works/README.md"'
   - type: table
-    name: 思考
+    name: "个人"
     filters:
       and:
-        - file.inFolder("Notes/思考")
+        - 'file.inFolder("Notes/个人")'
   - type: table
-    name: 个人
+    name: "思考"
     filters:
       and:
-        - file.inFolder("Notes/个人")
+        - 'file.inFolder("Notes/思考")'
   - type: table
-    name: 练习
+    name: "练习"
     filters:
       and:
-        - file.inFolder("Notes/练习")
+        - 'file.inFolder("Notes/练习")'
   - type: table
-    name: Works
+    name: "Works"
     filters:
       and:
-        - file.inFolder("Works")
-        - file.path != "Works/README.md"
+        - 'file.inFolder("Works")'
+        - 'file.path != "Works/README.md"'
   - type: table
-    name: 知识
+    name: "知识"
     filters:
       and:
-        - file.inFolder("Notes/知识")
+        - 'file.inFolder("Notes/知识")'
