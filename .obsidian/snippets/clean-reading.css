@@ -1,14 +1,40 @@
 /* Clean Reading · 仅用于普通笔记正文
-   外观、侧边栏、工具栏、滚动条、链接样式都由 Border 主题负责。
+   外观、侧边栏、工具栏、滚动条由 Border 主题负责；仅覆盖正文链接文字装饰。
    Home 的 workbench 卡片继续由独立 workbench.css 负责。
    本文件只调整笔记正文：字体/段落/标题/加粗/列表/引文/Callout/表格。 */
 
-/* 文字链接：内部链接和外部链接使用 Border 的同一种主链接颜色。
-   不接管下划线、箭头或悬停等其他主题行为。 */
-.markdown-preview-view:not(.workbench) a:is(.internal-link, .external-link),
-.markdown-source-view.mod-cm6:not(.workbench) a:is(.internal-link, .external-link),
-.markdown-source-view.mod-cm6:not(.workbench) :is(.cm-hmd-internal-link, .cm-link, .cm-url) {
-  color: var(--link-color) !important;
+/* 仅普通笔记：ChatGPT 式文字链接。
+   文字与 ↗ 箭头沿用正文色，只有细点状下划线采用 Border 主题强调紫。
+   Home 工作台仍由 workbench.css 独立管理。 */
+.markdown-preview-view:not(.workbench) a:is(.internal-link, .external-link):not(:has(img)),
+.markdown-source-view.mod-cm6:not(.workbench) :is(a.internal-link, a.external-link, .cm-hmd-internal-link, .cm-link, .cm-url) {
+  color: var(--text-normal) !important;
+  text-decoration-line: underline !important;
+  text-decoration-style: dotted !important;
+  text-decoration-color: var(--interactive-accent, var(--color-accent)) !important;
+  text-decoration-thickness: 1px !important;
+  text-underline-offset: 3px !important;
+  font-weight: inherit;
+}
+
+/* 外链停用主题自带的背景图片箭头，避免出现两个箭头。 */
+.markdown-preview-view:not(.workbench) a.external-link:not(:has(img)) {
+  background-image: none !important;
+  padding-inline-end: 0 !important;
+}
+
+/* 实际渲染出来的文字链接尾部，只添加一个低调的 ↗。 */
+.markdown-preview-view:not(.workbench) a:is(.internal-link, .external-link):not(:has(img))::after {
+  content: "↗";
+  display: inline-block;
+  margin-inline-start: 0.2em;
+  color: var(--text-normal) !important;
+  opacity: 0.7;
+  font-size: 0.8em;
+  font-weight: 400;
+  line-height: 1;
+  text-decoration: none !important;
+  vertical-align: 0.06em;
 }
 
 /* 02. 普通笔记的阅读基础：层级明确、长文宽度适中。 */
@@ -32,6 +58,20 @@
 }
 .theme-dark :is(.markdown-preview-view, .markdown-source-view.mod-cm6):not(.workbench) {
   --jade-reading-border: color-mix(in srgb, var(--text-normal) 23%, transparent);
+}
+
+/* 电脑普通笔记：显著减少 Border 的 2em 列表缩进。
+   只平移顶层列表容器，保留子列表自己的层级缩进；
+   手机端继续使用下面单独的移动端参数。 */
+body:not(.is-mobile) :is(.markdown-preview-view, .markdown-source-view.mod-cm6):not(.workbench) {
+  --list-indent: 1.05em;
+  --list-indent-editing: 1.05em;
+  --list-indent-source: 1.05em;
+}
+body:not(.is-mobile) .markdown-source-view.mod-cm6:not(.workbench) .cm-content {
+  --list-indent: 1.05em;
+  --list-indent-editing: 1.05em;
+  --list-indent-source: 1.05em;
 }
 
 /* 电脑阅读列：只居中内容，不更改背景颜色。 */
@@ -104,6 +144,16 @@ body:not(.is-mobile) .markdown-source-view.mod-cm6:not(.workbench) .cm-sizer {
 }
 .markdown-preview-view:not(.workbench) li > p:last-child {
   margin-bottom: 0.28em;
+}
+
+/* 列表通用规则出现在上方，电脑端在此最终覆盖以免失效。 */
+body:not(.is-mobile) .markdown-preview-view:not(.workbench) :is(ul, ol) {
+  padding-inline-start: 1.12em !important;
+  margin-inline-start: 0 !important;
+}
+body:not(.is-mobile) .markdown-preview-view:not(.workbench) .markdown-preview-sizer > :is(.el-ul, .el-ol) {
+  padding-inline-start: 0 !important;
+  margin-inline-start: -1.6em !important;
 }
 
 /* 05. 引用块 / Callout：柔和紫灰底色 + 极淡点阵 + 一圈细边框。
