@@ -575,17 +575,17 @@ body:not(.is-mobile):not(.restored-scrollbars)
   background-color: color-mix(in srgb, var(--text-muted) 55%, transparent) !important;
 }
 
-/* 左右侧边栏统一使用 14px；正文区域继续由外观设置管理。 */
+/* 左右侧边栏统一使用 15px；正文区域继续由外观设置管理。 */
 :is(.mod-left-split, .mod-right-split) {
-  --font-ui-smaller: 14px;
-  --font-ui-small: 14px;
-  --font-ui-medium: 14px;
-  --nav-item-size: 14px;
-  font-size: 14px;
+  --font-ui-smaller: 15px;
+  --font-ui-small: 15px;
+  --font-ui-medium: 15px;
+  --nav-item-size: 15px;
+  font-size: 15px;
 }
 :is(.mod-left-split, .mod-right-split)
   :is(.nav-file-title, .nav-folder-title, .tree-item-self) {
-  font-size: 14px;
+  font-size: 15px;
 }
 
 /* 电脑表格按内容定宽，在正文列内整体居中；宽表由外层横向滚动。 */
