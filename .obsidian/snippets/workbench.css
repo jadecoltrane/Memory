@@ -1,5 +1,5 @@
 .workbench {
-  /* 阅读字体、字号与字重由 clean-reading.css 的笔记根节点统一提供。
+  /* 阅读字体与字重由 clean-reading.css 的笔记根节点统一提供。
      不在这里重复定义，避免两份 snippet 顺序改变时排版漂移。 */
   --jade-link-blue: #2563eb;
   /* Home 保留紫灰页面和白色卡片，强调色统一来自 Obsidian 当前主题。 */
@@ -78,6 +78,8 @@
 /* Home 长文与普通笔记共用苹果系统字体。 */
 :is(.markdown-preview-view.workbench, .markdown-source-view.workbench) {
   font-family: var(--font-text);
+  /* 读取 Obsidian 外观设置提供的字号，绝不在 snippet 里赋固定 px 值。 */
+  font-size: var(--font-text-size);
   line-height: var(--line-height-normal);
   color: var(--jade-reading-text);
   font-weight: var(--jade-reading-weight);
