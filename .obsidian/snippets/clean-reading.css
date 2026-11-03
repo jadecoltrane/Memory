@@ -87,6 +87,17 @@ body.is-mobile .workspace-drawer.mod-left .workspace-drawer-inner {
   background-color: var(--jade-side-bg);
 }
 
+/* 手机侧栏：把“文件列表”切换区和底部 vault/memory 信息区分开。
+   不改变文件树项目高度、顺序，也不使用 display:none。 */
+body.is-mobile .workspace-drawer.mod-left .workspace-drawer-tab-options {
+  margin-bottom: 14px !important;
+}
+body.is-mobile .workspace-drawer.mod-left .workspace-drawer-header {
+  margin-top: 10px !important;
+  padding-top: 16px !important;
+  border-top: 1px solid var(--jade-side-rule);
+}
+
 /* 02. 普通笔记的阅读基础：层级明确、长文宽度适中。 */
 :is(.markdown-preview-view, .markdown-source-view.mod-cm6):not(.workbench) {
   --font-text: -apple-system, BlinkMacSystemFont, "PingFang SC",
@@ -162,22 +173,51 @@ body:not(.is-mobile) .markdown-source-view.mod-cm6:not(.workbench) .cm-sizer {
 .markdown-source-view.mod-cm6:not(.workbench) .cm-line:not(.HyperMD-header) .cm-strong {
   font-weight: 550 !important;
 }
-/* ChatGPT 风格的文字超链接：与正文接近的深灰色 + 始终带细下划线。
+/* ChatGPT 风格链接：深灰色 + 点状下划线 + 右上角小箭头。
    Home 的链接也统一文字样式，但不更改 Home 背景/卡片。
    外链图标保留；默认紫色仅用于主题按钮、标签等交互元素。 */
 :is(.markdown-preview-view, .markdown-source-view.mod-cm6) a:is(.internal-link, .external-link),
 .markdown-source-view.mod-cm6 :is(.cm-hmd-internal-link, .cm-link, .cm-url) {
   color: var(--jade-reading-link) !important;
   text-decoration-line: underline !important;
-  text-decoration-style: solid !important;
+  text-decoration-style: dotted !important;
   text-decoration-thickness: 1px !important;
-  text-underline-offset: 2px !important;
+  text-underline-offset: 3px !important;
   text-decoration-color: currentColor !important;
   font-weight: inherit;
 }
 :is(.markdown-preview-view, .markdown-source-view.mod-cm6) a:is(.internal-link, .external-link):hover {
   text-decoration-thickness: 1.5px !important;
 }
+/* 避免 Obsidian 自带的外链图标与自定义箭头重复。
+   文本链接统一小箭头，图片链接不加装饰。 */
+:is(.markdown-preview-view, .markdown-source-view.mod-cm6) a.external-link:not(:has(img)) {
+  background-image: none !important;
+  padding-inline-end: 0 !important;
+}
+:is(.markdown-preview-view, .markdown-source-view.mod-cm6) a:is(.internal-link, .external-link):not(:has(img))::after {
+  content: "↗";
+  display: inline-block;
+  margin-inline-start: 0.22em;
+  font-size: 0.8em;
+  font-weight: 400;
+  line-height: 1;
+  text-decoration: none !important;
+  opacity: 0.76;
+  vertical-align: 0.08em;
+}
+
+/* 上述两条同样适用于 Home 里的普通文字链接，
+   覆盖 workbench.css 原来的“静止不带下划线”。 */
+.markdown-preview-view.workbench .callout a:is(.internal-link, .external-link):not(:has(img)) {
+  color: var(--jade-reading-link) !important;
+  text-decoration-line: underline !important;
+  text-decoration-style: dotted !important;
+  text-decoration-thickness: 1px !important;
+  text-underline-offset: 3px !important;
+  text-decoration-color: currentColor !important;
+}
+
 .markdown-preview-view:not(.workbench) a.internal-link.is-unresolved {
   text-decoration-style: dotted !important;
   opacity: 0.8;
@@ -302,7 +342,7 @@ body.is-mobile :is(.markdown-preview-view, .markdown-source-view.mod-cm6):not(.w
   --h1-size: 1.30em;
   --h2-size: 1.16em;
   --h3-size: 1.07em;
-  --list-indent: 1.42em;
+  --list-indent: 1.08em;
 }
 body.is-mobile .markdown-preview-view:not(.workbench) .markdown-preview-sizer,
 body.is-mobile .markdown-source-view.mod-cm6:not(.workbench) .cm-sizer {
@@ -310,8 +350,9 @@ body.is-mobile .markdown-source-view.mod-cm6:not(.workbench) .cm-sizer {
   padding-inline: 12px;
 }
 body.is-mobile .markdown-preview-view:not(.workbench) :is(ul, ol) {
-  padding-inline-start: 1.42em !important;
-  margin-inline-start: 0.12em !important;
+  --list-indent: 1.08em;
+  padding-inline-start: 1.08em !important;
+  margin-inline-start: 0 !important;
 }
 body.is-mobile .markdown-preview-view:not(.workbench) blockquote {
   margin-inline-start: 0.16em;
