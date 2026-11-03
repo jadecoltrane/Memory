@@ -61,7 +61,7 @@ EXEMPT_SOURCES = ("Diary", "外部")
 PATH_PREFIXES = ("Notes/", "Concepts/", "Profile/", "Works/", "Archive/")
 
 ROW = re.compile(r"^-\s*(\d{4}-\d{2}-\d{2})\s*\|([^|]+)\|(.+?)\|(.+?)$")
-CARD = re.compile(r"^> \[!read\][^\n]*?今日一读\s*·\s*([^\s·]+)\s*·[^\n]*\n((?:^>.*\n?)*)", re.M)
+CARD = re.compile(r"^> \[!read\][^\n]*?今日一读\s*·\s*([^\s·]+)\s*\n((?:^>.*\n?)*)", re.M)
 ANCHOR = re.compile(r"\[(事实|推论|观点)")
 
 
@@ -231,7 +231,7 @@ def do_check(entries: list) -> int:
 
     card_genre, card_body = read_card()
     if card_genre is None:
-        errors.append("Home.md 里找不到 `> [!read] 📖 今日一读 · <体裁> · <标题>` 这张卡")
+        errors.append("Home.md 里找不到 `> [!read] 📖 今日一读 · <体裁>` 这张卡")
 
     for e in cur:
         if e.genre not in GENRES:
