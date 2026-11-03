@@ -32,10 +32,12 @@
   --h1-size: 1.36em;
   --h2-size: 1.20em;
   --h3-size: 1.08em;
-  --h1-weight: 600;
-  --h2-weight: 600;
-  --h3-weight: 550;
-  --bold-weight: 500;
+  --h1-weight: 550;
+  --h2-weight: 550;
+  --h3-weight: 500;
+  --jade-reading-weight: 375;
+  --jade-emphasis-weight: 450;
+  --bold-weight: var(--jade-emphasis-weight);
   --list-indent: 1.5em;
   /* 400 Regular 的字形边缘更完整，用柔和的文字色降低视觉重量。 */
   --jade-reading-text: color-mix(in srgb, var(--text-normal) 78%, var(--text-muted) 22%);
@@ -77,7 +79,7 @@ body:not(.is-mobile) .markdown-source-view.mod-cm6:not(.workbench) .cm-sizer {
 }
 .markdown-preview-view:not(.workbench) :is(p, li, td) {
   color: var(--jade-reading-text);
-  font-weight: 400;
+  font-weight: var(--jade-reading-weight);
 }
 .markdown-preview-view:not(.workbench) p {
   margin-block: 0 0.9em;
@@ -88,7 +90,7 @@ body:not(.is-mobile) .markdown-source-view.mod-cm6:not(.workbench) .cm-sizer {
   color: var(--jade-reading-text);
   line-height: 1.7;
   letter-spacing: 0;
-  font-weight: 400;
+  font-weight: var(--jade-reading-weight);
 }
 
 /* 03. 普通笔记的标题层级：延续长文阅读版式。 */
@@ -116,11 +118,10 @@ body:not(.is-mobile) .markdown-source-view.mod-cm6:not(.workbench) .cm-sizer {
   margin-block: 1.35em 0.48em;
 }
 
-/* 加粗只是轻微提醒，避免满屏发黑。 */
-/* Markdown 加粗文字在 PingFang 下 550 可能显得过黑，轻微减到 500。 */
+/* 更轻的重点强调：与正文保持区分，但不再使用厚重的 Medium/Semibold。 */
 .markdown-preview-view:not(.workbench) :is(p, li, blockquote, td) strong,
 .markdown-source-view.mod-cm6:not(.workbench) .cm-line:not(.HyperMD-header) .cm-strong {
-  font-weight: 500 !important;
+  font-weight: var(--jade-emphasis-weight) !important;
 }
 /* 04. 列表有适度缩进，但避免默认过深。 */
 .markdown-preview-view:not(.workbench) :is(ul, ol) {
@@ -186,7 +187,9 @@ body:not(.is-mobile) .markdown-preview-view:not(.workbench) .markdown-preview-si
   padding: 0.65em 0.9em !important;
   border: 0 !important;
   border-radius: 8px !important;
-  font-size: 0.96em;
+  font-size: 1em;
+  line-height: 1.7;
+  font-weight: var(--jade-reading-weight);
   color: var(--jade-reading-text);
 }
 
@@ -224,8 +227,22 @@ body:not(.is-mobile) .markdown-preview-view:not(.workbench) .markdown-preview-si
   border-radius: 8px !important;
   box-shadow: none !important;
 }
+/* Callout 的正文与外部段落使用相同字号、颜色、行距及字重。
+   Callout 标题保留独立的语义层级，边框和点阵背景保持原样。 */
+:is(.markdown-preview-view, .markdown-source-view.mod-cm6):not(.workbench) .callout-content {
+  font-size: 1em;
+  line-height: 1.7;
+  font-weight: var(--jade-reading-weight);
+  color: var(--jade-reading-text);
+}
+.markdown-preview-view:not(.workbench) .callout-content :is(p, li) {
+  font-size: inherit;
+  line-height: inherit;
+  color: inherit;
+  font-weight: inherit;
+}
 .markdown-preview-view:not(.workbench) .callout .callout-content strong {
-  font-weight: 550 !important;
+  font-weight: var(--jade-emphasis-weight) !important;
 }
 
 /* 06. 表格保留浅色横线；手机上横向滑动。 */
@@ -255,7 +272,7 @@ body:not(.is-mobile) .markdown-preview-view:not(.workbench) .markdown-preview-si
 .markdown-preview-view:not(.workbench) table th,
 .markdown-source-view.mod-cm6:not(.workbench) .cm-table-widget table th {
   background: transparent !important;
-  font-weight: 600;
+  font-weight: 550;
   color: var(--text-normal);
 }
 body.is-mobile .markdown-preview-view:not(.workbench) .el-table,
