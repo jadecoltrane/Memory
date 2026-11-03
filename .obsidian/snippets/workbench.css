@@ -705,6 +705,28 @@
   margin-bottom: 0.85em;
 }
 
+/* 📱 工作台里的浅紫色标题胶囊,字号与下方六颗功能胶囊保持一致。 */
+@media (max-width: 520px) {
+  .workbench .wb-reunion-tag,
+  .workbench .wb-painting-tag,
+  .workbench .callout[data-callout="draw"] > .callout-title,
+  .workbench .callout[data-callout="seed"] > .callout-title,
+  .workbench .callout[data-callout="read"] > .callout-title,
+  .workbench .callout[data-callout="feed"] > .callout-title {
+    font-size: 0.78em;
+  }
+}
+@media (max-width: 355px) {
+  .workbench .wb-reunion-tag,
+  .workbench .wb-painting-tag,
+  .workbench .callout[data-callout="draw"] > .callout-title,
+  .workbench .callout[data-callout="seed"] > .callout-title,
+  .workbench .callout[data-callout="read"] > .callout-title,
+  .workbench .callout[data-callout="feed"] > .callout-title {
+    font-size: 0.70em;
+  }
+}
+
 /* 一读卡沿用碰撞卡留下的那套版式(碰撞是它的前身:同样是整行通宽、里面嵌引文、
    最后一段落点最重)。这里只留三条,别再往上加颜色:胶囊标题跟其他标签完全一致,
    卡片本身是普通白卡不单独染底——有色的东西越少,那一个颜色越有分量 */
