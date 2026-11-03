@@ -5,7 +5,7 @@
    Home 工作台 / 文件树 / 侧边栏由其他个人 CSS 负责。 */
 
 /* Border 专用内链沿用主题强调色（--text-accent / --text-accent-hover），
-   外链从内链强调色生成视觉对比色；保留点线与交互反馈，不修改全局变量。 */
+   外链固定使用 Border 原有蓝色；保留点线与交互反馈，不修改全局变量。 */
 .markdown-preview-view:not(.workbench) a:is(.internal-link, .external-link):not(:has(img)),
 .markdown-source-view.mod-cm6:not(.workbench)
   :is(a.internal-link, a.external-link, .cm-hmd-internal-link, .cm-link, .cm-url,
@@ -22,25 +22,14 @@
   --br-internal-link: var(--text-accent, var(--color-accent-1, var(--interactive-accent)));
   --br-internal-link-hover: var(--text-accent-hover, var(--br-internal-link));
 }
-/* 内链保留 Border 强调色；外链使用其视觉对比色（紫色对应金黄）。 */
+/* 外链固定使用 Border 原有蓝色，不随内链或主题强调色变化。 */
 :is(.markdown-preview-view, .markdown-source-view.mod-cm6):not(.workbench) {
-  --br-external-link: #8b6b16;
-  --br-external-link-hover: #72540b;
+  --br-external-link: #1775d9;
+  --br-external-link-hover: #1775d9;
 }
 .theme-dark :is(.markdown-preview-view, .markdown-source-view.mod-cm6):not(.workbench) {
-  --br-external-link: #dcc57e;
-  --br-external-link-hover: #f0dc9a;
-}
-/* 色相错开 150°，让冷紫对应偏黄而非荧光黄绿；明暗模式分别控制亮度。 */
-@supports (color: oklch(from purple 0.5 0.1 calc(h + 150))) {
-  :is(.markdown-preview-view, .markdown-source-view.mod-cm6):not(.workbench) {
-    --br-external-link: oklch(from var(--br-internal-link) 0.50 min(c, 0.12) calc(h + 150));
-    --br-external-link-hover: oklch(from var(--br-internal-link) 0.43 min(c, 0.12) calc(h + 150));
-  }
-  .theme-dark :is(.markdown-preview-view, .markdown-source-view.mod-cm6):not(.workbench) {
-    --br-external-link: oklch(from var(--br-internal-link) 0.82 min(c, 0.12) calc(h + 150));
-    --br-external-link-hover: oklch(from var(--br-internal-link) 0.90 min(c, 0.12) calc(h + 150));
-  }
+  --br-external-link: #89bdf4;
+  --br-external-link-hover: #89bdf4;
 }
 .markdown-preview-view:not(.workbench) a.internal-link:not(:has(img)),
 .markdown-source-view.mod-cm6:not(.workbench)
