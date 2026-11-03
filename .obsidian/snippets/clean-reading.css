@@ -1,13 +1,19 @@
 /* Clean Reading · 仅用于普通笔记正文
-   外观、侧边栏、工具栏、滚动条与链接配色由 Border 主题负责；仅调整链接下划线。
+   外观、侧边栏、工具栏和滚动条由 Border 主题负责；内外链统一采用其内链配色。
    Home 的 workbench 卡片继续由独立 workbench.css 负责。
    本文件只调整笔记正文：字体/段落/标题/加粗/列表/引文/Callout/表格。 */
 
-/* 链接颜色、外链图标和悬停行为交回 Border 主题。
-   只把普通笔记中文字链接的下划线改成细点状虚线，不触碰其他外观。 */
+/* 普通笔记的内外链都使用 Border 的内链颜色；不改链接图标或 hover。
+   主题本来把外链设为蓝色，这里只统一颜色，底线继续用细点线。 */
+.markdown-preview-view:not(.workbench),
+.markdown-source-view.mod-cm6:not(.workbench) {
+  --link-external-color: var(--link-color);
+  --link-external-color-hover: var(--link-color-hover, var(--link-color));
+}
 .markdown-preview-view:not(.workbench) a:is(.internal-link, .external-link):not(:has(img)),
 .markdown-source-view.mod-cm6:not(.workbench)
   :is(a.internal-link, a.external-link, .cm-hmd-internal-link, .cm-link, .cm-url) {
+  color: var(--link-color) !important;
   text-decoration-line: underline !important;
   text-decoration-style: dotted !important;
   text-decoration-thickness: 1px !important;
