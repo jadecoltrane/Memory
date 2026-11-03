@@ -75,7 +75,7 @@
   background-color: var(--background-primary);
 }
 
-/* Home 长文使用共同的衬线字体；UI 标签保持系统无衬线。 */
+/* Home 长文与普通笔记共用苹果系统字体。 */
 :is(.markdown-preview-view.workbench, .markdown-source-view.workbench) {
   font-family: var(--font-text);
   font-size: var(--font-text-size);

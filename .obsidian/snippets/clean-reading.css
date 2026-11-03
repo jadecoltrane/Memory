@@ -25,11 +25,10 @@
   text-underline-offset: 3px !important;
 }
 
-/* Home 与笔记共用阅读字体；界面、按钮和标签仍由 Border 管理。
-   Georgia 负责西文，宋体负责中文，接近用户提供的 Claude 阅读参考。 */
+/* Home 与笔记共用苹果系统字体；界面、按钮和标签仍由 Border 管理。 */
 :is(.markdown-preview-view, .markdown-source-view.mod-cm6) {
-  --font-text: Georgia, "Songti SC", "Noto Serif CJK SC", "Source Han Serif SC", SimSun, serif;
-  --font-text-size: 17px;
+  --font-text: -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif;
+  --font-text-size: 15px;
   --line-height-normal: 1.8;
   --line-height-customize: 1.8;
   --p-spacing: 1.1em;
@@ -41,7 +40,7 @@
   --h2-weight: 600;
   --h3-weight: 500;
   --jade-reading-weight: 400;
-  --jade-emphasis-weight: 700;
+  --jade-emphasis-weight: 500;
   --bold-weight: var(--jade-emphasis-weight);
   --bold-color: inherit;
   --link-weight: 400;
@@ -106,13 +105,6 @@ body:not(.is-mobile) .markdown-source-view.mod-cm6:not(.workbench) .cm-sizer {
   color: var(--text-normal);
   letter-spacing: 0;
   overflow-wrap: anywhere;
-  border-inline-start: none !important;
-  padding-inline-start: 0 !important;
-}
-.markdown-preview-view:not(.workbench) :is(h1, h2, h3)::before {
-  /* Border 的装饰是背景色伪元素，清 border-left 无法移除。 */
-  content: none !important;
-  display: none !important;
 }
 .markdown-preview-view:not(.workbench) h1 {
   line-height: 1.4;
@@ -127,7 +119,7 @@ body:not(.is-mobile) .markdown-source-view.mod-cm6:not(.workbench) .cm-sizer {
   margin-block: 1.35em 0.48em;
 }
 
-/* 宋体用标准 Bold；只强调语义标记，不把整个引用或段落加粗。 */
+/* 苹果系统字体使用标准 Medium 强调，只作用于语义标记。 */
 .markdown-preview-view:not(.workbench) :is(p, li, blockquote, td) strong,
 .markdown-source-view.mod-cm6:not(.workbench) .cm-line:not(.HyperMD-header) .cm-strong {
   font-weight: var(--jade-emphasis-weight) !important;
@@ -319,7 +311,7 @@ body.is-mobile .markdown-source-view.mod-cm6:not(.workbench) .cm-table-widget ta
    上版只设置 --list-indent，编辑视图的列表还用
    --list-indent-editing / --list-indent-source，导致看似不生效。 */
 body.is-mobile :is(.markdown-preview-view, .markdown-source-view.mod-cm6):not(.workbench) {
-  --font-text-size: 16px;
+  --font-text-size: 15px;
   --h1-size: 1.30em;
   --h2-size: 1.16em;
   --h3-size: 1.07em;
