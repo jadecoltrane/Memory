@@ -17,7 +17,8 @@ body.theme-light {
   --jade-side-ink: #414248;
   --jade-side-muted: #85858c;
   --jade-side-rule: rgba(32, 33, 37, 0.075);
-  --jade-reading-link: var(--interactive-accent, var(--color-accent, #8b5cf6));
+  --jade-reading-link: #303134;
+  --jade-link-decoration: var(--interactive-accent, var(--color-accent, #8b5cf6));
 }
 body.theme-dark {
   --jade-side-bg: #202124;
@@ -26,7 +27,8 @@ body.theme-dark {
   --jade-side-ink: #e4e5e8;
   --jade-side-muted: #a0a1a9;
   --jade-side-rule: rgba(255, 255, 255, 0.09);
-  --jade-reading-link: var(--interactive-accent, var(--color-accent, #8b5cf6));
+  --jade-reading-link: #e6e7ea;
+  --jade-link-decoration: var(--interactive-accent, var(--color-accent, #8b5cf6));
 }
 
 /* 整个左侧导航底色一致。不会改右侧面板或工作台内容区。 */
@@ -186,9 +188,8 @@ body:not(.is-mobile) .markdown-source-view.mod-cm6:not(.workbench) .cm-sizer {
 .markdown-source-view.mod-cm6:not(.workbench) .cm-line:not(.HyperMD-header) .cm-strong {
   font-weight: 550 !important;
 }
-/* 主题紫色链接：细点线下划线 + 右上角小箭头。
-   Home 的链接也统一文字样式，但不更改 Home 背景/卡片。
-   内外链同色，外链不重复添加系统图标；Home 也遵循同一套样式。 */
+/* 链接文字保持原来的深灰/浅灰，不随主题染紫。
+   只有点状下划线和 ↗ 使用主题强调色；Home 也一致。 */
 :is(.markdown-preview-view, .markdown-source-view.mod-cm6) a:is(.internal-link, .external-link),
 .markdown-source-view.mod-cm6 :is(.cm-hmd-internal-link, .cm-link, .cm-url) {
   color: var(--jade-reading-link) !important;
@@ -196,7 +197,7 @@ body:not(.is-mobile) .markdown-source-view.mod-cm6:not(.workbench) .cm-sizer {
   text-decoration-style: dotted !important;
   text-decoration-thickness: 1px !important;
   text-underline-offset: 3px !important;
-  text-decoration-color: currentColor !important;
+  text-decoration-color: var(--jade-link-decoration) !important;
   font-weight: inherit;
 }
 :is(.markdown-preview-view, .markdown-source-view.mod-cm6) a:is(.internal-link, .external-link):hover {
@@ -210,6 +211,7 @@ body:not(.is-mobile) .markdown-source-view.mod-cm6:not(.workbench) .cm-sizer {
 }
 :is(.markdown-preview-view, .markdown-source-view.mod-cm6) a:is(.internal-link, .external-link):not(:has(img))::after {
   content: "↗";
+  color: var(--jade-link-decoration) !important;
   display: inline-block;
   margin-inline-start: 0.22em;
   font-size: 0.8em;
@@ -228,7 +230,7 @@ body:not(.is-mobile) .markdown-source-view.mod-cm6:not(.workbench) .cm-sizer {
   text-decoration-style: dotted !important;
   text-decoration-thickness: 1px !important;
   text-underline-offset: 3px !important;
-  text-decoration-color: currentColor !important;
+  text-decoration-color: var(--jade-link-decoration) !important;
 }
 
 .markdown-preview-view:not(.workbench) a.internal-link.is-unresolved {
