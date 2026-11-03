@@ -1,7 +1,8 @@
-/* Clean Reading · 统一阅读样式，浅色中性界面与黑灰夜间模式。
-   使用 Obsidian 标准样式变量；独立于具体主题。
-   链接、列表、引用、代码和表格面向长文阅读优化。
-   不附带字体和插件；只需启用这一份 CSS。 */
+/* Border Reading · 个人 Obsidian / Border 主题专用 CSS。
+   只增强笔记阅读区域，保留 Border 已有的六级标题装饰与浅色界面配色。
+   保留个人偏好的列表、点阵引用、Callout 语义色、黑灰夜间与滚动条规则。
+   本文件与对外发布的 clean-reading.css 独立维护，禁止直接整份覆盖。
+   Home 工作台 / 文件树 / 侧边栏由其他个人 CSS 负责。 */
 
 /* 链接颜色沿用主题的内链／外链变量，点状下划线保持 Clean Reading 风格。 */
 .markdown-preview-view:not(.workbench) a:is(.internal-link, .external-link):not(:has(img)),
@@ -58,12 +59,6 @@
   --h1-weight: 550;
   --h2-weight: 550;
   --h3-weight: 500;
-  --h4-size: 1.04em;
-  --h5-size: 1em;
-  --h6-size: 0.96em;
-  --h4-weight: 500;
-  --h5-weight: 500;
-  --h6-weight: 500;
   --cr-text-weight: 400;
   --cr-bold-weight: 500;
   --bold-weight: var(--cr-bold-weight);
@@ -147,65 +142,7 @@ body:not(.is-mobile) .markdown-source-view.mod-cm6:not(.workbench) .cm-sizer {
   line-height: 1.45;
   margin-block: 1.35em 0.48em;
 }
-/* 标题层级：H1 主题色细竖线、H2 淡底线、H3 小圆点。 */
-:is(.markdown-preview-view, .markdown-source-view.mod-cm6):not(.workbench) {
-  --cr-heading-accent: var(--interactive-accent, var(--text-accent));
-  --cr-heading-rule: color-mix(in srgb, var(--cr-heading-accent) 30%, transparent);
-}
-.markdown-preview-view:not(.workbench) h1,
-.markdown-source-view.mod-cm6:not(.workbench) .cm-line.HyperMD-header-1 {
-  border-inline-start: 3px solid var(--cr-heading-accent);
-  padding-inline-start: 0.55em;
-}
-.markdown-preview-view:not(.workbench) h2,
-.markdown-source-view.mod-cm6:not(.workbench) .cm-line.HyperMD-header-2 {
-  border-block-end: 1px solid var(--cr-heading-rule);
-  padding-block-end: 0.18em;
-}
-.markdown-preview-view:not(.workbench) h3,
-.markdown-source-view.mod-cm6:not(.workbench) .cm-line.HyperMD-header-3 {
-  position: relative;
-  padding-inline-start: 0.8em;
-}
-.markdown-preview-view:not(.workbench) h3::before,
-.markdown-source-view.mod-cm6:not(.workbench) .cm-line.HyperMD-header-3::before {
-  content: "";
-  position: absolute;
-  inset-inline-start: 0.12em;
-  top: 0.67em;
-  width: 0.28em;
-  height: 0.28em;
-  border-radius: 50%;
-  background-color: var(--cr-heading-accent);
-  opacity: 0.78;
-}
-
-/* 较深层标题更轻：H4 短底线、H5 浅竖线、H6 弱化文字。
-   两种 Markdown 视图使用相同标记；不引入大号彩色标题或图形装饰。 */
-.markdown-preview-view:not(.workbench) :is(h4, h5, h6) {
-  line-height: 1.5;
-  margin-block: 1.15em 0.38em;
-}
-.markdown-preview-view:not(.workbench) h4,
-.markdown-source-view.mod-cm6:not(.workbench) .cm-line.HyperMD-header-4 {
-  background-image: linear-gradient(var(--cr-heading-rule), var(--cr-heading-rule));
-  background-repeat: no-repeat;
-  background-size: 2.2em 1px;
-  background-position: left bottom;
-  padding-block-end: 0.2em;
-}
-.markdown-preview-view:not(.workbench) h5,
-.markdown-source-view.mod-cm6:not(.workbench) .cm-line.HyperMD-header-5 {
-  border-inline-start: 1px solid var(--cr-heading-rule);
-  padding-inline-start: 0.45em;
-}
-.markdown-preview-view:not(.workbench) h6,
-.markdown-source-view.mod-cm6:not(.workbench) .cm-line.HyperMD-header-6 {
-  color: var(--text-muted);
-  font-weight: 500;
-  letter-spacing: 0.015em;
-}
-
+/* 个人版使用 Border 原生 H1–H6 标题指示器，不叠加公开版的竖线、底线和圆点。 */
 /* 苹果系统字体使用标准 Medium 强调，只作用于语义标记。 */
 .markdown-preview-view:not(.workbench) :is(p, li, blockquote, td) strong,
 .markdown-source-view.mod-cm6:not(.workbench) .cm-line:not(.HyperMD-header) .cm-strong {
@@ -526,79 +463,9 @@ body.is-mobile .markdown-preview-view:not(.workbench) blockquote {
 }
 
 
-/* 08. 中性浅色界面：使用基础变量，不覆盖用户自己的按钮和 Home 样式。 */
-body.theme-light {
-  --color-base-00: #fbfcfa;
-  --color-base-05: #f8faf7;
-  --color-base-10: #f3f5f2;
-  --color-base-20: #eaede9;
-  --color-base-25: #e1e6e0;
-  --background-primary: #fbfcfa;
-  --background-primary-alt: #f6f8f5;
-  --background-secondary: #f1f4f0;
-  --background-secondary-alt: #edf0ec;
-  --background-tertiary: #e8ece7;
-  --text-normal: #303632;
-  --text-muted: #5b655f;
-  --text-faint: #7e8881;
-  --background-modifier-border: rgba(37, 52, 43, 0.12);
-  --background-modifier-border-muted: rgba(37, 52, 43, 0.08);
-  --background-modifier-border-hover: rgba(37, 52, 43, 0.18);
-  --background-modifier-hover: rgba(37, 52, 43, 0.045);
-}
-/* 09. 代码、任务、标签、分隔线、脚注及嵌入：只统一阅读组件。 */
-:is(.markdown-preview-view, .markdown-source-view.mod-cm6):not(.workbench) {
-  --cr-code-surface: color-mix(in srgb, var(--text-normal) 4%, var(--background-primary));
-  --code-background: var(--cr-code-surface);
-  --tag-background: color-mix(in srgb, var(--text-normal) 6%, transparent);
-  --tag-color: var(--text-muted);
-  --checkbox-color: var(--interactive-accent);
-  --checkbox-color-hover: var(--interactive-accent);
-}
-.markdown-preview-view:not(.workbench) :not(pre) > code,
-.markdown-source-view.mod-cm6:not(.workbench) .cm-inline-code {
-  border-radius: 4px;
-  padding-inline: 0.22em;
-  background-color: var(--cr-code-surface);
-  color: var(--text-normal);
-}
-.markdown-preview-view:not(.workbench) pre {
-  border: 1px solid var(--cr-rule);
-  border-radius: 8px;
-  background-color: var(--cr-code-surface);
-  padding: 0.8em 1em;
-  overflow-x: auto;
-}
-.markdown-preview-view:not(.workbench) :is(.task-list-item-checkbox, input[type="checkbox"]) {
-  accent-color: var(--interactive-accent);
-  border-radius: 4px;
-}
-.markdown-preview-view:not(.workbench) .tag,
-.markdown-source-view.mod-cm6:not(.workbench) .cm-hashtag {
-  border-radius: 5px;
-  padding-inline: 0.3em;
-  text-decoration: none;
-}
-.markdown-preview-view:not(.workbench) hr {
-  border: 0;
-  border-top: 1px solid var(--cr-rule);
-  margin-block: 1.8em;
-}
-.markdown-preview-view:not(.workbench) .footnotes {
-  border-top: 1px solid var(--cr-rule);
-  margin-block-start: 1.6em;
-  padding-block-start: 0.7em;
-}
-.markdown-preview-view:not(.workbench) :is(.footnote-ref, .footnote-link) {
-  color: var(--interactive-accent);
-}
-.markdown-preview-view:not(.workbench) .markdown-embed {
-  background-color: color-mix(in srgb, var(--text-normal) 2%, var(--background-primary));
-  border: 1px solid var(--cr-rule);
-  border-radius: 8px;
-}
-
-/* 08. 内置黑灰夜间模式：跟随 Obsidian 深色外观，覆盖界面基本配色。 */
+/* Border 继续管理浅色全局界面、代码块、任务框、标签、脚注与嵌入组件。
+   这里只保留用户自行选择的中性黑灰夜间配色。 */
+/* 08. 个人中性黑灰夜间配色：保持已习惯的暗色界面，不影响 Border 的浅色外观。 */
 body.theme-dark {
   --color-base-00: #202124 !important;
   --color-base-05: #232428 !important;
