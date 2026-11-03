@@ -3,7 +3,6 @@
     "claudian-ui",
     "workbench",
     "file-tree",
-    "sidebar-graph",
     "border-reading"
   ],
   "showRibbon": false,
