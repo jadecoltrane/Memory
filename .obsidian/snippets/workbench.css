@@ -410,7 +410,7 @@
 .workbench .wb-card .wb-num {
   font-size: 0.98em;
   font-weight: 700;
-  color: var(--text-normal);
+  color: var(--wb-accent);
 }
 /* nowrap:胶囊是按内容定宽的,标签折行就意味着这一颗比同排的高,整排跟着参差 */
 .workbench .wb-card .wb-lbl {
@@ -574,7 +574,7 @@
 .workbench .wb-cat-num {
   font-size: 1.15em;
   font-weight: 700;
-  color: var(--text-normal);
+  color: var(--wb-accent);
 }
 .workbench .wb-cat-name {
   margin-top: 2px;
