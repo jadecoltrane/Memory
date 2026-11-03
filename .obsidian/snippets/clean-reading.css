@@ -39,7 +39,7 @@
 
 /* 02. 普通笔记的阅读基础：层级明确、长文宽度适中。 */
 :is(.markdown-preview-view, .markdown-source-view.mod-cm6):not(.workbench) {
-  /* 在 macOS 优先调用 PingFang SC 的 Light 字重，避免系统字体栈的不同回退。 */
+  /* macOS 优先 PingFang SC；普通正文采用 Regular 搭配低对比度正文色。 */
   --font-text: "PingFang SC", "PingFang TC", -apple-system, BlinkMacSystemFont,
     "Noto Sans CJK SC", "Microsoft YaHei", sans-serif;
   --font-text-size: 16px;
@@ -54,7 +54,8 @@
   --h3-weight: 550;
   --bold-weight: 500;
   --list-indent: 1.5em;
-  --jade-reading-text: color-mix(in srgb, var(--text-normal) 88%, var(--text-muted) 12%);
+  /* 400 Regular 的字形边缘更完整，用柔和的文字色降低视觉重量。 */
+  --jade-reading-text: color-mix(in srgb, var(--text-normal) 78%, var(--text-muted) 22%);
   --jade-reading-border: color-mix(in srgb, var(--text-normal) 15%, transparent);
 }
 .theme-dark :is(.markdown-preview-view, .markdown-source-view.mod-cm6):not(.workbench) {
@@ -93,7 +94,7 @@ body:not(.is-mobile) .markdown-source-view.mod-cm6:not(.workbench) .cm-sizer {
 }
 .markdown-preview-view:not(.workbench) :is(p, li, td) {
   color: var(--jade-reading-text);
-  font-weight: 300;
+  font-weight: 400;
 }
 .markdown-preview-view:not(.workbench) p {
   margin-block: 0 0.9em;
@@ -101,9 +102,10 @@ body:not(.is-mobile) .markdown-source-view.mod-cm6:not(.workbench) .cm-sizer {
   letter-spacing: 0;
 }
 .markdown-source-view.mod-cm6:not(.workbench) .cm-line:not(.HyperMD-header):not(.HyperMD-codeblock) {
+  color: var(--jade-reading-text);
   line-height: 1.7;
   letter-spacing: 0;
-  font-weight: 300;
+  font-weight: 400;
 }
 
 /* 03. 普通笔记的标题层级：延续长文阅读版式。 */
