@@ -39,8 +39,9 @@
 
 /* 02. 普通笔记的阅读基础：层级明确、长文宽度适中。 */
 :is(.markdown-preview-view, .markdown-source-view.mod-cm6):not(.workbench) {
-  --font-text: -apple-system, BlinkMacSystemFont, "PingFang SC",
-    "Noto Sans CJK SC", "Microsoft YaHei", sans-serif;
+  /* ChatGPT 的 macOS 原生系统字栈优先；中文字形由系统回退。 */
+  --font-text: -apple-system-body, ui-sans-serif, -apple-system, system-ui,
+    "PingFang SC", "Noto Sans CJK SC", "Microsoft YaHei", sans-serif;
   --font-text-size: 16px;
   --line-height-normal: 1.7;
   --p-spacing: 0.9em;
@@ -51,13 +52,20 @@
   --h1-weight: 600;
   --h2-weight: 600;
   --h3-weight: 550;
-  --bold-weight: 550;
+  --bold-weight: 500;
   --list-indent: 1.5em;
   --jade-reading-text: color-mix(in srgb, var(--text-normal) 88%, var(--text-muted) 12%);
   --jade-reading-border: color-mix(in srgb, var(--text-normal) 15%, transparent);
 }
 .theme-dark :is(.markdown-preview-view, .markdown-source-view.mod-cm6):not(.workbench) {
   --jade-reading-border: color-mix(in srgb, var(--text-normal) 23%, transparent);
+}
+
+/* 明确应用字体，避免仅修改 CSS 变量却继续继承 Border/Obsidian 的默认字体。
+   代码仍交给 Obsidian 的 monospace 样式。 */
+.markdown-preview-view:not(.workbench),
+.markdown-source-view.mod-cm6:not(.workbench) .cm-content {
+  font-family: var(--font-text);
 }
 
 /* 电脑普通笔记：显著减少 Border 的 2em 列表缩进。
@@ -124,9 +132,10 @@ body:not(.is-mobile) .markdown-source-view.mod-cm6:not(.workbench) .cm-sizer {
 }
 
 /* 加粗只是轻微提醒，避免满屏发黑。 */
+/* Markdown 加粗文字在 PingFang 下 550 可能显得过黑，轻微减到 500。 */
 .markdown-preview-view:not(.workbench) :is(p, li, blockquote, td) strong,
 .markdown-source-view.mod-cm6:not(.workbench) .cm-line:not(.HyperMD-header) .cm-strong {
-  font-weight: 550 !important;
+  font-weight: 500 !important;
 }
 /* 04. 列表有适度缩进，但避免默认过深。 */
 .markdown-preview-view:not(.workbench) :is(ul, ol) {
