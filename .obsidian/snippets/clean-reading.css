@@ -1,167 +1,232 @@
-/* Clean Reading · ChatGPT-inspired reading rhythm
-   只修改 Obsidian 普通笔记的排版，不接管页面背景。
-   Home 使用 cssclasses: workbench，保留独立的紫灰背景与卡片。
-   链接仅统一色相；Markdown 原文、Home 卡片结构均不修改。 */
+/* Clean Reading · ChatGPT 风格
+   默认 Obsidian 主题 + 简洁正文 + 轻灰导航侧栏
+   不编辑 Markdown；保留 Home.md 的 workbench 专属紫灰背景与卡片。
+   左侧文件树的虚拟滚动结构、排序、行高和缩进不变。 */
 
-/* Home 工作台依赖原有紫色变量，必须保留。 */
+/* Home/workbench 依赖的既有主题色：保持原值。 */
 .theme-light,
 .theme-dark {
   --jade-tint: #7b5cf0;
 }
 
-/* 链接：内链/外链同色，靠外链图标区分。
-   不修改 Home 卡片背景或其他 UI 控件颜色。 */
-.theme-light {
-  --jade-reading-link: #5668b7;
+/* 01. 侧边栏配色：只改变左侧导航，不碰正文页面或 Home 背景。 */
+body.theme-light {
+  --jade-side-bg: #f7f7f8;
+  --jade-side-hover: #eeeeef;
+  --jade-side-active: #e8e8eb;
+  --jade-side-ink: #35353a;
+  --jade-side-muted: #85858c;
+  --jade-side-rule: rgba(32, 33, 37, 0.075);
+  --jade-reading-link: #5565b4;
 }
-.theme-dark {
-  --jade-reading-link: #adb9ed;
-}
-:is(.markdown-preview-view, .markdown-source-view.mod-cm6) a:is(.internal-link, .external-link):not(.is-unresolved) {
-  color: var(--jade-reading-link) !important;
-}
-.markdown-source-view.mod-cm6:not(.workbench) :is(.cm-hmd-internal-link, .cm-link) {
-  color: var(--jade-reading-link);
+body.theme-dark {
+  --jade-side-bg: #202124;
+  --jade-side-hover: #2d2e32;
+  --jade-side-active: #36373c;
+  --jade-side-ink: #e4e5e8;
+  --jade-side-muted: #a0a1a9;
+  --jade-side-rule: rgba(255, 255, 255, 0.09);
+  --jade-reading-link: #a7b6f0;
 }
 
-/* 一、正文：接近聊天回答的阅读节奏，避免字号过大、间距过散。 */
+/* 整个左侧导航底色一致。不会改右侧面板或工作台内容区。 */
+body:not(.is-mobile) .workspace-split.mod-left-split,
+body:not(.is-mobile) .mod-left-split .workspace-tabs,
+body:not(.is-mobile) .mod-left-split .workspace-tab-container,
+body:not(.is-mobile) .mod-left-split .workspace-tab-header-container,
+body:not(.is-mobile) .mod-left-split .workspace-leaf-content[data-type="file-explorer"],
+body:not(.is-mobile) .mod-left-split .workspace-leaf-content[data-type="file-explorer"] .view-content,
+body:not(.is-mobile) .mod-left-split .workspace-leaf-content[data-type="file-explorer"] .nav-files-container,
+body:not(.is-mobile) .mod-left-split .workspace-leaf-content[data-type="file-explorer"] .nav-header,
+body:not(.is-mobile) .workspace-ribbon.mod-left {
+  background-color: var(--jade-side-bg) !important;
+}
+body:not(.is-mobile) .mod-left-split {
+  border-inline-end: 1px solid var(--jade-side-rule);
+}
+body:not(.is-mobile) .mod-left-split .workspace-tab-header-container {
+  border-bottom: 1px solid var(--jade-side-rule);
+  box-shadow: none;
+}
+body:not(.is-mobile) .mod-left-split :is(.workspace-tab-header, .clickable-icon, .nav-action-button) {
+  color: var(--jade-side-muted);
+  border-radius: 8px;
+  box-shadow: none;
+}
+body:not(.is-mobile) .mod-left-split :is(.clickable-icon, .nav-action-button):hover,
+body:not(.is-mobile) .mod-left-split .workspace-tab-header:hover {
+  color: var(--jade-side-ink);
+  background-color: var(--jade-side-hover);
+}
+
+/* 文件与文件夹：轻灰选中胶囊。不要增高或重新排序行。 */
+.mod-left-split .workspace-leaf-content[data-type="file-explorer"] :is(.nav-file-title, .nav-folder-title) {
+  color: var(--jade-side-ink);
+  border-radius: 8px;
+  box-shadow: none;
+  transition: background-color 120ms ease-out;
+}
+.mod-left-split .workspace-leaf-content[data-type="file-explorer"] :is(.nav-file-title, .nav-folder-title):hover:not(.is-active) {
+  background-color: var(--jade-side-hover);
+}
+.mod-left-split .workspace-leaf-content[data-type="file-explorer"] :is(.nav-file-title.is-active, .nav-folder-title.is-active) {
+  background-color: var(--jade-side-active) !important;
+  color: var(--jade-side-ink) !important;
+  font-weight: 550;
+  box-shadow: none !important;
+}
+.mod-left-split .workspace-leaf-content[data-type="file-explorer"] :is(.tree-item-icon, .collapse-icon, .nav-file-tag) {
+  color: var(--jade-side-muted);
+}
+.mod-left-split .workspace-leaf-content[data-type="file-explorer"] .nav-file-title-content {
+  text-overflow: ellipsis;
+}
+/* 手机抽屉使用相同中性色；不改手机主内容区。 */
+body.is-mobile .workspace-drawer.mod-left,
+body.is-mobile .workspace-drawer.mod-left .workspace-drawer-inner {
+  background-color: var(--jade-side-bg);
+}
+
+/* 02. 普通笔记的阅读基础：层级明确、长文宽度适中。 */
 :is(.markdown-preview-view, .markdown-source-view.mod-cm6):not(.workbench) {
-  --font-text: "PingFang SC", -apple-system, BlinkMacSystemFont,
-    "Helvetica Neue", "Microsoft YaHei", sans-serif;
-  --font-text-size: 16px;
-  --line-height-normal: 1.72;
+  --font-text: -apple-system, BlinkMacSystemFont, "PingFang SC",
+    "Noto Sans CJK SC", "Microsoft YaHei", sans-serif;
+  --font-text-size: 15.5px;
+  --line-height-normal: 1.7;
   --p-spacing: 0.9em;
-  --heading-spacing: 1.35em;
-  --h1-size: 1.36em;
-  --h2-size: 1.2em;
-  --h3-size: 1.08em;
+  --heading-spacing: 1.38em;
+  --h1-size: 1.48em;
+  --h2-size: 1.24em;
+  --h3-size: 1.12em;
   --h1-weight: 650;
   --h2-weight: 620;
   --h3-weight: 600;
   --bold-weight: 550;
   --list-indent: 1.5em;
-  --jade-reading-ink: color-mix(in srgb, var(--text-normal) 90%, var(--text-muted) 10%);
-  --jade-fine-border: color-mix(in srgb, var(--text-normal) 15%, transparent);
+  --jade-reading-text: color-mix(in srgb, var(--text-normal) 92%, var(--text-muted) 8%);
+  --jade-reading-border: color-mix(in srgb, var(--text-normal) 15%, transparent);
 }
 .theme-dark :is(.markdown-preview-view, .markdown-source-view.mod-cm6):not(.workbench) {
-  --jade-fine-border: color-mix(in srgb, var(--text-normal) 24%, transparent);
+  --jade-reading-border: color-mix(in srgb, var(--text-normal) 23%, transparent);
 }
 
-.markdown-preview-view:not(.workbench) :is(p, li, td),
-.markdown-source-view.mod-cm6:not(.workbench) .cm-line:not(.HyperMD-header):not(.HyperMD-codeblock) {
-  color: var(--jade-reading-ink);
+/* 电脑阅读列：只居中内容，不更改背景颜色。 */
+body:not(.is-mobile) .markdown-preview-view:not(.workbench) .markdown-preview-sizer,
+body:not(.is-mobile) .markdown-source-view.mod-cm6:not(.workbench) .cm-sizer {
+  max-width: 720px !important;
+  width: 100%;
+  margin-inline: auto !important;
+  padding-inline: 20px;
+  box-sizing: border-box;
 }
-
+.markdown-preview-view:not(.workbench) :is(p, li, td) {
+  color: var(--jade-reading-text);
+}
 .markdown-preview-view:not(.workbench) p {
-  line-height: 1.72;
-  letter-spacing: 0;
   margin-block: 0 0.9em;
-}
-.markdown-source-view.mod-cm6:not(.workbench) .cm-line {
+  line-height: 1.7;
   letter-spacing: 0;
-  padding-block: 0.035em;
+}
+.markdown-source-view.mod-cm6:not(.workbench) .cm-line:not(.HyperMD-header) {
+  line-height: 1.7;
+  letter-spacing: 0;
 }
 
-/* 二、标题：字号变化小，更多靠字重和段前距离体现层级。 */
-.markdown-preview-view:not(.workbench) :is(h1,h2,h3) {
+/* 03. 标题不用彩色竖线，靠文字重量和留白形成层级。 */
+.markdown-preview-view:not(.workbench) :is(h1, h2, h3) {
   color: var(--text-normal);
   letter-spacing: 0;
   overflow-wrap: anywhere;
+  border-inline-start: none !important;
+  padding-inline-start: 0 !important;
+}
+.markdown-preview-view:not(.workbench) :is(h1, h2, h3)::before {
+  /* 禁用主题残留的标题左侧装饰；不影响 Callout。 */
+  border-left: 0;
 }
 .markdown-preview-view:not(.workbench) h1 {
-  margin-block: 1.55em 0.62em;
-  line-height: 1.43;
+  line-height: 1.4;
+  margin-block: 1.45em 0.65em;
 }
 .markdown-preview-view:not(.workbench) h2 {
-  margin-block: 1.48em 0.55em;
-  line-height: 1.48;
+  line-height: 1.45;
+  margin-block: 1.55em 0.58em;
 }
 .markdown-preview-view:not(.workbench) h3 {
-  margin-block: 1.35em 0.45em;
-  line-height: 1.5;
+  line-height: 1.45;
+  margin-block: 1.35em 0.48em;
 }
 
-/* 三、强调：保留 Markdown **加粗** 的区分，但减轻视觉噪声。 */
-.markdown-preview-view:not(.workbench) :is(p, li, blockquote) strong,
+/* 加粗只是轻微提醒，避免满屏发黑。 */
+.markdown-preview-view:not(.workbench) :is(p, li, blockquote, td) strong,
 .markdown-source-view.mod-cm6:not(.workbench) .cm-line:not(.HyperMD-header) .cm-strong {
   font-weight: 550 !important;
 }
-
-/* 四、列表：像聊天回答一样，有明确圆点和适度缩进。 */
-.markdown-preview-view:not(.workbench) :is(ul,ol) {
-  --list-indent: 1.5em;
-  padding-inline-start: 1.5em !important;
-  margin-inline-start: 0.15em !important;
-  margin-block: 0.45em 0.95em;
+.markdown-preview-view:not(.workbench) a:is(.internal-link, .external-link):not(.is-unresolved),
+.markdown-source-view.mod-cm6:not(.workbench) a:is(.internal-link, .external-link):not(.is-unresolved) {
+  color: var(--jade-reading-link) !important;
 }
-.markdown-preview-view:not(.workbench) :is(.el-ul,.el-ol) {
-  padding-inline-start: 0 !important;
+
+/* 04. 列表有适度缩进，但避免默认过深。 */
+.markdown-preview-view:not(.workbench) :is(ul, ol) {
+  padding-inline-start: 1.55em !important;
+  margin-inline-start: 0.14em !important;
+  margin-block: 0.44em 0.95em;
+}
+.markdown-preview-view:not(.workbench) :is(.el-ul, .el-ol) {
   margin-inline-start: 0 !important;
+  padding-inline-start: 0 !important;
 }
 .markdown-preview-view:not(.workbench) li {
-  line-height: 1.72;
+  line-height: 1.7;
 }
 .markdown-preview-view:not(.workbench) li + li {
-  margin-top: 0.25em;
+  margin-top: 0.28em;
 }
 .markdown-preview-view:not(.workbench) li > p:last-child {
-  margin-bottom: 0.3em;
-}
-.markdown-source-view.mod-cm6:not(.workbench) {
-  --list-indent: 1.5em;
+  margin-bottom: 0.28em;
 }
 
-/* 五、引用：浅灰细框，不用点阵或左侧竖线。 */
+/* 05. 引文与 Callout：没有竖线、没有网点，细浅框。 */
 .markdown-preview-view:not(.workbench) blockquote {
   --blockquote-border-thickness: 0px;
   --blockquote-padding: 0px;
   display: flow-root;
   box-sizing: border-box;
   width: fit-content;
-  max-width: calc(100% - 0.3em);
-  margin-block: 1.05em 1.12em;
-  margin-inline-start: 0.3em;
-  padding: 0.66em 0.9em !important;
-  border: 1px solid var(--jade-fine-border) !important;
-  border-radius: 7px !important;
+  max-width: calc(100% - 0.25em);
+  margin-block: 1em 1.15em;
+  margin-inline-start: 0.25em;
+  padding: 0.62em 0.86em !important;
   background: transparent !important;
   background-image: none !important;
+  border: 1px solid var(--jade-reading-border) !important;
+  border-radius: 8px !important;
   box-shadow: none !important;
-  color: var(--jade-reading-ink) !important;
   font-size: 0.96em;
-  line-height: 1.7;
+  color: var(--jade-reading-text);
 }
 .markdown-preview-view:not(.workbench) blockquote::before {
   display: none !important;
   content: none !important;
 }
-.markdown-preview-view:not(.workbench) blockquote :is(p,li) {
-  color: inherit;
-  font-weight: 400;
-}
-.markdown-preview-view:not(.workbench) blockquote p:last-child {
-  margin-bottom: 0;
-}
-.markdown-source-view.mod-cm6:not(.workbench) .cm-line.HyperMD-quote {
+.markdown-preview-view:not(.workbench) blockquote p:last-child { margin-bottom: 0; }
+.markdown-source-view.mod-cm6:not(.workbench) .HyperMD-quote {
   background-image: none !important;
-  background: transparent !important;
-  color: var(--jade-reading-ink);
 }
-
-/* 六、真正的 Callout：依旧是轻边框卡片，不改变主题底色和标题图标。 */
 .markdown-preview-view:not(.workbench) .callout {
   --callout-border-width: 1px;
   --callout-border-opacity: 0.12;
-  --callout-padding: 0.72em 0.9em;
-  border: 1px solid var(--jade-fine-border) !important;
-  border-radius: 7px !important;
+  --callout-padding: 0.7em 0.9em;
+  border: 1px solid var(--jade-reading-border) !important;
+  border-radius: 8px !important;
   box-shadow: none !important;
 }
 .markdown-preview-view:not(.workbench) .callout .callout-content strong {
   font-weight: 550 !important;
 }
 
-/* 七、表格：轻分隔线、不铺点阵表头，手机端左右滑动。 */
+/* 06. 表格保留浅色横线；手机上横向滑动。 */
 .markdown-preview-view:not(.workbench) table,
 .markdown-source-view.mod-cm6:not(.workbench) .cm-table-widget table {
   border-collapse: collapse;
@@ -178,35 +243,32 @@
 .markdown-preview-view:not(.workbench) table :is(th,td),
 .markdown-source-view.mod-cm6:not(.workbench) .cm-table-widget table :is(th,td) {
   padding: 9px 12px !important;
+  border: 0 !important;
+  border-bottom: 1px solid var(--jade-reading-border) !important;
   text-align: start;
   vertical-align: top;
   word-break: normal;
   overflow-wrap: break-word;
-  line-height: 1.58;
-  border: none !important;
-  border-bottom: 1px solid var(--jade-fine-border) !important;
 }
 .markdown-preview-view:not(.workbench) table th,
 .markdown-source-view.mod-cm6:not(.workbench) .cm-table-widget table th {
   background: transparent !important;
-  background-image: none !important;
+  font-weight: 600;
   color: var(--text-normal);
-  font-weight: 600 !important;
 }
 body.is-mobile .markdown-preview-view:not(.workbench) .el-table,
 body.is-mobile .markdown-source-view.mod-cm6:not(.workbench) .cm-table-widget .table-wrapper {
   display: block;
-  max-width: 100% !important;
   width: 100% !important;
+  max-width: 100% !important;
   overflow-x: auto !important;
   -webkit-overflow-scrolling: touch;
 }
 body.is-mobile .markdown-preview-view:not(.workbench) table,
 body.is-mobile .markdown-source-view.mod-cm6:not(.workbench) .cm-table-widget table {
-  min-width: 580px !important;
   width: max-content !important;
+  min-width: 580px !important;
   max-width: none !important;
-  table-layout: auto !important;
   margin-inline: 0 !important;
 }
 body.is-mobile .markdown-preview-view:not(.workbench) table :is(th,td),
@@ -218,62 +280,47 @@ body.is-mobile .markdown-source-view.mod-cm6:not(.workbench) .cm-table-widget ta
   min-width: 7em;
 }
 
-/* 手机与桌面保持同一层级节奏，避免长标题在小屏占太多行。 */
+/* 07. 手机正文占满可用宽度，减小标题字号以减少断行。 */
 body.is-mobile :is(.markdown-preview-view, .markdown-source-view.mod-cm6):not(.workbench) {
   --font-text-size: 16px;
-  --h1-size: 1.27em;
-  --h2-size: 1.14em;
-  --h3-size: 1.04em;
+  --h1-size: 1.30em;
+  --h2-size: 1.16em;
+  --h3-size: 1.07em;
   --list-indent: 1.42em;
 }
-body.is-mobile .markdown-preview-view:not(.workbench) :is(ul,ol) {
+body.is-mobile .markdown-preview-view:not(.workbench) .markdown-preview-sizer,
+body.is-mobile .markdown-source-view.mod-cm6:not(.workbench) .cm-sizer {
+  max-width: 100%;
+  padding-inline: 12px;
+}
+body.is-mobile .markdown-preview-view:not(.workbench) :is(ul, ol) {
   padding-inline-start: 1.42em !important;
   margin-inline-start: 0.12em !important;
 }
 body.is-mobile .markdown-preview-view:not(.workbench) blockquote {
-  margin-inline-start: 0.2em;
-  max-width: calc(100% - 0.2em);
+  margin-inline-start: 0.16em;
+  max-width: calc(100% - 0.16em);
   padding: 0.6em 0.75em !important;
 }
 
-/* 电脑端滚动条沿用上一版，避免本次阅读排版牵动滚动设置。 */
-/* ---------- 电脑端滚动条：闲置隐身，悬停显示 ----------
-   Border 主题自身使用 hover 显示规则与最小高度 45px。
-   把常态改为透明，鼠标移入可滚动区域时才显示淡紫灰色。
-   thumb 的总长度由可见内容比例自动决定；缩短最小长度至 20px。
-   macOS 若强制系统原生滚动条，仍可能由系统控制显示行为。 */
+/* 08. 电脑滚动条：沿用低调风格，闲置隐藏效果仍受 macOS 设置影响。 */
 body:not(.is-mobile) {
-  --scrollbar-thumb-bg: rgba(148, 137, 162, 0.42);
-  --scrollbar-active-thumb-bg: rgba(128, 111, 151, 0.68);
+  --jade-scroll-thumb: rgba(135, 133, 146, 0.42);
 }
-
-body.theme-dark:not(.is-mobile) {
-  --scrollbar-thumb-bg: rgba(183, 172, 197, 0.36);
-  --scrollbar-active-thumb-bg: rgba(199, 186, 216, 0.62);
+body:not(.is-mobile) ::-webkit-scrollbar {
+  width: 9px;
+  height: 9px;
 }
-
-body:not(.is-mobile):not(.restored-scrollbars) ::-webkit-scrollbar {
-  width: 9px !important;
-  height: 9px !important;
+body:not(.is-mobile) ::-webkit-scrollbar-thumb {
+  min-height: 20px;
+  border: 2px solid transparent;
+  border-radius: 999px;
+  background-clip: padding-box;
+  background-color: transparent;
 }
-
-body:not(.is-mobile):not(.restored-scrollbars) ::-webkit-scrollbar-thumb {
-  min-height: 20px !important;
-  background-color: transparent !important;
-  border: 2px solid transparent !important;
-  background-clip: padding-box !important;
-  border-radius: 999px !important;
+body:not(.is-mobile) :is(.nav-files-container, .markdown-preview-view, .cm-scroller):hover::-webkit-scrollbar-thumb {
+  background-color: var(--jade-scroll-thumb);
 }
-
-body:not(.is-mobile):not(.restored-scrollbars) :hover::-webkit-scrollbar-thumb {
-  background-color: var(--scrollbar-thumb-bg) !important;
+body:not(.is-mobile) ::-webkit-scrollbar-thumb:hover {
+  background-color: rgba(118, 114, 132, 0.62);
 }
-
-body:not(.is-mobile):not(.restored-scrollbars) ::-webkit-scrollbar-thumb:hover,
-body:not(.is-mobile):not(.restored-scrollbars) ::-webkit-scrollbar-thumb:active {
-  background-color: var(--scrollbar-active-thumb-bg) !important;
-}
-
-/* restored-scrollbars 使用系统原生样式，不强制修改。 */
-
-
