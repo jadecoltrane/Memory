@@ -202,7 +202,7 @@ const pagesIn = (top) => {
 const notes = pagesIn("Notes"), concepts = pagesIn("Concepts");
 // Works/ 的稿子算进笔记数、笔记面板、最新笔记和今日编辑;不进双链数和随机重逢(那两处只算想通的东西)。
 // README 是目录说明,不是稿子
-const works = pagesIn("Works").where((p) => p.file.path.toLowerCase() !== "works/readme.md");
+const works = pagesIn("Works").where((p) => p.file.name.replace(/\.md$/i, "").toLowerCase() !== "readme");
 
 // Dataview 的索引偶尔会整批漏掉文件(外部批量改名/移动时最容易发生,2026-08-16 就整个
 // Notes/ 掉了),表现是笔记数变 0、随机重逢变白卡,而且不报任何错。跟 Obsidian 自己的

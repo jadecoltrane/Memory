@@ -430,9 +430,7 @@
   gap: 6px;
   margin: 16px 0 18px;
 }
-/* flex: none —— 胶囊宽度跟着自己那几个字走,不定宽也不摊满。想让五颗排成两排靠的是
-   左右内边距收窄(15px → 10px)和间距收窄,不是把每颗锁死成三分之一:锁宽会让字多的
-   那两颗塞不下而折行,反而把胶囊撑高。上下内边距不动,高度和原来一样 */
+/* 桌面仍然按文字自然定宽;手机端另用固定三列网格,不让六颗胶囊挤在左侧。 */
 .workbench .wb-card {
   display: flex;
   align-items: baseline;
@@ -467,6 +465,38 @@
   font-weight: 400;
   color: var(--text-muted);
   white-space: nowrap;
+}
+
+
+/* 手机端:六颗胶囊固定三列两排,均分工作台可用宽度;按钮至少 48px 高,方便点按。 */
+@media (max-width: 520px) {
+  .workbench .wb-cards {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    width: 100%;
+    box-sizing: border-box;
+    gap: 10px 8px;
+  }
+  .workbench .wb-card {
+    flex: initial;
+    min-width: 0;
+    width: 100%;
+    min-height: 48px;
+    box-sizing: border-box;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    padding: 8px 3px;
+  }
+  .workbench .wb-card :is(.wb-num, .wb-lbl) {
+    font-size: 0.78em;
+  }
+}
+/* 更窄的手机继续保持三列,轻微收紧排版防止“最近浏览”等文字溢出。 */
+@media (max-width: 355px) {
+  .workbench .wb-cards { gap: 8px 4px; }
+  .workbench .wb-card { gap: 2px; padding-inline: 1px; }
+  .workbench .wb-card :is(.wb-num, .wb-lbl) { font-size: 0.70em; }
 }
 
 .workbench .wb-card.is-active {
