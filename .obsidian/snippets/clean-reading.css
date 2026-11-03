@@ -106,22 +106,27 @@ body:not(.is-mobile) .markdown-source-view.mod-cm6:not(.workbench) .cm-sizer {
   margin-bottom: 0.28em;
 }
 
-/* 05. 引用块：非常浅的紫灰点阵，取消所有左侧彩线。
-   Border 使用 blockquote::before 画竖线；实时预览另有 HyperMD-quote。
-   仅作用普通笔记，不作用 Home 工作台。 */
+/* 05. 引用块 / Callout：柔和紫灰底色 + 极淡点阵 + 一圈细边框。
+   纯点阵在手机上太浅、与正文区分不清，因此改由低饱和底色和细边框建立层级。
+   绝不使用左侧竖线；不影响 Home/workbench。 */
 :is(.markdown-preview-view, .markdown-source-view.mod-cm6):not(.workbench) {
-  --jade-quote-dot: rgba(143, 131, 164, 0.17);
+  --jade-quote-fill: color-mix(in srgb, #9b91b1 8%, var(--background-primary));
+  --jade-quote-outline: rgba(145, 132, 166, 0.22);
+  --jade-quote-dot: rgba(143, 131, 164, 0.10);
 }
 .theme-dark :is(.markdown-preview-view, .markdown-source-view.mod-cm6):not(.workbench) {
-  --jade-quote-dot: rgba(196, 184, 218, 0.2);
+  --jade-quote-fill: color-mix(in srgb, #9b91b1 13%, var(--background-primary));
+  --jade-quote-outline: rgba(192, 178, 213, 0.28);
+  --jade-quote-dot: rgba(207, 192, 224, 0.12);
 }
 
+/* 阅读模式、实时预览都保持相同的轻纹理。
+   编辑器每行独立渲染，因此边框只加在阅读块，不逐行画框。 */
 :is(.markdown-preview-view, .markdown-source-view.mod-cm6):not(.workbench)
   :is(blockquote, .cm-line.HyperMD-quote) {
-  /* 比原始 4px 黑灰点阵略疏，紫灰点更浅。 */
-  background-color: transparent !important;
-  background-image: radial-gradient(circle, var(--jade-quote-dot) 0.7px, transparent 1px) !important;
-  background-size: 5px 5px !important;
+  background-color: var(--jade-quote-fill) !important;
+  background-image: radial-gradient(circle, var(--jade-quote-dot) 0.65px, transparent 0.95px) !important;
+  background-size: 6px 6px !important;
   background-repeat: repeat !important;
   border-inline-start: 0 !important;
   box-shadow: none !important;
@@ -135,13 +140,14 @@ body:not(.is-mobile) .markdown-source-view.mod-cm6:not(.workbench) .cm-sizer {
   max-width: 100%;
   margin-block: 1em 1.15em;
   margin-inline-start: 0;
-  padding: 0.62em 0.86em !important;
-  border: 0 !important;
-  border-radius: var(--radius-s) !important;
+  padding: 0.65em 0.9em !important;
+  border: 1px solid var(--jade-quote-outline) !important;
+  border-radius: 8px !important;
   font-size: 0.96em;
   color: var(--jade-reading-text);
 }
-/* 无论是独立阅读区还是实时预览里的渲染引用，都关掉伪元素彩线。 */
+
+/* Border 主题的侧线来自 blockquote::before。 */
 :is(.markdown-preview-view, .markdown-source-view.mod-cm6):not(.workbench)
   blockquote::before,
 :is(.markdown-preview-view, .markdown-source-view.mod-cm6):not(.workbench)
@@ -161,21 +167,19 @@ body:not(.is-mobile) .markdown-source-view.mod-cm6:not(.workbench) .cm-sizer {
   margin-bottom: 0;
 }
 
-/* 真正的 [!note] 等 Callout 同样使用点阵，而非左边框。 */
+/* Callout 采用同样的浅紫灰底与细边框，保留自身标题与正文结构。 */
 :is(.markdown-preview-view, .markdown-source-view.mod-cm6):not(.workbench) .callout {
   --callout-border-width: 0px;
   --callout-border-opacity: 0;
   --callout-padding: 0.7em 0.9em;
-  border: 0 !important;
-  border-inline-start: 0 !important;
-  border-radius: var(--radius-s) !important;
+  background-color: var(--jade-quote-fill) !important;
+  background-image: radial-gradient(circle, var(--jade-quote-dot) 0.65px, transparent 0.95px) !important;
+  background-size: 6px 6px !important;
+  background-repeat: repeat !important;
+  border: 1px solid var(--jade-quote-outline) !important;
+  border-inline-start: 1px solid var(--jade-quote-outline) !important;
+  border-radius: 8px !important;
   box-shadow: none !important;
-}
-.theme-light :is(.markdown-preview-view, .markdown-source-view.mod-cm6):not(.workbench) .callout {
-  background: var(--blockquote-background-light, var(--background-alt-light)) !important;
-}
-.theme-dark :is(.markdown-preview-view, .markdown-source-view.mod-cm6):not(.workbench) .callout {
-  background: var(--blockquote-background-dark, var(--background-alt-dark)) !important;
 }
 .markdown-preview-view:not(.workbench) .callout .callout-content strong {
   font-weight: 550 !important;
