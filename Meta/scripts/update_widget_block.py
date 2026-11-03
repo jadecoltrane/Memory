@@ -32,7 +32,7 @@ PAD = "​"  # 零宽空格:Obsidian 里不可见,小组件当空行,用来把�
 # 小组件小尺寸一行大约放得下 10 个汉字,三行内容加两行占位刚好铺满一屏
 LIMIT_DRAW = 20
 LIMIT_HINT = 22
-LIMIT_READ = 16  # 体裁两个字 + 分隔符之后还剩这么多位置
+
 
 
 def clean(text: str) -> str:
@@ -66,11 +66,11 @@ def draw_block(text: str) -> tuple[str, str] | None:
 
 
 def read_line(text: str) -> str | None:
-    """一读那张卡取「体裁 · 标题」——标题是生成时就写好的一句话,不用再从正文里猜。"""
-    m = re.search(r"^> \[!read\][^\n]*?今日一读\s*·\s*([^\s·]+)\s*·\s*([^\n]+)$", text, re.M)
+    """一读卡只取体裁,不再把一句话摘要放到小组件速览。"""
+    m = re.search(r"^> \[!read\][^\n]*?今日一读\s*·\s*([^\s·]+)\s*$", text, re.M)
     if not m:
         return None
-    return f"📖 {m.group(1)} · {cut(m.group(2), LIMIT_READ)}"
+    return f"📖 {m.group(1)}"
 
 
 def build_lines(text: str, date: str) -> list[str] | None:
