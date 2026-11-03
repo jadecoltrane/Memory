@@ -248,7 +248,7 @@ body:not(.is-mobile) .markdown-preview-view:not(.workbench) .markdown-preview-si
   font-weight: var(--jade-emphasis-weight) !important;
 }
 
-/* 06. 表格保留浅色横线；手机上横向滑动。 */
+/* 06. 表格保留浅色横线；手机上所有列适配屏幕，正文自然换行。 */
 .markdown-preview-view:not(.workbench) table,
 .markdown-source-view.mod-cm6:not(.workbench) .cm-table-widget table {
   border-collapse: collapse;
@@ -281,27 +281,50 @@ body:not(.is-mobile) .markdown-preview-view:not(.workbench) .markdown-preview-si
   color: var(--text-normal);
 }
 body.is-mobile .markdown-preview-view:not(.workbench) .el-table,
+body.is-mobile .markdown-source-view.mod-cm6:not(.workbench) .cm-table-widget,
 body.is-mobile .markdown-source-view.mod-cm6:not(.workbench) .cm-table-widget .table-wrapper {
   display: block;
   width: 100% !important;
+  min-width: 0 !important;
   max-width: 100% !important;
-  overflow-x: auto !important;
-  -webkit-overflow-scrolling: touch;
+  margin-inline: 0 !important;
+  box-sizing: border-box;
+  overflow-x: visible !important;
+}
+/* Border 的自定义表宽选择器优先级更高，单独取消它的扩宽和负边距。 */
+body.is-mobile.table-width-customized .markdown-source-view.mod-cm6.is-live-preview:not(.workbench) .cm-content > .cm-table-widget,
+body.is-mobile.table-width-customized .markdown-preview-view.markdown-rendered:not(.workbench) .markdown-preview-sizer > div:has(> table) {
+  width: 100% !important;
+  max-width: 100% !important;
+  margin-inline: 0 !important;
 }
 body.is-mobile .markdown-preview-view:not(.workbench) table,
 body.is-mobile .markdown-source-view.mod-cm6:not(.workbench) .cm-table-widget table {
-  width: max-content !important;
-  min-width: 580px !important;
-  max-width: none !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+  table-layout: fixed;
   margin-inline: 0 !important;
+}
+body.is-mobile .markdown-preview-view:not(.workbench) table col,
+body.is-mobile .markdown-source-view.mod-cm6:not(.workbench) .cm-table-widget table col {
+  width: auto !important;
+  min-width: 0 !important;
 }
 body.is-mobile .markdown-preview-view:not(.workbench) table :is(th,td),
 body.is-mobile .markdown-source-view.mod-cm6:not(.workbench) .cm-table-widget table :is(th,td) {
-  min-width: 10em;
+  width: auto !important;
+  min-width: 0 !important;
+  padding: 7px 5px !important;
+  white-space: normal !important;
+  overflow-wrap: anywhere;
+  word-break: normal;
 }
-body.is-mobile .markdown-preview-view:not(.workbench) table :is(th,td):first-child,
-body.is-mobile .markdown-source-view.mod-cm6:not(.workbench) .cm-table-widget table :is(th,td):first-child {
-  min-width: 7em;
+body.is-mobile .markdown-preview-view:not(.workbench) table :is(a, code),
+body.is-mobile .markdown-source-view.mod-cm6:not(.workbench) .cm-table-widget table :is(a, code, .table-cell-wrapper) {
+  min-width: 0;
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 
 /* 07. 手机笔记正文宽度与列表缩进。 */
