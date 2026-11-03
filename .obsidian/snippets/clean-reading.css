@@ -1,9 +1,8 @@
-/* Clean Reading · 仅用于普通笔记正文
-   外观、侧边栏、工具栏和滚动条由 Border 主题负责；内外链固定蓝色和点线。
-   Home 的 workbench 卡片继续由独立 workbench.css 负责。
-   本文件只调整笔记正文：字体/段落/标题/加粗/列表/引文/Callout/表格。 */
+/* Clean Reading · 通用 Obsidian 阅读增强 + 内置黑灰夜间配色。
+   不依赖某个主题；个人 Home 卡片继续由 workbench.css 管理。
+   保留自用滚动条优化；浅色仍跟随主题，深色自动切换黑灰配色。 */
 
-/* 普通笔记内外链统一为固定蓝色 #2563eb，常显细点线。保留 Border 外链图标。 */
+/* 内外链使用细点状虚线和可自定义蓝色，外链图标由当前主题决定。 */
 .markdown-preview-view:not(.workbench),
 .markdown-source-view.mod-cm6:not(.workbench) {
   --jade-link-blue: #2563eb;
@@ -16,7 +15,7 @@
 .markdown-source-view.mod-cm6:not(.workbench)
   :is(a.internal-link, a.external-link, .cm-hmd-internal-link, .cm-link, .cm-url,
     .cm-hmd-internal-link a, .cm-link a, .cm-url a) {
-  color: #2563eb !important;
+  color: var(--jade-link-blue) !important;
   font-weight: inherit !important;
   text-decoration-line: underline !important;
   text-decoration-style: dotted !important;
@@ -44,11 +43,11 @@
   --link-weight: 400;
   --list-indent: 0.65em;
   /* 正文、列表、引文和表格共用一个色源；层级靠结构而非整段变淡。 */
-  --jade-reading-text: #30302e;
+  --jade-reading-text: var(--text-normal, #30302e);
   --jade-reading-border: color-mix(in srgb, var(--text-normal) 15%, transparent);
 }
 .theme-dark :is(.markdown-preview-view, .markdown-source-view.mod-cm6) {
-  --jade-reading-text: #deded9;
+  --jade-reading-text: var(--text-normal, #deded9);
 }
 .theme-dark :is(.markdown-preview-view, .markdown-source-view.mod-cm6):not(.workbench) {
   --jade-reading-border: color-mix(in srgb, var(--text-normal) 23%, transparent);
@@ -63,7 +62,7 @@
   font-weight: var(--jade-reading-weight);
 }
 
-/* 电脑普通笔记：显著减少 Border 的 2em 列表缩进。
+/* 电脑普通笔记：减少主题默认可能偏深的列表缩进。
    只平移顶层列表容器，保留子列表自己的层级缩进；
    手机端继续使用下面单独的移动端参数。 */
 body:not(.is-mobile) :is(.markdown-preview-view, .markdown-source-view.mod-cm6):not(.workbench) {
@@ -196,7 +195,7 @@ body:not(.is-mobile) .markdown-preview-view:not(.workbench) .markdown-preview-si
   color: var(--jade-reading-text);
 }
 
-/* Border 主题的侧线来自 blockquote::before。 */
+/* 某些主题通过 blockquote::before 添加引用竖线，统一取消。 */
 :is(.markdown-preview-view, .markdown-source-view.mod-cm6):not(.workbench)
   blockquote::before,
 :is(.markdown-preview-view, .markdown-source-view.mod-cm6):not(.workbench)
@@ -295,7 +294,7 @@ body.is-mobile .markdown-source-view.mod-cm6:not(.workbench) .cm-table-widget .t
   box-sizing: border-box;
   overflow-x: visible !important;
 }
-/* Border 的自定义表宽选择器优先级更高，单独取消它的扩宽和负边距。 */
+/* 兼容自定义表格宽度的主题：取消其扩宽和负边距。 */
 body.is-mobile.table-width-customized .markdown-source-view.mod-cm6.is-live-preview:not(.workbench) .cm-content > .cm-table-widget,
 body.is-mobile.table-width-customized .markdown-preview-view.markdown-rendered:not(.workbench) .markdown-preview-sizer > div:has(> table) {
   width: 100% !important;
@@ -414,4 +413,41 @@ body:not(.is-mobile):not(.restored-scrollbars)
 body:not(.is-mobile):not(.restored-scrollbars)
   .markdown-source-view.mod-cm6:not(.workbench) .cm-scroller::-webkit-scrollbar-thumb:active {
   background-color: color-mix(in srgb, var(--text-muted) 55%, transparent) !important;
+}
+
+/* 09. 中性黑灰夜间模式（内置，无需额外片段）
+   深色模式改变应用背景；不会直接修改 Home 卡片的独立 CSS 规则。 */
+body.theme-dark {
+  --color-base-00: #202124 !important;
+  --color-base-05: #232428 !important;
+  --color-base-10: #27282c !important;
+  --color-base-15: #292a2f !important;
+  --color-base-20: #303136 !important;
+  --color-base-25: #35363b !important;
+
+  --background-primary: #202124 !important;
+  --background-primary-alt: #26272b !important;
+  --background-secondary: #1a1b1f !important;
+  --background-secondary-alt: #24252a !important;
+  --background-tertiary: #17181c !important;
+  --background-underlying: #17181c !important;
+  --background-underlying-dark: #17181c !important;
+
+  --background-mod-root-split: #202124 !important;
+  --background-mod-left-split: #1a1b1f !important;
+  --background-mod-right-split: #1a1b1f !important;
+  --text-normal: #e5e6e8 !important;
+  --text-muted: #b5b7be !important;
+  --text-faint: #878b93 !important;
+
+  --background-modifier-border: rgba(255,255,255,0.11) !important;
+  --background-modifier-border-muted: rgba(255,255,255,0.07) !important;
+  --background-modifier-border-hover: rgba(255,255,255,0.15) !important;
+  --background-modifier-hover: rgba(255,255,255,0.06) !important;
+  --workspace-background-translucent: rgba(23,24,28,0.82) !important;
+}
+/* Border can inject a purple backdrop when a special backdrop mode is enabled. */
+body.theme-dark:not(.is-mobile).background-underlying-CSS-dark:has(> .app-container) {
+  background: var(--background-underlying) !important;
+  background-blend-mode: normal !important;
 }

@@ -4,8 +4,7 @@
     "workbench",
     "file-tree",
     "sidebar-graph",
-    "clean-reading",
-    "dark-neutral"
+    "clean-reading"
   ],
   "showRibbon": false,
   "theme": "system",
