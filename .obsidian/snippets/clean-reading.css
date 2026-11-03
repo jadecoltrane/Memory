@@ -14,10 +14,10 @@ body.theme-light {
   --jade-side-bg: #f7f7f8;
   --jade-side-hover: #eeeeef;
   --jade-side-active: #e8e8eb;
-  --jade-side-ink: #35353a;
+  --jade-side-ink: #414248;
   --jade-side-muted: #85858c;
   --jade-side-rule: rgba(32, 33, 37, 0.075);
-  --jade-reading-link: #5565b4;
+  --jade-reading-link: #2563eb;
 }
 body.theme-dark {
   --jade-side-bg: #202124;
@@ -26,7 +26,7 @@ body.theme-dark {
   --jade-side-ink: #e4e5e8;
   --jade-side-muted: #a0a1a9;
   --jade-side-rule: rgba(255, 255, 255, 0.09);
-  --jade-reading-link: #a7b6f0;
+  --jade-reading-link: #9bbaff;
 }
 
 /* 整个左侧导航底色一致。不会改右侧面板或工作台内容区。 */
@@ -72,7 +72,7 @@ body:not(.is-mobile) .mod-left-split .workspace-tab-header:hover {
 .mod-left-split .workspace-leaf-content[data-type="file-explorer"] :is(.nav-file-title.is-active, .nav-folder-title.is-active) {
   background-color: var(--jade-side-active) !important;
   color: var(--jade-side-ink) !important;
-  font-weight: 550;
+  font-weight: 500;
   box-shadow: none !important;
 }
 .mod-left-split .workspace-leaf-content[data-type="file-explorer"] :is(.tree-item-icon, .collapse-icon, .nav-file-tag) {
@@ -91,19 +91,19 @@ body.is-mobile .workspace-drawer.mod-left .workspace-drawer-inner {
 :is(.markdown-preview-view, .markdown-source-view.mod-cm6):not(.workbench) {
   --font-text: -apple-system, BlinkMacSystemFont, "PingFang SC",
     "Noto Sans CJK SC", "Microsoft YaHei", sans-serif;
-  --font-text-size: 15.5px;
+  --font-text-size: 16px;
   --line-height-normal: 1.7;
   --p-spacing: 0.9em;
   --heading-spacing: 1.38em;
-  --h1-size: 1.48em;
-  --h2-size: 1.24em;
-  --h3-size: 1.12em;
-  --h1-weight: 650;
-  --h2-weight: 620;
-  --h3-weight: 600;
+  --h1-size: 1.36em;
+  --h2-size: 1.20em;
+  --h3-size: 1.08em;
+  --h1-weight: 600;
+  --h2-weight: 600;
+  --h3-weight: 550;
   --bold-weight: 550;
   --list-indent: 1.5em;
-  --jade-reading-text: color-mix(in srgb, var(--text-normal) 92%, var(--text-muted) 8%);
+  --jade-reading-text: color-mix(in srgb, var(--text-normal) 88%, var(--text-muted) 12%);
   --jade-reading-border: color-mix(in srgb, var(--text-normal) 15%, transparent);
 }
 .theme-dark :is(.markdown-preview-view, .markdown-source-view.mod-cm6):not(.workbench) {
@@ -162,9 +162,25 @@ body:not(.is-mobile) .markdown-source-view.mod-cm6:not(.workbench) .cm-sizer {
 .markdown-source-view.mod-cm6:not(.workbench) .cm-line:not(.HyperMD-header) .cm-strong {
   font-weight: 550 !important;
 }
-.markdown-preview-view:not(.workbench) a:is(.internal-link, .external-link):not(.is-unresolved),
-.markdown-source-view.mod-cm6:not(.workbench) a:is(.internal-link, .external-link):not(.is-unresolved) {
+/* ChatGPT 风格的文字超链接：蓝色 + 始终带细下划线。
+   Home 的链接也统一文字样式，但不更改 Home 背景/卡片。
+   外链图标保留；紫色只用于主题按钮、标签等交互元素。 */
+:is(.markdown-preview-view, .markdown-source-view.mod-cm6) a:is(.internal-link, .external-link),
+.markdown-source-view.mod-cm6 :is(.cm-hmd-internal-link, .cm-link, .cm-url) {
   color: var(--jade-reading-link) !important;
+  text-decoration-line: underline !important;
+  text-decoration-style: solid !important;
+  text-decoration-thickness: 1px !important;
+  text-underline-offset: 2px !important;
+  text-decoration-color: currentColor !important;
+  font-weight: inherit;
+}
+:is(.markdown-preview-view, .markdown-source-view.mod-cm6) a:is(.internal-link, .external-link):hover {
+  text-decoration-thickness: 1.5px !important;
+}
+.markdown-preview-view:not(.workbench) a.internal-link.is-unresolved {
+  text-decoration-style: dotted !important;
+  opacity: 0.8;
 }
 
 /* 04. 列表有适度缩进，但避免默认过深。 */
