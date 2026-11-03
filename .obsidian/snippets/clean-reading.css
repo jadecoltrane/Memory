@@ -28,7 +28,21 @@
   --bold-weight: 500;
 }
 
-/* 背景和文字颜色完全由 Border 主题及 workbench 自己决定；此处不覆盖。 */
+/* 背景、Home 和链接配色仍由主题负责；只柔化普通笔记的正文文字。 */
+:is(.markdown-preview-view, .markdown-source-view.mod-cm6):not(.workbench) {
+  --jade-reading-ink: color-mix(in srgb, var(--text-normal) 88%, var(--text-muted) 12%);
+  --jade-box-stroke: color-mix(in srgb, var(--text-normal) 14%, transparent);
+}
+
+.theme-dark :is(.markdown-preview-view, .markdown-source-view.mod-cm6):not(.workbench) {
+  --jade-box-stroke: color-mix(in srgb, var(--text-normal) 23%, transparent);
+}
+
+/* 正文灰一点，但不把标题、链接和代码也冲淡。 */
+.markdown-preview-view:not(.workbench) .markdown-rendered :is(p, li, td),
+.markdown-source-view.mod-cm6:not(.workbench) .cm-line:not(.HyperMD-header) {
+  color: var(--jade-reading-ink);
+}
 
 /* 中文不额外拉开字距；实时预览避免每行额外叠加高度。 */
 .markdown-source-view.mod-cm6 .cm-line {
@@ -96,31 +110,31 @@
   font-weight: 500 !important;
 }
 
-/* 引用块：纯净纸面 + 极细低饱和竖线；不再用主题的点状图案。
-   截图中是 > 引用（blockquote），不是 > [!note] Callout。 */
+/* 引用块不再画左侧竖线：改成贴着文字的浅边框小框。 */
 .markdown-preview-view:not(.workbench) blockquote {
-  --blockquote-border-thickness: 2px;
-  --blockquote-border-color: color-mix(in srgb, var(--text-muted) 56%, transparent);
-  --blockquote-padding: 4px;
+  --blockquote-border-thickness: 0px;
+  --blockquote-padding: 0px;
+  box-sizing: border-box;
+  display: flow-root;
+  width: fit-content;
+  max-width: calc(100% - 0.45em);
   background: transparent !important;
   background-image: none !important;
-  border-radius: 0 !important;
-  margin-block: 1.2em 1.25em;
+  border: 1px solid var(--jade-box-stroke) !important;
+  border-radius: 8px !important;
+  margin-block: 1.15em 1.2em;
   margin-inline-start: 0.45em;
-  padding: 0.25em 0.45em 0.25em 1.05em !important;
-  color: color-mix(in srgb, var(--text-normal) 74%, var(--text-muted) 26%) !important;
-  font-size: 0.95em;
+  padding: 0.55em 0.8em !important;
+  color: color-mix(in srgb, var(--text-normal) 80%, var(--text-muted) 20%) !important;
+  font-size: 0.96em;
   font-weight: 400 !important;
   line-height: 1.72;
 }
 
+/* Border 主题用伪元素单独画竖线，必须明确关闭。 */
 .markdown-preview-view:not(.workbench) blockquote::before {
-  inset-inline-start: 0 !important;
-  top: 0.35em !important;
-  bottom: 0.35em !important;
-  width: 2px !important;
-  background-color: var(--blockquote-border-color) !important;
-  border-radius: 999px;
+  display: none !important;
+  content: none !important;
 }
 
 .markdown-preview-view:not(.workbench) blockquote :is(p, li, strong, b) {
@@ -149,13 +163,23 @@
   margin-top: 0.95em;
 }
 
-/* 不抢眼的引用与章节层级：窄屏再略收，避免引用过度换行。 */
+/* 手机端引用框只保留少量左右留白，不挤压长句。 */
 body.is-mobile .markdown-preview-view:not(.workbench) blockquote {
-  margin-inline-start: 0.35em;
-  padding-inline-end: 0.3em !important;
+  max-width: calc(100% - 0.25em);
+  margin-inline-start: 0.25em;
+  padding: 0.5em 0.7em !important;
 }
 
-/* 真正的 Callout 则只动正文的重量，不碰原本颜色、标题或底色。 */
+/* 真正的 Callout 也使用低对比度细框，图标标题仍由 Border 主题控制。 */
+.markdown-preview-view:not(.workbench) .callout {
+  --callout-border-width: 1px;
+  --callout-border-opacity: 0.12;
+  --callout-padding: 0.65em 0.85em;
+  border: 1px solid var(--jade-box-stroke) !important;
+  border-radius: 8px !important;
+  box-shadow: none !important;
+}
+
 .markdown-preview-view:not(.workbench) .callout .callout-content :is(p, li, strong) {
   font-weight: 400 !important;
 }
