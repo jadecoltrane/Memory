@@ -1,108 +1,147 @@
-/* Clean Reading · Obsidian
-   只调整笔记正文的阅读密度、标题层级、强调字重与列表留白。
-   兼容 Border 主题；同时覆盖阅读模式和实时预览。
-   删除 quiet-notes 后，保留工作台正在引用的 --jade-tint。 */
+/* Clean Reading · 长文书籍型排版
+   范围：Obsidian 笔记正文（阅读模式 + 实时预览）。
+   保留 Border 主题的彩色标题竖线、链接色与其余界面样式。
+   仅改变显示效果，不修改 Markdown 里的加粗标记。 */
 
+/* 工作台依赖该变量；从旧 quiet-notes 独立保留。 */
 .theme-light,
 .theme-dark {
   --jade-tint: #7b5cf0;
 }
 
+/* 长文的基本节奏：正常字重、适中的行距和克制的段距。 */
 .markdown-source-view.mod-cm6,
 .markdown-rendered {
   --font-text: "PingFang SC", -apple-system, BlinkMacSystemFont,
     "Helvetica Neue", "Microsoft YaHei", sans-serif;
-  --font-text-size: 15.5px;
-  --line-height-normal: 1.76;
-  --p-spacing: 1.25em;
-  --heading-spacing: 1.45em;
-  --h1-size: 1.35em;
+  --font-text-size: 16px;
+  --line-height-normal: 1.7;
+  --p-spacing: 0.92em;
+  --heading-spacing: 1.3em;
+  --h1-size: 1.32em;
   --h1-weight: 600;
-  --h2-size: 1.19em;
+  --h2-size: 1.16em;
   --h2-weight: 600;
-  --h3-size: 1.13em;
-  --h3-weight: 550;
+  --h3-size: 1.08em;
+  --h3-weight: 500;
   --list-indent: 1.2em;
-  --bold-weight: 550;
+  --bold-weight: 500;
 }
 
+/* 纸张般的暖白背景：只作用于浅色模式的笔记正文。 */
+.theme-light .markdown-reading-view,
+.theme-light .markdown-reading-view .markdown-preview-view,
+.theme-light .markdown-source-view.mod-cm6,
+.theme-light .markdown-source-view.mod-cm6 .cm-scroller {
+  background-color: #fafaf8;
+}
+
+.theme-light .markdown-rendered,
+.theme-light .markdown-source-view.mod-cm6 {
+  --text-normal: #292929;
+  --text-muted: #777777;
+}
+
+/* 中文不额外拉开字距；实时预览避免每行额外叠加高度。 */
 .markdown-source-view.mod-cm6 .cm-line {
-  padding-top: 0.12em;
-  padding-bottom: 0.12em;
-  letter-spacing: 0.018em;
+  padding-block: 0.04em;
+  letter-spacing: 0;
 }
 
 .markdown-rendered p {
-  line-height: 1.8;
-  letter-spacing: 0.018em;
-  margin-block: 0 1.15em;
+  line-height: 1.7;
+  letter-spacing: 0;
+  margin-block: 0 0.92em;
 }
 
-.markdown-rendered h1,
-.markdown-rendered h2,
-.markdown-rendered h3 {
-  overflow-wrap: break-word;
-  letter-spacing: 0.01em;
+/* 标题是路标，不是海报。保留 Border 原有左侧装饰。 */
+.markdown-rendered :is(h1, h2, h3) {
+  letter-spacing: 0;
+  overflow-wrap: anywhere;
 }
 
 .markdown-rendered h1 {
   line-height: 1.4;
-  margin-block: 1.25em 0.65em;
+  margin-block: 1.15em 0.48em;
 }
 
 .markdown-rendered h2 {
   line-height: 1.48;
-  margin-block: 1.65em 0.75em;
+  margin-block: 1.35em 0.54em;
 }
 
 .markdown-rendered h3 {
   line-height: 1.5;
-  margin-block: 1.4em 0.6em;
+  margin-block: 1.2em 0.48em;
 }
 
-.markdown-rendered ul,
-.markdown-rendered ol {
+/* 列表更靠近左侧；各项紧凑，但不挤成一团。 */
+.markdown-rendered :is(ul, ol) {
   padding-inline-start: 1.2em;
   margin-inline-start: 0;
-  margin-block: 0.5em 1.05em;
+  margin-block: 0.45em 0.92em;
 }
 
 .markdown-rendered li {
-  line-height: 1.78;
-  letter-spacing: 0.018em;
+  line-height: 1.7;
+  letter-spacing: 0;
 }
 
 .markdown-rendered li + li {
-  margin-top: 0.32em;
+  margin-top: 0.22em;
 }
 
 .markdown-rendered li > p:last-child {
-  margin-bottom: 0.45em;
+  margin-bottom: 0.35em;
 }
 
+/* 大量 **加粗** 在中文里显得拥挤：留语义但减弱字重。 */
+.markdown-rendered :is(p, li, blockquote) strong,
+.markdown-source-view.mod-cm6 .cm-line:not(.HyperMD-header) .cm-strong {
+  font-weight: 500 !important;
+}
+
+/* 引用块去纹理和厚重背景，改为浅灰底 + 细竖线。 */
+.markdown-rendered blockquote {
+  background: rgba(116, 119, 125, 0.055) !important;
+  background-image: none !important;
+  box-shadow: none !important;
+  border-left: 2px solid #bfc3c8 !important;
+  border-radius: 0 4px 4px 0;
+  padding: 0.3em 0.9em;
+  margin-block: 1.05em;
+  font-weight: 400;
+}
+
+.markdown-rendered blockquote :is(p, li) {
+  font-weight: 400;
+}
+
+.markdown-rendered blockquote strong {
+  font-weight: 500 !important;
+}
+
+/* 实时预览中的引用行也不再显示主题的网点纹理。 */
+.markdown-source-view.mod-cm6 .HyperMD-quote {
+  background-image: none !important;
+}
+
+.theme-dark .markdown-rendered blockquote {
+  background: rgba(230, 230, 230, 0.045) !important;
+  border-left-color: #696969 !important;
+}
+
+/* 手机端：把可读宽度留给正文，减少标题断行和列表缩进。 */
 .is-mobile .markdown-source-view.mod-cm6,
 .is-mobile .markdown-rendered {
   --font-text-size: 16px;
-  --h1-size: 1.23em;
+  --h1-size: 1.25em;
   --h2-size: 1.12em;
   --h3-size: 1.05em;
   --list-indent: 1.1em;
 }
 
-.is-mobile .markdown-rendered ul,
-.is-mobile .markdown-rendered ol {
+.is-mobile .markdown-rendered :is(ul, ol) {
   padding-inline-start: 1.1em;
   margin-inline-start: 0;
-}
-
-/* 正文里的 Markdown 加粗仍保留语义，但视觉上用中等字重，
-   不让整段重点像标题一样抢眼。作用于阅读与实时预览。 */
-.markdown-rendered :is(p, li, blockquote) strong,
-.markdown-source-view.mod-cm6 .cm-line:not(.HyperMD-header) .cm-strong {
-  font-weight: 550 !important;
-}
-
-/* 引文通常是整句强调，再压低一点字重，减轻视觉密度。 */
-.markdown-rendered blockquote strong {
-  font-weight: 500 !important;
 }
