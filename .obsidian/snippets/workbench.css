@@ -208,8 +208,8 @@
 
 .workbench .wb-heartbeat {
   display: inline-block;
-  font-size: 1em;
-  font-weight: 600;
+  font-size: 0.9em;
+  font-weight: 400;
   color: #c23b3a;
   background: rgba(226, 75, 74, 0.1);
   padding: 5px 12px;
@@ -356,8 +356,8 @@
 
 .workbench .wb-reunion-tag,
 .workbench .wb-painting-tag {
-  font-size: 1em;
-  font-weight: 700;
+  font-size: 0.9em;
+  font-weight: 400;
   letter-spacing: 0.02em;
   color: var(--wb-accent-text);
   background: var(--wb-accent-soft);
@@ -457,13 +457,14 @@
   transform: translateY(0) scale(0.96);
 }
 .workbench .wb-card .wb-num {
-  font-size: 1em;
-  font-weight: 700;
+  font-size: 0.9em;
+  font-weight: 400;
   color: var(--wb-accent);
 }
 /* nowrap:胶囊是按内容定宽的,标签折行就意味着这一颗比同排的高,整排跟着参差 */
 .workbench .wb-card .wb-lbl {
-  font-size: 1em;
+  font-size: 0.9em;
+  font-weight: 400;
   color: var(--text-muted);
   white-space: nowrap;
 }
@@ -663,8 +664,9 @@
 .workbench .callout[data-callout="read"] > .callout-title,
 .workbench .callout[data-callout="feed"] > .callout-title {
   display: inline-flex;
-  font-size: 1em;
-  font-weight: 500;
+  --callout-title-weight: 400;
+  font-size: 0.9em;
+  font-weight: 400;
   letter-spacing: 0.02em;
   color: var(--wb-accent-text);
   background: var(--wb-accent-soft);
