@@ -167,17 +167,14 @@ body:not(.is-mobile) .markdown-preview-view:not(.workbench) .markdown-preview-si
   margin-inline-start: -1.6em !important;
 }
 
-/* 05. 引用块 / Callout：柔和紫灰底色 + 极淡点阵 + 一圈细边框。
-   纯点阵在手机上太浅、与正文区分不清，因此改由低饱和底色和细边框建立层级。
-   绝不使用左侧竖线；不影响 Home/workbench。 */
+/* 05. 引用块 / Callout：保留柔和紫灰底色与淡点阵。
+   完全移除四周边框与左侧竖线；Home/workbench 不受影响。 */
 :is(.markdown-preview-view, .markdown-source-view.mod-cm6):not(.workbench) {
   --jade-quote-fill: color-mix(in srgb, #9b91b1 8%, var(--background-primary));
-  --jade-quote-outline: rgba(145, 132, 166, 0.22);
   --jade-quote-dot: rgba(143, 131, 164, 0.10);
 }
 .theme-dark :is(.markdown-preview-view, .markdown-source-view.mod-cm6):not(.workbench) {
   --jade-quote-fill: color-mix(in srgb, #9b91b1 13%, var(--background-primary));
-  --jade-quote-outline: rgba(192, 178, 213, 0.28);
   --jade-quote-dot: rgba(207, 192, 224, 0.12);
 }
 
@@ -202,7 +199,7 @@ body:not(.is-mobile) .markdown-preview-view:not(.workbench) .markdown-preview-si
   margin-block: 1em 1.15em;
   margin-inline-start: 0;
   padding: 0.65em 0.9em !important;
-  border: 1px solid var(--jade-quote-outline) !important;
+  border: 0 !important;
   border-radius: 8px !important;
   font-size: 0.96em;
   color: var(--jade-reading-text);
@@ -228,7 +225,7 @@ body:not(.is-mobile) .markdown-preview-view:not(.workbench) .markdown-preview-si
   margin-bottom: 0;
 }
 
-/* Callout 采用同样的浅紫灰底与细边框，保留自身标题与正文结构。 */
+/* Callout 同样只保留点阵背景与圆角，标题与正文结构不变。 */
 :is(.markdown-preview-view, .markdown-source-view.mod-cm6):not(.workbench) .callout {
   --callout-border-width: 0px;
   --callout-border-opacity: 0;
@@ -237,8 +234,8 @@ body:not(.is-mobile) .markdown-preview-view:not(.workbench) .markdown-preview-si
   background-image: radial-gradient(circle, var(--jade-quote-dot) 0.65px, transparent 0.95px) !important;
   background-size: 6px 6px !important;
   background-repeat: repeat !important;
-  border: 1px solid var(--jade-quote-outline) !important;
-  border-inline-start: 1px solid var(--jade-quote-outline) !important;
+  border: 0 !important;
+  border-inline-start: 0 !important;
   border-radius: 8px !important;
   box-shadow: none !important;
 }
@@ -341,3 +338,43 @@ body.is-mobile .markdown-preview-view:not(.workbench) blockquote {
   padding: 0.6em 0.75em !important;
 }
 
+/* 08. 电脑普通笔记滚动条
+   Border 的 :hover::-webkit-scrollbar-thumb 范围较广，会在阅读区域长期显色。
+   这里只覆盖笔记阅读/编辑滚动容器。默认滑块透明；直接悬停/拖动才显示。
+   CSS 本身不能检测“滚动停止后淡出”，系统原生行为仍取决于 macOS 设置。 */
+body:not(.is-mobile):not(.restored-scrollbars)
+  .markdown-preview-view:not(.workbench)::-webkit-scrollbar,
+body:not(.is-mobile):not(.restored-scrollbars)
+  .markdown-source-view.mod-cm6:not(.workbench) .cm-scroller::-webkit-scrollbar {
+  width: 7px !important;
+  height: 7px !important;
+}
+body:not(.is-mobile):not(.restored-scrollbars)
+  .markdown-preview-view:not(.workbench)::-webkit-scrollbar-track,
+body:not(.is-mobile):not(.restored-scrollbars)
+  .markdown-source-view.mod-cm6:not(.workbench) .cm-scroller::-webkit-scrollbar-track {
+  background: transparent !important;
+  border: 0 !important;
+}
+body:not(.is-mobile):not(.restored-scrollbars)
+  .markdown-preview-view:not(.workbench)::-webkit-scrollbar-thumb,
+body:not(.is-mobile):not(.restored-scrollbars)
+  .markdown-source-view.mod-cm6:not(.workbench) .cm-scroller::-webkit-scrollbar-thumb {
+  background-color: transparent !important;
+  border: 1px solid transparent !important;
+  background-clip: padding-box !important;
+  border-radius: 999px !important;
+  min-height: 20px !important;
+}
+body:not(.is-mobile):not(.restored-scrollbars)
+  .markdown-preview-view:not(.workbench)::-webkit-scrollbar-thumb:hover,
+body:not(.is-mobile):not(.restored-scrollbars)
+  .markdown-source-view.mod-cm6:not(.workbench) .cm-scroller::-webkit-scrollbar-thumb:hover {
+  background-color: color-mix(in srgb, var(--text-muted) 35%, transparent) !important;
+}
+body:not(.is-mobile):not(.restored-scrollbars)
+  .markdown-preview-view:not(.workbench)::-webkit-scrollbar-thumb:active,
+body:not(.is-mobile):not(.restored-scrollbars)
+  .markdown-source-view.mod-cm6:not(.workbench) .cm-scroller::-webkit-scrollbar-thumb:active {
+  background-color: color-mix(in srgb, var(--text-muted) 55%, transparent) !important;
+}
