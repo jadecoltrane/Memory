@@ -1,31 +1,50 @@
-/* Clean Reading · 通用 Obsidian 阅读增强 + 内置黑灰夜间配色。
-   不依赖某个主题；个人 Home 卡片继续由 workbench.css 管理。
-   保留自用滚动条优化；浅色仍跟随主题，深色自动切换黑灰配色。 */
+/* Clean Reading · 统一阅读样式，浅色中性界面与黑灰夜间模式。
+   使用 Obsidian 标准样式变量；独立于具体主题。
+   链接、列表、引用、代码和表格面向长文阅读优化。
+   不附带字体和插件；只需启用这一份 CSS。 */
 
-/* 内外链使用细点状虚线和可自定义蓝色，外链图标由当前主题决定。 */
+/* 内外链采用固定蓝色而非主题强调色，避免部分主题链接过浅。
+   细点状下划线代替连续实线，保留识别度并减轻视觉重量。
+   要自定义链接颜色，仅修改下方 --cr-link-blue 即可；外链图标保留。 */
 .markdown-preview-view:not(.workbench),
 .markdown-source-view.mod-cm6:not(.workbench) {
-  --jade-link-blue: #2563eb;
-  --link-color: var(--jade-link-blue);
-  --link-color-hover: var(--jade-link-blue);
-  --link-external-color: var(--jade-link-blue);
-  --link-external-color-hover: var(--jade-link-blue);
+  --cr-link-blue: #2563eb;
+  --link-color: var(--cr-link-blue);
+  --link-color-hover: var(--cr-link-blue);
+  --link-external-color: var(--cr-link-blue);
+  --link-external-color-hover: var(--cr-link-blue);
 }
 .markdown-preview-view:not(.workbench) a:is(.internal-link, .external-link):not(:has(img)),
 .markdown-source-view.mod-cm6:not(.workbench)
   :is(a.internal-link, a.external-link, .cm-hmd-internal-link, .cm-link, .cm-url,
     .cm-hmd-internal-link a, .cm-link a, .cm-url a) {
-  color: var(--jade-link-blue) !important;
-  font-weight: inherit !important;
+  color: var(--cr-link-blue) !important;
+  font-weight: inherit;
   text-decoration-line: underline !important;
   text-decoration-style: dotted !important;
-  text-decoration-color: currentColor !important;
-  text-decoration-thickness: 1px !important;
-  text-underline-offset: 3px !important;
+  text-decoration-color: currentColor;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+/* 链接保持点状底线；悬停加一点清晰度，键盘焦点有可见轮廓。 */
+.markdown-preview-view:not(.workbench) a:is(.internal-link, .external-link):not(:has(img)):hover,
+.markdown-source-view.mod-cm6:not(.workbench) :is(.cm-link a, .cm-url a, a.internal-link):hover {
+  text-decoration-thickness: 1.5px;
+  background-color: color-mix(in srgb, var(--cr-link-blue) 9%, transparent);
+}
+.markdown-preview-view:not(.workbench) a:is(.internal-link, .external-link):not(:has(img)):focus-visible,
+.markdown-source-view.mod-cm6:not(.workbench) a:focus-visible {
+  outline: 2px solid var(--cr-link-blue);
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+/* 根据底色切换固定蓝色，而非追随主题强调色。 */
+body.theme-dark :is(.markdown-preview-view, .markdown-source-view.mod-cm6):not(.workbench) {
+  --cr-link-blue: #8ab4ff;
 }
 
-/* 默认正文字体来自 Obsidian「外观」，只管理阅读间距与字重。 */
-:is(.markdown-preview-view, .markdown-source-view.mod-cm6) {
+/* Reading settings for ordinary notes on any Obsidian theme. */
+:is(.markdown-preview-view, .markdown-source-view.mod-cm6):not(.workbench) {
   --line-height-normal: 1.8;
   --line-height-customize: 1.8;
   --p-spacing: 1.1em;
@@ -36,21 +55,21 @@
   --h1-weight: 550;
   --h2-weight: 550;
   --h3-weight: 500;
-  --jade-reading-weight: 400;
-  --jade-emphasis-weight: 500;
-  --bold-weight: var(--jade-emphasis-weight);
+  --cr-text-weight: 400;
+  --cr-bold-weight: 500;
+  --bold-weight: var(--cr-bold-weight);
   --bold-color: inherit;
   --link-weight: 400;
   --list-indent: 0.65em;
   /* 正文、列表、引文和表格共用一个色源；层级靠结构而非整段变淡。 */
-  --jade-reading-text: var(--text-normal, #30302e);
-  --jade-reading-border: color-mix(in srgb, var(--text-normal) 15%, transparent);
-}
-.theme-dark :is(.markdown-preview-view, .markdown-source-view.mod-cm6) {
-  --jade-reading-text: var(--text-normal, #deded9);
+  --cr-text: var(--text-normal, #30302e);
+  --cr-rule: color-mix(in srgb, var(--text-normal) 15%, transparent);
 }
 .theme-dark :is(.markdown-preview-view, .markdown-source-view.mod-cm6):not(.workbench) {
-  --jade-reading-border: color-mix(in srgb, var(--text-normal) 23%, transparent);
+  --cr-text: var(--text-normal, #deded9);
+}
+.theme-dark :is(.markdown-preview-view, .markdown-source-view.mod-cm6):not(.workbench) {
+  --cr-rule: color-mix(in srgb, var(--text-normal) 23%, transparent);
 }
 
 /* 不强制指定字体：遵循 Obsidian「外观 → 正文字体」的默认设置。
@@ -58,11 +77,11 @@
 .markdown-preview-view:not(.workbench),
 .markdown-source-view.mod-cm6:not(.workbench) .cm-content {
   line-height: var(--line-height-normal);
-  color: var(--jade-reading-text);
-  font-weight: var(--jade-reading-weight);
+  color: var(--cr-text);
+  font-weight: var(--cr-text-weight);
 }
 
-/* 电脑普通笔记：减少主题默认可能偏深的列表缩进。
+/* 电脑普通笔记：减少默认可能偏深的列表缩进。
    只平移顶层列表容器，保留子列表自己的层级缩进；
    手机端继续使用下面单独的移动端参数。 */
 body:not(.is-mobile) :is(.markdown-preview-view, .markdown-source-view.mod-cm6):not(.workbench) {
@@ -123,7 +142,7 @@ body:not(.is-mobile) .markdown-source-view.mod-cm6:not(.workbench) .cm-sizer {
 /* 苹果系统字体使用标准 Medium 强调，只作用于语义标记。 */
 .markdown-preview-view:not(.workbench) :is(p, li, blockquote, td) strong,
 .markdown-source-view.mod-cm6:not(.workbench) .cm-line:not(.HyperMD-header) .cm-strong {
-  font-weight: var(--jade-emphasis-weight) !important;
+  font-weight: var(--cr-bold-weight) !important;
 }
 /* 04. 列表有适度缩进，但避免默认过深。 */
 .markdown-preview-view:not(.workbench) :is(ul, ol) {
@@ -156,22 +175,22 @@ body:not(.is-mobile) .markdown-preview-view:not(.workbench) .markdown-preview-si
 }
 
 /* 05. 引用块 / Callout：底色和点阵随主题强调色变化。
-   完全移除四周边框与左侧竖线；Home/workbench 不受影响。 */
+   完全移除四周边框与左侧竖线；non-note pages 不受影响。 */
 :is(.markdown-preview-view, .markdown-source-view.mod-cm6):not(.workbench) {
-  --jade-quote-fill: color-mix(in srgb, var(--interactive-accent) 8%, var(--background-primary));
-  --jade-quote-dot: color-mix(in srgb, var(--interactive-accent) 10%, transparent);
+  --cr-quote-fill: color-mix(in srgb, var(--interactive-accent) 8%, var(--background-primary));
+  --cr-quote-dot: color-mix(in srgb, var(--interactive-accent) 10%, transparent);
 }
 .theme-dark :is(.markdown-preview-view, .markdown-source-view.mod-cm6):not(.workbench) {
-  --jade-quote-fill: color-mix(in srgb, var(--text-normal) 4%, var(--background-primary));
-  --jade-quote-dot: color-mix(in srgb, var(--text-muted) 18%, transparent);
+  --cr-quote-fill: color-mix(in srgb, var(--interactive-accent) 13%, var(--background-primary));
+  --cr-quote-dot: color-mix(in srgb, var(--interactive-accent) 12%, transparent);
 }
 
 /* 阅读模式、实时预览都保持相同的轻纹理。
    编辑器每行独立渲染，因此边框只加在阅读块，不逐行画框。 */
 :is(.markdown-preview-view, .markdown-source-view.mod-cm6):not(.workbench)
   :is(blockquote, .cm-line.HyperMD-quote) {
-  background-color: var(--jade-quote-fill) !important;
-  background-image: radial-gradient(circle, var(--jade-quote-dot) 0.65px, transparent 0.95px) !important;
+  background-color: var(--cr-quote-fill) !important;
+  background-image: radial-gradient(circle, var(--cr-quote-dot) 0.65px, transparent 0.95px) !important;
   background-size: 6px 6px !important;
   background-repeat: repeat !important;
   border-inline-start: 0 !important;
@@ -191,11 +210,11 @@ body:not(.is-mobile) .markdown-preview-view:not(.workbench) .markdown-preview-si
   border-radius: 8px !important;
   font-size: 1em;
   line-height: var(--line-height-normal);
-  font-weight: var(--jade-reading-weight);
-  color: var(--jade-reading-text);
+  font-weight: var(--cr-text-weight);
+  color: var(--cr-text);
 }
 
-/* 某些主题通过 blockquote::before 添加引用竖线，统一取消。 */
+/* 有些主题通过 blockquote::before 绘制左竖线，统一取消它。 */
 :is(.markdown-preview-view, .markdown-source-view.mod-cm6):not(.workbench)
   blockquote::before,
 :is(.markdown-preview-view, .markdown-source-view.mod-cm6):not(.workbench)
@@ -203,9 +222,9 @@ body:not(.is-mobile) .markdown-preview-view:not(.workbench) .markdown-preview-si
 .markdown-source-view.mod-cm6:not(.workbench) .cm-line.HyperMD-quote::before {
   content: none !important;
   display: none !important;
-  width: 0 !important;
-  border: 0 !important;
-  background: none !important;
+  width: 0;
+  border: 0;
+  background: none;
 }
 .markdown-source-view.mod-cm6:not(.workbench) .cm-line.HyperMD-quote {
   border-left-width: 0 !important;
@@ -220,8 +239,8 @@ body:not(.is-mobile) .markdown-preview-view:not(.workbench) .markdown-preview-si
   --callout-border-width: 0px;
   --callout-border-opacity: 0;
   --callout-padding: 0.7em 0.9em;
-  background-color: var(--jade-quote-fill) !important;
-  background-image: radial-gradient(circle, var(--jade-quote-dot) 0.65px, transparent 0.95px) !important;
+  background-color: var(--cr-quote-fill) !important;
+  background-image: radial-gradient(circle, var(--cr-quote-dot) 0.65px, transparent 0.95px) !important;
   background-size: 6px 6px !important;
   background-repeat: repeat !important;
   border: 0 !important;
@@ -231,15 +250,62 @@ body:not(.is-mobile) .markdown-preview-view:not(.workbench) .markdown-preview-si
 }
 .markdown-preview-view:not(.workbench) .callout-title {
   color: var(--text-normal);
-  font-weight: var(--jade-emphasis-weight);
+  font-weight: var(--cr-bold-weight);
+}
+/* 语义只通过小面积的图标/标题颜色传递；引用底色仍保持中性点阵。 */
+:is(.markdown-preview-view, .markdown-source-view.mod-cm6):not(.workbench)
+  .callout .callout-icon {
+  color: var(--cr-signal, var(--text-muted));
+  opacity: 0.92;
+}
+:is(.markdown-preview-view, .markdown-source-view.mod-cm6):not(.workbench)
+  .callout .callout-icon svg {
+  color: inherit;
+}
+:is(.markdown-preview-view, .markdown-source-view.mod-cm6):not(.workbench)
+  .callout:is([data-callout="warning"], [data-callout="caution"], [data-callout="attention"]) {
+  --cr-signal: #a56b24;
+}
+:is(.markdown-preview-view, .markdown-source-view.mod-cm6):not(.workbench)
+  .callout:is([data-callout="danger"], [data-callout="error"], [data-callout="failure"]) {
+  --cr-signal: #b3484e;
+}
+:is(.markdown-preview-view, .markdown-source-view.mod-cm6):not(.workbench)
+  .callout:is([data-callout="success"], [data-callout="check"], [data-callout="done"]) {
+  --cr-signal: #287b59;
+}
+:is(.markdown-preview-view, .markdown-source-view.mod-cm6):not(.workbench)
+  .callout:is([data-callout="info"], [data-callout="tip"], [data-callout="note"]) {
+  --cr-signal: #436da4;
+}
+:is(.markdown-preview-view, .markdown-source-view.mod-cm6):not(.workbench)
+  .callout:is([data-callout="warning"], [data-callout="caution"], [data-callout="danger"], [data-callout="error"])
+  .callout-title-inner {
+  color: var(--cr-signal);
+}
+body.theme-dark :is(.markdown-preview-view, .markdown-source-view.mod-cm6):not(.workbench)
+  .callout:is([data-callout="warning"], [data-callout="caution"], [data-callout="attention"]) {
+  --cr-signal: #dca66b;
+}
+body.theme-dark :is(.markdown-preview-view, .markdown-source-view.mod-cm6):not(.workbench)
+  .callout:is([data-callout="danger"], [data-callout="error"], [data-callout="failure"]) {
+  --cr-signal: #e68e93;
+}
+body.theme-dark :is(.markdown-preview-view, .markdown-source-view.mod-cm6):not(.workbench)
+  .callout:is([data-callout="success"], [data-callout="check"], [data-callout="done"]) {
+  --cr-signal: #88c6a2;
+}
+body.theme-dark :is(.markdown-preview-view, .markdown-source-view.mod-cm6):not(.workbench)
+  .callout:is([data-callout="info"], [data-callout="tip"], [data-callout="note"]) {
+  --cr-signal: #8ab4ff;
 }
 /* Callout 的正文与外部段落使用相同字号、颜色、行距及字重。
    Callout 标题保留独立的语义层级，边框和点阵背景保持原样。 */
 :is(.markdown-preview-view, .markdown-source-view.mod-cm6):not(.workbench) .callout-content {
   font-size: 1em;
   line-height: var(--line-height-normal);
-  font-weight: var(--jade-reading-weight);
-  color: var(--jade-reading-text);
+  font-weight: var(--cr-text-weight);
+  color: var(--cr-text);
 }
 .markdown-preview-view:not(.workbench) .callout-content :is(p, li) {
   font-size: inherit;
@@ -248,7 +314,7 @@ body:not(.is-mobile) .markdown-preview-view:not(.workbench) .markdown-preview-si
   font-weight: inherit;
 }
 .markdown-preview-view:not(.workbench) .callout .callout-content strong {
-  font-weight: var(--jade-emphasis-weight) !important;
+  font-weight: var(--cr-bold-weight) !important;
 }
 
 /* 06. 表格保留浅色横线；手机上所有列适配屏幕，正文自然换行。 */
@@ -262,25 +328,25 @@ body:not(.is-mobile) .markdown-preview-view:not(.workbench) .markdown-preview-si
 }
 .markdown-preview-view:not(.workbench) table thead tr,
 .markdown-source-view.mod-cm6:not(.workbench) .cm-table-widget table thead tr {
-  background: transparent !important;
-  background-image: none !important;
+  background: transparent;
+  background-image: none;
 }
 .markdown-preview-view:not(.workbench) table :is(th,td),
 .markdown-source-view.mod-cm6:not(.workbench) .cm-table-widget table :is(th,td) {
-  padding: 9px 12px !important;
+  padding: 9px 12px;
   border: 0 !important;
-  border-bottom: 1px solid var(--jade-reading-border) !important;
+  border-bottom: 1px solid var(--cr-rule) !important;
   text-align: start;
   vertical-align: top;
   word-break: normal;
   overflow-wrap: break-word;
-  color: var(--jade-reading-text);
-  font-weight: var(--jade-reading-weight);
+  color: var(--cr-text);
+  font-weight: var(--cr-text-weight);
 }
 .markdown-preview-view:not(.workbench) table th,
 .markdown-source-view.mod-cm6:not(.workbench) .cm-table-widget table th {
-  background: transparent !important;
-  font-weight: var(--jade-emphasis-weight);
+  background: transparent;
+  font-weight: var(--cr-bold-weight);
   color: var(--text-normal);
 }
 body.is-mobile .markdown-preview-view:not(.workbench) .el-table,
@@ -288,38 +354,38 @@ body.is-mobile .markdown-source-view.mod-cm6:not(.workbench) .cm-table-widget,
 body.is-mobile .markdown-source-view.mod-cm6:not(.workbench) .cm-table-widget .table-wrapper {
   display: block;
   width: 100% !important;
-  min-width: 0 !important;
-  max-width: 100% !important;
-  margin-inline: 0 !important;
+  min-width: 0;
+  max-width: 100%;
+  margin-inline: 0;
   box-sizing: border-box;
   overflow-x: visible !important;
 }
-/* 兼容自定义表格宽度的主题：取消其扩宽和负边距。 */
+/* 兼容自定义表格宽度的主题：单独取消扩宽和负边距。 */
 body.is-mobile.table-width-customized .markdown-source-view.mod-cm6.is-live-preview:not(.workbench) .cm-content > .cm-table-widget,
 body.is-mobile.table-width-customized .markdown-preview-view.markdown-rendered:not(.workbench) .markdown-preview-sizer > div:has(> table) {
   width: 100% !important;
-  max-width: 100% !important;
-  margin-inline: 0 !important;
+  max-width: 100%;
+  margin-inline: 0;
 }
 body.is-mobile .markdown-preview-view:not(.workbench) table,
 body.is-mobile .markdown-source-view.mod-cm6:not(.workbench) .cm-table-widget table {
   width: 100% !important;
-  min-width: 0 !important;
-  max-width: 100% !important;
+  min-width: 0;
+  max-width: 100%;
   table-layout: fixed;
-  margin-inline: 0 !important;
+  margin-inline: 0;
 }
 body.is-mobile .markdown-preview-view:not(.workbench) table col,
 body.is-mobile .markdown-source-view.mod-cm6:not(.workbench) .cm-table-widget table col {
-  width: auto !important;
-  min-width: 0 !important;
+  width: auto;
+  min-width: 0;
 }
 body.is-mobile .markdown-preview-view:not(.workbench) table :is(th,td),
 body.is-mobile .markdown-source-view.mod-cm6:not(.workbench) .cm-table-widget table :is(th,td) {
-  width: auto !important;
-  min-width: 0 !important;
+  width: auto;
+  min-width: 0;
   padding: 7px 5px !important;
-  white-space: normal !important;
+  white-space: normal;
   overflow-wrap: anywhere;
   word-break: normal;
 }
@@ -338,9 +404,9 @@ body.is-mobile :is(.markdown-preview-view, .markdown-source-view.mod-cm6):not(.w
   --h1-size: 1.30em;
   --h2-size: 1.16em;
   --h3-size: 1.07em;
-  --list-indent: 0.65em;
-  --list-indent-editing: 0.65em;
-  --list-indent-source: 0.65em;
+  --list-indent: 0.8em;
+  --list-indent-editing: 0.8em;
+  --list-indent-source: 0.8em;
 }
 /* 手机正文：Obsidian 已有页面边距，不再额外叠加 12px 的左右缩进。
    只保留 4px 呼吸空间，兼容阅读模式和实时预览；列表层级单独控制。 */
@@ -352,26 +418,153 @@ body.is-mobile .markdown-source-view.mod-cm6:not(.workbench) .cm-sizer {
 /* 阅读模式：同时覆盖默认主题的 ul/ol padding 和外层 .el-ul/.el-ol。 */
 body.is-mobile .markdown-reading-view .markdown-preview-view:not(.workbench) :is(ul, ol),
 body.is-mobile .markdown-preview-view.markdown-rendered:not(.workbench) :is(ul, ol) {
-  --list-indent: 0.65em;
-  padding-inline-start: 0.65em !important;
+  --list-indent: 0.8em;
+  padding-inline-start: 0.85em !important;
   margin-inline-start: 0 !important;
 }
-/* 一级列表：缩进主要来自 .el-ul/.el-ol 包装层，再收回到正文附近。
-   圆点和整行文字一起左移；只影响手机普通笔记，不动页面边距或 Home。 */
+/* 一级列表只做轻微位置校正，不使用容易裁切项目符号的大负边距。
+   嵌套列表保留正常层级；编辑器缩进由原生变量控制。 */
 body.is-mobile .markdown-preview-view:not(.workbench) .markdown-preview-sizer > :is(.el-ul, .el-ol) {
   padding-inline-start: 0 !important;
-  margin-inline-start: -1.25em !important;
+  margin-inline-start: -0.15em !important;
 }
 /* 实时预览：把代码编辑器真实使用的缩进变量传到内容根节点。 */
 body.is-mobile .markdown-source-view.mod-cm6:not(.workbench) .cm-content {
-  --list-indent: 0.65em;
-  --list-indent-editing: 0.65em;
-  --list-indent-source: 0.65em;
+  --list-indent: 0.8em;
+  --list-indent-editing: 0.8em;
+  --list-indent-source: 0.8em;
 }
 body.is-mobile .markdown-preview-view:not(.workbench) blockquote {
   margin-inline-start: 0.16em;
   max-width: calc(100% - 0.16em);
   padding: 0.6em 0.75em !important;
+}
+
+
+/* 08. 中性浅色界面：使用基础变量，不覆盖用户自己的按钮和 Home 样式。 */
+body.theme-light {
+  --color-base-00: #fbfcfa;
+  --color-base-05: #f8faf7;
+  --color-base-10: #f3f5f2;
+  --color-base-20: #eaede9;
+  --color-base-25: #e1e6e0;
+  --background-primary: #fbfcfa;
+  --background-primary-alt: #f6f8f5;
+  --background-secondary: #f1f4f0;
+  --background-secondary-alt: #edf0ec;
+  --background-tertiary: #e8ece7;
+  --text-normal: #303632;
+  --text-muted: #5b655f;
+  --text-faint: #7e8881;
+  --background-modifier-border: rgba(37, 52, 43, 0.12);
+  --background-modifier-border-muted: rgba(37, 52, 43, 0.08);
+  --background-modifier-border-hover: rgba(37, 52, 43, 0.18);
+  --background-modifier-hover: rgba(37, 52, 43, 0.045);
+}
+/* 09. 代码、任务、标签、分隔线、脚注及嵌入：只统一阅读组件。 */
+:is(.markdown-preview-view, .markdown-source-view.mod-cm6):not(.workbench) {
+  --cr-code-surface: color-mix(in srgb, var(--text-normal) 4%, var(--background-primary));
+  --code-background: var(--cr-code-surface);
+  --tag-background: color-mix(in srgb, var(--text-normal) 6%, transparent);
+  --tag-color: var(--text-muted);
+  --checkbox-color: var(--cr-link-blue);
+  --checkbox-color-hover: var(--cr-link-blue);
+}
+.markdown-preview-view:not(.workbench) :not(pre) > code,
+.markdown-source-view.mod-cm6:not(.workbench) .cm-inline-code {
+  border-radius: 4px;
+  padding-inline: 0.22em;
+  background-color: var(--cr-code-surface);
+  color: var(--text-normal);
+}
+.markdown-preview-view:not(.workbench) pre {
+  border: 1px solid var(--cr-rule);
+  border-radius: 8px;
+  background-color: var(--cr-code-surface);
+  padding: 0.8em 1em;
+  overflow-x: auto;
+}
+.markdown-preview-view:not(.workbench) :is(.task-list-item-checkbox, input[type="checkbox"]) {
+  accent-color: var(--cr-link-blue);
+  border-radius: 4px;
+}
+.markdown-preview-view:not(.workbench) .tag,
+.markdown-source-view.mod-cm6:not(.workbench) .cm-hashtag {
+  border-radius: 5px;
+  padding-inline: 0.3em;
+  text-decoration: none;
+}
+.markdown-preview-view:not(.workbench) hr {
+  border: 0;
+  border-top: 1px solid var(--cr-rule);
+  margin-block: 1.8em;
+}
+.markdown-preview-view:not(.workbench) .footnotes {
+  border-top: 1px solid var(--cr-rule);
+  margin-block-start: 1.6em;
+  padding-block-start: 0.7em;
+}
+.markdown-preview-view:not(.workbench) :is(.footnote-ref, .footnote-link) {
+  color: var(--cr-link-blue);
+}
+.markdown-preview-view:not(.workbench) .markdown-embed {
+  background-color: color-mix(in srgb, var(--text-normal) 2%, var(--background-primary));
+  border: 1px solid var(--cr-rule);
+  border-radius: 8px;
+}
+
+/* 08. 内置黑灰夜间模式：跟随 Obsidian 深色外观，覆盖界面基本配色。 */
+body.theme-dark {
+  --color-base-00: #202124 !important;
+  --color-base-05: #232428 !important;
+  --color-base-10: #27282c !important;
+  --color-base-15: #292a2f !important;
+  --color-base-20: #303136 !important;
+  --color-base-25: #35363b !important;
+
+  --background-primary: #202124 !important;
+  --background-primary-alt: #26272b !important;
+  --background-secondary: #1a1b1f !important;
+  --background-secondary-alt: #24252a !important;
+  --background-tertiary: #17181c !important;
+  --background-underlying: #17181c !important;
+  --background-underlying-dark: #17181c !important;
+
+  --background-mod-root-split: #202124 !important;
+  --background-mod-left-split: #1a1b1f !important;
+  --background-mod-right-split: #1a1b1f !important;
+  --text-normal: #e5e6e8 !important;
+  --text-muted: #b5b7be !important;
+  --text-faint: #878b93 !important;
+
+  --background-modifier-border: rgba(255,255,255,0.11) !important;
+  --background-modifier-border-muted: rgba(255,255,255,0.07) !important;
+  --background-modifier-border-hover: rgba(255,255,255,0.15) !important;
+  --background-modifier-hover: rgba(255,255,255,0.06) !important;
+  --workspace-background-translucent: rgba(23,24,28,0.82) !important;
+}
+
+/* 兼容部分主题的底层背景着色类；不要求安装特定主题。 */
+body.theme-dark:not(.is-mobile).background-underlying-CSS-dark:has(> .app-container) {
+  background: var(--background-underlying) !important;
+  background-blend-mode: normal !important;
+}
+
+/* 深色引用和 Callout 使用中性灰点阵，而非主题强调色。 */
+body.theme-dark :is(.markdown-preview-view, .markdown-source-view.mod-cm6):not(.workbench) {
+  --cr-quote-fill: color-mix(in srgb, var(--text-normal) 4%, var(--background-primary));
+  --cr-quote-dot: color-mix(in srgb, var(--text-muted) 18%, transparent);
+}
+
+/* 个人片段旧变量别名：与已有本地工作台/样式保持兼容。 */
+:is(.markdown-preview-view, .markdown-source-view.mod-cm6):not(.workbench) {
+  --jade-link-blue: var(--cr-link-blue);
+  --jade-reading-weight: var(--cr-text-weight);
+  --jade-emphasis-weight: var(--cr-bold-weight);
+  --jade-reading-text: var(--cr-text);
+  --jade-reading-border: var(--cr-rule);
+  --jade-quote-fill: var(--cr-quote-fill);
+  --jade-quote-dot: var(--cr-quote-dot);
 }
 
 /* 08. 电脑普通笔记滚动条
@@ -413,41 +606,4 @@ body:not(.is-mobile):not(.restored-scrollbars)
 body:not(.is-mobile):not(.restored-scrollbars)
   .markdown-source-view.mod-cm6:not(.workbench) .cm-scroller::-webkit-scrollbar-thumb:active {
   background-color: color-mix(in srgb, var(--text-muted) 55%, transparent) !important;
-}
-
-/* 09. 中性黑灰夜间模式（内置，无需额外片段）
-   深色模式改变应用背景；不会直接修改 Home 卡片的独立 CSS 规则。 */
-body.theme-dark {
-  --color-base-00: #202124 !important;
-  --color-base-05: #232428 !important;
-  --color-base-10: #27282c !important;
-  --color-base-15: #292a2f !important;
-  --color-base-20: #303136 !important;
-  --color-base-25: #35363b !important;
-
-  --background-primary: #202124 !important;
-  --background-primary-alt: #26272b !important;
-  --background-secondary: #1a1b1f !important;
-  --background-secondary-alt: #24252a !important;
-  --background-tertiary: #17181c !important;
-  --background-underlying: #17181c !important;
-  --background-underlying-dark: #17181c !important;
-
-  --background-mod-root-split: #202124 !important;
-  --background-mod-left-split: #1a1b1f !important;
-  --background-mod-right-split: #1a1b1f !important;
-  --text-normal: #e5e6e8 !important;
-  --text-muted: #b5b7be !important;
-  --text-faint: #878b93 !important;
-
-  --background-modifier-border: rgba(255,255,255,0.11) !important;
-  --background-modifier-border-muted: rgba(255,255,255,0.07) !important;
-  --background-modifier-border-hover: rgba(255,255,255,0.15) !important;
-  --background-modifier-hover: rgba(255,255,255,0.06) !important;
-  --workspace-background-translucent: rgba(23,24,28,0.82) !important;
-}
-/* Border can inject a purple backdrop when a special backdrop mode is enabled. */
-body.theme-dark:not(.is-mobile).background-underlying-CSS-dark:has(> .app-container) {
-  background: var(--background-underlying) !important;
-  background-blend-mode: normal !important;
 }
