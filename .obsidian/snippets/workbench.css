@@ -1,8 +1,8 @@
 .workbench {
   /* 工作台直接使用 Obsidian 正文字体，独立于 Border Reading / Clean Reading 的启用状态。 */
   --jade-link-blue: #2563eb;
-  /* 以 Obsidian 正文字号为基准，避免嵌套 em 随容器再次缩小。 */
-  --wb-pill-font-size: calc(var(--font-text-size, 16px) * 0.7);
+  /* 与 Obsidian 原生属性标签使用同一字号，随主题标签设置变化。 */
+  --wb-pill-font-size: var(--tag-size, var(--font-ui-small, 13px));
   /* Home 保留紫灰页面和白色卡片，强调色统一来自 Obsidian 当前主题。 */
   --wb-tint: var(--jade-tint, var(--interactive-accent, var(--color-accent, #8b5cf6)));
   --wb-accent: var(--wb-tint);
@@ -362,7 +362,8 @@
   letter-spacing: 0.02em;
   color: var(--wb-accent-text);
   background: var(--wb-accent-soft);
-  padding: 3px 12px;
+  padding: 2px 8px;
+  line-height: 1.4;
   border-radius: 999px;
 }
 
@@ -438,12 +439,13 @@
   gap: 5px;
   flex: none;
   box-sizing: border-box;
-  min-height: 48px;
+  min-height: 0;
   font-size: var(--font-text-size, 16px);
   background: var(--wb-surface);
   border: 1px solid var(--wb-hairline);
   border-radius: 999px;
-  padding: 10px 14px;
+  padding: 4px 10px;
+  line-height: 1.4;
   box-shadow: var(--wb-shadow);
   cursor: pointer;
   transition: box-shadow 0.3s var(--wb-ease), transform 0.3s var(--wb-ease);
@@ -472,7 +474,7 @@
 }
 
 
-/* 手机端:六颗胶囊固定三列两排,均分工作台可用宽度;按钮至少 48px 高,方便点按。 */
+/* 手机端六颗胶囊保持三列两排，边框紧贴内容，不额外撑高。 */
 @media (max-width: 520px) {
   .workbench .wb-cards {
     display: grid;
@@ -491,7 +493,7 @@
     justify-content: center;
     flex-wrap: wrap;
     gap: 0 3px;
-    padding: 8px 3px;
+    padding: 4px 3px;
   }
 }
 /* 更窄的手机继续保持三列,轻微收紧排版防止“最近浏览”等文字溢出。 */
@@ -701,7 +703,8 @@
   letter-spacing: 0.02em;
   color: var(--wb-accent-text);
   background: var(--wb-accent-soft);
-  padding: 3px 12px;
+  padding: 2px 8px;
+  line-height: 1.4;
   border-radius: 999px;
   margin-bottom: 0.85em;
 }
