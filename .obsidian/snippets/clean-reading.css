@@ -42,7 +42,7 @@
   --bold-weight: var(--jade-emphasis-weight);
   --bold-color: inherit;
   --link-weight: 400;
-  --list-indent: 0.85em;
+  --list-indent: 0.65em;
   /* 正文、列表、引文和表格共用一个色源；层级靠结构而非整段变淡。 */
   --jade-reading-text: #30302e;
   --jade-reading-border: color-mix(in srgb, var(--text-normal) 15%, transparent);
@@ -67,14 +67,14 @@
    只平移顶层列表容器，保留子列表自己的层级缩进；
    手机端继续使用下面单独的移动端参数。 */
 body:not(.is-mobile) :is(.markdown-preview-view, .markdown-source-view.mod-cm6):not(.workbench) {
-  --list-indent: 0.8em;
-  --list-indent-editing: 0.8em;
-  --list-indent-source: 0.8em;
+  --list-indent: 0.65em;
+  --list-indent-editing: 0.65em;
+  --list-indent-source: 0.65em;
 }
 body:not(.is-mobile) .markdown-source-view.mod-cm6:not(.workbench) .cm-content {
-  --list-indent: 0.8em;
-  --list-indent-editing: 0.8em;
-  --list-indent-source: 0.8em;
+  --list-indent: 0.65em;
+  --list-indent-editing: 0.65em;
+  --list-indent-source: 0.65em;
 }
 
 /* 电脑正文宽度：取当前编辑区的 65%，但绝不超过 820px。
@@ -128,7 +128,7 @@ body:not(.is-mobile) .markdown-source-view.mod-cm6:not(.workbench) .cm-sizer {
 }
 /* 04. 列表有适度缩进，但避免默认过深。 */
 .markdown-preview-view:not(.workbench) :is(ul, ol) {
-  padding-inline-start: 0.85em !important;
+  padding-inline-start: 0.65em !important;
   margin-inline-start: 0 !important;
   margin-block: 0.44em 0.95em;
 }
@@ -148,7 +148,7 @@ body:not(.is-mobile) .markdown-source-view.mod-cm6:not(.workbench) .cm-sizer {
 
 /* 列表通用规则出现在上方，电脑端在此最终覆盖以免失效。 */
 body:not(.is-mobile) .markdown-preview-view:not(.workbench) :is(ul, ol) {
-  padding-inline-start: 0.8em !important;
+  padding-inline-start: 0.65em !important;
   margin-inline-start: 0 !important;
 }
 body:not(.is-mobile) .markdown-preview-view:not(.workbench) .markdown-preview-sizer > :is(.el-ul, .el-ol) {
@@ -339,9 +339,9 @@ body.is-mobile :is(.markdown-preview-view, .markdown-source-view.mod-cm6):not(.w
   --h1-size: 1.30em;
   --h2-size: 1.16em;
   --h3-size: 1.07em;
-  --list-indent: 0.85em;
-  --list-indent-editing: 0.85em;
-  --list-indent-source: 0.85em;
+  --list-indent: 0.65em;
+  --list-indent-editing: 0.65em;
+  --list-indent-source: 0.65em;
 }
 /* 手机正文：Obsidian 已有页面边距，不再额外叠加 12px 的左右缩进。
    只保留 4px 呼吸空间，兼容阅读模式和实时预览；列表层级单独控制。 */
@@ -353,19 +353,21 @@ body.is-mobile .markdown-source-view.mod-cm6:not(.workbench) .cm-sizer {
 /* 阅读模式：同时覆盖默认主题的 ul/ol padding 和外层 .el-ul/.el-ol。 */
 body.is-mobile .markdown-reading-view .markdown-preview-view:not(.workbench) :is(ul, ol),
 body.is-mobile .markdown-preview-view.markdown-rendered:not(.workbench) :is(ul, ol) {
-  --list-indent: 0.85em;
-  padding-inline-start: 0.85em !important;
+  --list-indent: 0.65em;
+  padding-inline-start: 0.65em !important;
   margin-inline-start: 0 !important;
 }
+/* 一级列表：缩进主要来自 .el-ul/.el-ol 包装层，再收回到正文附近。
+   圆点和整行文字一起左移；只影响手机普通笔记，不动页面边距或 Home。 */
 body.is-mobile .markdown-preview-view:not(.workbench) .markdown-preview-sizer > :is(.el-ul, .el-ol) {
   padding-inline-start: 0 !important;
-  margin-inline-start: -0.1em !important;
+  margin-inline-start: -1.25em !important;
 }
 /* 实时预览：把代码编辑器真实使用的缩进变量传到内容根节点。 */
 body.is-mobile .markdown-source-view.mod-cm6:not(.workbench) .cm-content {
-  --list-indent: 0.85em;
-  --list-indent-editing: 0.85em;
-  --list-indent-source: 0.85em;
+  --list-indent: 0.65em;
+  --list-indent-editing: 0.65em;
+  --list-indent-source: 0.65em;
 }
 body.is-mobile .markdown-preview-view:not(.workbench) blockquote {
   margin-inline-start: 0.16em;
