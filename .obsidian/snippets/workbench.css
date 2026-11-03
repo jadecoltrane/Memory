@@ -1,6 +1,8 @@
 .workbench {
   /* 工作台直接使用 Obsidian 正文字体，独立于 Border Reading / Clean Reading 的启用状态。 */
   --jade-link-blue: #2563eb;
+  /* 以 Obsidian 正文字号为基准，避免嵌套 em 随容器再次缩小。 */
+  --wb-pill-font-size: calc(var(--font-text-size, 16px) * 0.7);
   /* Home 保留紫灰页面和白色卡片，强调色统一来自 Obsidian 当前主题。 */
   --wb-tint: var(--jade-tint, var(--interactive-accent, var(--color-accent, #8b5cf6)));
   --wb-accent: var(--wb-tint);
@@ -355,7 +357,7 @@
 
 .workbench .wb-reunion-tag,
 .workbench .wb-painting-tag {
-  font-size: 0.70em;
+  font-size: var(--wb-pill-font-size);
   font-weight: 400;
   letter-spacing: 0.02em;
   color: var(--wb-accent-text);
@@ -432,13 +434,16 @@
 /* 桌面仍然按文字自然定宽;手机端另用固定三列网格,不让六颗胶囊挤在左侧。 */
 .workbench .wb-card {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   gap: 5px;
   flex: none;
+  box-sizing: border-box;
+  min-height: 48px;
+  font-size: var(--font-text-size, 16px);
   background: var(--wb-surface);
   border: 1px solid var(--wb-hairline);
   border-radius: 999px;
-  padding: 7px 10px;
+  padding: 10px 14px;
   box-shadow: var(--wb-shadow);
   cursor: pointer;
   transition: box-shadow 0.3s var(--wb-ease), transform 0.3s var(--wb-ease);
@@ -454,13 +459,13 @@
   transform: translateY(0) scale(0.96);
 }
 .workbench .wb-card .wb-num {
-  font-size: 0.7em;
+  font-size: var(--wb-pill-font-size);
   font-weight: 700;
   color: var(--wb-accent);
 }
 /* nowrap:胶囊是按内容定宽的,标签折行就意味着这一颗比同排的高,整排跟着参差 */
 .workbench .wb-card .wb-lbl {
-  font-size: 0.7em;
+  font-size: var(--wb-pill-font-size);
   font-weight: 400;
   color: var(--text-muted);
   white-space: nowrap;
@@ -484,18 +489,15 @@
     box-sizing: border-box;
     align-items: center;
     justify-content: center;
-    gap: 3px;
+    flex-wrap: wrap;
+    gap: 0 3px;
     padding: 8px 3px;
-  }
-  .workbench .wb-card :is(.wb-num, .wb-lbl) {
-    font-size: 0.70em;
   }
 }
 /* 更窄的手机继续保持三列,轻微收紧排版防止“最近浏览”等文字溢出。 */
 @media (max-width: 355px) {
   .workbench .wb-cards { gap: 8px 4px; }
   .workbench .wb-card { gap: 2px; padding-inline: 1px; }
-  .workbench .wb-card :is(.wb-num, .wb-lbl) { font-size: 0.70em; }
 }
 
 .workbench .wb-card.is-active {
@@ -694,7 +696,7 @@
 .workbench .callout[data-callout="feed"] > .callout-title {
   display: inline-flex;
   --callout-title-weight: 400;
-  font-size: 0.70em;
+  font-size: var(--wb-pill-font-size);
   font-weight: 400;
   letter-spacing: 0.02em;
   color: var(--wb-accent-text);
@@ -702,28 +704,6 @@
   padding: 3px 12px;
   border-radius: 999px;
   margin-bottom: 0.85em;
-}
-
-/* 手机与电脑统一：浅紫色栏目标题胶囊 = 正文字号 70%，与六颗功能胶囊一致。 */
-@media (max-width: 520px) {
-  .workbench .wb-reunion-tag,
-  .workbench .wb-painting-tag,
-  .workbench .callout[data-callout="draw"] > .callout-title,
-  .workbench .callout[data-callout="seed"] > .callout-title,
-  .workbench .callout[data-callout="read"] > .callout-title,
-  .workbench .callout[data-callout="feed"] > .callout-title {
-    font-size: 0.70em;
-  }
-}
-@media (max-width: 355px) {
-  .workbench .wb-reunion-tag,
-  .workbench .wb-painting-tag,
-  .workbench .callout[data-callout="draw"] > .callout-title,
-  .workbench .callout[data-callout="seed"] > .callout-title,
-  .workbench .callout[data-callout="read"] > .callout-title,
-  .workbench .callout[data-callout="feed"] > .callout-title {
-    font-size: 0.70em;
-  }
 }
 
 /* 一读卡沿用碰撞卡留下的那套版式(碰撞是它的前身:同样是整行通宽、里面嵌引文、
