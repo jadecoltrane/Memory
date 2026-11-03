@@ -824,9 +824,9 @@
 .workbench blockquote,
 .workbench .cm-line.HyperMD-quote,
 .workbench .callout .callout[data-callout="note"] {
-  --wb-quote-ink: color-mix(in srgb, var(--text-accent, var(--wb-accent)) 85%, #808080);
+  --wb-quote-ink: color-mix(in srgb, var(--text-accent, var(--wb-accent)) 92%, #808080);
   background-color: transparent;
-  background-image: radial-gradient(circle, color-mix(in srgb, var(--wb-quote-ink) 16%, transparent) 0.65px, transparent 0.95px);
+  background-image: radial-gradient(circle, color-mix(in srgb, var(--wb-quote-ink) 24%, transparent) 0.65px, transparent 0.95px);
   background-size: 6px 6px;
   background-repeat: repeat;
 }
