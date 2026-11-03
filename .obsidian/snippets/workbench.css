@@ -410,7 +410,7 @@
 .workbench .wb-card .wb-num {
   font-size: 0.98em;
   font-weight: 700;
-  color: var(--wb-accent-text);
+  color: var(--text-normal);
 }
 /* nowrap:胶囊是按内容定宽的,标签折行就意味着这一颗比同排的高,整排跟着参差 */
 .workbench .wb-card .wb-lbl {
@@ -574,7 +574,7 @@
 .workbench .wb-cat-num {
   font-size: 1.15em;
   font-weight: 700;
-  color: var(--wb-accent-text);
+  color: var(--text-normal);
 }
 .workbench .wb-cat-name {
   margin-top: 2px;
@@ -645,6 +645,17 @@
   font-size: 1.03em;
   font-weight: 500;
   color: var(--text-normal);
+}
+
+/* Home 今日画作展开入口只改文字和展开标记颜色；保留交互行为。 */
+.workbench .wb-painting-guide > summary,
+.workbench .wb-painting-guide > summary::marker {
+  color: var(--text-normal) !important;
+}
+
+/* Home 内外链统一使用 Border 内链的文字颜色。 */
+.workbench a:is(.internal-link, .external-link) {
+  color: var(--link-color) !important;
 }
 
 .workbench .callout a {

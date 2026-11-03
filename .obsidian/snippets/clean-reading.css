@@ -3,6 +3,14 @@
    Home 的 workbench 卡片继续由独立 workbench.css 负责。
    本文件只调整笔记正文：字体/段落/标题/加粗/列表/引文/Callout/表格。 */
 
+/* 文字链接：内部链接和外部链接使用 Border 的同一种主链接颜色。
+   不接管下划线、箭头或悬停等其他主题行为。 */
+.markdown-preview-view:not(.workbench) a:is(.internal-link, .external-link),
+.markdown-source-view.mod-cm6:not(.workbench) a:is(.internal-link, .external-link),
+.markdown-source-view.mod-cm6:not(.workbench) :is(.cm-hmd-internal-link, .cm-link, .cm-url) {
+  color: var(--link-color) !important;
+}
+
 /* 02. 普通笔记的阅读基础：层级明确、长文宽度适中。 */
 :is(.markdown-preview-view, .markdown-source-view.mod-cm6):not(.workbench) {
   --font-text: -apple-system, BlinkMacSystemFont, "PingFang SC",
