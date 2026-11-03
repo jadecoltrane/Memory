@@ -1,5 +1,5 @@
 /* Clean Reading · Obsidian
-   只调整笔记正文的阅读密度、标题层级与列表留白。
+   只调整笔记正文的阅读密度、标题层级、强调字重与列表留白。
    兼容 Border 主题；同时覆盖阅读模式和实时预览。
    删除 quiet-notes 后，保留工作台正在引用的 --jade-tint。 */
 
@@ -17,12 +17,13 @@
   --p-spacing: 1.25em;
   --heading-spacing: 1.45em;
   --h1-size: 1.35em;
-  --h1-weight: 700;
+  --h1-weight: 600;
   --h2-size: 1.19em;
-  --h2-weight: 650;
+  --h2-weight: 600;
   --h3-size: 1.13em;
-  --h3-weight: 600;
+  --h3-weight: 550;
   --list-indent: 1.2em;
+  --bold-weight: 550;
 }
 
 .markdown-source-view.mod-cm6 .cm-line {
@@ -92,4 +93,16 @@
 .is-mobile .markdown-rendered ol {
   padding-inline-start: 1.1em;
   margin-inline-start: 0;
+}
+
+/* 正文里的 Markdown 加粗仍保留语义，但视觉上用中等字重，
+   不让整段重点像标题一样抢眼。作用于阅读与实时预览。 */
+.markdown-rendered :is(p, li, blockquote) strong,
+.markdown-source-view.mod-cm6 .cm-line:not(.HyperMD-header) .cm-strong {
+  font-weight: 550 !important;
+}
+
+/* 引文通常是整句强调，再压低一点字重，减轻视觉密度。 */
+.markdown-rendered blockquote strong {
+  font-weight: 500 !important;
 }
