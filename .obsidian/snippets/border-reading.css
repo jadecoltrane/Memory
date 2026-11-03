@@ -191,15 +191,16 @@ body:not(.is-mobile) .markdown-preview-view:not(.workbench) .markdown-preview-si
   margin-inline-start: 0 !important;
 }
 
-/* 05. 引用块 / Callout：底色和点阵随主题强调色变化。
-   完全移除四周边框与左侧竖线；non-note pages 不受影响。 */
+/* 05. 引用块 / Callout：只用中性灰为背景与点阵着色，避免染上 Border 的紫色强调色。
+   主题强调色继续用于内链；Callout 的警告/成功等语义色只用于图标与少量标题。
+   完全移除四周边框与左侧竖线；Home 等非笔记页面不受影响。 */
 :is(.markdown-preview-view, .markdown-source-view.mod-cm6):not(.workbench) {
-  --cr-quote-fill: color-mix(in srgb, var(--interactive-accent) 8%, var(--background-primary));
-  --cr-quote-dot: color-mix(in srgb, var(--interactive-accent) 10%, transparent);
+  --cr-quote-fill: color-mix(in srgb, #737a84 6%, var(--background-primary));
+  --cr-quote-dot: rgba(115, 122, 132, 0.16);
 }
 .theme-dark :is(.markdown-preview-view, .markdown-source-view.mod-cm6):not(.workbench) {
-  --cr-quote-fill: color-mix(in srgb, var(--interactive-accent) 13%, var(--background-primary));
-  --cr-quote-dot: color-mix(in srgb, var(--interactive-accent) 12%, transparent);
+  --cr-quote-fill: color-mix(in srgb, #a8adb5 8%, var(--background-primary));
+  --cr-quote-dot: rgba(182, 187, 196, 0.16);
 }
 
 /* 阅读模式、实时预览都保持相同的轻纹理。
@@ -515,10 +516,10 @@ body.theme-dark:not(.is-mobile).background-underlying-CSS-dark:has(> .app-contai
   background-blend-mode: normal !important;
 }
 
-/* 深色引用和 Callout 使用中性灰点阵，而非主题强调色。 */
+/* 深色规则使用同一套中性灰，避免被暗色主题变量重新染色。 */
 body.theme-dark :is(.markdown-preview-view, .markdown-source-view.mod-cm6):not(.workbench) {
-  --cr-quote-fill: color-mix(in srgb, var(--text-normal) 4%, var(--background-primary));
-  --cr-quote-dot: color-mix(in srgb, var(--text-muted) 18%, transparent);
+  --cr-quote-fill: color-mix(in srgb, #a8adb5 8%, var(--background-primary));
+  --cr-quote-dot: rgba(182, 187, 196, 0.16);
 }
 
 /* 个人片段旧变量别名：与已有本地工作台/样式保持兼容。 */

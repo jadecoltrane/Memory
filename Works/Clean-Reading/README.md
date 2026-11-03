@@ -7,7 +7,7 @@
 - 仓库：`jadecoltrane/memory`，主题仍为 **Border**。
 - **日常启用**：`.obsidian/snippets/border-reading.css`；另备有 **默认关闭的测试片段** `.obsidian/snippets/clean-reading.css`，内容复制自公开发布仓库的同名文件。两者相互独立。
 - **优先保留 Border 原生**的六级标题标记、浅色界面、代码、标签和任务组件；不要把通用版的全局浅色变量和标题伪元素叠加过来。
-- 自用版继续保留个人列表缩进、阅读列、引用与 Callout、暖黄橙警告色、黑灰夜间配色、私人滚动条。
+- 自用版继续保留个人列表缩进、阅读列、**灰度底色和低对比度点阵的引用与 Callout**（不使用紫色强调色染背景）、暖黄橙警告色、黑灰夜间配色、私人滚动条。
 - **内链颜色**优先采用 Border 的 `--text-accent` 与 `--text-accent-hover`，随主题强调色和明暗模式切换；**外链**尊重 Border 自身的 `--link-external-color`。细点线、悬停与键盘焦点保留。
 - **个人版落实七项优化中的六项**：主题色链接及明暗适配、手机列表紧凑且轻微校正、Callout 中性灰加四色语义、保留 Border 原生浅色外观、链接交互、CSS 结构整理。**第六项代码与特殊组件由 Border 原生负责**，不导入公开版的组件样式。
 - `workbench.css`、`file-tree.css`、`sidebar-graph.css` 等私人片段独立维护，勿从公开版导入相关样式。
