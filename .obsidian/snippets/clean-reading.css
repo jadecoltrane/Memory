@@ -106,8 +106,26 @@ body:not(.is-mobile) .markdown-source-view.mod-cm6:not(.workbench) .cm-sizer {
   margin-bottom: 0.28em;
 }
 
-/* 05. 引用块 / Callout：恢复 Border 点阵，只取消左边竖线。
-   仅作用普通笔记，Home 工作台样式保持独立。 */
+/* 05. 引用块：非常浅的紫灰点阵，取消所有左侧彩线。
+   Border 使用 blockquote::before 画竖线；实时预览另有 HyperMD-quote。
+   仅作用普通笔记，不作用 Home 工作台。 */
+:is(.markdown-preview-view, .markdown-source-view.mod-cm6):not(.workbench) {
+  --jade-quote-dot: rgba(143, 131, 164, 0.17);
+}
+.theme-dark :is(.markdown-preview-view, .markdown-source-view.mod-cm6):not(.workbench) {
+  --jade-quote-dot: rgba(196, 184, 218, 0.2);
+}
+
+:is(.markdown-preview-view, .markdown-source-view.mod-cm6):not(.workbench)
+  :is(blockquote, .cm-line.HyperMD-quote) {
+  /* 比原始 4px 黑灰点阵略疏，紫灰点更浅。 */
+  background-color: transparent !important;
+  background-image: radial-gradient(circle, var(--jade-quote-dot) 0.7px, transparent 1px) !important;
+  background-size: 5px 5px !important;
+  background-repeat: repeat !important;
+  border-inline-start: 0 !important;
+  box-shadow: none !important;
+}
 .markdown-preview-view:not(.workbench) blockquote {
   --blockquote-border-thickness: 0px;
   --blockquote-padding: 8px;
@@ -119,24 +137,25 @@ body:not(.is-mobile) .markdown-source-view.mod-cm6:not(.workbench) .cm-sizer {
   margin-inline-start: 0;
   padding: 0.62em 0.86em !important;
   border: 0 !important;
-  border-inline-start: 0 !important;
   border-radius: var(--radius-s) !important;
-  box-shadow: none !important;
   font-size: 0.96em;
   color: var(--jade-reading-text);
 }
-.theme-light .markdown-preview-view:not(.workbench) blockquote,
-.theme-light .markdown-source-view.mod-cm6:not(.workbench) .cm-line.HyperMD-quote {
-  background: var(--blockquote-background-light, var(--background-alt-light)) !important;
-}
-.theme-dark .markdown-preview-view:not(.workbench) blockquote,
-.theme-dark .markdown-source-view.mod-cm6:not(.workbench) .cm-line.HyperMD-quote {
-  background: var(--blockquote-background-dark, var(--background-alt-dark)) !important;
-}
-/* Border 在伪元素里单独绘制彩色竖线。 */
-.markdown-preview-view:not(.workbench) blockquote::before {
-  display: none !important;
+/* 无论是独立阅读区还是实时预览里的渲染引用，都关掉伪元素彩线。 */
+:is(.markdown-preview-view, .markdown-source-view.mod-cm6):not(.workbench)
+  blockquote::before,
+:is(.markdown-preview-view, .markdown-source-view.mod-cm6):not(.workbench)
+  .markdown-rendered blockquote::before,
+.markdown-source-view.mod-cm6:not(.workbench) .cm-line.HyperMD-quote::before {
   content: none !important;
+  display: none !important;
+  width: 0 !important;
+  border: 0 !important;
+  background: none !important;
+}
+.markdown-source-view.mod-cm6:not(.workbench) .cm-line.HyperMD-quote {
+  border-left-width: 0 !important;
+  border-inline-start-width: 0 !important;
 }
 .markdown-preview-view:not(.workbench) blockquote p:last-child {
   margin-bottom: 0;
