@@ -63,24 +63,31 @@
   margin-block: 1.2em 0.48em;
 }
 
-/* 列表更靠近左侧；各项紧凑，但不挤成一团。 */
-.markdown-rendered :is(ul, ol) {
-  padding-inline-start: 1.2em;
-  margin-inline-start: 0;
-  margin-block: 0.45em 0.92em;
+/* 普通笔记列表：覆盖 Border 的 2em 默认缩进，不影响 Home 卡片。 */
+.markdown-preview-view:not(.workbench) :is(ul, ol) {
+  --list-indent: 1.05em;
+  padding-inline-start: 1.05em !important;
+  margin-inline-start: 0 !important;
+  margin-block: 0.5em 0.85em;
 }
 
-.markdown-rendered li {
+.markdown-preview-view:not(.workbench) :is(.el-ul, .el-ol) {
+  margin-inline-start: 0 !important;
+  padding-inline-start: 0 !important;
+}
+
+.markdown-preview-view:not(.workbench) li {
+  margin-inline-start: 0 !important;
   line-height: 1.7;
   letter-spacing: 0;
 }
 
-.markdown-rendered li + li {
-  margin-top: 0.22em;
+.markdown-preview-view:not(.workbench) li + li {
+  margin-top: 0.18em;
 }
 
-.markdown-rendered li > p:last-child {
-  margin-bottom: 0.35em;
+.markdown-preview-view:not(.workbench) li > p:last-child {
+  margin-bottom: 0.28em;
 }
 
 /* 大量 **加粗** 在中文里显得拥挤：留语义但减弱字重。 */
@@ -89,9 +96,54 @@
   font-weight: 500 !important;
 }
 
-/* 引用框的底色、纹理和竖线全部交回原主题，只柔化加粗。 */
-.markdown-rendered blockquote strong {
-  font-weight: 500 !important;
+/* 引用块：纯净纸面 + 极细低饱和竖线；不再用主题的点状图案。
+   截图中是 > 引用（blockquote），不是 > [!note] Callout。 */
+.markdown-preview-view:not(.workbench) blockquote {
+  --blockquote-border-thickness: 2px;
+  --blockquote-border-color: color-mix(in srgb, var(--text-muted) 56%, transparent);
+  --blockquote-padding: 4px;
+  background: transparent !important;
+  background-image: none !important;
+  border-radius: 0 !important;
+  margin-block: 0.9em 1.1em;
+  padding: 0.22em 0.5em 0.22em 1.08em !important;
+  color: color-mix(in srgb, var(--text-normal) 82%, var(--text-muted) 18%) !important;
+  font-weight: 400 !important;
+  line-height: 1.72;
+}
+
+.markdown-preview-view:not(.workbench) blockquote::before {
+  inset-inline-start: 0 !important;
+  top: 0.35em !important;
+  bottom: 0.35em !important;
+  width: 2px !important;
+  background-color: var(--blockquote-border-color) !important;
+  border-radius: 999px;
+}
+
+.markdown-preview-view:not(.workbench) blockquote :is(p, li, strong, b) {
+  color: inherit !important;
+  font-weight: 400 !important;
+}
+
+.markdown-preview-view:not(.workbench) blockquote p {
+  margin-bottom: 0.5em;
+}
+
+/* 实时预览里的 > 引用：同样去点阵，并柔化强调文字。 */
+.markdown-source-view.mod-cm6:not(.workbench) .cm-line.HyperMD-quote {
+  background: transparent !important;
+  background-image: none !important;
+  color: color-mix(in srgb, var(--text-normal) 82%, var(--text-muted) 18%) !important;
+}
+
+.markdown-source-view.mod-cm6:not(.workbench) .cm-line.HyperMD-quote .cm-strong {
+  font-weight: 400 !important;
+}
+
+/* 真正的 Callout 则只动正文的重量，不碰原本颜色、标题或底色。 */
+.markdown-preview-view:not(.workbench) .callout .callout-content :is(p, li, strong) {
+  font-weight: 400 !important;
 }
 
 /* 手机端：把可读宽度留给正文，减少标题断行和列表缩进。 */
@@ -104,9 +156,14 @@
   --list-indent: 1.1em;
 }
 
-.is-mobile .markdown-rendered :is(ul, ol) {
-  padding-inline-start: 1.1em;
-  margin-inline-start: 0;
+body.is-mobile .markdown-preview-view:not(.workbench) :is(ul, ol) {
+  --list-indent: 1em;
+  padding-inline-start: 1em !important;
+  margin-inline-start: 0 !important;
+}
+
+body.is-mobile .markdown-source-view.mod-cm6:not(.workbench) {
+  --list-indent: 1em;
 }
 
 /* ---------- 电脑端滚动条：设置、侧栏、笔记 ----------
@@ -143,18 +200,80 @@ body:not(.is-mobile):not(.restored-scrollbars) ::-webkit-scrollbar-thumb:active 
 
 /* 主题恢复原生滚动条时，只改颜色变量，不强迫改动系统宽度。 */
 
-/* ---------- 普通笔记：柔化引用块和 Callout 正文 ----------
-   截图里的蓝色竖线 + 点阵是 Border 的 blockquote，不是 callout。
-   不改两者的背景、边框、纹理、标题或图标；不触及 Home 工作台。 */
-.markdown-preview-view:not(.workbench) blockquote,
-.markdown-preview-view:not(.workbench) .callout .callout-content,
-.markdown-source-view.mod-cm6:not(.workbench) .HyperMD-quote,
-.markdown-source-view.mod-cm6:not(.workbench) .callout .callout-content {
-  color: color-mix(in srgb, var(--text-normal) 76%, var(--text-muted) 24%) !important;
+/* ---------- 安静的表格：清楚的列宽、细分隔线、无点阵表头 ----------
+   仅作用普通笔记。手机用横向滚动代替把中文挤成竖排。 */
+.markdown-preview-view:not(.workbench) table,
+.markdown-source-view.mod-cm6:not(.workbench) .cm-table-widget table {
+  border-collapse: separate;
+  border-spacing: 0;
+  border: 1px solid var(--background-modifier-border);
+  border-radius: 6px;
+  table-layout: auto;
+  font-size: 0.92em;
+  line-height: 1.6;
 }
 
-.markdown-preview-view:not(.workbench) blockquote :is(p, li),
-.markdown-preview-view:not(.workbench) .callout .callout-content :is(p, li) {
-  color: inherit;
+.markdown-preview-view:not(.workbench) table thead tr,
+.markdown-source-view.mod-cm6:not(.workbench) .cm-table-widget table thead tr {
+  background: transparent !important;
+  background-image: none !important;
+}
+
+.markdown-preview-view:not(.workbench) table :is(th, td),
+.markdown-source-view.mod-cm6:not(.workbench) .cm-table-widget table :is(th, td) {
+  padding: 9px 12px !important;
+  vertical-align: top;
+  text-align: start;
+  line-height: 1.6;
+  word-break: normal;
+  overflow-wrap: break-word;
+  border-top: none !important;
+  border-left: none !important;
+  border-right: none !important;
+  border-bottom: 1px solid var(--background-modifier-border) !important;
   font-weight: 400;
+}
+
+.markdown-preview-view:not(.workbench) table th,
+.markdown-source-view.mod-cm6:not(.workbench) .cm-table-widget table th {
+  background: var(--background-secondary) !important;
+  background-image: none !important;
+  color: var(--text-normal);
+  font-weight: 600 !important;
+}
+
+.markdown-preview-view:not(.workbench) table tr:last-child td,
+.markdown-source-view.mod-cm6:not(.workbench) .cm-table-widget table tr:last-child td {
+  border-bottom: none !important;
+}
+
+/* Obsidian 阅读模式 .el-table、实时预览 .table-wrapper 均允许横向滚动。 */
+body.is-mobile .markdown-preview-view:not(.workbench) .el-table,
+body.is-mobile .markdown-source-view.mod-cm6:not(.workbench) .cm-table-widget .table-wrapper {
+  display: block;
+  max-width: 100% !important;
+  width: 100% !important;
+  overflow-x: auto !important;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-x: contain;
+}
+
+body.is-mobile .markdown-preview-view:not(.workbench) table,
+body.is-mobile .markdown-source-view.mod-cm6:not(.workbench) .cm-table-widget table {
+  min-width: 580px !important;
+  width: max-content !important;
+  max-width: none !important;
+  table-layout: auto !important;
+  margin-inline: 0 !important;
+}
+
+body.is-mobile .markdown-preview-view:not(.workbench) table :is(th, td),
+body.is-mobile .markdown-source-view.mod-cm6:not(.workbench) .cm-table-widget table :is(th, td) {
+  min-width: 11em;
+  padding: 9px 11px !important;
+}
+
+body.is-mobile .markdown-preview-view:not(.workbench) table :is(th, td):first-child,
+body.is-mobile .markdown-source-view.mod-cm6:not(.workbench) .cm-table-widget table :is(th, td):first-child {
+  min-width: 7em;
 }
