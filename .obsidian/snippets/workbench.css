@@ -795,6 +795,13 @@
   margin-top: 0;
   line-height: 1.75;
 }
+/* Home：每日画作介绍与简讯正文使用同一常规字重。
+   绕开 --jade-reading-weight 在 Home 作用域内未定义时的继承差异；
+   不改变画作名、新闻标题、胶囊、随机重逢及其他内容。 */
+.workbench .wb-daily-painting-desc,
+.workbench .callout[data-callout="feed"] .callout-content > p:not(:has(> strong:first-child)) {
+  font-weight: 400;
+}
 .workbench .callout[data-callout="feed"] hr {
   margin: 1.1em 0;
   border: none;
