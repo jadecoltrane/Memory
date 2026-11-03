@@ -109,42 +109,68 @@
   margin-inline-start: 0;
 }
 
-/* ---------- 电脑端笔记滚动条：细、圆润、低饱和的紫灰色 ----------
-   只覆盖阅读视图与实时预览的滚动区域，不影响手机端和插件控件。 */
-body:not(.is-mobile) :is(.markdown-preview-view, .markdown-source-view.mod-cm6 .cm-scroller)::-webkit-scrollbar {
-  width: 10px;
-  height: 10px;
+/* ---------- 电脑端滚动条：笔记 + 设置窗口 ----------
+   Border 主题用 !important 在默认状态隐藏滚动条 thumb，
+   必须覆盖 background-color（只设置 background 不会生效）。
+   Mac 系统级的“自动隐藏滚动条”仍由 macOS 自己决定。 */
+body:not(.is-mobile) {
+  --jade-scrollbar-thumb: color-mix(
+    in srgb, color-mix(in srgb, var(--jade-tint, #7b5cf0) 20%, var(--text-muted) 80%) 55%, transparent
+  );
+  --jade-scrollbar-hover: color-mix(
+    in srgb, color-mix(in srgb, var(--jade-tint, #7b5cf0) 27%, var(--text-muted) 73%) 78%, transparent
+  );
 }
 
-body:not(.is-mobile) :is(.markdown-preview-view, .markdown-source-view.mod-cm6 .cm-scroller)::-webkit-scrollbar-track {
-  background: transparent;
+body:not(.is-mobile) :is(
+  .modal.mod-settings *,
+  .markdown-preview-view,
+  .markdown-source-view.mod-cm6 .cm-scroller
+)::-webkit-scrollbar {
+  width: 10px !important;
+  height: 10px !important;
 }
 
-body:not(.is-mobile) :is(.markdown-preview-view, .markdown-source-view.mod-cm6 .cm-scroller)::-webkit-scrollbar-thumb {
+body:not(.is-mobile) :is(
+  .modal.mod-settings *,
+  .markdown-preview-view,
+  .markdown-source-view.mod-cm6 .cm-scroller
+)::-webkit-scrollbar-track {
+  background-color: transparent !important;
+}
+
+body:not(.is-mobile) :is(
+  .modal.mod-settings *,
+  .markdown-preview-view,
+  .markdown-source-view.mod-cm6 .cm-scroller
+)::-webkit-scrollbar-thumb {
   border: 3px solid transparent;
   border-radius: 999px;
-  background: color-mix(
-    in srgb,
-    color-mix(in srgb, var(--jade-tint, #7b5cf0) 24%, var(--text-muted)) 52%,
-    transparent
-  );
   background-clip: padding-box;
+  background-color: var(--jade-scrollbar-thumb) !important;
 }
 
-body:not(.is-mobile) :is(.markdown-preview-view, .markdown-source-view.mod-cm6 .cm-scroller)::-webkit-scrollbar-thumb:hover {
+body:not(.is-mobile) :is(
+  .modal.mod-settings *,
+  .markdown-preview-view,
+  .markdown-source-view.mod-cm6 .cm-scroller
+)::-webkit-scrollbar-thumb:hover {
   border-width: 2px;
-  background: color-mix(
-    in srgb,
-    color-mix(in srgb, var(--jade-tint, #7b5cf0) 36%, var(--text-muted)) 72%,
-    transparent
-  );
-  background-clip: padding-box;
+  background-color: var(--jade-scrollbar-hover) !important;
 }
 
-/* ---------- 普通笔记 Callout：仅柔化正文颜色 ----------
-   Home/workbench 的 Callout 是独立设计的卡片，刻意排除。
-   不碰背景、边框、标题、图标、链接色与 markdown 原文。 */
-:is(.markdown-preview-view, .markdown-source-view.mod-cm6):not(.workbench) .callout .callout-content {
-  color: var(--text-normal);
-  color: color-mix(in srgb, var(--text-normal) 80%, var(--text-muted) 20%);
+/* ---------- 普通笔记：柔化引用块和 Callout 正文 ----------
+   截图里的蓝色竖线 + 点阵是 Border 的 blockquote，不是 callout。
+   不改两者的背景、边框、纹理、标题或图标；不触及 Home 工作台。 */
+.markdown-preview-view:not(.workbench) blockquote,
+.markdown-preview-view:not(.workbench) .callout .callout-content,
+.markdown-source-view.mod-cm6:not(.workbench) .HyperMD-quote,
+.markdown-source-view.mod-cm6:not(.workbench) .callout .callout-content {
+  color: color-mix(in srgb, var(--text-normal) 76%, var(--text-muted) 24%) !important;
+}
+
+.markdown-preview-view:not(.workbench) blockquote :is(p, li),
+.markdown-preview-view:not(.workbench) .callout .callout-content :is(p, li) {
+  color: inherit;
+  font-weight: 400;
 }
