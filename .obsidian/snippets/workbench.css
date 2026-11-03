@@ -281,11 +281,14 @@
   line-height: 1.45;
   margin-bottom: 8px;
 }
-.workbench .wb-daily-painting-desc {
-  font-size: 1em;
-  line-height: var(--line-height-normal);
+.workbench :is(.wb-daily-painting-desc, .wb-reunion-excerpt) {
+  /* 画作介绍由 Home.md 内联设为 0.92em / 0.75 透明度，统一覆盖这两处正文。 */
+  font-family: var(--font-text);
+  font-size: 1em !important;
+  line-height: var(--line-height-normal) !important;
   font-weight: var(--jade-reading-weight);
   color: var(--jade-reading-text);
+  opacity: 1 !important;
 }
 
 .workbench .callout {
@@ -325,10 +328,6 @@
   display: flex;
   min-height: 0;
   overflow: hidden;
-  font-size: 1em;
-  color: var(--jade-reading-text);
-  font-weight: var(--jade-reading-weight);
-  line-height: var(--line-height-normal);
   /* 摘要装不下时底部渐隐,让截断看起来是有意的而不是被硬切一刀。
      装得下时最后 12% 落在空白上,看不出来,所以不用判断长短 */
   mask-image: linear-gradient(to bottom, #000 88%, transparent 100%);
