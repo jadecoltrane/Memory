@@ -78,7 +78,6 @@
 /* Home 长文与普通笔记共用苹果系统字体。 */
 :is(.markdown-preview-view.workbench, .markdown-source-view.workbench) {
   font-family: var(--font-text);
-  font-size: var(--font-text-size);
   line-height: var(--line-height-normal);
   color: var(--jade-reading-text);
   font-weight: var(--jade-reading-weight);
@@ -695,7 +694,10 @@
   color: var(--jade-reading-text);
 }
 
-/* Home 今日画作展开入口只改文字和展开标记颜色；保留交互行为。 */
+/* Home.md 的生成内容给 summary 写了内联 600，局部覆盖为普通字重。 */
+.workbench .wb-painting-guide > summary {
+  font-weight: 400 !important;
+}
 .workbench .wb-painting-guide > summary,
 .workbench .wb-painting-guide > summary::marker {
   color: var(--text-normal) !important;

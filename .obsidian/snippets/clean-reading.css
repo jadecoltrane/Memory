@@ -28,7 +28,6 @@
 /* Home 与笔记共用苹果系统字体；界面、按钮和标签仍由 Border 管理。 */
 :is(.markdown-preview-view, .markdown-source-view.mod-cm6) {
   --font-text: -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif;
-  --font-text-size: 15px;
   --line-height-normal: 1.8;
   --line-height-customize: 1.8;
   --p-spacing: 1.1em;
@@ -61,7 +60,6 @@
 .markdown-preview-view:not(.workbench),
 .markdown-source-view.mod-cm6:not(.workbench) .cm-content {
   font-family: var(--font-text);
-  font-size: var(--font-text-size);
   line-height: var(--line-height-normal);
   color: var(--jade-reading-text);
   font-weight: var(--jade-reading-weight);
@@ -154,15 +152,15 @@ body:not(.is-mobile) .markdown-preview-view:not(.workbench) .markdown-preview-si
   margin-inline-start: 0 !important;
 }
 
-/* 05. 引用块 / Callout：保留柔和紫灰底色与淡点阵。
+/* 05. 引用块 / Callout：底色和点阵随主题强调色变化。
    完全移除四周边框与左侧竖线；Home/workbench 不受影响。 */
 :is(.markdown-preview-view, .markdown-source-view.mod-cm6):not(.workbench) {
-  --jade-quote-fill: color-mix(in srgb, #9b91b1 8%, var(--background-primary));
-  --jade-quote-dot: rgba(143, 131, 164, 0.10);
+  --jade-quote-fill: color-mix(in srgb, var(--interactive-accent) 8%, var(--background-primary));
+  --jade-quote-dot: color-mix(in srgb, var(--interactive-accent) 10%, transparent);
 }
 .theme-dark :is(.markdown-preview-view, .markdown-source-view.mod-cm6):not(.workbench) {
-  --jade-quote-fill: color-mix(in srgb, #9b91b1 13%, var(--background-primary));
-  --jade-quote-dot: rgba(207, 192, 224, 0.12);
+  --jade-quote-fill: color-mix(in srgb, var(--interactive-accent) 13%, var(--background-primary));
+  --jade-quote-dot: color-mix(in srgb, var(--interactive-accent) 12%, transparent);
 }
 
 /* 阅读模式、实时预览都保持相同的轻纹理。
@@ -311,7 +309,6 @@ body.is-mobile .markdown-source-view.mod-cm6:not(.workbench) .cm-table-widget ta
    上版只设置 --list-indent，编辑视图的列表还用
    --list-indent-editing / --list-indent-source，导致看似不生效。 */
 body.is-mobile :is(.markdown-preview-view, .markdown-source-view.mod-cm6):not(.workbench) {
-  --font-text-size: 15px;
   --h1-size: 1.30em;
   --h2-size: 1.16em;
   --h3-size: 1.07em;
