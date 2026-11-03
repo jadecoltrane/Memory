@@ -658,3 +658,56 @@ body.theme-dark :is(.markdown-preview-view, .markdown-source-view.mod-cm6):not(.
   :is(.nav-file-title, .nav-folder-title, .tree-item-self) {
   font-size: 14px;
 }
+
+/* 文件列表通过行内留白增加间距，让虚拟滚动仍可测量真实行高。 */
+:is(.mod-left-split, .mod-right-split) {
+  --nav-item-padding: 6px 8px;
+}
+:is(.mod-left-split, .mod-right-split)
+  :is(.nav-file-title, .nav-folder-title) {
+  padding-block: 6px;
+  line-height: 1.5;
+}
+
+/* 浅色侧栏参考 ChatGPT 的中性灰白；颜色只作用于侧栏。 */
+body.theme-light :is(.mod-left-split, .mod-right-split) {
+  --background-mod-left-split: #f4f4f4 !important;
+  --background-mod-right-split: #f4f4f4 !important;
+  --background-mod-left-CSS-light: #f4f4f4 !important;
+  --background-mod-right-CSS-light: #f4f4f4 !important;
+  --background-primary: #f4f4f4;
+  --background-secondary: #f4f4f4;
+  --background-secondary-alt: #f4f4f4;
+  --text-normal: #353535;
+  --text-muted: #6b6b6b;
+  --text-faint: #8f8f8f;
+  --nav-item-color: #353535;
+  --nav-item-color-hover: #202020;
+  --nav-item-color-active: #202020;
+  --nav-item-background-hover: #eeeeee;
+  --nav-item-background-active: #e8e8e8;
+  --background-modifier-hover: #eeeeee;
+  background-color: #f4f4f4;
+}
+
+/* Border 的侧栏容器使用专用背景变量和 !important，须在同一绘制层覆盖。
+   #f4f4f4 取自参考截图中 ChatGPT 侧栏的纯色区域。 */
+body.theme-light {
+  --background-mod-left-split: #f4f4f4 !important;
+  --background-mod-right-split: #f4f4f4 !important;
+  --background-mod-left-split-light: #f4f4f4 !important;
+  --background-mod-right-split-light: #f4f4f4 !important;
+  --background-mod-left-CSS-light: #f4f4f4 !important;
+  --background-mod-right-CSS-light: #f4f4f4 !important;
+}
+body.theme-light :is(.mod-left-split, .mod-right-split),
+body.theme-light :is(.mod-left-split, .mod-right-split)
+  :is(.workspace-tabs, .workspace-tab-header-container, .workspace-tab-container,
+      .workspace-leaf, .workspace-leaf-content, .view-content, .nav-header, .nav-files-container) {
+  background-color: #f4f4f4 !important;
+  background-image: none !important;
+  --background-modifier-border: #e3e3e3;
+  --background-modifier-border-muted: #e9e9e9;
+  --divider-color: #e3e3e3;
+  --tab-outline-color: #e3e3e3;
+}
