@@ -98,40 +98,57 @@ body:not(.is-mobile) .markdown-source-view.mod-cm6:not(.workbench) .cm-sizer {
   margin-bottom: 0.28em;
 }
 
-/* 05. 引文与 Callout：没有竖线、没有网点，细浅框。 */
+/* 05. 引用块 / Callout：恢复 Border 点阵，只取消左边竖线。
+   仅作用普通笔记，Home 工作台样式保持独立。 */
 .markdown-preview-view:not(.workbench) blockquote {
   --blockquote-border-thickness: 0px;
-  --blockquote-padding: 0px;
+  --blockquote-padding: 8px;
   display: flow-root;
   box-sizing: border-box;
-  width: fit-content;
-  max-width: calc(100% - 0.25em);
+  width: auto;
+  max-width: 100%;
   margin-block: 1em 1.15em;
-  margin-inline-start: 0.25em;
+  margin-inline-start: 0;
   padding: 0.62em 0.86em !important;
-  background: transparent !important;
-  background-image: none !important;
-  border: 1px solid var(--jade-reading-border) !important;
-  border-radius: 8px !important;
+  border: 0 !important;
+  border-inline-start: 0 !important;
+  border-radius: var(--radius-s) !important;
   box-shadow: none !important;
   font-size: 0.96em;
   color: var(--jade-reading-text);
 }
+.theme-light .markdown-preview-view:not(.workbench) blockquote,
+.theme-light .markdown-source-view.mod-cm6:not(.workbench) .cm-line.HyperMD-quote {
+  background: var(--blockquote-background-light, var(--background-alt-light)) !important;
+}
+.theme-dark .markdown-preview-view:not(.workbench) blockquote,
+.theme-dark .markdown-source-view.mod-cm6:not(.workbench) .cm-line.HyperMD-quote {
+  background: var(--blockquote-background-dark, var(--background-alt-dark)) !important;
+}
+/* Border 在伪元素里单独绘制彩色竖线。 */
 .markdown-preview-view:not(.workbench) blockquote::before {
   display: none !important;
   content: none !important;
 }
-.markdown-preview-view:not(.workbench) blockquote p:last-child { margin-bottom: 0; }
-.markdown-source-view.mod-cm6:not(.workbench) .HyperMD-quote {
-  background-image: none !important;
+.markdown-preview-view:not(.workbench) blockquote p:last-child {
+  margin-bottom: 0;
 }
-.markdown-preview-view:not(.workbench) .callout {
-  --callout-border-width: 1px;
-  --callout-border-opacity: 0.12;
+
+/* 真正的 [!note] 等 Callout 同样使用点阵，而非左边框。 */
+:is(.markdown-preview-view, .markdown-source-view.mod-cm6):not(.workbench) .callout {
+  --callout-border-width: 0px;
+  --callout-border-opacity: 0;
   --callout-padding: 0.7em 0.9em;
-  border: 1px solid var(--jade-reading-border) !important;
-  border-radius: 8px !important;
+  border: 0 !important;
+  border-inline-start: 0 !important;
+  border-radius: var(--radius-s) !important;
   box-shadow: none !important;
+}
+.theme-light :is(.markdown-preview-view, .markdown-source-view.mod-cm6):not(.workbench) .callout {
+  background: var(--blockquote-background-light, var(--background-alt-light)) !important;
+}
+.theme-dark :is(.markdown-preview-view, .markdown-source-view.mod-cm6):not(.workbench) .callout {
+  background: var(--blockquote-background-dark, var(--background-alt-dark)) !important;
 }
 .markdown-preview-view:not(.workbench) .callout .callout-content strong {
   font-weight: 550 !important;
