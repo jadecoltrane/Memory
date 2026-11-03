@@ -1,0 +1,93 @@
+/* Clean Reading · Obsidian
+   只调整笔记正文的阅读密度、标题层级与列表留白。
+   兼容 Border 主题；同时覆盖阅读模式和实时预览。
+   删除 quiet-notes 后，保留工作台正在引用的 --jade-tint。 */
+
+.theme-light,
+.theme-dark {
+  --jade-tint: #7b5cf0;
+}
+
+.markdown-source-view.mod-cm6,
+.markdown-rendered {
+  --font-text: "PingFang SC", -apple-system, BlinkMacSystemFont,
+    "Helvetica Neue", "Microsoft YaHei", sans-serif;
+  --font-text-size: 15.5px;
+  --line-height-normal: 1.76;
+  --p-spacing: 1.25em;
+  --heading-spacing: 1.45em;
+  --h1-size: 1.48em;
+  --h1-weight: 700;
+  --h2-size: 1.27em;
+  --h2-weight: 650;
+  --h3-size: 1.13em;
+  --h3-weight: 600;
+  --list-indent: 1.45em;
+}
+
+.markdown-source-view.mod-cm6 .cm-line {
+  padding-top: 0.12em;
+  padding-bottom: 0.12em;
+  letter-spacing: 0.018em;
+}
+
+.markdown-rendered p {
+  line-height: 1.8;
+  letter-spacing: 0.018em;
+  margin-block: 0 1.15em;
+}
+
+.markdown-rendered h1,
+.markdown-rendered h2,
+.markdown-rendered h3 {
+  overflow-wrap: break-word;
+  letter-spacing: 0.01em;
+}
+
+.markdown-rendered h1 {
+  line-height: 1.4;
+  margin-block: 1.25em 0.65em;
+}
+
+.markdown-rendered h2 {
+  line-height: 1.48;
+  margin-block: 1.65em 0.75em;
+}
+
+.markdown-rendered h3 {
+  line-height: 1.5;
+  margin-block: 1.4em 0.6em;
+}
+
+.markdown-rendered ul,
+.markdown-rendered ol {
+  padding-inline-start: 1.45em;
+  margin-block: 0.5em 1.05em;
+}
+
+.markdown-rendered li {
+  line-height: 1.78;
+  letter-spacing: 0.018em;
+}
+
+.markdown-rendered li + li {
+  margin-top: 0.32em;
+}
+
+.markdown-rendered li > p:last-child {
+  margin-bottom: 0.45em;
+}
+
+.is-mobile .markdown-source-view.mod-cm6,
+.is-mobile .markdown-rendered {
+  --font-text-size: 16px;
+  --h1-size: 1.38em;
+  --h2-size: 1.23em;
+  --h3-size: 1.1em;
+  --list-indent: 1.35em;
+}
+
+.is-mobile .markdown-rendered ul,
+.is-mobile .markdown-rendered ol {
+  padding-inline-start: 1.35em;
+}

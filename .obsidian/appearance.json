@@ -1,11 +1,11 @@
 {
   "cssTheme": "Border",
   "enabledCssSnippets": [
-    "quiet-notes",
     "claudian-ui",
     "workbench",
     "file-tree",
-    "sidebar-graph"
+    "sidebar-graph",
+    "clean-reading"
   ],
   "showRibbon": false,
   "theme": "system",
