@@ -457,13 +457,13 @@
   transform: translateY(0) scale(0.96);
 }
 .workbench .wb-card .wb-num {
-  font-size: 0.9em;
+  font-size: 0.7em;
   font-weight: 700;
   color: var(--wb-accent);
 }
 /* nowrap:胶囊是按内容定宽的,标签折行就意味着这一颗比同排的高,整排跟着参差 */
 .workbench .wb-card .wb-lbl {
-  font-size: 0.9em;
+  font-size: 0.7em;
   font-weight: 400;
   color: var(--text-muted);
   white-space: nowrap;
