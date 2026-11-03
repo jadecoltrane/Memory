@@ -8,5 +8,6 @@
   ],
   "showRibbon": false,
   "theme": "system",
-  "accentColor": ""
+  "accentColor": "",
+  "cssTheme": "Border"
 }

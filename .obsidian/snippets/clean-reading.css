@@ -1,117 +1,7 @@
-/* Clean Reading · ChatGPT 风格
-   默认 Obsidian 主题 + 简洁正文 + 轻灰导航侧栏
-   不编辑 Markdown；保留 Home.md 的 workbench 专属紫灰背景与卡片。
-   左侧文件树的虚拟滚动结构、排序、行高和缩进不变。 */
-
-/* Home 和链接统一跟随 Obsidian 当前主题的强调色，不再固定旧紫色。 */
-.theme-light,
-.theme-dark {
-  --jade-tint: var(--interactive-accent, var(--color-accent, #8b5cf6));
-}
-
-/* 01. 侧边栏配色：只改变左侧导航，不碰正文页面或 Home 背景。 */
-body.theme-light {
-  --jade-side-bg: #f7f7f8;
-  --jade-side-hover: #eeeeef;
-  --jade-side-active: #e8e8eb;
-  --jade-side-ink: #414248;
-  --jade-side-muted: #85858c;
-  --jade-side-rule: rgba(32, 33, 37, 0.075);
-  --jade-reading-link: #303134;
-  --jade-link-decoration: var(--interactive-accent, var(--color-accent, #8b5cf6));
-}
-body.theme-dark {
-  --jade-side-bg: #202124;
-  --jade-side-hover: #2d2e32;
-  --jade-side-active: #36373c;
-  --jade-side-ink: #e4e5e8;
-  --jade-side-muted: #a0a1a9;
-  --jade-side-rule: rgba(255, 255, 255, 0.09);
-  --jade-reading-link: #e6e7ea;
-  --jade-link-decoration: var(--interactive-accent, var(--color-accent, #8b5cf6));
-}
-
-/* 整个左侧导航底色一致。不会改右侧面板或工作台内容区。 */
-body:not(.is-mobile) .workspace-split.mod-left-split,
-body:not(.is-mobile) .mod-left-split .workspace-tabs,
-body:not(.is-mobile) .mod-left-split .workspace-tab-container,
-body:not(.is-mobile) .mod-left-split .workspace-tab-header-container,
-body:not(.is-mobile) .mod-left-split .workspace-leaf-content[data-type="file-explorer"],
-body:not(.is-mobile) .mod-left-split .workspace-leaf-content[data-type="file-explorer"] .view-content,
-body:not(.is-mobile) .mod-left-split .workspace-leaf-content[data-type="file-explorer"] .nav-files-container,
-body:not(.is-mobile) .mod-left-split .workspace-leaf-content[data-type="file-explorer"] .nav-header,
-body:not(.is-mobile) .workspace-ribbon.mod-left {
-  background-color: var(--jade-side-bg) !important;
-}
-body:not(.is-mobile) .mod-left-split {
-  border-inline-end: 1px solid var(--jade-side-rule);
-}
-body:not(.is-mobile) .mod-left-split .workspace-tab-header-container {
-  border-bottom: 1px solid var(--jade-side-rule);
-  box-shadow: none;
-}
-body:not(.is-mobile) .mod-left-split :is(.workspace-tab-header, .clickable-icon, .nav-action-button) {
-  color: var(--jade-side-muted);
-  border-radius: 8px;
-  box-shadow: none;
-}
-body:not(.is-mobile) .mod-left-split :is(.clickable-icon, .nav-action-button):hover,
-body:not(.is-mobile) .mod-left-split .workspace-tab-header:hover {
-  color: var(--jade-side-ink);
-  background-color: var(--jade-side-hover);
-}
-
-/* 文件与文件夹：轻灰选中胶囊。不要增高或重新排序行。 */
-.mod-left-split .workspace-leaf-content[data-type="file-explorer"] :is(.nav-file-title, .nav-folder-title) {
-  color: var(--jade-side-ink);
-  border-radius: 8px;
-  box-shadow: none;
-  transition: background-color 120ms ease-out;
-}
-.mod-left-split .workspace-leaf-content[data-type="file-explorer"] :is(.nav-file-title, .nav-folder-title):hover:not(.is-active) {
-  background-color: var(--jade-side-hover);
-}
-.mod-left-split .workspace-leaf-content[data-type="file-explorer"] :is(.nav-file-title.is-active, .nav-folder-title.is-active) {
-  background-color: var(--jade-side-active) !important;
-  color: var(--jade-side-ink) !important;
-  font-weight: 500;
-  box-shadow: none !important;
-}
-.mod-left-split .workspace-leaf-content[data-type="file-explorer"] :is(.tree-item-icon, .collapse-icon, .nav-file-tag) {
-  color: var(--jade-side-muted);
-}
-.mod-left-split .workspace-leaf-content[data-type="file-explorer"] .nav-file-title-content {
-  text-overflow: ellipsis;
-}
-/* 电脑文件树：字略大、字间更舒展。
-   不改任何行的 padding/margin/height，避免破坏虚拟滚动估算。 */
-body:not(.is-mobile) .mod-left-split .workspace-leaf-content[data-type="file-explorer"]
-  :is(.nav-file-title-content, .nav-folder-title-content) {
-  font-size: 14.5px;
-  line-height: 1.35;
-  letter-spacing: 0.012em;
-}
-body:not(.is-mobile) .mod-left-split .workspace-leaf-content[data-type="file-explorer"]
-  .nav-folder-title-content {
-  font-weight: 500;
-}
-
-/* 手机抽屉使用相同中性色；不改手机主内容区。 */
-body.is-mobile .workspace-drawer.mod-left,
-body.is-mobile .workspace-drawer.mod-left .workspace-drawer-inner {
-  background-color: var(--jade-side-bg);
-}
-
-/* 手机侧栏：把“文件列表”切换区和底部 vault/memory 信息区分开。
-   不改变文件树项目高度、顺序，也不使用 display:none。 */
-body.is-mobile .workspace-drawer.mod-left .workspace-drawer-tab-options {
-  margin-bottom: 14px !important;
-}
-body.is-mobile .workspace-drawer.mod-left .workspace-drawer-header {
-  margin-top: 10px !important;
-  padding-top: 16px !important;
-  border-top: 1px solid var(--jade-side-rule);
-}
+/* Clean Reading · 仅用于普通笔记正文
+   外观、侧边栏、工具栏、滚动条、链接样式都由 Border 主题负责。
+   Home 的 workbench 卡片继续由独立 workbench.css 负责。
+   本文件只调整笔记正文：字体/段落/标题/加粗/列表/引文/Callout/表格。 */
 
 /* 02. 普通笔记的阅读基础：层级明确、长文宽度适中。 */
 :is(.markdown-preview-view, .markdown-source-view.mod-cm6):not(.workbench) {
@@ -158,7 +48,7 @@ body:not(.is-mobile) .markdown-source-view.mod-cm6:not(.workbench) .cm-sizer {
   letter-spacing: 0;
 }
 
-/* 03. 标题不用彩色竖线，靠文字重量和留白形成层级。 */
+/* 03. 普通笔记的标题层级：延续长文阅读版式。 */
 .markdown-preview-view:not(.workbench) :is(h1, h2, h3) {
   color: var(--text-normal);
   letter-spacing: 0;
@@ -188,56 +78,6 @@ body:not(.is-mobile) .markdown-source-view.mod-cm6:not(.workbench) .cm-sizer {
 .markdown-source-view.mod-cm6:not(.workbench) .cm-line:not(.HyperMD-header) .cm-strong {
   font-weight: 550 !important;
 }
-/* 链接文字保持原来的深灰/浅灰，不随主题染紫。
-   只有点状下划线和 ↗ 使用主题强调色；Home 也一致。 */
-:is(.markdown-preview-view, .markdown-source-view.mod-cm6) a:is(.internal-link, .external-link),
-.markdown-source-view.mod-cm6 :is(.cm-hmd-internal-link, .cm-link, .cm-url) {
-  color: var(--jade-reading-link) !important;
-  text-decoration-line: underline !important;
-  text-decoration-style: dotted !important;
-  text-decoration-thickness: 1px !important;
-  text-underline-offset: 3px !important;
-  text-decoration-color: var(--jade-link-decoration) !important;
-  font-weight: inherit;
-}
-:is(.markdown-preview-view, .markdown-source-view.mod-cm6) a:is(.internal-link, .external-link):hover {
-  text-decoration-thickness: 1.5px !important;
-}
-/* 避免 Obsidian 自带的外链图标与自定义箭头重复。
-   文本链接统一小箭头，图片链接不加装饰。 */
-:is(.markdown-preview-view, .markdown-source-view.mod-cm6) a.external-link:not(:has(img)) {
-  background-image: none !important;
-  padding-inline-end: 0 !important;
-}
-:is(.markdown-preview-view, .markdown-source-view.mod-cm6) a:is(.internal-link, .external-link):not(:has(img))::after {
-  content: "↗";
-  color: var(--jade-link-decoration) !important;
-  display: inline-block;
-  margin-inline-start: 0.22em;
-  font-size: 0.8em;
-  font-weight: 400;
-  line-height: 1;
-  text-decoration: none !important;
-  opacity: 0.76;
-  vertical-align: 0.08em;
-}
-
-/* 上述两条同样适用于 Home 里的普通文字链接，
-   覆盖 workbench.css 原来的“静止不带下划线”。 */
-.markdown-preview-view.workbench .callout a:is(.internal-link, .external-link):not(:has(img)) {
-  color: var(--jade-reading-link) !important;
-  text-decoration-line: underline !important;
-  text-decoration-style: dotted !important;
-  text-decoration-thickness: 1px !important;
-  text-underline-offset: 3px !important;
-  text-decoration-color: var(--jade-link-decoration) !important;
-}
-
-.markdown-preview-view:not(.workbench) a.internal-link.is-unresolved {
-  text-decoration-style: dotted !important;
-  opacity: 0.8;
-}
-
 /* 04. 列表有适度缩进，但避免默认过深。 */
 .markdown-preview-view:not(.workbench) :is(ul, ol) {
   padding-inline-start: 1.55em !important;
@@ -351,7 +191,7 @@ body.is-mobile .markdown-source-view.mod-cm6:not(.workbench) .cm-table-widget ta
   min-width: 7em;
 }
 
-/* 07. 手机正文占满可用宽度，减小标题字号以减少断行。 */
+/* 07. 手机笔记正文宽度与列表缩进。 */
 /* 移动端缩进：阅读模式和实时预览是两套渲染机制。
    上版只设置 --list-indent，编辑视图的列表还用
    --list-indent-editing / --list-indent-source，导致看似不生效。 */
@@ -392,24 +232,3 @@ body.is-mobile .markdown-preview-view:not(.workbench) blockquote {
   padding: 0.6em 0.75em !important;
 }
 
-/* 08. 电脑滚动条：沿用低调风格，闲置隐藏效果仍受 macOS 设置影响。 */
-body:not(.is-mobile) {
-  --jade-scroll-thumb: rgba(135, 133, 146, 0.42);
-}
-body:not(.is-mobile) ::-webkit-scrollbar {
-  width: 9px;
-  height: 9px;
-}
-body:not(.is-mobile) ::-webkit-scrollbar-thumb {
-  min-height: 20px;
-  border: 2px solid transparent;
-  border-radius: 999px;
-  background-clip: padding-box;
-  background-color: transparent;
-}
-body:not(.is-mobile) :is(.nav-files-container, .markdown-preview-view, .cm-scroller):hover::-webkit-scrollbar-thumb {
-  background-color: var(--jade-scroll-thumb);
-}
-body:not(.is-mobile) ::-webkit-scrollbar-thumb:hover {
-  background-color: rgba(118, 114, 132, 0.62);
-}
