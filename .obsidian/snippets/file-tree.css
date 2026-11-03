@@ -81,3 +81,10 @@
 .workspace-leaf-content[data-type="file-explorer"] :is(.nav-folder-children, .tree-item-children) {
   margin-inline-start: 26px !important;
 }
+
+/* file explorer label font-size: 字号比主题默认略小一档，只改文字，不改行高。
+   让虚拟滚动继续使用原来的行高估算；图标与缩进仍由上面的规则控制。 */
+.workspace-leaf-content[data-type="file-explorer"]
+  .nav-files-container .tree-item-self .tree-item-inner {
+  font-size: 14px;
+}
