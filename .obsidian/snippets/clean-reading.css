@@ -108,3 +108,43 @@
   padding-inline-start: 1.1em;
   margin-inline-start: 0;
 }
+
+/* ---------- 电脑端笔记滚动条：细、圆润、低饱和的紫灰色 ----------
+   只覆盖阅读视图与实时预览的滚动区域，不影响手机端和插件控件。 */
+body:not(.is-mobile) :is(.markdown-preview-view, .markdown-source-view.mod-cm6 .cm-scroller)::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+body:not(.is-mobile) :is(.markdown-preview-view, .markdown-source-view.mod-cm6 .cm-scroller)::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+body:not(.is-mobile) :is(.markdown-preview-view, .markdown-source-view.mod-cm6 .cm-scroller)::-webkit-scrollbar-thumb {
+  border: 3px solid transparent;
+  border-radius: 999px;
+  background: color-mix(
+    in srgb,
+    color-mix(in srgb, var(--jade-tint, #7b5cf0) 24%, var(--text-muted)) 52%,
+    transparent
+  );
+  background-clip: padding-box;
+}
+
+body:not(.is-mobile) :is(.markdown-preview-view, .markdown-source-view.mod-cm6 .cm-scroller)::-webkit-scrollbar-thumb:hover {
+  border-width: 2px;
+  background: color-mix(
+    in srgb,
+    color-mix(in srgb, var(--jade-tint, #7b5cf0) 36%, var(--text-muted)) 72%,
+    transparent
+  );
+  background-clip: padding-box;
+}
+
+/* ---------- 普通笔记 Callout：仅柔化正文颜色 ----------
+   Home/workbench 的 Callout 是独立设计的卡片，刻意排除。
+   不碰背景、边框、标题、图标、链接色与 markdown 原文。 */
+:is(.markdown-preview-view, .markdown-source-view.mod-cm6):not(.workbench) .callout .callout-content {
+  color: var(--text-normal);
+  color: color-mix(in srgb, var(--text-normal) 80%, var(--text-muted) 20%);
+}
