@@ -1,4 +1,14 @@
 .workbench {
+  /* Home 的正文排版对齐普通笔记；原有卡片、背景、标签和统计结构不变。 */
+  --font-text: "PingFang SC", "PingFang TC", -apple-system, BlinkMacSystemFont,
+    "Noto Sans CJK SC", "Microsoft YaHei", sans-serif;
+  --font-text-size: 16px;
+  --line-height-normal: 1.7;
+  --jade-reading-weight: 375;
+  --jade-emphasis-weight: 450;
+  --bold-weight: var(--jade-emphasis-weight);
+  --jade-reading-text: color-mix(in srgb, var(--text-normal) 78%, var(--text-muted) 22%);
+  --jade-link-blue: #2563eb;
   /* Home 保留紫灰页面和白色卡片，强调色统一来自 Obsidian 当前主题。 */
   --wb-tint: var(--jade-tint, var(--interactive-accent, var(--color-accent, #8b5cf6)));
   --wb-accent: var(--wb-tint);
@@ -70,6 +80,34 @@
 .theme-dark .markdown-source-view.workbench {
   background-image: none;
   background-color: var(--background-primary);
+}
+
+/* Home 普通内容文字：同正文 PingFang、轻字重与行距。 */
+:is(.markdown-preview-view.workbench, .markdown-source-view.workbench) {
+  font-family: var(--font-text);
+  font-size: var(--font-text-size);
+  line-height: 1.7;
+  color: var(--jade-reading-text);
+  font-weight: var(--jade-reading-weight);
+}
+.markdown-source-view.workbench .cm-content {
+  font-family: var(--font-text);
+  line-height: 1.7;
+  color: var(--jade-reading-text);
+  font-weight: var(--jade-reading-weight);
+}
+.workbench .callout-content {
+  font-size: 1em;
+  line-height: 1.7;
+  color: var(--jade-reading-text);
+  font-weight: var(--jade-reading-weight);
+}
+.workbench .callout-content :is(p, li) {
+  line-height: 1.7;
+  font-weight: inherit;
+}
+.workbench .callout-content strong {
+  font-weight: var(--jade-emphasis-weight) !important;
 }
 
 .workbench .metadata-container {
@@ -228,15 +266,16 @@
   }
 }
 .workbench .wb-daily-painting-name {
-  font-weight: 600;
+  font-weight: 550;
   font-size: 1.05em;
-  line-height: 1.4;
+  line-height: 1.45;
   margin-bottom: 8px;
 }
 .workbench .wb-daily-painting-desc {
-  font-size: 0.92em;
-  line-height: 1.6;
-  opacity: 0.75;
+  font-size: 1em;
+  line-height: 1.7;
+  font-weight: var(--jade-reading-weight);
+  color: var(--jade-reading-text);
 }
 
 .workbench .callout {
@@ -276,9 +315,10 @@
   display: flex;
   min-height: 0;
   overflow: hidden;
-  font-size: 0.82em;
-  color: var(--text-muted);
-  line-height: 1.5;
+  font-size: 1em;
+  color: var(--jade-reading-text);
+  font-weight: var(--jade-reading-weight);
+  line-height: 1.7;
   /* 摘要装不下时底部渐隐,让截断看起来是有意的而不是被硬切一刀。
      装得下时最后 12% 落在空白上,看不出来,所以不用判断长短 */
   mask-image: linear-gradient(to bottom, #000 88%, transparent 100%);
@@ -367,8 +407,8 @@
 }
 
 .workbench .wb-reunion-title {
-  font-size: 0.98em;
-  font-weight: 700;
+  font-size: 1.05em;
+  font-weight: 550;
   color: var(--text-normal);
   margin-bottom: 8px;
   padding-right: 56px;
@@ -606,7 +646,7 @@
     box-shadow: var(--wb-shadow-hover-subtle);
   }
 }
-.workbench .callout-title { font-size: 1.02em; font-weight: 700; align-items: center; }
+.workbench .callout-title { font-size: 1.02em; font-weight: 550; align-items: center; }
 .workbench .callout-icon { display: none; }
 
 .workbench .callout[data-callout="draw"] > .callout-title,
@@ -642,9 +682,9 @@
   margin-top: 0.9em;
   padding-left: 14px;
   border-left: 2px solid var(--wb-hairline);
-  font-size: 1.03em;
-  font-weight: 500;
-  color: var(--text-normal);
+  font-size: 1em;
+  font-weight: var(--jade-emphasis-weight);
+  color: var(--jade-reading-text);
 }
 
 /* Home 今日画作展开入口只改文字和展开标记颜色；保留交互行为。 */
@@ -653,28 +693,24 @@
   color: var(--text-normal) !important;
 }
 
-/* Home 内外链统一使用 Border 内链的文字颜色。 */
-.workbench a:is(.internal-link, .external-link) {
-  color: var(--link-color) !important;
+/* Home 内外链固定为与普通笔记一致的蓝色 + 细点状下划线。
+   不取消外链图标，也不修改非链接的紫色胶囊标签。 */
+.workbench a:is(.internal-link, .external-link):not(:has(img)),
+.workbench .callout a[href]:not(.tag):not(:has(img)),
+.markdown-source-view.workbench :is(.cm-hmd-internal-link, .cm-link, .cm-url,
+  .cm-hmd-internal-link a, .cm-link a, .cm-url a) {
+  color: #2563eb !important;
+  text-decoration-line: underline !important;
+  text-decoration-style: dotted !important;
+  text-decoration-color: currentColor !important;
+  text-decoration-thickness: 1px !important;
+  text-underline-offset: 3px !important;
 }
-
-.workbench .callout a {
-  text-decoration-color: transparent;
-  text-underline-offset: 3px;
-  transition: text-decoration-color 0.2s ease, color 0.2s ease;
-}
-/* 链接颜色不接管,交回主题(用户要保留原来的蓝)。这里只管下划线的表现:
-   静止不带线,悬停才出现,免得正文里一堆链接时满屏都是横线 */
-.workbench .callout a,
-.workbench .callout a.internal-link {
-  text-decoration: none;
-}
-@media (hover: hover) and (pointer: fine) {
-  .workbench .callout a:hover {
-    text-decoration: underline;
-    text-decoration-color: currentColor;
-    text-underline-offset: 3px;
-  }
+.workbench .callout a:hover {
+  color: #2563eb !important;
+  text-decoration-line: underline !important;
+  text-decoration-style: dotted !important;
+  text-decoration-color: currentColor !important;
 }
 
 .workbench .callout[data-callout="write"] {

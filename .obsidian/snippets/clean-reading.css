@@ -1,21 +1,25 @@
 /* Clean Reading · 仅用于普通笔记正文
-   外观、侧边栏、工具栏和滚动条由 Border 主题负责；内外链统一采用其内链配色。
+   外观、侧边栏、工具栏和滚动条由 Border 主题负责；内外链固定蓝色和点线。
    Home 的 workbench 卡片继续由独立 workbench.css 负责。
    本文件只调整笔记正文：字体/段落/标题/加粗/列表/引文/Callout/表格。 */
 
-/* 普通笔记的内外链都使用 Border 的内链颜色；不改链接图标或 hover。
-   主题本来把外链设为蓝色，这里只统一颜色，底线继续用细点线。 */
+/* 普通笔记内外链统一为固定蓝色 #2563eb，常显细点线。保留 Border 外链图标。 */
 .markdown-preview-view:not(.workbench),
 .markdown-source-view.mod-cm6:not(.workbench) {
-  --link-external-color: var(--link-color);
-  --link-external-color-hover: var(--link-color-hover, var(--link-color));
+  --jade-link-blue: #2563eb;
+  --link-color: var(--jade-link-blue);
+  --link-color-hover: var(--jade-link-blue);
+  --link-external-color: var(--jade-link-blue);
+  --link-external-color-hover: var(--jade-link-blue);
 }
 .markdown-preview-view:not(.workbench) a:is(.internal-link, .external-link):not(:has(img)),
 .markdown-source-view.mod-cm6:not(.workbench)
-  :is(a.internal-link, a.external-link, .cm-hmd-internal-link, .cm-link, .cm-url) {
-  color: var(--link-color) !important;
+  :is(a.internal-link, a.external-link, .cm-hmd-internal-link, .cm-link, .cm-url,
+    .cm-hmd-internal-link a, .cm-link a, .cm-url a) {
+  color: #2563eb !important;
   text-decoration-line: underline !important;
   text-decoration-style: dotted !important;
+  text-decoration-color: currentColor !important;
   text-decoration-thickness: 1px !important;
   text-underline-offset: 3px !important;
 }
