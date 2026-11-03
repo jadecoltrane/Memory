@@ -1,6 +1,5 @@
 .workbench {
   /* 工作台直接使用 Obsidian 正文字体，独立于 Border Reading / Clean Reading 的启用状态。 */
-  --jade-link-blue: #2563eb;
   /* 与 Obsidian 原生属性标签使用同一字号，随主题标签设置变化。 */
   --wb-pill-font-size: var(--tag-size, var(--font-ui-small, 13px));
   /* Home 保留紫灰页面和白色卡片，强调色统一来自 Obsidian 当前主题。 */
@@ -369,18 +368,18 @@
 
 .workbench .wb-reunion-reroll {
   position: absolute;
-  top: 14px;
-  right: 16px;
+  top: 7px;
+  right: 9px;
   display: flex;
   align-items: center;
   justify-content: center;
-  /* 原本是拟物风:五层彩色投影 + 渐变描边 + 文字渐变。苹果这一层一律是
-     纯色圆形填充按钮,没有内阴影、没有彩色光晕,只靠一点点灰度区分层次 */
-  width: 32px;
-  height: 32px;
+  /* 视觉圆钮缩到 26px，仍保留 40px 的触摸热区；背景由伪元素绘制。 */
+  width: 40px;
+  height: 40px;
+  padding: 0;
   border: none;
   border-radius: 50%;
-  background: var(--wb-sunken);
+  background: transparent;
   box-shadow: none;
   font-size: 1em;
   line-height: 1;
@@ -388,25 +387,36 @@
   cursor: pointer;
   transition: background 0.25s var(--wb-ease), transform 0.2s var(--wb-ease);
 }
+.workbench .wb-reunion-reroll::before {
+  content: "";
+  position: absolute;
+  inset: 7px;
+  border-radius: 50%;
+  background: var(--wb-sunken);
+  transition: background 0.25s var(--wb-ease);
+}
 .workbench .wb-reroll-glyph {
+  position: relative;
+  z-index: 1;
   display: inline-block;
+  font-size: 0.9em;
   transition: transform 0.4s var(--wb-ease);
 }
 @media (hover: hover) and (pointer: fine) {
   .workbench .wb-reunion-reroll:hover .wb-reroll-glyph {
     transform: rotate(360deg);
   }
-  .workbench .wb-reunion-reroll:hover {
+  .workbench .wb-reunion-reroll:hover::before {
     background: rgba(0, 0, 0, 0.09);
   }
 }
 .workbench .wb-reunion-reroll:active {
   transform: scale(0.9);
 }
-.theme-dark .workbench .wb-reunion-reroll {
+.theme-dark .workbench .wb-reunion-reroll::before {
   background: rgba(255, 255, 255, 0.1);
 }
-.theme-dark .workbench .wb-reunion-reroll:hover {
+.theme-dark .workbench .wb-reunion-reroll:hover::before {
   background: rgba(255, 255, 255, 0.16);
 }
 .theme-dark .workbench .wb-reroll-glyph {
@@ -418,11 +428,23 @@
 }
 
 .workbench .wb-reunion-title {
+  flex: 0 0 auto;
   font-size: 1.05em;
-  font-weight: 500;
+  font-weight: 600;
+  line-height: 1.45;
   color: var(--text-normal);
   margin-bottom: 8px;
-  padding-right: 56px;
+  white-space: normal;
+  overflow: visible;
+  max-height: none;
+  overflow-wrap: anywhere;
+}
+/* 两卡上下排列时内容高度由标题自然撑开，不让长文件名被卡片裁掉。 */
+@container (max-width: 705px) {
+  .workbench .wb-reunion {
+    height: auto;
+    overflow: visible;
+  }
 }
 
 .workbench .wb-cards {
@@ -740,13 +762,13 @@
   color: var(--text-normal) !important;
 }
 
-/* Home 内外链固定为与普通笔记一致的蓝色 + 细点状下划线。
-   不取消外链图标，也不修改非链接的紫色胶囊标签。 */
+/* Home 的正文内外链跟随 Obsidian 当前主题强调色，保留点线和外链图标。
+   不影响图片链接与胶囊标签。 */
 .workbench a:is(.internal-link, .external-link):not(:has(img)),
 .workbench .callout a[href]:not(.tag):not(:has(img)),
 .markdown-source-view.workbench :is(.cm-hmd-internal-link, .cm-link, .cm-url,
   .cm-hmd-internal-link a, .cm-link a, .cm-url a) {
-  color: #2563eb !important;
+  color: var(--text-accent, var(--wb-accent)) !important;
   font-weight: inherit !important;
   text-decoration-line: underline !important;
   text-decoration-style: dotted !important;
@@ -755,7 +777,7 @@
   text-underline-offset: 3px !important;
 }
 .workbench .callout a:hover {
-  color: #2563eb !important;
+  color: var(--text-accent-hover, var(--text-accent, var(--wb-accent))) !important;
   text-decoration-line: underline !important;
   text-decoration-style: dotted !important;
   text-decoration-color: currentColor !important;
