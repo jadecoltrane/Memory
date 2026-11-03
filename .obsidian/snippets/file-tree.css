@@ -82,9 +82,10 @@
   margin-inline-start: 26px !important;
 }
 
-/* file explorer label font-size: 字号比主题默认略小一档，只改文字，不改行高。
-   让虚拟滚动继续使用原来的行高估算；图标与缩进仍由上面的规则控制。 */
+/* 文件浏览器文字统一 14px：Border Reading 另给侧栏标题设了 15px，
+   所以必须直接命中 Obsidian 的文件/文件夹标题和内容节点并覆盖。
+   只调整字号，不改变行高、行间距、虚拟列表滚动计算或右侧面板。 */
 .workspace-leaf-content[data-type="file-explorer"]
-  .nav-files-container .tree-item-self .tree-item-inner {
-  font-size: 14px;
+  :is(.nav-file-title, .nav-folder-title, .nav-file-title-content, .nav-folder-title-content) {
+  font-size: 14px !important;
 }
