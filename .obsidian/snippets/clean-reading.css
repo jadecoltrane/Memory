@@ -39,9 +39,9 @@
 
 /* 02. 普通笔记的阅读基础：层级明确、长文宽度适中。 */
 :is(.markdown-preview-view, .markdown-source-view.mod-cm6):not(.workbench) {
-  /* ChatGPT 的 macOS 原生系统字栈优先；中文字形由系统回退。 */
-  --font-text: -apple-system-body, ui-sans-serif, -apple-system, system-ui,
-    "PingFang SC", "Noto Sans CJK SC", "Microsoft YaHei", sans-serif;
+  /* 在 macOS 优先调用 PingFang SC 的 Light 字重，避免系统字体栈的不同回退。 */
+  --font-text: "PingFang SC", "PingFang TC", -apple-system, BlinkMacSystemFont,
+    "Noto Sans CJK SC", "Microsoft YaHei", sans-serif;
   --font-text-size: 16px;
   --line-height-normal: 1.7;
   --p-spacing: 0.9em;
@@ -93,7 +93,7 @@ body:not(.is-mobile) .markdown-source-view.mod-cm6:not(.workbench) .cm-sizer {
 }
 .markdown-preview-view:not(.workbench) :is(p, li, td) {
   color: var(--jade-reading-text);
-  font-weight: 400;
+  font-weight: 300;
 }
 .markdown-preview-view:not(.workbench) p {
   margin-block: 0 0.9em;
@@ -103,7 +103,7 @@ body:not(.is-mobile) .markdown-source-view.mod-cm6:not(.workbench) .cm-sizer {
 .markdown-source-view.mod-cm6:not(.workbench) .cm-line:not(.HyperMD-header):not(.HyperMD-codeblock) {
   line-height: 1.7;
   letter-spacing: 0;
-  font-weight: 400;
+  font-weight: 300;
 }
 
 /* 03. 普通笔记的标题层级：延续长文阅读版式。 */
