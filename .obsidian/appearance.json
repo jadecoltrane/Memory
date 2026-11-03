@@ -9,5 +9,6 @@
   "showRibbon": false,
   "theme": "system",
   "accentColor": "#8b6bff",
-  "cssTheme": "Border"
+  "cssTheme": "Border",
+  "baseFontSize": 14
 }
