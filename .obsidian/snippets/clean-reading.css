@@ -35,8 +35,8 @@
   --h1-size: 1.36em;
   --h2-size: 1.20em;
   --h3-size: 1.08em;
-  --h1-weight: 600;
-  --h2-weight: 600;
+  --h1-weight: 550;
+  --h2-weight: 550;
   --h3-weight: 500;
   --jade-reading-weight: 400;
   --jade-emphasis-weight: 500;
@@ -69,23 +69,26 @@
    只平移顶层列表容器，保留子列表自己的层级缩进；
    手机端继续使用下面单独的移动端参数。 */
 body:not(.is-mobile) :is(.markdown-preview-view, .markdown-source-view.mod-cm6):not(.workbench) {
-  --list-indent: 1.05em;
-  --list-indent-editing: 1.05em;
-  --list-indent-source: 1.05em;
+  --list-indent: 0.9em;
+  --list-indent-editing: 0.9em;
+  --list-indent-source: 0.9em;
 }
 body:not(.is-mobile) .markdown-source-view.mod-cm6:not(.workbench) .cm-content {
-  --list-indent: 1.05em;
-  --list-indent-editing: 1.05em;
-  --list-indent-source: 1.05em;
+  --list-indent: 0.9em;
+  --list-indent-editing: 0.9em;
+  --list-indent-source: 0.9em;
 }
 
-/* 电脑阅读列：只居中内容，不更改背景颜色。 */
+/* 电脑阅读列：比之前的 720px 宽、靠左而不贴边。
+   宽屏不无限拉长行宽；窄窗保留流式布局。 */
 body:not(.is-mobile) .markdown-preview-view:not(.workbench) .markdown-preview-sizer,
 body:not(.is-mobile) .markdown-source-view.mod-cm6:not(.workbench) .cm-sizer {
-  max-width: 720px !important;
-  width: 100%;
-  margin-inline: auto !important;
-  padding-inline: 20px;
+  --jade-page-inset: clamp(12px, 2.5vw, 42px);
+  max-width: 920px !important;
+  width: calc(100% - var(--jade-page-inset)) !important;
+  margin-inline-start: var(--jade-page-inset) !important;
+  margin-inline-end: auto !important;
+  padding-inline: 16px;
   box-sizing: border-box;
 }
 .markdown-preview-view:not(.workbench) p {
@@ -124,8 +127,8 @@ body:not(.is-mobile) .markdown-source-view.mod-cm6:not(.workbench) .cm-sizer {
 }
 /* 04. 列表有适度缩进，但避免默认过深。 */
 .markdown-preview-view:not(.workbench) :is(ul, ol) {
-  padding-inline-start: 1.55em !important;
-  margin-inline-start: 0.14em !important;
+  padding-inline-start: 1.05em !important;
+  margin-inline-start: 0 !important;
   margin-block: 0.44em 0.95em;
 }
 .markdown-preview-view:not(.workbench) :is(.el-ul, .el-ol) {
@@ -144,7 +147,7 @@ body:not(.is-mobile) .markdown-source-view.mod-cm6:not(.workbench) .cm-sizer {
 
 /* 列表通用规则出现在上方，电脑端在此最终覆盖以免失效。 */
 body:not(.is-mobile) .markdown-preview-view:not(.workbench) :is(ul, ol) {
-  padding-inline-start: 1.12em !important;
+  padding-inline-start: 0.9em !important;
   margin-inline-start: 0 !important;
 }
 body:not(.is-mobile) .markdown-preview-view:not(.workbench) .markdown-preview-sizer > :is(.el-ul, .el-ol) {
@@ -335,9 +338,9 @@ body.is-mobile :is(.markdown-preview-view, .markdown-source-view.mod-cm6):not(.w
   --h1-size: 1.30em;
   --h2-size: 1.16em;
   --h3-size: 1.07em;
-  --list-indent: 1.05em;
-  --list-indent-editing: 1.05em;
-  --list-indent-source: 1.05em;
+  --list-indent: 0.95em;
+  --list-indent-editing: 0.95em;
+  --list-indent-source: 0.95em;
 }
 body.is-mobile .markdown-preview-view:not(.workbench) .markdown-preview-sizer,
 body.is-mobile .markdown-source-view.mod-cm6:not(.workbench) .cm-sizer {
@@ -347,19 +350,19 @@ body.is-mobile .markdown-source-view.mod-cm6:not(.workbench) .cm-sizer {
 /* 阅读模式：同时覆盖默认主题的 ul/ol padding 和外层 .el-ul/.el-ol。 */
 body.is-mobile .markdown-reading-view .markdown-preview-view:not(.workbench) :is(ul, ol),
 body.is-mobile .markdown-preview-view.markdown-rendered:not(.workbench) :is(ul, ol) {
-  --list-indent: 1.05em;
-  padding-inline-start: 1.05em !important;
+  --list-indent: 0.95em;
+  padding-inline-start: 0.95em !important;
   margin-inline-start: 0 !important;
 }
 body.is-mobile .markdown-preview-view:not(.workbench) .markdown-preview-sizer > :is(.el-ul, .el-ol) {
   padding-inline-start: 0 !important;
-  margin-inline-start: -0.3em !important;
+  margin-inline-start: -0.1em !important;
 }
 /* 实时预览：把代码编辑器真实使用的缩进变量传到内容根节点。 */
 body.is-mobile .markdown-source-view.mod-cm6:not(.workbench) .cm-content {
-  --list-indent: 1.05em;
-  --list-indent-editing: 1.05em;
-  --list-indent-source: 1.05em;
+  --list-indent: 0.95em;
+  --list-indent-editing: 0.95em;
+  --list-indent-source: 0.95em;
 }
 body.is-mobile .markdown-preview-view:not(.workbench) blockquote {
   margin-inline-start: 0.16em;
