@@ -4,10 +4,10 @@
     "Noto Sans CJK SC", "Microsoft YaHei", sans-serif;
   --font-text-size: 16px;
   --line-height-normal: 1.7;
-  --jade-reading-weight: 375;
-  --jade-emphasis-weight: 450;
+  --jade-reading-weight: 400;
+  --jade-emphasis-weight: 500;
   --bold-weight: var(--jade-emphasis-weight);
-  --jade-reading-text: color-mix(in srgb, var(--text-normal) 78%, var(--text-muted) 22%);
+  --jade-reading-text: var(--text-normal);
   --jade-link-blue: #2563eb;
   /* Home 保留紫灰页面和白色卡片，强调色统一来自 Obsidian 当前主题。 */
   --wb-tint: var(--jade-tint, var(--interactive-accent, var(--color-accent, #8b5cf6)));
@@ -104,6 +104,7 @@
 }
 .workbench .callout-content :is(p, li) {
   line-height: 1.7;
+  color: inherit;
   font-weight: inherit;
 }
 .workbench .callout-content strong {
@@ -266,7 +267,7 @@
   }
 }
 .workbench .wb-daily-painting-name {
-  font-weight: 550;
+  font-weight: 500;
   font-size: 1.05em;
   line-height: 1.45;
   margin-bottom: 8px;
@@ -408,7 +409,7 @@
 
 .workbench .wb-reunion-title {
   font-size: 1.05em;
-  font-weight: 550;
+  font-weight: 500;
   color: var(--text-normal);
   margin-bottom: 8px;
   padding-right: 56px;
@@ -646,7 +647,7 @@
     box-shadow: var(--wb-shadow-hover-subtle);
   }
 }
-.workbench .callout-title { font-size: 1.02em; font-weight: 550; align-items: center; }
+.workbench .callout-title { font-size: 1.02em; font-weight: 500; align-items: center; }
 .workbench .callout-icon { display: none; }
 
 .workbench .callout[data-callout="draw"] > .callout-title,
@@ -670,11 +671,10 @@
 .workbench .markdown-preview-sizer > *:has(.callout[data-callout="read"]) {
   flex: 1 1 100%;
 }
-/* 嵌进来的引文(库里原话、日记原段)压一层:压的只是文字颜色。
-   原来连 opacity 一起压,会把 --wb-sunken 的填充也变淡,一块里凭空多出一个颜色 */
+/* 嵌入引文依靠内层卡片表达层级，文字不再缩小或压成 faint。 */
 .workbench .callout[data-callout="read"] .callout[data-callout="note"] {
-  font-size: 0.92em;
-  color: var(--text-faint);
+  font-size: 1em;
+  color: var(--jade-reading-text);
 }
 /* 最后一段是「落点」,全卡视觉最重的一块。认 :last-of-type 而不是加类名:
    markdown 里落点就是最后一段,生成时不用记着标记什么 */

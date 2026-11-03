@@ -26,7 +26,8 @@
 
 /* 02. 普通笔记的阅读基础：层级明确、长文宽度适中。 */
 :is(.markdown-preview-view, .markdown-source-view.mod-cm6):not(.workbench) {
-  /* macOS 优先 PingFang SC；普通正文采用 Regular 搭配低对比度正文色。 */
+  /* macOS 优先 PingFang SC。只使用字体家族有明确字形的标准字重，
+     避免 375/450/550 被 WebKit 离散映射到不同字形。 */
   --font-text: "PingFang SC", "PingFang TC", -apple-system, BlinkMacSystemFont,
     "Noto Sans CJK SC", "Microsoft YaHei", sans-serif;
   --font-text-size: 16px;
@@ -36,15 +37,15 @@
   --h1-size: 1.36em;
   --h2-size: 1.20em;
   --h3-size: 1.08em;
-  --h1-weight: 550;
-  --h2-weight: 550;
+  --h1-weight: 600;
+  --h2-weight: 600;
   --h3-weight: 500;
-  --jade-reading-weight: 375;
-  --jade-emphasis-weight: 450;
+  --jade-reading-weight: 400;
+  --jade-emphasis-weight: 500;
   --bold-weight: var(--jade-emphasis-weight);
   --list-indent: 1.5em;
-  /* 400 Regular 的字形边缘更完整，用柔和的文字色降低视觉重量。 */
-  --jade-reading-text: color-mix(in srgb, var(--text-normal) 78%, var(--text-muted) 22%);
+  /* 正文、列表、引文和表格共用一个色源；层级靠结构而非整段变淡。 */
+  --jade-reading-text: var(--text-normal);
   --jade-reading-border: color-mix(in srgb, var(--text-normal) 15%, transparent);
 }
 .theme-dark :is(.markdown-preview-view, .markdown-source-view.mod-cm6):not(.workbench) {
@@ -56,6 +57,8 @@
 .markdown-preview-view:not(.workbench),
 .markdown-source-view.mod-cm6:not(.workbench) .cm-content {
   font-family: var(--font-text);
+  color: var(--jade-reading-text);
+  font-weight: var(--jade-reading-weight);
 }
 
 /* 电脑普通笔记：显著减少 Border 的 2em 列表缩进。
@@ -81,20 +84,14 @@ body:not(.is-mobile) .markdown-source-view.mod-cm6:not(.workbench) .cm-sizer {
   padding-inline: 20px;
   box-sizing: border-box;
 }
-.markdown-preview-view:not(.workbench) :is(p, li, td) {
-  color: var(--jade-reading-text);
-  font-weight: var(--jade-reading-weight);
-}
 .markdown-preview-view:not(.workbench) p {
   margin-block: 0 0.9em;
   line-height: 1.7;
   letter-spacing: 0;
 }
 .markdown-source-view.mod-cm6:not(.workbench) .cm-line:not(.HyperMD-header):not(.HyperMD-codeblock) {
-  color: var(--jade-reading-text);
   line-height: 1.7;
   letter-spacing: 0;
-  font-weight: var(--jade-reading-weight);
 }
 
 /* 03. 普通笔记的标题层级：延续长文阅读版式。 */
@@ -122,7 +119,7 @@ body:not(.is-mobile) .markdown-source-view.mod-cm6:not(.workbench) .cm-sizer {
   margin-block: 1.35em 0.48em;
 }
 
-/* 更轻的重点强调：与正文保持区分，但不再使用厚重的 Medium/Semibold。 */
+/* 强调只升一档到 Medium，既有层级又不在中文正文里突然变黑。 */
 .markdown-preview-view:not(.workbench) :is(p, li, blockquote, td) strong,
 .markdown-source-view.mod-cm6:not(.workbench) .cm-line:not(.HyperMD-header) .cm-strong {
   font-weight: var(--jade-emphasis-weight) !important;
@@ -231,6 +228,10 @@ body:not(.is-mobile) .markdown-preview-view:not(.workbench) .markdown-preview-si
   border-radius: 8px !important;
   box-shadow: none !important;
 }
+.markdown-preview-view:not(.workbench) .callout-title {
+  color: var(--text-normal);
+  font-weight: var(--jade-emphasis-weight);
+}
 /* Callout 的正文与外部段落使用相同字号、颜色、行距及字重。
    Callout 标题保留独立的语义层级，边框和点阵背景保持原样。 */
 :is(.markdown-preview-view, .markdown-source-view.mod-cm6):not(.workbench) .callout-content {
@@ -254,8 +255,8 @@ body:not(.is-mobile) .markdown-preview-view:not(.workbench) .markdown-preview-si
 .markdown-source-view.mod-cm6:not(.workbench) .cm-table-widget table {
   border-collapse: collapse;
   border: none !important;
-  font-size: 0.94em;
-  line-height: 1.58;
+  font-size: 1em;
+  line-height: 1.62;
   table-layout: auto;
 }
 .markdown-preview-view:not(.workbench) table thead tr,
@@ -272,11 +273,13 @@ body:not(.is-mobile) .markdown-preview-view:not(.workbench) .markdown-preview-si
   vertical-align: top;
   word-break: normal;
   overflow-wrap: break-word;
+  color: var(--jade-reading-text);
+  font-weight: var(--jade-reading-weight);
 }
 .markdown-preview-view:not(.workbench) table th,
 .markdown-source-view.mod-cm6:not(.workbench) .cm-table-widget table th {
   background: transparent !important;
-  font-weight: 550;
+  font-weight: var(--jade-emphasis-weight);
   color: var(--text-normal);
 }
 body.is-mobile .markdown-preview-view:not(.workbench) .el-table,
