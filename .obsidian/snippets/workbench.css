@@ -362,7 +362,7 @@
   letter-spacing: 0.02em;
   color: var(--wb-accent-text);
   background: var(--wb-accent-soft);
-  padding: 2px 8px;
+  padding: 4px 11px;
   line-height: 1.4;
   border-radius: 999px;
 }
@@ -444,7 +444,7 @@
   background: var(--wb-surface);
   border: 1px solid var(--wb-hairline);
   border-radius: 999px;
-  padding: 4px 10px;
+  padding: 6px 12px;
   line-height: 1.4;
   box-shadow: var(--wb-shadow);
   cursor: pointer;
@@ -474,7 +474,7 @@
 }
 
 
-/* 手机端六颗胶囊保持三列两排，边框紧贴内容，不额外撑高。 */
+/* 手机端六颗胶囊保持三列两排，保留适度留白，随内容自然撑高。 */
 @media (max-width: 520px) {
   .workbench .wb-cards {
     display: grid;
@@ -493,7 +493,7 @@
     justify-content: center;
     flex-wrap: wrap;
     gap: 0 3px;
-    padding: 4px 3px;
+    padding: 6px 5px;
   }
 }
 /* 更窄的手机继续保持三列,轻微收紧排版防止“最近浏览”等文字溢出。 */
@@ -703,7 +703,7 @@
   letter-spacing: 0.02em;
   color: var(--wb-accent-text);
   background: var(--wb-accent-soft);
-  padding: 2px 8px;
+  padding: 4px 11px;
   line-height: 1.4;
   border-radius: 999px;
   margin-bottom: 0.85em;
