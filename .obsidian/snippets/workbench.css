@@ -1,13 +1,6 @@
 .workbench {
-  /* Home 的正文排版对齐普通笔记；原有卡片、背景、标签和统计结构不变。 */
-  --font-text: "PingFang SC", "PingFang TC", -apple-system, BlinkMacSystemFont,
-    "Noto Sans CJK SC", "Microsoft YaHei", sans-serif;
-  --font-text-size: 16px;
-  --line-height-normal: 1.7;
-  --jade-reading-weight: 400;
-  --jade-emphasis-weight: 500;
-  --bold-weight: var(--jade-emphasis-weight);
-  --jade-reading-text: var(--text-normal);
+  /* 阅读字体、字号与字重由 clean-reading.css 的笔记根节点统一提供。
+     不在这里重复定义，避免两份 snippet 顺序改变时排版漂移。 */
   --jade-link-blue: #2563eb;
   /* Home 保留紫灰页面和白色卡片，强调色统一来自 Obsidian 当前主题。 */
   --wb-tint: var(--jade-tint, var(--interactive-accent, var(--color-accent, #8b5cf6)));
@@ -82,30 +75,45 @@
   background-color: var(--background-primary);
 }
 
-/* Home 普通内容文字：同正文 PingFang、轻字重与行距。 */
+/* Home 长文使用共同的衬线字体；UI 标签保持系统无衬线。 */
 :is(.markdown-preview-view.workbench, .markdown-source-view.workbench) {
   font-family: var(--font-text);
   font-size: var(--font-text-size);
-  line-height: 1.7;
+  line-height: var(--line-height-normal);
   color: var(--jade-reading-text);
   font-weight: var(--jade-reading-weight);
 }
 .markdown-source-view.workbench .cm-content {
   font-family: var(--font-text);
-  line-height: 1.7;
+  line-height: var(--line-height-normal);
   color: var(--jade-reading-text);
   font-weight: var(--jade-reading-weight);
 }
 .workbench .callout-content {
+  font-family: var(--font-text);
   font-size: 1em;
-  line-height: 1.7;
+  line-height: var(--line-height-normal);
   color: var(--jade-reading-text);
   font-weight: var(--jade-reading-weight);
 }
 .workbench .callout-content :is(p, li) {
-  line-height: 1.7;
+  line-height: var(--line-height-normal);
   color: inherit;
   font-weight: inherit;
+}
+.workbench .callout-content p {
+  margin-block: 0 1.1em;
+}
+.workbench .callout-content > :last-child {
+  margin-bottom: 0;
+}
+.workbench .callout .callout[data-callout="note"] p > br {
+  content: " ";
+  display: block;
+  margin-top: 0.5em;
+}
+.workbench :is(.callout-title, .wb-infobar, .wb-cards, .wb-habits, .wb-panel, .wb-reunion-tag, .wb-painting-tag) {
+  font-family: var(--font-interface, -apple-system, BlinkMacSystemFont, sans-serif);
 }
 .workbench .callout-content strong {
   font-weight: var(--jade-emphasis-weight) !important;
@@ -274,7 +282,7 @@
 }
 .workbench .wb-daily-painting-desc {
   font-size: 1em;
-  line-height: 1.7;
+  line-height: var(--line-height-normal);
   font-weight: var(--jade-reading-weight);
   color: var(--jade-reading-text);
 }
@@ -319,7 +327,7 @@
   font-size: 1em;
   color: var(--jade-reading-text);
   font-weight: var(--jade-reading-weight);
-  line-height: 1.7;
+  line-height: var(--line-height-normal);
   /* 摘要装不下时底部渐隐,让截断看起来是有意的而不是被硬切一刀。
      装得下时最后 12% 落在空白上,看不出来,所以不用判断长短 */
   mask-image: linear-gradient(to bottom, #000 88%, transparent 100%);
@@ -647,7 +655,7 @@
     box-shadow: var(--wb-shadow-hover-subtle);
   }
 }
-.workbench .callout-title { font-size: 1.02em; font-weight: 500; align-items: center; }
+.workbench .callout-title { font-size: 0.88em; font-weight: 500; align-items: center; margin-bottom: 0.85em; }
 .workbench .callout-icon { display: none; }
 
 .workbench .callout[data-callout="draw"] > .callout-title,
@@ -656,13 +664,13 @@
 .workbench .callout[data-callout="feed"] > .callout-title {
   display: inline-flex;
   font-size: 0.78em;
-  font-weight: 700;
+  font-weight: 500;
   letter-spacing: 0.02em;
   color: var(--wb-accent-text);
   background: var(--wb-accent-soft);
   padding: 3px 12px;
   border-radius: 999px;
-  margin-bottom: 0.3em;
+  margin-bottom: 0.85em;
 }
 
 /* 一读卡沿用碰撞卡留下的那套版式(碰撞是它的前身:同样是整行通宽、里面嵌引文、
@@ -683,7 +691,7 @@
   padding-left: 14px;
   border-left: 2px solid var(--wb-hairline);
   font-size: 1em;
-  font-weight: var(--jade-emphasis-weight);
+  font-weight: var(--jade-reading-weight);
   color: var(--jade-reading-text);
 }
 
@@ -700,6 +708,7 @@
 .markdown-source-view.workbench :is(.cm-hmd-internal-link, .cm-link, .cm-url,
   .cm-hmd-internal-link a, .cm-link a, .cm-url a) {
   color: #2563eb !important;
+  font-weight: inherit !important;
   text-decoration-line: underline !important;
   text-decoration-style: dotted !important;
   text-decoration-color: currentColor !important;
@@ -766,7 +775,7 @@
 .workbench .callout[data-callout="note"] .callout-title { color: var(--text-muted); }
 
 .workbench .callout .callout[data-callout="note"] {
-  margin-top: 0.8em;
+  margin-block: 0.8em 1.1em;
   border-radius: var(--wb-radius-sm);
   background: var(--wb-sunken);
   border: none;

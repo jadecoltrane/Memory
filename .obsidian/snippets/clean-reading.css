@@ -17,6 +17,7 @@
   :is(a.internal-link, a.external-link, .cm-hmd-internal-link, .cm-link, .cm-url,
     .cm-hmd-internal-link a, .cm-link a, .cm-url a) {
   color: #2563eb !important;
+  font-weight: inherit !important;
   text-decoration-line: underline !important;
   text-decoration-style: dotted !important;
   text-decoration-color: currentColor !important;
@@ -24,15 +25,14 @@
   text-underline-offset: 3px !important;
 }
 
-/* 02. 普通笔记的阅读基础：层级明确、长文宽度适中。 */
-:is(.markdown-preview-view, .markdown-source-view.mod-cm6):not(.workbench) {
-  /* macOS 优先 PingFang SC。只使用字体家族有明确字形的标准字重，
-     避免 375/450/550 被 WebKit 离散映射到不同字形。 */
-  --font-text: "PingFang SC", "PingFang TC", -apple-system, BlinkMacSystemFont,
-    "Noto Sans CJK SC", "Microsoft YaHei", sans-serif;
-  --font-text-size: 16px;
-  --line-height-normal: 1.7;
-  --p-spacing: 0.9em;
+/* Home 与笔记共用阅读字体；界面、按钮和标签仍由 Border 管理。
+   Georgia 负责西文，宋体负责中文，接近用户提供的 Claude 阅读参考。 */
+:is(.markdown-preview-view, .markdown-source-view.mod-cm6) {
+  --font-text: Georgia, "Songti SC", "Noto Serif CJK SC", "Source Han Serif SC", SimSun, serif;
+  --font-text-size: 17px;
+  --line-height-normal: 1.8;
+  --line-height-customize: 1.8;
+  --p-spacing: 1.1em;
   --heading-spacing: 1.38em;
   --h1-size: 1.36em;
   --h2-size: 1.20em;
@@ -41,12 +41,17 @@
   --h2-weight: 600;
   --h3-weight: 500;
   --jade-reading-weight: 400;
-  --jade-emphasis-weight: 500;
+  --jade-emphasis-weight: 700;
   --bold-weight: var(--jade-emphasis-weight);
+  --bold-color: inherit;
+  --link-weight: 400;
   --list-indent: 1.5em;
   /* 正文、列表、引文和表格共用一个色源；层级靠结构而非整段变淡。 */
-  --jade-reading-text: var(--text-normal);
+  --jade-reading-text: #30302e;
   --jade-reading-border: color-mix(in srgb, var(--text-normal) 15%, transparent);
+}
+.theme-dark :is(.markdown-preview-view, .markdown-source-view.mod-cm6) {
+  --jade-reading-text: #deded9;
 }
 .theme-dark :is(.markdown-preview-view, .markdown-source-view.mod-cm6):not(.workbench) {
   --jade-reading-border: color-mix(in srgb, var(--text-normal) 23%, transparent);
@@ -57,6 +62,8 @@
 .markdown-preview-view:not(.workbench),
 .markdown-source-view.mod-cm6:not(.workbench) .cm-content {
   font-family: var(--font-text);
+  font-size: var(--font-text-size);
+  line-height: var(--line-height-normal);
   color: var(--jade-reading-text);
   font-weight: var(--jade-reading-weight);
 }
@@ -85,12 +92,12 @@ body:not(.is-mobile) .markdown-source-view.mod-cm6:not(.workbench) .cm-sizer {
   box-sizing: border-box;
 }
 .markdown-preview-view:not(.workbench) p {
-  margin-block: 0 0.9em;
-  line-height: 1.7;
+  margin-block: 0 1.1em;
+  line-height: var(--line-height-normal);
   letter-spacing: 0;
 }
 .markdown-source-view.mod-cm6:not(.workbench) .cm-line:not(.HyperMD-header):not(.HyperMD-codeblock) {
-  line-height: 1.7;
+  line-height: var(--line-height-normal);
   letter-spacing: 0;
 }
 
@@ -103,8 +110,9 @@ body:not(.is-mobile) .markdown-source-view.mod-cm6:not(.workbench) .cm-sizer {
   padding-inline-start: 0 !important;
 }
 .markdown-preview-view:not(.workbench) :is(h1, h2, h3)::before {
-  /* 禁用主题残留的标题左侧装饰；不影响 Callout。 */
-  border-left: 0;
+  /* Border 的装饰是背景色伪元素，清 border-left 无法移除。 */
+  content: none !important;
+  display: none !important;
 }
 .markdown-preview-view:not(.workbench) h1 {
   line-height: 1.4;
@@ -119,7 +127,7 @@ body:not(.is-mobile) .markdown-source-view.mod-cm6:not(.workbench) .cm-sizer {
   margin-block: 1.35em 0.48em;
 }
 
-/* 强调只升一档到 Medium，既有层级又不在中文正文里突然变黑。 */
+/* 宋体用标准 Bold；只强调语义标记，不把整个引用或段落加粗。 */
 .markdown-preview-view:not(.workbench) :is(p, li, blockquote, td) strong,
 .markdown-source-view.mod-cm6:not(.workbench) .cm-line:not(.HyperMD-header) .cm-strong {
   font-weight: var(--jade-emphasis-weight) !important;
@@ -151,7 +159,7 @@ body:not(.is-mobile) .markdown-preview-view:not(.workbench) :is(ul, ol) {
 }
 body:not(.is-mobile) .markdown-preview-view:not(.workbench) .markdown-preview-sizer > :is(.el-ul, .el-ol) {
   padding-inline-start: 0 !important;
-  margin-inline-start: -1.6em !important;
+  margin-inline-start: 0 !important;
 }
 
 /* 05. 引用块 / Callout：保留柔和紫灰底色与淡点阵。
@@ -189,7 +197,7 @@ body:not(.is-mobile) .markdown-preview-view:not(.workbench) .markdown-preview-si
   border: 0 !important;
   border-radius: 8px !important;
   font-size: 1em;
-  line-height: 1.7;
+  line-height: var(--line-height-normal);
   font-weight: var(--jade-reading-weight);
   color: var(--jade-reading-text);
 }
@@ -236,7 +244,7 @@ body:not(.is-mobile) .markdown-preview-view:not(.workbench) .markdown-preview-si
    Callout 标题保留独立的语义层级，边框和点阵背景保持原样。 */
 :is(.markdown-preview-view, .markdown-source-view.mod-cm6):not(.workbench) .callout-content {
   font-size: 1em;
-  line-height: 1.7;
+  line-height: var(--line-height-normal);
   font-weight: var(--jade-reading-weight);
   color: var(--jade-reading-text);
 }
