@@ -85,15 +85,17 @@ body:not(.is-mobile) .markdown-source-view.mod-cm6:not(.workbench) .cm-sizer {
 }
 .markdown-preview-view:not(.workbench) :is(p, li, td) {
   color: var(--jade-reading-text);
+  font-weight: 500;
 }
 .markdown-preview-view:not(.workbench) p {
   margin-block: 0 0.9em;
   line-height: 1.7;
   letter-spacing: 0;
 }
-.markdown-source-view.mod-cm6:not(.workbench) .cm-line:not(.HyperMD-header) {
+.markdown-source-view.mod-cm6:not(.workbench) .cm-line:not(.HyperMD-header):not(.HyperMD-codeblock) {
   line-height: 1.7;
   letter-spacing: 0;
+  font-weight: 500;
 }
 
 /* 03. 普通笔记的标题层级：延续长文阅读版式。 */
