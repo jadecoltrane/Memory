@@ -1,6 +1,5 @@
 .workbench {
-  /* 阅读字体与字重由 clean-reading.css 的笔记根节点统一提供。
-     不在这里重复定义，避免两份 snippet 顺序改变时排版漂移。 */
+  /* 工作台直接使用 Obsidian 正文字体，独立于 Border Reading / Clean Reading 的启用状态。 */
   --jade-link-blue: #2563eb;
   /* Home 保留紫灰页面和白色卡片，强调色统一来自 Obsidian 当前主题。 */
   --wb-tint: var(--jade-tint, var(--interactive-accent, var(--color-accent, #8b5cf6)));
@@ -356,7 +355,7 @@
 
 .workbench .wb-reunion-tag,
 .workbench .wb-painting-tag {
-  font-size: 0.9em;
+  font-size: 0.70em;
   font-weight: 400;
   letter-spacing: 0.02em;
   color: var(--wb-accent-text);
@@ -489,7 +488,7 @@
     padding: 8px 3px;
   }
   .workbench .wb-card :is(.wb-num, .wb-lbl) {
-    font-size: 0.78em;
+    font-size: 0.70em;
   }
 }
 /* 更窄的手机继续保持三列,轻微收紧排版防止“最近浏览”等文字溢出。 */
@@ -695,7 +694,7 @@
 .workbench .callout[data-callout="feed"] > .callout-title {
   display: inline-flex;
   --callout-title-weight: 400;
-  font-size: 0.9em;
+  font-size: 0.70em;
   font-weight: 400;
   letter-spacing: 0.02em;
   color: var(--wb-accent-text);
@@ -705,7 +704,7 @@
   margin-bottom: 0.85em;
 }
 
-/* 📱 工作台里的浅紫色标题胶囊,字号与下方六颗功能胶囊保持一致。 */
+/* 手机与电脑统一：浅紫色栏目标题胶囊 = 正文字号 70%，与六颗功能胶囊一致。 */
 @media (max-width: 520px) {
   .workbench .wb-reunion-tag,
   .workbench .wb-painting-tag,
@@ -713,7 +712,7 @@
   .workbench .callout[data-callout="seed"] > .callout-title,
   .workbench .callout[data-callout="read"] > .callout-title,
   .workbench .callout[data-callout="feed"] > .callout-title {
-    font-size: 0.78em;
+    font-size: 0.70em;
   }
 }
 @media (max-width: 355px) {
