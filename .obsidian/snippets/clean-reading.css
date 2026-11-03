@@ -1,3 +1,18 @@
+/* The actual font is NOT bundled. These names refer only to a user-installed,
+   licensed copy of Founder's FZPingXianYaSong (GBK or Simplified). */
+@font-face {
+  font-family: "BR Local YaSong";
+  src:
+    local("FZPingXianYaSong-R-GBK"),
+    local("方正屏显雅宋_GBK"),
+    local("FZPINGXYSK--GBK1-0"),
+    local("方正屏显雅宋简体"),
+    local("FZPINGXYSJW--GB1-0"),
+    local("方正屏显雅宋");
+  font-style: normal;
+  font-weight: 400;
+}
+
 /* Clean Reading · 仅用于普通笔记正文
    外观、侧边栏、工具栏和滚动条由 Border 主题负责；内外链固定蓝色和点线。
    Home 的 workbench 卡片继续由独立 workbench.css 负责。
@@ -25,9 +40,11 @@
   text-underline-offset: 3px !important;
 }
 
-/* Home 与笔记共用苹果系统字体；界面、按钮和标签仍由 Border 管理。 */
+/* Home 与普通笔记正文优先调用本机安装的方正屏显雅宋；界面仍由 Border 管理。 */
 :is(.markdown-preview-view, .markdown-source-view.mod-cm6) {
-  --font-text: -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif;
+  --font-text: "BR Local YaSong", "FZPingXianYaSong-R-GBK",
+    "方正屏显雅宋_GBK", "方正屏显雅宋简体", -apple-system,
+    BlinkMacSystemFont, "PingFang SC", sans-serif;
   --line-height-normal: 1.8;
   --line-height-customize: 1.8;
   --p-spacing: 1.1em;
@@ -79,15 +96,13 @@ body:not(.is-mobile) .markdown-source-view.mod-cm6:not(.workbench) .cm-content {
   --list-indent-source: 0.9em;
 }
 
-/* 电脑阅读列：比之前的 720px 宽、靠左而不贴边。
-   宽屏不无限拉长行宽；窄窗保留流式布局。 */
+/* 电脑阅读区：宽屏限制在 950px 并居中，窄窗口自动适配。
+   不覆盖手机正文宽度，也不影响 Home 和 Border 工具栏。 */
 body:not(.is-mobile) .markdown-preview-view:not(.workbench) .markdown-preview-sizer,
 body:not(.is-mobile) .markdown-source-view.mod-cm6:not(.workbench) .cm-sizer {
-  --jade-page-inset: clamp(12px, 2.5vw, 42px);
-  max-width: 920px !important;
-  width: calc(100% - var(--jade-page-inset)) !important;
-  margin-inline-start: var(--jade-page-inset) !important;
-  margin-inline-end: auto !important;
+  max-width: 950px !important;
+  width: 100% !important;
+  margin-inline: auto !important;
   padding-inline: 16px;
   box-sizing: border-box;
 }
