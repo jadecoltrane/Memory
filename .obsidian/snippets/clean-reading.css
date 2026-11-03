@@ -39,7 +39,7 @@
 }
 
 /* 正文灰一点，但不把标题、链接和代码也冲淡。 */
-.markdown-preview-view:not(.workbench) .markdown-rendered :is(p, li, td),
+.markdown-preview-view:not(.workbench) :is(p, li, td),
 .markdown-source-view.mod-cm6:not(.workbench) .cm-line:not(.HyperMD-header) {
   color: var(--jade-reading-ink);
 }
