@@ -4,7 +4,8 @@
    本文件与对外发布的 clean-reading.css 独立维护，禁止直接整份覆盖。
    Home 工作台 / 文件树 / 侧边栏由其他个人 CSS 负责。 */
 
-/* 链接颜色沿用主题的内链／外链变量，点状下划线保持 Clean Reading 风格。 */
+/* Border 专用内链沿用主题强调色（--text-accent / --text-accent-hover），
+   外链沿用 Border 的 --link-external-color；只保留点线与交互反馈，不修改全局变量。 */
 .markdown-preview-view:not(.workbench) a:is(.internal-link, .external-link):not(:has(img)),
 .markdown-source-view.mod-cm6:not(.workbench)
   :is(a.internal-link, a.external-link, .cm-hmd-internal-link, .cm-link, .cm-url,
@@ -16,10 +17,15 @@
   text-decoration-thickness: 1px;
   text-underline-offset: 3px;
 }
+/* 内链颜色直接取 Border 明暗模式的主题强调色，避免跟随其他链接变量时发生偏差。 */
+:is(.markdown-preview-view, .markdown-source-view.mod-cm6):not(.workbench) {
+  --br-internal-link: var(--text-accent, var(--color-accent-1, var(--interactive-accent)));
+  --br-internal-link-hover: var(--text-accent-hover, var(--br-internal-link));
+}
 .markdown-preview-view:not(.workbench) a.internal-link:not(:has(img)),
 .markdown-source-view.mod-cm6:not(.workbench)
   :is(a.internal-link, .cm-hmd-internal-link, .cm-hmd-internal-link a) {
-  color: var(--link-color, var(--interactive-accent)) !important;
+  color: var(--br-internal-link) !important;
 }
 .markdown-preview-view:not(.workbench) a.external-link:not(:has(img)),
 .markdown-source-view.mod-cm6:not(.workbench)
@@ -27,8 +33,9 @@
   color: var(--link-external-color, var(--link-color, var(--interactive-accent))) !important;
 }
 .markdown-preview-view:not(.workbench) a.internal-link:not(:has(img)):hover,
-.markdown-source-view.mod-cm6:not(.workbench) a.internal-link:hover {
-  color: var(--link-color-hover, var(--link-color)) !important;
+.markdown-source-view.mod-cm6:not(.workbench)
+  :is(a.internal-link, .cm-hmd-internal-link, .cm-hmd-internal-link a):hover {
+  color: var(--br-internal-link-hover) !important;
 }
 .markdown-preview-view:not(.workbench) a.external-link:not(:has(img)):hover,
 .markdown-source-view.mod-cm6:not(.workbench) a.external-link:hover {
@@ -38,7 +45,7 @@
 .markdown-source-view.mod-cm6:not(.workbench)
   :is(a.internal-link, a.external-link, .cm-hmd-internal-link a, .cm-link a, .cm-url a):hover {
   text-decoration-thickness: 1.5px;
-  background-color: color-mix(in srgb, currentColor 9%, transparent);
+  background-color: var(--background-modifier-hover);
 }
 .markdown-preview-view:not(.workbench) a:is(.internal-link, .external-link):not(:has(img)):focus-visible,
 .markdown-source-view.mod-cm6:not(.workbench) a:focus-visible {
@@ -47,7 +54,7 @@
   border-radius: 2px;
 }
 
-/* Reading settings for ordinary notes on any Obsidian theme. */
+/* 个人 Border 阅读优化：保留主题原生浅色界面、标题指示器和代码组件。 */
 :is(.markdown-preview-view, .markdown-source-view.mod-cm6):not(.workbench) {
   --line-height-normal: 1.8;
   --line-height-customize: 1.8;
@@ -71,8 +78,6 @@
 }
 .theme-dark :is(.markdown-preview-view, .markdown-source-view.mod-cm6):not(.workbench) {
   --cr-text: var(--text-normal, #deded9);
-}
-.theme-dark :is(.markdown-preview-view, .markdown-source-view.mod-cm6):not(.workbench) {
   --cr-rule: color-mix(in srgb, var(--text-normal) 23%, transparent);
 }
 
@@ -510,7 +515,7 @@ body.theme-dark :is(.markdown-preview-view, .markdown-source-view.mod-cm6):not(.
 
 /* 个人片段旧变量别名：与已有本地工作台/样式保持兼容。 */
 :is(.markdown-preview-view, .markdown-source-view.mod-cm6):not(.workbench) {
-  --jade-link-blue: var(--link-color, var(--interactive-accent));
+  --jade-link-blue: var(--br-internal-link);
   --jade-reading-weight: var(--cr-text-weight);
   --jade-emphasis-weight: var(--cr-bold-weight);
   --jade-reading-text: var(--cr-text);
