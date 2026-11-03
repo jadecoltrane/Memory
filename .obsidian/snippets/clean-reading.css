@@ -16,13 +16,13 @@
   --line-height-normal: 1.76;
   --p-spacing: 1.25em;
   --heading-spacing: 1.45em;
-  --h1-size: 1.48em;
+  --h1-size: 1.35em;
   --h1-weight: 700;
-  --h2-size: 1.27em;
+  --h2-size: 1.19em;
   --h2-weight: 650;
   --h3-size: 1.13em;
   --h3-weight: 600;
-  --list-indent: 1.45em;
+  --list-indent: 1.2em;
 }
 
 .markdown-source-view.mod-cm6 .cm-line {
@@ -61,7 +61,8 @@
 
 .markdown-rendered ul,
 .markdown-rendered ol {
-  padding-inline-start: 1.45em;
+  padding-inline-start: 1.2em;
+  margin-inline-start: 0;
   margin-block: 0.5em 1.05em;
 }
 
@@ -81,13 +82,14 @@
 .is-mobile .markdown-source-view.mod-cm6,
 .is-mobile .markdown-rendered {
   --font-text-size: 16px;
-  --h1-size: 1.38em;
-  --h2-size: 1.23em;
-  --h3-size: 1.1em;
-  --list-indent: 1.35em;
+  --h1-size: 1.23em;
+  --h2-size: 1.12em;
+  --h3-size: 1.05em;
+  --list-indent: 1.1em;
 }
 
 .is-mobile .markdown-rendered ul,
 .is-mobile .markdown-rendered ol {
-  padding-inline-start: 1.35em;
+  padding-inline-start: 1.1em;
+  margin-inline-start: 0;
 }
