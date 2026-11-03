@@ -3,10 +3,10 @@
    不编辑 Markdown；保留 Home.md 的 workbench 专属紫灰背景与卡片。
    左侧文件树的虚拟滚动结构、排序、行高和缩进不变。 */
 
-/* Home/workbench 依赖的既有主题色：保持原值。 */
+/* Home 和链接统一跟随 Obsidian 当前主题的强调色，不再固定旧紫色。 */
 .theme-light,
 .theme-dark {
-  --jade-tint: #7b5cf0;
+  --jade-tint: var(--interactive-accent, var(--color-accent, #8b5cf6));
 }
 
 /* 01. 侧边栏配色：只改变左侧导航，不碰正文页面或 Home 背景。 */
@@ -17,7 +17,7 @@ body.theme-light {
   --jade-side-ink: #414248;
   --jade-side-muted: #85858c;
   --jade-side-rule: rgba(32, 33, 37, 0.075);
-  --jade-reading-link: #303134;
+  --jade-reading-link: var(--interactive-accent, var(--color-accent, #8b5cf6));
 }
 body.theme-dark {
   --jade-side-bg: #202124;
@@ -26,7 +26,7 @@ body.theme-dark {
   --jade-side-ink: #e4e5e8;
   --jade-side-muted: #a0a1a9;
   --jade-side-rule: rgba(255, 255, 255, 0.09);
-  --jade-reading-link: #e6e7ea;
+  --jade-reading-link: var(--interactive-accent, var(--color-accent, #8b5cf6));
 }
 
 /* 整个左侧导航底色一致。不会改右侧面板或工作台内容区。 */
@@ -81,6 +81,19 @@ body:not(.is-mobile) .mod-left-split .workspace-tab-header:hover {
 .mod-left-split .workspace-leaf-content[data-type="file-explorer"] .nav-file-title-content {
   text-overflow: ellipsis;
 }
+/* 电脑文件树：字略大、字间更舒展。
+   不改任何行的 padding/margin/height，避免破坏虚拟滚动估算。 */
+body:not(.is-mobile) .mod-left-split .workspace-leaf-content[data-type="file-explorer"]
+  :is(.nav-file-title-content, .nav-folder-title-content) {
+  font-size: 14.5px;
+  line-height: 1.35;
+  letter-spacing: 0.012em;
+}
+body:not(.is-mobile) .mod-left-split .workspace-leaf-content[data-type="file-explorer"]
+  .nav-folder-title-content {
+  font-weight: 500;
+}
+
 /* 手机抽屉使用相同中性色；不改手机主内容区。 */
 body.is-mobile .workspace-drawer.mod-left,
 body.is-mobile .workspace-drawer.mod-left .workspace-drawer-inner {
@@ -173,9 +186,9 @@ body:not(.is-mobile) .markdown-source-view.mod-cm6:not(.workbench) .cm-sizer {
 .markdown-source-view.mod-cm6:not(.workbench) .cm-line:not(.HyperMD-header) .cm-strong {
   font-weight: 550 !important;
 }
-/* ChatGPT 风格链接：深灰色 + 点状下划线 + 右上角小箭头。
+/* 主题紫色链接：细点线下划线 + 右上角小箭头。
    Home 的链接也统一文字样式，但不更改 Home 背景/卡片。
-   外链图标保留；默认紫色仅用于主题按钮、标签等交互元素。 */
+   内外链同色，外链不重复添加系统图标；Home 也遵循同一套样式。 */
 :is(.markdown-preview-view, .markdown-source-view.mod-cm6) a:is(.internal-link, .external-link),
 .markdown-source-view.mod-cm6 :is(.cm-hmd-internal-link, .cm-link, .cm-url) {
   color: var(--jade-reading-link) !important;
