@@ -28,19 +28,7 @@
   --bold-weight: 500;
 }
 
-/* 纸张般的暖白背景：只作用于浅色模式的笔记正文。 */
-.theme-light .markdown-reading-view,
-.theme-light .markdown-reading-view .markdown-preview-view,
-.theme-light .markdown-source-view.mod-cm6,
-.theme-light .markdown-source-view.mod-cm6 .cm-scroller {
-  background-color: #fafaf8;
-}
-
-.theme-light .markdown-rendered,
-.theme-light .markdown-source-view.mod-cm6 {
-  --text-normal: #292929;
-  --text-muted: #777777;
-}
+/* 背景和文字颜色完全由 Border 主题及 workbench 自己决定；此处不覆盖。 */
 
 /* 中文不额外拉开字距；实时预览避免每行额外叠加高度。 */
 .markdown-source-view.mod-cm6 .cm-line {
@@ -101,34 +89,9 @@
   font-weight: 500 !important;
 }
 
-/* 引用块去纹理和厚重背景，改为浅灰底 + 细竖线。 */
-.markdown-rendered blockquote {
-  background: rgba(116, 119, 125, 0.055) !important;
-  background-image: none !important;
-  box-shadow: none !important;
-  border-left: 2px solid #bfc3c8 !important;
-  border-radius: 0 4px 4px 0;
-  padding: 0.3em 0.9em;
-  margin-block: 1.05em;
-  font-weight: 400;
-}
-
-.markdown-rendered blockquote :is(p, li) {
-  font-weight: 400;
-}
-
+/* 引用框的底色、纹理和竖线全部交回原主题，只柔化加粗。 */
 .markdown-rendered blockquote strong {
   font-weight: 500 !important;
-}
-
-/* 实时预览中的引用行也不再显示主题的网点纹理。 */
-.markdown-source-view.mod-cm6 .HyperMD-quote {
-  background-image: none !important;
-}
-
-.theme-dark .markdown-rendered blockquote {
-  background: rgba(230, 230, 230, 0.045) !important;
-  border-left-color: #696969 !important;
 }
 
 /* 手机端：把可读宽度留给正文，减少标题断行和列表缩进。 */
