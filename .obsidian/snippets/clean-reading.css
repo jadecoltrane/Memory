@@ -109,55 +109,39 @@
   margin-inline-start: 0;
 }
 
-/* ---------- 电脑端滚动条：笔记 + 设置窗口 ----------
-   Border 主题用 !important 在默认状态隐藏滚动条 thumb，
-   必须覆盖 background-color（只设置 background 不会生效）。
-   Mac 系统级的“自动隐藏滚动条”仍由 macOS 自己决定。 */
+/* ---------- 电脑端滚动条：设置、侧栏、笔记 ----------
+   Border 主题直接引用 --scrollbar-thumb-bg / --scrollbar-active-thumb-bg，
+   同时用 !important 强制应用。这里覆盖同一套变量，并用更明确的
+   桌面端规则保证样式一致。不会修改 Home 背景或手机样式。 */
 body:not(.is-mobile) {
-  --jade-scrollbar-thumb: color-mix(
-    in srgb, color-mix(in srgb, var(--jade-tint, #7b5cf0) 20%, var(--text-muted) 80%) 55%, transparent
-  );
-  --jade-scrollbar-hover: color-mix(
-    in srgb, color-mix(in srgb, var(--jade-tint, #7b5cf0) 27%, var(--text-muted) 73%) 78%, transparent
-  );
+  --scrollbar-thumb-bg: rgba(148, 137, 162, 0.42);
+  --scrollbar-active-thumb-bg: rgba(128, 111, 151, 0.68);
 }
 
-body:not(.is-mobile) :is(
-  .modal.mod-settings *,
-  .markdown-preview-view,
-  .markdown-source-view.mod-cm6 .cm-scroller
-)::-webkit-scrollbar {
-  width: 10px !important;
-  height: 10px !important;
+body.theme-dark:not(.is-mobile) {
+  --scrollbar-thumb-bg: rgba(183, 172, 197, 0.36);
+  --scrollbar-active-thumb-bg: rgba(199, 186, 216, 0.62);
 }
 
-body:not(.is-mobile) :is(
-  .modal.mod-settings *,
-  .markdown-preview-view,
-  .markdown-source-view.mod-cm6 .cm-scroller
-)::-webkit-scrollbar-track {
-  background-color: transparent !important;
+body:not(.is-mobile):not(.restored-scrollbars) ::-webkit-scrollbar {
+  width: 9px !important;
+  height: 9px !important;
 }
 
-body:not(.is-mobile) :is(
-  .modal.mod-settings *,
-  .markdown-preview-view,
-  .markdown-source-view.mod-cm6 .cm-scroller
-)::-webkit-scrollbar-thumb {
-  border: 3px solid transparent;
-  border-radius: 999px;
-  background-clip: padding-box;
-  background-color: var(--jade-scrollbar-thumb) !important;
+body:not(.is-mobile):not(.restored-scrollbars) ::-webkit-scrollbar-thumb {
+  background-color: var(--scrollbar-thumb-bg) !important;
+  border: 2px solid transparent !important;
+  background-clip: padding-box !important;
+  border-radius: 999px !important;
 }
 
-body:not(.is-mobile) :is(
-  .modal.mod-settings *,
-  .markdown-preview-view,
-  .markdown-source-view.mod-cm6 .cm-scroller
-)::-webkit-scrollbar-thumb:hover {
-  border-width: 2px;
-  background-color: var(--jade-scrollbar-hover) !important;
+body:not(.is-mobile):not(.restored-scrollbars) :hover::-webkit-scrollbar-thumb,
+body:not(.is-mobile):not(.restored-scrollbars) ::-webkit-scrollbar-thumb:hover,
+body:not(.is-mobile):not(.restored-scrollbars) ::-webkit-scrollbar-thumb:active {
+  background-color: var(--scrollbar-active-thumb-bg) !important;
 }
+
+/* 主题恢复原生滚动条时，只改颜色变量，不强迫改动系统宽度。 */
 
 /* ---------- 普通笔记：柔化引用块和 Callout 正文 ----------
    截图里的蓝色竖线 + 点阵是 Border 的 blockquote，不是 callout。
