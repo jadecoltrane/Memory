@@ -96,12 +96,14 @@ body:not(.is-mobile) .markdown-source-view.mod-cm6:not(.workbench) .cm-content {
   --list-indent-source: 0.9em;
 }
 
-/* 电脑阅读区：宽屏限制在 950px 并居中，窄窗口自动适配。
-   不覆盖手机正文宽度，也不影响 Home 和 Border 工具栏。 */
+/* 电脑阅读区：约占当前编辑面板宽度的 70%，水平居中。
+   宽屏上限 1100px，窄窗口保留至少可用的 680px 或容器全宽。
+   手机正文宽度和 Home 卡片不受影响。 */
 body:not(.is-mobile) .markdown-preview-view:not(.workbench) .markdown-preview-sizer,
 body:not(.is-mobile) .markdown-source-view.mod-cm6:not(.workbench) .cm-sizer {
-  max-width: 950px !important;
-  width: 100% !important;
+  width: 70% !important;
+  min-width: min(100%, 680px) !important;
+  max-width: 1100px !important;
   margin-inline: auto !important;
   padding-inline: 16px;
   box-sizing: border-box;
