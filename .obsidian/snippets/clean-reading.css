@@ -166,10 +166,11 @@ body.is-mobile .markdown-source-view.mod-cm6:not(.workbench) {
   --list-indent: 1em;
 }
 
-/* ---------- 电脑端滚动条：设置、侧栏、笔记 ----------
-   Border 主题直接引用 --scrollbar-thumb-bg / --scrollbar-active-thumb-bg，
-   同时用 !important 强制应用。这里覆盖同一套变量，并用更明确的
-   桌面端规则保证样式一致。不会修改 Home 背景或手机样式。 */
+/* ---------- 电脑端滚动条：闲置隐身，悬停显示 ----------
+   Border 主题自身使用 hover 显示规则与最小高度 45px。
+   把常态改为透明，鼠标移入可滚动区域时才显示淡紫灰色。
+   thumb 的总长度由可见内容比例自动决定；缩短最小长度至 20px。
+   macOS 若强制系统原生滚动条，仍可能由系统控制显示行为。 */
 body:not(.is-mobile) {
   --scrollbar-thumb-bg: rgba(148, 137, 162, 0.42);
   --scrollbar-active-thumb-bg: rgba(128, 111, 151, 0.68);
@@ -186,19 +187,23 @@ body:not(.is-mobile):not(.restored-scrollbars) ::-webkit-scrollbar {
 }
 
 body:not(.is-mobile):not(.restored-scrollbars) ::-webkit-scrollbar-thumb {
-  background-color: var(--scrollbar-thumb-bg) !important;
+  min-height: 20px !important;
+  background-color: transparent !important;
   border: 2px solid transparent !important;
   background-clip: padding-box !important;
   border-radius: 999px !important;
 }
 
-body:not(.is-mobile):not(.restored-scrollbars) :hover::-webkit-scrollbar-thumb,
+body:not(.is-mobile):not(.restored-scrollbars) :hover::-webkit-scrollbar-thumb {
+  background-color: var(--scrollbar-thumb-bg) !important;
+}
+
 body:not(.is-mobile):not(.restored-scrollbars) ::-webkit-scrollbar-thumb:hover,
 body:not(.is-mobile):not(.restored-scrollbars) ::-webkit-scrollbar-thumb:active {
   background-color: var(--scrollbar-active-thumb-bg) !important;
 }
 
-/* 主题恢复原生滚动条时，只改颜色变量，不强迫改动系统宽度。 */
+/* restored-scrollbars 使用系统原生样式，不强制修改。 */
 
 /* ---------- 安静的表格：清楚的列宽、细分隔线、无点阵表头 ----------
    仅作用普通笔记。手机用横向滚动代替把中文挤成竖排。 */
