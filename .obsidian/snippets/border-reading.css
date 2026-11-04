@@ -2,8 +2,7 @@
    只增强笔记阅读区域，保留 Border 已有的六级标题装饰与浅色界面配色。
    保留个人偏好的列表、点阵引用、Callout 语义色、黑灰夜间与滚动条规则。
    本文件与对外发布的 clean-reading.css 独立维护，禁止直接整份覆盖。
-   Home 工作台布局与文件树装饰由其他个人 CSS 负责；
-   通用界面字体与搜索列表留白在此统一。 */
+   Home 工作台 / 文件树 / 侧边栏由其他个人 CSS 负责。 */
 
 /* Border 专用内链沿用主题强调色（--text-accent / --text-accent-hover），
    外链固定使用 Border 原有蓝色；保留点线与交互反馈，不修改全局变量。 */
@@ -498,71 +497,18 @@ body:not(.is-mobile):not(.restored-scrollbars)
   background-color: color-mix(in srgb, var(--text-muted) 55%, transparent) !important;
 }
 
-/* 普通界面文字与笔记正文共用字体和字号来源。
-   --cr-body-font-size 可选；未设置时跟随 Obsidian 的正文字号。 */
-body {
-  --cr-ui-font-size: var(--cr-body-font-size, var(--font-text-size, 15px));
-  --font-interface: var(--font-text) !important;
-  --font-ui-smaller: var(--cr-ui-font-size);
-  --font-ui-small: var(--cr-ui-font-size);
-  --font-ui-medium: var(--cr-ui-font-size);
-  --input-font-size: var(--cr-ui-font-size);
-  --nav-item-size: var(--cr-ui-font-size);
-  --tab-font-size: var(--cr-ui-font-size);
-  font-family: var(--font-text);
+/* 左右侧边栏统一使用 15px；正文区域继续由外观设置管理。 */
+:is(.mod-left-split, .mod-right-split) {
+  --font-ui-smaller: 15px;
+  --font-ui-small: 15px;
+  --font-ui-medium: 15px;
+  --nav-item-size: 15px;
+  font-size: 15px;
 }
-:is(.mod-left-split, .mod-right-split, .workspace-drawer) {
-  --font-ui-smaller: var(--cr-ui-font-size);
-  --font-ui-small: var(--cr-ui-font-size);
-  --font-ui-medium: var(--cr-ui-font-size);
-  --nav-item-size: var(--cr-ui-font-size);
-  font-family: var(--font-text) !important;
-  font-size: var(--cr-ui-font-size);
+:is(.mod-left-split, .mod-right-split)
+  :is(.nav-file-title, .nav-folder-title, .tree-item-self) {
+  font-size: 15px;
 }
-/* 搜索标题、匹配片段和计数有各自的核心样式，显式绑定同一字体来源。 */
-:is(.mod-left-split, .mod-right-split, .workspace-drawer)
-  :is(.search-result-file-title, .search-result-file-title-name,
-      .search-result-file-match, .search-result-file-matched-text,
-      .search-result-count, .search-results-info, .search-results-result-count,
-      .tree-item-self, .tree-item-inner, .view-header-title) {
-  font-family: var(--font-text) !important;
-  font-size: var(--cr-ui-font-size) !important;
-}
-:is(.mod-left-split, .mod-right-split, .workspace-drawer)
-  :is(.search-result-file-title, .search-result-file-match) {
-  font-weight: 400;
-}
-:is(.mod-left-split, .mod-right-split, .workspace-drawer)
-  :is(input, textarea, select, button) {
-  font-family: var(--font-text) !important;
-}
-/* 搜索列表自身提供留白，避免折叠箭头向侧栏边缘悬挂。 */
-body:not(.is-mobile) .workspace-split.mod-left-split
-  .workspace-leaf-content[data-type="search"] .search-result-container {
-  box-sizing: border-box;
-  padding-inline: 16px !important;
-}
-body:not(.is-mobile) .workspace-split.mod-left-split
-  .workspace-leaf-content[data-type="search"] .search-result-file-title {
-  position: relative;
-  margin-inline: 0 !important;
-  padding-inline-start: 24px !important;
-  padding-inline-end: 0 !important;
-}
-body:not(.is-mobile) .workspace-split.mod-left-split
-  .workspace-leaf-content[data-type="search"] .search-result-file-title > .collapse-icon {
-  position: absolute !important;
-  inset-inline-start: 0 !important;
-  top: 0.35em;
-  width: 16px;
-  margin-inline: 0 !important;
-  transform: none !important;
-}
-body:not(.is-mobile) .workspace-split.mod-left-split
-  .workspace-leaf-content[data-type="search"] .search-result-file-matches {
-  margin-inline: 0 !important;
-}
-
 
 /* 电脑表格铺满正文列；超宽内容仍沿用外层横向滚动。 */
 body:not(.is-mobile) .markdown-preview-view:not(.workbench) .el-table,
