@@ -652,3 +652,65 @@ body.is-mobile :is(.mod-left-split, .mod-right-split)
   font-family: var(--font-text) !important;
   font-size: var(--font-text-size) !important;
 }
+
+/* Desktop Git toolbar — align with upper right tab icons and keep all actions on one row. */
+body:not(.is-mobile) .workspace-split.mod-right-split {
+  --br-right-toolbar-inset: 16px;
+  --br-right-toolbar-icon-size: var(--icon-s, 16px);
+}
+body:not(.is-mobile) .workspace-split.mod-right-split .workspace-tab-header-container {
+  padding-inline-start: calc(var(--br-right-toolbar-inset) - 6px);
+}
+body:not(.is-mobile) .workspace-split.mod-right-split .workspace-tab-header-container-inner {
+  padding-inline-start: 0;
+  margin-inline-start: 0;
+}
+body:not(.is-mobile) .workspace-split.mod-right-split .workspace-tab-header {
+  padding-inline: 0;
+}
+body:not(.is-mobile) .workspace-split.mod-right-split .workspace-tab-header-inner {
+  padding-inline: 6px;
+}
+body:not(.is-mobile) .workspace-split.mod-right-split .workspace-tab-header-inner-icon svg {
+  width: var(--br-right-toolbar-icon-size);
+  height: var(--br-right-toolbar-icon-size);
+}
+body:not(.is-mobile) .workspace-split.mod-right-split
+  .workspace-leaf-content[data-type="git-view"] .git-view > .nav-header {
+  padding-inline: calc(var(--br-right-toolbar-inset) - 6px);
+}
+body:not(.is-mobile) .workspace-split.mod-right-split
+  .workspace-leaf-content[data-type="git-view"] .nav-buttons-container {
+  display: flex;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 340px;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: nowrap;
+  gap: 2px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  margin-inline: 0;
+  padding-inline: 0;
+}
+body:not(.is-mobile) .workspace-split.mod-right-split
+  .workspace-leaf-content[data-type="git-view"] .nav-buttons-container::-webkit-scrollbar {
+  display: none;
+}
+body:not(.is-mobile) .workspace-split.mod-right-split
+  .workspace-leaf-content[data-type="git-view"] .nav-buttons-container > .clickable-icon {
+  box-sizing: border-box;
+  flex: 0 0 calc(var(--br-right-toolbar-icon-size) + 12px);
+  min-width: calc(var(--br-right-toolbar-icon-size) + 12px);
+  width: calc(var(--br-right-toolbar-icon-size) + 12px);
+  height: calc(var(--br-right-toolbar-icon-size) + 12px);
+  padding: 6px;
+  margin: 0;
+  --icon-size: var(--br-right-toolbar-icon-size);
+}
+body:not(.is-mobile) .workspace-split.mod-right-split
+  .workspace-leaf-content[data-type="git-view"] .nav-buttons-container > .clickable-icon svg {
+  width: var(--br-right-toolbar-icon-size);
+  height: var(--br-right-toolbar-icon-size);
+}
