@@ -282,12 +282,12 @@
   margin-bottom: 8px;
 }
 .workbench :is(.wb-daily-painting-desc, .wb-reunion-excerpt) {
-  /* 画作介绍由 Home.md 内联设为 0.92em / 0.75 透明度，统一覆盖这两处正文。 */
+  /* 画作介绍覆盖 Home.md 的内联字号、行距与透明度，与简讯和摘要正文保持一致。 */
   font-family: var(--font-text);
   font-size: 1em !important;
-  line-height: var(--line-height-normal) !important;
-  font-weight: var(--jade-reading-weight);
-  color: var(--jade-reading-text);
+  line-height: 1.75 !important;
+  font-weight: 400;
+  color: var(--text-normal);
   opacity: 1 !important;
 }
 
