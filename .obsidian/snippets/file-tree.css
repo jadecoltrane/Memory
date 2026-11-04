@@ -82,18 +82,16 @@
   margin-inline-start: 26px !important;
 }
 
-/* 文件浏览器文字统一 14px：Border Reading 另给侧栏标题设了 15px，
-   所以必须直接命中 Obsidian 的文件/文件夹标题和内容节点并覆盖。
-   只调整字号，不改变行高、行间距、虚拟列表滚动计算或右侧面板。 */
+/* 文件浏览器文字与 Obsidian 正文字号关联，始终小 1px。
+   不改变行高、行间距、虚拟列表滚动计算或右侧面板。 */
 .workspace-leaf-content[data-type="file-explorer"]
   :is(.nav-file-title, .nav-folder-title, .nav-file-title-content, .nav-folder-title-content) {
-  font-size: 14px !important;
+  font-size: calc(var(--font-text-size, 15px) - 1px) !important;
 }
 
-
-/* 手机文件栏：字体与笔记正文使用相同的字体族和字号；电脑端仍保留原 14px。 */
+/* 手机延续同一字号比例，同时遵循正文的字体族。 */
 body.is-mobile .workspace-leaf-content[data-type="file-explorer"]
   :is(.nav-file-title, .nav-folder-title, .nav-file-title-content, .nav-folder-title-content) {
   font-family: var(--font-text) !important;
-  font-size: var(--font-text-size) !important;
+  font-size: calc(var(--font-text-size, 15px) - 1px) !important;
 }
