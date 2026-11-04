@@ -497,17 +497,24 @@ body:not(.is-mobile):not(.restored-scrollbars)
   background-color: color-mix(in srgb, var(--text-muted) 55%, transparent) !important;
 }
 
-/* 左右侧边栏统一使用 15px；正文区域继续由外观设置管理。 */
-:is(.mod-left-split, .mod-right-split) {
-  --font-ui-smaller: 15px;
-  --font-ui-small: 15px;
-  --font-ui-medium: 15px;
-  --nav-item-size: 15px;
-  font-size: 15px;
+/* 侧栏全部文字跟随 Obsidian 正文字号；文件浏览器名称保留小 1px 的设置。
+   同时覆盖插件中直接指定字号的子元素，图标的绘制尺寸沿用原样。 */
+body :is(.mod-left-split, .mod-right-split, .workspace-drawer) {
+  --font-ui-smaller: var(--font-text-size, 15px);
+  --font-ui-small: var(--font-text-size, 15px);
+  --font-ui-medium: var(--font-text-size, 15px);
+  --font-ui-large: var(--font-text-size, 15px);
+  --nav-item-size: var(--font-text-size, 15px);
+  --input-font-size: var(--font-text-size, 15px);
+  --metadata-label-font-size: var(--font-text-size, 15px);
+  --metadata-input-font-size: var(--font-text-size, 15px);
+  font-size: var(--font-text-size, 15px) !important;
 }
-:is(.mod-left-split, .mod-right-split)
-  :is(.nav-file-title, .nav-folder-title, .tree-item-self) {
-  font-size: 15px;
+body :is(.mod-left-split, .mod-right-split, .workspace-drawer)
+  :where(*):not(:where(svg, svg *,
+    .workspace-leaf-content[data-type="file-explorer"] :is(.nav-file-title, .nav-folder-title),
+    .workspace-leaf-content[data-type="file-explorer"] :is(.nav-file-title, .nav-folder-title) *)) {
+  font-size: var(--font-text-size, 15px) !important;
 }
 
 /* 电脑表格铺满正文列；超宽内容仍沿用外层横向滚动。 */
