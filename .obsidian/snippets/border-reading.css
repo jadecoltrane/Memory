@@ -636,3 +636,19 @@ body:not(.is-mobile) .markdown-source-view.mod-cm6:not(.workbench) .cm-table-wid
   max-width: 100%;
   margin-inline: 0 !important;
 }
+
+
+/* 手机左右侧栏跟随正文的字体设置；桌面端原 15px 规则不变。 */
+body.is-mobile :is(.mod-left-split, .mod-right-split) {
+  --font-ui-smaller: var(--font-text-size);
+  --font-ui-small: var(--font-text-size);
+  --font-ui-medium: var(--font-text-size);
+  --nav-item-size: var(--font-text-size);
+  font-family: var(--font-text) !important;
+  font-size: var(--font-text-size) !important;
+}
+body.is-mobile :is(.mod-left-split, .mod-right-split)
+  :is(.nav-file-title, .nav-folder-title, .tree-item-self, .tree-item-inner, .view-header-title, .nav-header) {
+  font-family: var(--font-text) !important;
+  font-size: var(--font-text-size) !important;
+}

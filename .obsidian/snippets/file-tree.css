@@ -89,3 +89,11 @@
   :is(.nav-file-title, .nav-folder-title, .nav-file-title-content, .nav-folder-title-content) {
   font-size: 14px !important;
 }
+
+
+/* 手机文件栏：字体与笔记正文使用相同的字体族和字号；电脑端仍保留原 14px。 */
+body.is-mobile .workspace-leaf-content[data-type="file-explorer"]
+  :is(.nav-file-title, .nav-folder-title, .nav-file-title-content, .nav-folder-title-content) {
+  font-family: var(--font-text) !important;
+  font-size: var(--font-text-size) !important;
+}
