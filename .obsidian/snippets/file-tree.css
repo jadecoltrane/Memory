@@ -95,3 +95,23 @@ body.is-mobile .workspace-leaf-content[data-type="file-explorer"]
   font-family: var(--font-text) !important;
   font-size: calc(var(--font-text-size, 15px) - 1px) !important;
 }
+
+/* 桌面顶层文件夹沿用 Home 所在文件行的起点。
+   折叠按钮保留点击区，放到图标槽外，不再挤占 emoji 的位置。 */
+body:not(.is-mobile) .workspace-split.mod-left-split
+  .workspace-leaf-content[data-type="file-explorer"]
+  .nav-folder-title[data-path]:not([data-path*="/"]):not([data-path=""]) {
+  position: relative;
+  padding-inline-start: var(--size-4-2, 8px) !important;
+}
+body:not(.is-mobile) .workspace-split.mod-left-split
+  .workspace-leaf-content[data-type="file-explorer"]
+  .nav-folder-title[data-path]:not([data-path*="/"]):not([data-path=""])
+  > .tree-item-icon.collapse-icon {
+  position: absolute;
+  inset-inline-start: calc(-1 * var(--size-4-4, 16px));
+  top: 50%;
+  transform: translateY(-50%);
+  width: var(--size-4-4, 16px);
+  margin-inline: 0 !important;
+}
