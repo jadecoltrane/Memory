@@ -75,7 +75,7 @@
   --line-height-customize: 1.8;
   --p-spacing: 1.1em;
   --heading-spacing: 1.38em;
-  --h1-size: calc(var(--h2-size) * 1.08);
+  --h1-size: 1.30em;
   --h2-size: 1.20em;
   --h3-size: 1.08em;
   --h1-weight: 550;
@@ -550,7 +550,7 @@ body.is-mobile .markdown-source-view.mod-cm6:not(.workbench) .cm-table-widget ta
    上版只设置 --list-indent，编辑视图的列表还用
    --list-indent-editing / --list-indent-source，导致看似不生效。 */
 body.is-mobile :is(.markdown-preview-view, .markdown-source-view.mod-cm6):not(.workbench) {
-  --h1-size: calc(var(--h2-size) * 1.08);
+  --h1-size: 1.25em;
   --h2-size: 1.16em;
   --h3-size: 1.07em;
   --list-indent: 0.8em;
@@ -972,27 +972,42 @@ body:not(.is-mobile) .workspace-split.mod-right-split
   .workspace-leaf-content[data-type="git-view"] .git-view > .nav-header {
   padding-inline: calc(var(--cr-right-panel-inset) - 6px);
 }
+/* Git 八个操作按钮包含初始无 clickable-icon 类的 #refresh。
+   用八列网格给全部直接子元素分配位置，防止刷新按钮掉到第二行。 */
 body:not(.is-mobile) .workspace-split.mod-right-split
   .workspace-leaf-content[data-type="git-view"] .nav-buttons-container {
-  display: flex;
-  justify-content: flex-start;
+  display: grid !important;
+  box-sizing: border-box;
+  grid-template-columns: repeat(8, minmax(26px, 1fr));
   align-items: center;
-  flex-wrap: wrap;
-  gap: 4px;
+  gap: 2px;
+  width: 100%;
+  max-width: 340px;
+  overflow-x: auto;
+  scrollbar-width: none;
   margin-inline: 0;
   padding-inline: 0;
 }
 body:not(.is-mobile) .workspace-split.mod-right-split
-  .workspace-leaf-content[data-type="git-view"] .nav-buttons-container > .clickable-icon {
-  box-sizing: border-box;
-  flex: 0 0 32px;
-  width: 32px;
-  height: 32px;
-  padding: 6px;
-  margin: 0;
+  .workspace-leaf-content[data-type="git-view"] .nav-buttons-container::-webkit-scrollbar {
+  display: none;
 }
 body:not(.is-mobile) .workspace-split.mod-right-split
-  .workspace-leaf-content[data-type="git-view"] .nav-buttons-container > .clickable-icon svg {
+  .workspace-leaf-content[data-type="git-view"] .nav-buttons-container > * {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  justify-self: stretch;
+  min-width: 26px;
+  width: 100% !important;
+  height: 28px !important;
+  padding: 6px !important;
+  margin: 0 !important;
+  --icon-size: var(--cr-sidebar-action-icon-size);
+}
+body:not(.is-mobile) .workspace-split.mod-right-split
+  .workspace-leaf-content[data-type="git-view"] .nav-buttons-container > * svg {
   width: var(--cr-sidebar-action-icon-size);
   height: var(--cr-sidebar-action-icon-size);
 }
@@ -1052,12 +1067,18 @@ body.theme-light :is(.modal.mod-settings, .modal:has(.vertical-tab-header))
   background-color: #eff0f0 !important;
 }
 
-/* 文件名与默认正文统一为 15px / 400。 */
+/* 侧栏导航保留原字体与 400 字重，常规侧栏默认 15px。 */
 :is(.mod-left-split, .mod-right-split)
   :is(.nav-file-title, .nav-folder-title, .nav-file-title-content, .nav-folder-title-content) {
   font-family: var(--font-text) !important;
   font-size: var(--cr-body-font-size, 15px) !important;
   font-weight: 400 !important;
+}
+/* 文件浏览器名称独立设为 14px，避免跟随正文放大。
+   直接命中文件、文件夹标题及内容节点；不改变行高、缩进和图标。 */
+.workspace-leaf-content[data-type="file-explorer"]
+  :is(.nav-file-title, .nav-folder-title, .nav-file-title-content, .nav-folder-title-content) {
+  font-size: var(--cr-file-tree-font-size, 14px) !important;
 }
 
 /* 右侧标签图标与 Git 操作图标共用尺寸，按钮保持紧凑。 */
@@ -1071,12 +1092,6 @@ body:not(.is-mobile) .workspace-split.mod-right-split
 body:not(.is-mobile) .workspace-split.mod-right-split .workspace-tab-header-inner-icon svg {
   width: var(--cr-sidebar-action-icon-size);
   height: var(--cr-sidebar-action-icon-size);
-}
-body:not(.is-mobile) .workspace-split.mod-right-split
-  .workspace-leaf-content[data-type="git-view"] .nav-buttons-container > .clickable-icon {
-  flex-basis: calc(var(--cr-sidebar-action-icon-size) + 12px);
-  width: calc(var(--cr-sidebar-action-icon-size) + 12px);
-  height: calc(var(--cr-sidebar-action-icon-size) + 12px);
 }
 
 /* 文件列表与设置菜单统一使用 8px 选中圆角，不改变行高与缩进。 */
@@ -1097,4 +1112,14 @@ body:not(.is-mobile) .workspace-split.mod-right-split
   .workspace-leaf-content:not([data-type="git-view"]) > .view-content {
   box-sizing: border-box;
   padding-inline: var(--cr-right-panel-inset, 16px) !important;
+}
+
+/* Desktop workspace perimeter: pad the layout container that holds all panes,
+   including tab and sidebar icons. Do not alter the native titlebar or mobile UI. */
+body:not(.is-mobile) {
+  --cr-window-inset: 10px;
+}
+body:not(.is-mobile) .horizontal-main-container {
+  box-sizing: border-box;
+  padding: var(--cr-window-inset);
 }
