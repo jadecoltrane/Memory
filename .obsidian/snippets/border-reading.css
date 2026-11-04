@@ -586,3 +586,33 @@ body:not(.is-mobile) .workspace-leaf-content[data-type="git-view"]
   width: var(--icon-s, 16px);
   height: var(--icon-s, 16px);
 }
+
+/* 桌面右栏沿用 Border 的外层留白，让首层列表图标回到内容区内。
+   仅清除列表包装层的重复内距；子级树缩进和 Git 视图保持独立。 */
+body:not(.is-mobile) .workspace-split.mod-right-split
+  .workspace-leaf-content:not([data-type="git-view"]) > .view-content
+  :not(.tree-item):not(.tree-item-children):has(> .tree-item) {
+  padding-inline: 0 !important;
+  margin-inline: 0 !important;
+}
+body:not(.is-mobile) .workspace-split.mod-right-split
+  .workspace-leaf-content:not([data-type="git-view"]) > .view-content
+  .tree-item-self:not(.tree-item-children .tree-item-self) {
+  display: flex;
+  align-items: center;
+  column-gap: 8px;
+  padding-inline-start: 0 !important;
+  margin-inline-start: 0 !important;
+}
+body:not(.is-mobile) .workspace-split.mod-right-split
+  .workspace-leaf-content:not([data-type="git-view"]) > .view-content
+  .tree-item-self:not(.tree-item-children .tree-item-self) > .tree-item-icon,
+body:not(.is-mobile) .workspace-split.mod-right-split
+  .workspace-leaf-content[data-type="tag"] > .view-content
+  .tree-item-self:not(.tree-item-children .tree-item-self)::before {
+  position: static !important;
+  transform: none !important;
+  flex: 0 0 var(--size-4-4, 16px);
+  width: var(--size-4-4, 16px);
+  margin-inline: 0 !important;
+}
