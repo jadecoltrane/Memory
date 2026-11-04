@@ -215,8 +215,7 @@ body:not(.is-mobile) .markdown-preview-view:not(.workbench) .markdown-preview-si
 
 /* 阅读模式、实时预览都保持相同的轻纹理。
    编辑器每行独立渲染，因此边框只加在阅读块，不逐行画框。 */
-:is(.markdown-preview-view, .markdown-source-view.mod-cm6):not(.workbench)
-  :is(blockquote, .cm-line.HyperMD-quote) {
+.markdown-preview-view:not(.workbench) blockquote {
   background-color: var(--cr-quote-fill) !important;
   background-image: radial-gradient(circle, var(--cr-quote-dot) 0.65px, transparent 0.95px) !important;
   background-size: 6px 6px !important;
@@ -243,125 +242,19 @@ body:not(.is-mobile) .markdown-preview-view:not(.workbench) .markdown-preview-si
 }
 
 /* 有些主题通过 blockquote::before 绘制左竖线，统一取消它。 */
-:is(.markdown-preview-view, .markdown-source-view.mod-cm6):not(.workbench)
-  blockquote::before,
-:is(.markdown-preview-view, .markdown-source-view.mod-cm6):not(.workbench)
-  .markdown-rendered blockquote::before,
-.markdown-source-view.mod-cm6:not(.workbench) .cm-line.HyperMD-quote::before {
+.markdown-preview-view:not(.workbench) blockquote::before,
+.markdown-preview-view:not(.workbench) .markdown-rendered blockquote::before {
   content: none !important;
   display: none !important;
   width: 0;
   border: 0;
   background: none;
 }
-.markdown-source-view.mod-cm6:not(.workbench) .cm-line.HyperMD-quote {
-  border-left-width: 0 !important;
-  border-inline-start-width: 0 !important;
-}
 .markdown-preview-view:not(.workbench) blockquote p:last-child {
   margin-bottom: 0;
 }
 
-/* Callout 同样只保留点阵背景与圆角，标题与正文结构不变。 */
-:is(.markdown-preview-view, .markdown-source-view.mod-cm6):not(.workbench) .callout {
-  --callout-border-width: 0px;
-  --callout-border-opacity: 0;
-  --callout-padding: 0.7em 0.9em;
-  background-color: var(--cr-quote-fill) !important;
-  background-image: radial-gradient(circle, var(--cr-quote-dot) 0.65px, transparent 0.95px) !important;
-  background-size: 6px 6px !important;
-  background-repeat: repeat !important;
-  border: 0 !important;
-  border-inline-start: 0 !important;
-  border-radius: 8px !important;
-  box-shadow: none !important;
-}
-.markdown-preview-view:not(.workbench) .callout-title {
-  color: var(--text-normal);
-  font-weight: var(--cr-bold-weight);
-}
-/* Note、Abstract、Summary、Quote、Example 等说明类保持中性灰图标。
-   Info／Tip 蓝，Warning 琥珀，Danger／Error 红，Success 绿。
-   统一点阵背景和正文色，不引入彩色卡片。 */
-:is(.markdown-preview-view, .markdown-source-view.mod-cm6):not(.workbench)
-  .callout:is([data-callout="note"], [data-callout="abstract"], [data-callout="summary"],
-              [data-callout="tldr"], [data-callout="quote"], [data-callout="cite"],
-              [data-callout="example"]) {
-  --cr-signal: var(--text-muted);
-}
-/* 四种语义色只用在图标与必要的标题文字上。 */
-:is(.markdown-preview-view, .markdown-source-view.mod-cm6):not(.workbench)
-  .callout .callout-icon {
-  color: var(--cr-signal, var(--text-muted));
-  opacity: 0.92;
-}
-:is(.markdown-preview-view, .markdown-source-view.mod-cm6):not(.workbench)
-  .callout .callout-icon svg {
-  color: inherit;
-}
-:is(.markdown-preview-view, .markdown-source-view.mod-cm6):not(.workbench)
-  .callout:is([data-callout="warning"], [data-callout="caution"], [data-callout="attention"]) {
-  --cr-signal: #d07932;
-}
-:is(.markdown-preview-view, .markdown-source-view.mod-cm6):not(.workbench)
-  .callout:is([data-callout="danger"], [data-callout="error"], [data-callout="failure"]) {
-  --cr-signal: #b3484e;
-}
-:is(.markdown-preview-view, .markdown-source-view.mod-cm6):not(.workbench)
-  .callout:is([data-callout="success"], [data-callout="check"], [data-callout="done"]) {
-  --cr-signal: #287b59;
-}
-:is(.markdown-preview-view, .markdown-source-view.mod-cm6):not(.workbench)
-  .callout:is([data-callout="info"], [data-callout="tip"], [data-callout="hint"]) {
-  --cr-signal: #436da4;
-}
-:is(.markdown-preview-view, .markdown-source-view.mod-cm6):not(.workbench)
-  .callout:is([data-callout="warning"], [data-callout="caution"], [data-callout="danger"], [data-callout="error"], [data-callout="success"], [data-callout="check"], [data-callout="done"])
-  .callout-title-inner {
-  color: var(--cr-signal);
-}
-body.theme-dark :is(.markdown-preview-view, .markdown-source-view.mod-cm6):not(.workbench)
-  .callout:is([data-callout="warning"], [data-callout="caution"], [data-callout="attention"]) {
-  --cr-signal: #f0b84d;
-}
-body.theme-dark :is(.markdown-preview-view, .markdown-source-view.mod-cm6):not(.workbench)
-  .callout:is([data-callout="danger"], [data-callout="error"], [data-callout="failure"]) {
-  --cr-signal: #e68e93;
-}
-body.theme-dark :is(.markdown-preview-view, .markdown-source-view.mod-cm6):not(.workbench)
-  .callout:is([data-callout="success"], [data-callout="check"], [data-callout="done"]) {
-  --cr-signal: #88c6a2;
-}
-body.theme-dark :is(.markdown-preview-view, .markdown-source-view.mod-cm6):not(.workbench)
-  .callout:is([data-callout="info"], [data-callout="tip"], [data-callout="hint"]) {
-  --cr-signal: #8ab4ff;
-}
-/* Callout 的正文与外部段落使用相同字号、颜色、行距及字重。
-   Callout 标题保留独立的语义层级，边框和点阵背景保持原样。 */
-:is(.markdown-preview-view, .markdown-source-view.mod-cm6):not(.workbench) .callout-content {
-  font-size: 1em;
-  line-height: var(--line-height-normal);
-  font-weight: var(--cr-text-weight);
-  color: var(--cr-text);
-}
-.markdown-preview-view:not(.workbench) .callout-content :is(p, li) {
-  font-size: inherit;
-  line-height: inherit;
-  color: inherit;
-  font-weight: inherit;
-}
-/* Callout 最后一段不继承正文 1.1em 段后距。
-   直接 p 与部分主题使用的 .el-p 包装层均兼容；
-   只去末端空白，不动正文段距、Callout 正常内边距与多段分隔。 */
-:is(.markdown-preview-view, .markdown-source-view.mod-cm6):not(.workbench)
-  .callout .callout-content > :last-child,
-:is(.markdown-preview-view, .markdown-source-view.mod-cm6):not(.workbench)
-  .callout .callout-content > .el-p:last-child > p:last-child {
-  margin-block-end: 0 !important;
-}
-.markdown-preview-view:not(.workbench) .callout .callout-content strong {
-  font-weight: var(--cr-bold-weight) !important;
-}
+/* Callout 保留当前 Obsidian 主题的原生配色、图标、边框、背景与间距。 */
 
 /* 06. 极简全宽表格：无外框和竖线，透明表头与浅水平分隔线。 */
 .markdown-preview-view:not(.workbench) table,
@@ -638,7 +531,7 @@ body:not(.is-mobile) .markdown-source-view.mod-cm6:not(.workbench) .cm-table-wid
 }
 
 
-/* 手机左右侧栏跟随正文的字体设置；桌面端原 15px 规则不变。 */
+/* 手机侧栏整体仍沿用 Obsidian 设置；文件栏字号单独比正文小 1px。 */
 body.is-mobile :is(.mod-left-split, .mod-right-split) {
   --font-ui-smaller: var(--font-text-size);
   --font-ui-small: var(--font-text-size);
@@ -651,4 +544,11 @@ body.is-mobile :is(.mod-left-split, .mod-right-split)
   :is(.nav-file-title, .nav-folder-title, .tree-item-self, .tree-item-inner, .view-header-title, .nav-header) {
   font-family: var(--font-text) !important;
   font-size: var(--font-text-size) !important;
+}
+
+/* 仅左侧文件浏览器：桌面与手机均跟随正文字号减 1px。
+   不影响右侧面板、列表层级、图标或正文自身。 */
+.workspace-leaf-content[data-type="file-explorer"]
+  :is(.nav-file-title, .nav-folder-title, .nav-file-title-content, .nav-folder-title-content) {
+  font-size: calc(var(--font-text-size, 15px) - 1px) !important;
 }
