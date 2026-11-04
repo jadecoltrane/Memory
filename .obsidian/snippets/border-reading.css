@@ -653,7 +653,19 @@ body.is-mobile :is(.mod-left-split, .mod-right-split)
   font-size: var(--font-text-size) !important;
 }
 
-/* Desktop Git toolbar — align with upper right tab icons and keep all actions on one row. */
+/* Desktop application perimeter spacing: inset the whole app without changing window size.
+   Preserve the OS titlebar, phone layout and Obsidian pane resize handles. */
+body:not(.is-mobile) {
+  --br-window-inset: 10px;
+}
+body:not(.is-mobile) > .app-container {
+  box-sizing: border-box;
+  padding: var(--br-window-inset);
+}
+
+/* Git 8-action toolbar: plugin #refresh initially has no .clickable-icon class.
+   Size every direct child and use an eight-column grid to prevent the last icon wrapping.
+   Do not hide actions on narrow panes: overflow can scroll horizontally. */
 body:not(.is-mobile) .workspace-split.mod-right-split {
   --br-right-toolbar-inset: 16px;
   --br-right-toolbar-icon-size: var(--icon-s, 16px);
@@ -681,14 +693,13 @@ body:not(.is-mobile) .workspace-split.mod-right-split
 }
 body:not(.is-mobile) .workspace-split.mod-right-split
   .workspace-leaf-content[data-type="git-view"] .nav-buttons-container {
-  display: flex;
+  display: grid !important;
   box-sizing: border-box;
+  grid-template-columns: repeat(8, minmax(26px, 1fr));
+  align-items: center;
+  gap: 2px;
   width: 100%;
   max-width: 340px;
-  justify-content: space-between;
-  align-items: center;
-  flex-wrap: nowrap;
-  gap: 2px;
   overflow-x: auto;
   scrollbar-width: none;
   margin-inline: 0;
@@ -699,18 +710,21 @@ body:not(.is-mobile) .workspace-split.mod-right-split
   display: none;
 }
 body:not(.is-mobile) .workspace-split.mod-right-split
-  .workspace-leaf-content[data-type="git-view"] .nav-buttons-container > .clickable-icon {
+  .workspace-leaf-content[data-type="git-view"] .nav-buttons-container > * {
   box-sizing: border-box;
-  flex: 0 0 calc(var(--br-right-toolbar-icon-size) + 12px);
-  min-width: calc(var(--br-right-toolbar-icon-size) + 12px);
-  width: calc(var(--br-right-toolbar-icon-size) + 12px);
-  height: calc(var(--br-right-toolbar-icon-size) + 12px);
-  padding: 6px;
-  margin: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  justify-self: stretch;
+  min-width: 26px;
+  width: 100% !important;
+  height: 28px !important;
+  padding: 6px !important;
+  margin: 0 !important;
   --icon-size: var(--br-right-toolbar-icon-size);
 }
 body:not(.is-mobile) .workspace-split.mod-right-split
-  .workspace-leaf-content[data-type="git-view"] .nav-buttons-container > .clickable-icon svg {
+  .workspace-leaf-content[data-type="git-view"] .nav-buttons-container > * svg {
   width: var(--br-right-toolbar-icon-size);
   height: var(--br-right-toolbar-icon-size);
 }
