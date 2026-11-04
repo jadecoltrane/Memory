@@ -552,3 +552,37 @@ body.is-mobile :is(.mod-left-split, .mod-right-split)
   :is(.nav-file-title, .nav-folder-title, .nav-file-title-content, .nav-folder-title-content) {
   font-size: calc(var(--font-text-size, 15px) - 1px) !important;
 }
+
+/* Git 工具栏保持单行；宽度不足时在工具栏内横向滚动。
+   仅调整按钮容器与按钮，不覆盖 Border 的面板留白和文件树布局。 */
+body:not(.is-mobile) .workspace-leaf-content[data-type="git-view"]
+  .git-view > .nav-header > .nav-buttons-container {
+  display: flex !important;
+  flex-wrap: nowrap !important;
+  justify-content: flex-start !important;
+  box-sizing: border-box;
+  gap: 2px;
+  min-width: 0;
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+}
+body:not(.is-mobile) .workspace-leaf-content[data-type="git-view"]
+  .git-view > .nav-header > .nav-buttons-container > * {
+  box-sizing: border-box;
+  display: flex;
+  flex: 1 0 26px;
+  align-items: center;
+  justify-content: center;
+  min-width: 26px;
+  height: 28px;
+  padding: 5px;
+  margin: 0;
+  --icon-size: var(--icon-s, 16px);
+}
+body:not(.is-mobile) .workspace-leaf-content[data-type="git-view"]
+  .git-view > .nav-header > .nav-buttons-container > * svg {
+  flex-shrink: 0;
+  width: var(--icon-s, 16px);
+  height: var(--icon-s, 16px);
+}
