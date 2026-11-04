@@ -1,13 +1,14 @@
 {
+  "cssTheme": "Border",
   "enabledCssSnippets": [
-    "claudian-ui",
     "workbench",
     "file-tree",
+    "claudian-ui",
     "border-reading"
   ],
   "showRibbon": false,
   "theme": "system",
   "accentColor": "#8b6bff",
-  "cssTheme": "Border",
-  "baseFontSize": 15
+  "baseFontSize": 15,
+  "translucency": false
 }
