@@ -497,6 +497,31 @@ body:not(.is-mobile):not(.restored-scrollbars)
   background-color: color-mix(in srgb, var(--text-muted) 55%, transparent) !important;
 }
 
+/* 个人界面文字共用 Obsidian 正文字体与字号，正文代码仍沿用等宽字体。 */
+body {
+  --font-interface: var(--font-text) !important;
+  --font-ui-smaller: var(--font-text-size, 15px);
+  --font-ui-small: var(--font-text-size, 15px);
+  --font-ui-medium: var(--font-text-size, 15px);
+  --font-ui-large: var(--font-text-size, 15px);
+  --input-font-size: var(--font-text-size, 15px);
+  --tab-font-size: var(--font-text-size, 15px);
+  --nav-item-size: var(--font-text-size, 15px);
+  --metadata-label-font-size: var(--font-text-size, 15px);
+  --metadata-input-font-size: var(--font-text-size, 15px);
+}
+body :is(.workspace-tab-header, .view-header, .status-bar,
+  .workspace-sidedock-vault-profile, .search-input-container, .search-empty-state,
+  .pane-empty, .tag-pane-empty, .bookmarks-pane-empty, .modal, .menu,
+  .prompt, .suggestion-container, .tooltip, .notice, input, textarea, select, button) {
+  font-family: var(--font-text) !important;
+  font-size: var(--font-text-size, 15px) !important;
+}
+body :is(input, textarea)::placeholder {
+  font-family: inherit !important;
+  font-size: inherit !important;
+}
+
 /* 侧栏全部文字跟随 Obsidian 正文字号；文件浏览器名称保留小 1px 的设置。
    同时覆盖插件中直接指定字号的子元素，图标的绘制尺寸沿用原样。 */
 body :is(.mod-left-split, .mod-right-split, .workspace-drawer) {
@@ -514,6 +539,7 @@ body :is(.mod-left-split, .mod-right-split, .workspace-drawer)
   :where(*):not(:where(svg, svg *,
     .workspace-leaf-content[data-type="file-explorer"] :is(.nav-file-title, .nav-folder-title),
     .workspace-leaf-content[data-type="file-explorer"] :is(.nav-file-title, .nav-folder-title) *)) {
+  font-family: var(--font-text) !important;
   font-size: var(--font-text-size, 15px) !important;
 }
 
@@ -641,7 +667,7 @@ body:not(.is-mobile) .workspace-split.mod-right-split .view-content .tree-item-f
   margin-inline: 0 !important;
   padding-inline: 0 !important;
 }
-/* 工具栏独立于树列表；首个可见图标也从 16px 开始。 */
+/* 工具栏与树列表共用外层留白，按钮保留主题自身的内部留白。 */
 body:not(.is-mobile) .workspace-split.mod-right-split
   .workspace-leaf-content > .nav-header {
   box-sizing: border-box;
@@ -653,16 +679,12 @@ body:not(.is-mobile) .workspace-split.mod-right-split .view-content .nav-header 
   margin-inline: 0 !important;
   padding-inline: 0 !important;
 }
+/* 保留主题原生的按钮内距与点击区域，容器只提供按钮之间的间隔。 */
 body:not(.is-mobile) .workspace-split.mod-right-split .nav-buttons-container {
+  gap: 4px;
   box-sizing: border-box;
   min-width: 0;
   max-width: 100%;
-  justify-content: flex-start !important;
-  margin-inline: 0 !important;
-  padding-inline: 0 !important;
-}
-body:not(.is-mobile) .workspace-split.mod-right-split
-  .nav-buttons-container > .clickable-icon {
   justify-content: flex-start !important;
   margin-inline: 0 !important;
   padding-inline: 0 !important;
@@ -726,10 +748,10 @@ body:not(.is-mobile) .workspace-split.mod-right-split
   display: flex;
   flex: 1 0 26px;
   align-items: center;
-  justify-content: flex-start !important;
+  justify-content: center !important;
   min-width: 26px;
   height: 28px;
-  padding: 5px 0 !important;
+  padding: 5px !important;
   margin: 0 !important;
   --icon-size: var(--icon-s, 16px);
 }
