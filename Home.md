@@ -515,7 +515,7 @@ if (window.MutationObserver) {
 const RHYTHM="Profile/习惯打卡.md";
 const CASH="Profile/生活费周账.md";
 const WEEK_PLAN="Profile/每周计划.md";
-const WEEK=["周日","周一","周二","周三","周四","周五","周六"];
+// 日期来自 Obsidian 当前设备的本地日历，周日晚上进入下周预览。
 const file=app.vault.getAbstractFileByPath(RHYTHM),moneyFile=app.vault.getAbstractFileByPath(CASH),weekFile=app.vault.getAbstractFileByPath(WEEK_PLAN);
 const root=dv.container.createEl("div",{cls:"wb-habits"});
 let editingSpend=false;
@@ -535,7 +535,7 @@ function row(parent,name,value){
 }
 function upsertSpending(text,sunday,amount,note){
   const lines=text.split(/\r?\n/),start=lines.findIndex(s=>s.trim()==="## 记录");
-  if(start<0)throw Error("无余额记录区");
+  if(start<0)throw Error("无支出记录区");
   let end=start+1;while(end<lines.length&&!/^##\s/.test(lines[end]))end++;
   // 只替换同一周的「支出」行；旧余额记录不能静默转化或删除。
   const rest=lines.slice(start+1,end).filter(s=>!new RegExp("^\\s*-\\s*"+sunday+"\\s*\\|\\s*支出\\s*¥").test(s));
@@ -558,14 +558,16 @@ async function render(){
   title.createEl("span",{cls:"wb-reunion-tag",text:"🌿 生活节奏"});
   const nowDate=new Date(dateUTC).toISOString().slice(0,10);
   const weekMonday=new Date(dateUTC-((day+6)%7)*86400000).toISOString().slice(0,10);
+  const previewNext=day===0&&now.getHours()>=17;
+  const visibleMonday=previewNext?new Date(Date.parse(weekMonday+"T00:00:00Z")+7*86400000).toISOString().slice(0,10):weekMonday;
   label(root,"今日安排");
   const todayEvents=dayTasks.filter(r=>r[0]===nowDate).map(r=>r.slice(1).join("｜"));
   if(todayEvents.length)todayEvents.forEach(x=>row(root,"",x));
-  else label(root,"今天自由安排");
-  const focus=weekTasks.filter(r=>r[0]===weekMonday);
-  label(root,"本周想做的事");
+  else label(root,"今天自由安排（周计划中没有写定事项）");
+  const focus=weekTasks.filter(r=>r[0]===visibleMonday);
+  label(root,previewNext?"下周想做的事":"本周想做的事");
   if(focus.length)focus.slice(0,4).forEach(r=>row(root,r[1]||"",r.slice(2).join("｜")));
-  else label(root,"这周还没有特别安排；想做什么再补充。");
+  else label(root,(previewNext?"下周":"这周")+"还没有特别安排；想做什么再补充。");
   if(focus.length>4)label(root,"还有 "+(focus.length-4)+" 件在每周计划中。");
   const editLink=root.createEl("a",{text:"编辑每周计划"});
   editLink.href="#";editLink.style.cssText="display:inline-block;padding:5px 0;";
@@ -596,7 +598,7 @@ async function render(){
         const spends=history.filter(v=>/^\d{4}-\d{2}-\d{2}$/.test(v[0])&&/支出\s*¥/.test(v[1]||"")).sort((a,b)=>a[0].localeCompare(b[0]));
         const existing=spends.find(v=>v[0]===sunday);
         label(finance,"本周（周一至周日，截止 "+sunday+"）"+(existing?"已记 "+existing[1]:"尚未记录支出"));
-        label(finance,"填本周实际总花费，不是卡里剩余多少钱。只记每周合计，不必逐笔。");
+        label(finance,"填周一至今天已发生的生活费总支出，周末再补齐整周；不是卡里余额，也不需要逐笔登记。");
         const amount=finance.createEl("input");amount.type="text";amount.inputMode="decimal";
         amount.value=(existing?.[1]?.match(/支出\s*¥\s*(\d+(?:\.\d{1,2})?)/)||[])[1]||"";
         amount.placeholder="本周实际花费（元）";amount.style.cssText="display:block;width:100%;box-sizing:border-box;padding:7px;margin:6px 0;";
@@ -605,7 +607,7 @@ async function render(){
         const save=finance.createEl("button",{text:"保存本周支出"});save.style.cssText="padding:7px 10px;cursor:pointer;";
         save.addEventListener("click",async()=>{
           const val=amount.value.trim();
-          if(!/^\d+(?:\.\d{1,2})?$/.test(val)){label(finance,"请输入实际支出金额（元）。");return;}
+          if(!/^\d+(?:\.\d{1,2})?$/.test(val)||!Number.isFinite(Number(val))||Number(val)>1e9){label(finance,"请输入有效的本周实际支出金额（元）。");return;}
           save.disabled=true;
           try{
             const latest=await app.vault.read(moneyFile);
