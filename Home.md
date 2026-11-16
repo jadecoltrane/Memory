@@ -514,8 +514,9 @@ if (window.MutationObserver) {
 // 🌿 生活节奏：每日提醒不打卡；每周计划无星期格，生活费记录每周总支出。
 const RHYTHM="Profile/习惯打卡.md";
 const CASH="Profile/生活费周账.md";
+const WEEK_PLAN="Profile/每周计划.md";
 const WEEK=["周日","周一","周二","周三","周四","周五","周六"];
-const file=app.vault.getAbstractFileByPath(RHYTHM),moneyFile=app.vault.getAbstractFileByPath(CASH);
+const file=app.vault.getAbstractFileByPath(RHYTHM),moneyFile=app.vault.getAbstractFileByPath(CASH),weekFile=app.vault.getAbstractFileByPath(WEEK_PLAN);
 const root=dv.container.createEl("div",{cls:"wb-habits"});
 let editingSpend=false;
 function list(text,section){
@@ -545,28 +546,41 @@ function upsertSpending(text,sunday,amount,note){
 async function render(){
   root.empty();
   if(!file){label(root,"请先同步生活节奏文件。");return;}
-  let routine,plan,practices,weeklyPlan;
+  let routine,baseline,practices,weekTasks,dayTasks;
   try{
-    const raw=await app.vault.read(file);
-    routine=list(raw,"生活常规");plan=list(raw,"每周安排");practices=list(raw,"气质练习");weeklyPlan=list(raw,"本周计划");
-  }catch(e){label(root,"生活节奏读取失败，请先同步。");return;}
+    if(!weekFile)throw Error("Missing weekly file");
+    const [raw,weekly]=await Promise.all([app.vault.read(file),app.vault.read(weekFile)]);
+    routine=list(raw,"生活常规");baseline=list(raw,"生活底盘");practices=list(raw,"气质练习");
+    weekTasks=list(weekly,"周重点");dayTasks=list(weekly,"确定日期");
+  }catch(e){label(root,"生活节奏暂时无法读取，请确认「每周计划」已同步。");return;}
   const now=new Date(),day=now.getDay(),dateUTC=Date.UTC(now.getFullYear(),now.getMonth(),now.getDate());
   const title=root.createEl("div",{cls:"wb-reunion-head"});
   title.createEl("span",{cls:"wb-reunion-tag",text:"🌿 生活节奏"});
+  const nowDate=new Date(dateUTC).toISOString().slice(0,10);
+  const weekMonday=new Date(dateUTC-((day+6)%7)*86400000).toISOString().slice(0,10);
   label(root,"今日安排");
-  const current=plan.filter(p=>p[0]===WEEK[day]).map(p=>p.slice(1).join("｜"));
-  if(current.length)current.forEach(text=>row(root,"",text));else label(root,"今天没有固定安排");
+  const todayEvents=dayTasks.filter(r=>r[0]===nowDate).map(r=>r.slice(1).join("｜"));
+  if(todayEvents.length)todayEvents.forEach(x=>row(root,"",x));
+  else label(root,"今天自由安排");
+  const focus=weekTasks.filter(r=>r[0]===weekMonday);
+  label(root,"本周想做的事");
+  if(focus.length)focus.slice(0,4).forEach(r=>row(root,r[1]||"",r.slice(2).join("｜")));
+  else label(root,"这周还没有特别安排；想做什么再补充。");
+  if(focus.length>4)label(root,"还有 "+(focus.length-4)+" 件在每周计划中。");
+  const editLink=root.createEl("a",{text:"编辑每周计划"});
+  editLink.href="#";editLink.style.cssText="display:inline-block;padding:5px 0;";
+  editLink.addEventListener("click",e=>{e.preventDefault();app.workspace.openLinkText(WEEK_PLAN,"",false);});
+  const fold=root.createEl("details");
+  fold.style.cssText="margin-top:10px;border-top:1px solid var(--background-modifier-border);padding-top:8px;";
+  const summary=fold.createEl("summary",{text:"🌱 生活底盘（优雅 · 健身 · 生活常规）"});
+  summary.style.cssText="cursor:pointer;padding:5px 0;opacity:.86;";
   if(practices.length){
     const index=((Math.floor((dateUTC-Date.UTC(2026,10,16))/86400000)%practices.length)+practices.length)%practices.length;
-    row(root,"今日练习",practices[index].slice(1).join("｜"));
+    row(fold,"优雅",practices[index].slice(1).join("｜"));
   }
-  const fold=root.createEl("details");fold.style.cssText="margin-top:10px;border-top:1px solid var(--background-modifier-border);padding-top:8px;";
-  const summary=fold.createEl("summary",{text:"本周计划与生活常规"});summary.style.cssText="cursor:pointer;padding:5px 0;opacity:.86;";
-  label(fold,"本周计划");
-  if(weeklyPlan.length)weeklyPlan.forEach(x=>label(fold,"· "+x.join("｜")));
-  else label(fold,"这周没有预设计划，按需要安排。");
-  label(fold,"生活常规");
-  routine.forEach(x=>row(fold,x[0]||"",x.slice(1).join("｜")));
+  baseline.forEach(r=>row(fold,r[0]||"",r.slice(1).join("｜")));
+  label(fold,"生活常规（柔性参考）");
+  routine.forEach(r=>row(fold,r[0]||"",r.slice(1).join("｜")));
   const finance=root.createEl("div");finance.style.cssText="margin-top:10px;border-top:1px solid var(--background-modifier-border);padding-top:10px;";
   const toggle=finance.createEl("button",{text:editingSpend?"本周生活费支出 · 收起":"本周生活费支出 · 记录"});
   toggle.style.cssText="padding:7px 10px;border-radius:7px;cursor:pointer;";
