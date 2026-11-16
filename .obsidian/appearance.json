@@ -1,9 +1,9 @@
 {
   "cssTheme": "Border",
   "enabledCssSnippets": [
-    "workbench",
-    "file-tree",
     "claudian-ui",
+    "file-tree",
+    "workbench",
     "border-reading"
   ],
   "showRibbon": false,
