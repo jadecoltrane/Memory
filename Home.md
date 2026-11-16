@@ -511,7 +511,7 @@ if (window.MutationObserver) {
 > 据《卫报》11月15日报道,伊朗伊斯兰革命卫队(伊朗的一支军事组织)称向巴林境内的美军防空雷达设施发射六架无人机;巴林当局说无人机被拦截,没有报告人员伤亡。巴林是波斯湾的一个小国,驻有美军基地;「防空雷达」用来发现和跟踪空中的飞机、导弹等目标。前情是美军近几周袭击了伊朗境内目标,伊朗把这次行动称为报复,美伊之间的停战谈判也已陷入僵局。影响:(推论)双方继续互相袭击会增加海湾地区冲突升级的风险,让周边国家的安全和航运更加不确定;伊朗其他未经独立证实的战果说法不应当作事实。
 
 ```dataviewjs
-// 🌿 生活节奏：个人安排优先，本周无计划时展示常规健身参考；记账只在每周提醒里处理。
+// 🌿 生活安排：本周计划、独立健身参考、简洁生活底盘，各自负责一种信息。
 const RHYTHM="Profile/习惯打卡.md";
 const WEEK_PLAN="Profile/每周计划.md";
 // 所有日期使用 Asia/Shanghai 北京时间，周日17:00之后预览下周重点。
@@ -534,12 +534,12 @@ function row(parent,name,value){
 async function render(){
   root.empty();
   if(!file){label(root,"请先同步生活节奏文件。");return;}
-  let routine,baseline,practices,weekTasks,dayTasks,workouts;
+  let routine,practices,weekTasks,dayTasks,workouts;
   try{
     if(!weekFile)throw Error("Missing weekly file");
     const [raw,weekly]=await Promise.all([app.vault.read(file),app.vault.read(weekFile)]);
-    routine=list(raw,"生活常规");baseline=list(raw,"生活底盘");practices=list(raw,"气质练习");
-    workouts=list(raw,"每周安排").filter(r=>/力量训练|爬坡|快走/.test(r.slice(1).join("｜")));
+    routine=list(raw,"生活常规");practices=list(raw,"气质练习");
+    workouts=list(raw,"健身计划");
     weekTasks=list(weekly,"周重点");dayTasks=list(weekly,"确定日期");
   }catch(e){label(root,"生活节奏暂时无法读取，请确认「每周计划」已同步。");return;}
   const cn=Object.fromEntries(new Intl.DateTimeFormat("en-US",{timeZone:"Asia/Shanghai",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",hourCycle:"h23"}).formatToParts(new Date()).filter(p=>p.type!=="literal").map(p=>[p.type,p.value]));
@@ -550,47 +550,41 @@ async function render(){
   const weekMonday=new Date(dateUTC-((day+6)%7)*86400000).toISOString().slice(0,10);
   const previewNext=day===0&&Number(cn.hour)>=17;
   const visibleMonday=previewNext?new Date(Date.parse(weekMonday+"T00:00:00Z")+7*86400000).toISOString().slice(0,10):weekMonday;
-  const WEEKDAYS=["周一","周二","周三","周四","周五","周六","周日"];
-  const endOfWeek=monday=>new Date(Date.parse(monday+"T00:00:00Z")+6*86400000).toISOString().slice(0,10);
-  const hasPersonalPlan=monday=>weekTasks.some(r=>r[0]===monday)||
-    dayTasks.some(r=>r[0]>=monday&&r[0]<=endOfWeek(monday));
-  const routineFor=monday=>workouts.map(r=>{
-    const offset=WEEKDAYS.indexOf(r[0]);if(offset<0)return null;
-    const date=new Date(Date.parse(monday+"T00:00:00Z")+offset*86400000).toISOString().slice(0,10);
-    return {date,day:r[0],description:r.slice(1).join("｜")};
-  }).filter(Boolean);
-  const useTodayFallback=!hasPersonalPlan(weekMonday);
+  const weekEnd=new Date(Date.parse(visibleMonday+"T00:00:00Z")+6*86400000).toISOString().slice(0,10);
+  const weekDates=dayTasks.filter(r=>r[0]>=visibleMonday&&r[0]<=weekEnd);
   label(root,"今日安排");
   const todayEvents=dayTasks.filter(r=>r[0]===nowDate).map(r=>r.slice(1).join("｜"));
   if(todayEvents.length)todayEvents.forEach(x=>row(root,"",x));
-  else if(useTodayFallback){
-    const suggestion=routineFor(weekMonday).find(x=>x.date===nowDate);
-    if(suggestion)row(root,"常规建议",suggestion.description+"（可灵活调整）");
-    else label(root,"今天自由安排");
-  }else label(root,"今天自由安排（没有写确定日期的事）");
+  else label(root,"今天自由安排");
   const focus=weekTasks.filter(r=>r[0]===visibleMonday);
-  const fallbackWeek=!hasPersonalPlan(visibleMonday);
   label(root,previewNext?"下周想做的事":"本周想做的事");
   if(focus.length)focus.slice(0,4).forEach(r=>row(root,r[1]||"",r.slice(2).join("｜")));
   if(focus.length>4)label(root,"还有 "+(focus.length-4)+" 件在每周计划中。");
-  if(fallbackWeek){
-    label(root,"还没有个人安排，先按常规运动节奏建议：");
-    routineFor(visibleMonday).forEach(x=>row(root,x.day,x.description));
-    label(root,"这是默认参考，不代表已确认或已完成；你一旦写了个人计划，就以自己的安排为准。");
-  }else if(!focus.length)label(root,"本周已有确定日期的安排，可在每周计划中查看。");
+  if(weekDates.length){
+    label(root,"已确定日期");
+    weekDates.slice(0,4).forEach(r=>row(root,r[0].slice(5),r.slice(1).join("｜")));
+    if(weekDates.length>4)label(root,"其余确定日期在每周计划中。");
+  }
+  if(!focus.length&&!weekDates.length)label(root,"这周还没有安排。");
   const editLink=root.createEl("a",{text:"编辑每周计划"});
   editLink.href="#";editLink.style.cssText="display:inline-block;padding:5px 0;";
   editLink.addEventListener("click",e=>{e.preventDefault();app.workspace.openLinkText(WEEK_PLAN,"",false);});
+  const exercise=root.createEl("div");
+  exercise.style.cssText="border:1px solid var(--background-modifier-border);border-radius:12px;padding:12px 14px;margin:13px 0 6px;background:var(--background-secondary);";
+  const fitnessHead=exercise.createEl("div",{text:"健身计划"});
+  fitnessHead.style.cssText="font-weight:650;margin-bottom:5px;";
+  if(workouts.length)workouts.forEach(r=>row(exercise,r[0]||"",r.slice(1).join(" · ")));
+  else label(exercise,"目前没有固定的运动参考。");
   const fold=root.createEl("details");
   fold.style.cssText="margin-top:10px;border-top:1px solid var(--background-modifier-border);padding-top:8px;";
   const summary=fold.createEl("summary",{text:"🌱 生活底盘"});
   summary.style.cssText="cursor:pointer;padding:5px 0;opacity:.86;";
+  label(fold,"气质与表达");
   if(practices.length){
     const index=((Math.floor((dateUTC-Date.UTC(2026,10,16))/86400000)%practices.length)+practices.length)%practices.length;
-    row(fold,"优雅",practices[index].slice(1).join("｜"));
+    row(fold,"气质",practices[index].slice(1).join("｜"));
   }
-  baseline.forEach(r=>row(fold,r[0]||"",r.slice(1).join("｜")));
-  label(fold,"生活常规（柔性参考）");
+  label(fold,"日常生活");
   routine.forEach(r=>row(fold,r[0]||"",r.slice(1).join("｜")));
   const annual=root.createEl("a",{text:"年度生活地图"});
   annual.href="#";annual.style.cssText="display:inline-block;margin-top:12px;";
