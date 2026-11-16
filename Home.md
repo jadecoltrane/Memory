@@ -784,7 +784,7 @@ async function render(scope=null) {
     if(cut<0)item(weekly,"",line);
     else item(weekly,line.slice(0,cut).trim(),line.slice(cut+1).trim());
   }
-  const annual = card.createEl("a",{text:"2027 年度生活地图 · 月度回顾"});
+  const annual = card.createEl("a",{text:"年度生活手帐 · 月度回望"});
   annual.href="#";
   annual.style.cssText="display:inline-block;margin-top:12px;font-size:.9em;";
   annual.addEventListener("click",(e)=>{
