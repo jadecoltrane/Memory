@@ -599,7 +599,7 @@ async function render(){
         const balances=history.filter(v=>/^\d{4}-\d{2}-\d{2}$/.test(v[0])&&/^余额\s*¥\s*\d+(?:\.\d{1,2})?$/.test(v[1]||"")).sort((a,b)=>a[0].localeCompare(b[0]));
         const existing=balances.find(v=>v[0]===sunday);
         label(finance,"本周（截至 "+sunday+"）"+(existing?" · "+existing[1]:" · 暂无余额记录"));
-        label(finance,"只填现在还剩多少钱，不记本周花了多少。建议记录用于日常生活费的卡内余额；如购物也用同一张卡，余额仅代表该卡资金，不代表单独的吃饭预算。");
+        label(finance,"只填钱包现在还剩多少钱。新试行预算建议吃饭、购物娱乐合用每周约 ¥690；水电、护肤品等按月另留。若账户混用，余额不能判断每周是否超支。");
         const amount=finance.createEl("input");amount.type="text";amount.inputMode="decimal";
         amount.value=(existing?.[1]?.match(/余额\s*¥\s*(\d+(?:\.\d{1,2})?)/)||[])[1]||"";
         amount.placeholder="现在还剩多少钱（元）";
