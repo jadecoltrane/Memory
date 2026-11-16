@@ -511,35 +511,12 @@ if (window.MutationObserver) {
 > 据《卫报》11月15日报道,伊朗伊斯兰革命卫队(伊朗的一支军事组织)称向巴林境内的美军防空雷达设施发射六架无人机;巴林当局说无人机被拦截,没有报告人员伤亡。巴林是波斯湾的一个小国,驻有美军基地;「防空雷达」用来发现和跟踪空中的飞机、导弹等目标。前情是美军近几周袭击了伊朗境内目标,伊朗把这次行动称为报复,美伊之间的停战谈判也已陷入僵局。影响:(推论)双方继续互相袭击会增加海湾地区冲突升级的风险,让周边国家的安全和航运更加不确定;伊朗其他未经独立证实的战果说法不应当作事实。
 
 ```dataviewjs
-// 🌿 生活节奏：北京时间；每日确定安排；信用卡清偿前截图核算，清偿停用后恢复账户余额快照。
+// 🌿 生活节奏：个人安排优先，本周无计划时展示常规健身参考；记账只在每周提醒里处理。
 const RHYTHM="Profile/习惯打卡.md";
-const CASH="Profile/生活费周账.md";
 const WEEK_PLAN="Profile/每周计划.md";
 // 所有日期使用 Asia/Shanghai 北京时间，周日17:00之后预览下周重点。
-const file=app.vault.getAbstractFileByPath(RHYTHM),moneyFile=app.vault.getAbstractFileByPath(CASH),weekFile=app.vault.getAbstractFileByPath(WEEK_PLAN);
+const file=app.vault.getAbstractFileByPath(RHYTHM),weekFile=app.vault.getAbstractFileByPath(WEEK_PLAN);
 const root=dv.container.createEl("div",{cls:"wb-habits"});
-let confirmReturnToBalance=false,editingBalance=false;
-function changeAccountingMode(text,target,explanation){
-  const lines=text.split(/\r?\n/),index=lines.findIndex(x=>x.trim()==="## 记账模式");
-  if(index<0)throw Error("找不到记账模式区");
-  let end=index+1;while(end<lines.length&&!/^##\s/.test(lines[end]))end++;
-  const segment=lines.slice(index+1,end),at=segment.findIndex(x=>/^\s*- 当前\s*\|/.test(x));
-  if(at<0)throw Error("没有当前记账模式");
-  const current=segment[at].split("|")[1]?.trim();
-  if(current!=="信用卡过渡"&&current!=="余额方式")throw Error("未知记账模式");
-  if(current===target)return text;
-  segment[at]="- 当前 | "+target+" | "+explanation;
-  return lines.slice(0,index+1).concat(segment,lines.slice(end)).join("\n");
-}
-function saveWeeklyBalance(text,sunday,amount,note){
-  const lines=text.split(/\r?\n/),start=lines.findIndex(x=>x.trim()==="## 余额快照");
-  if(start<0)throw Error("找不到余额快照区");
-  let end=start+1;while(end<lines.length&&!/^##\s/.test(lines[end]))end++;
-  const kept=lines.slice(start+1,end).filter(x=>!new RegExp("^\\s*-\\s*"+sunday+"\\s*\\|\\s*余额\\s*¥").test(x));
-  while(kept.length&&kept[kept.length-1]==="")kept.pop();
-  return lines.slice(0,start+1).concat(kept,["- "+sunday+" | 余额 ¥"+amount+(note?" | "+note:""),""],lines.slice(end)).join("\n");
-}
-
 function list(text,section){
   const lines=text.split(/\r?\n/),start=lines.findIndex(s=>s.trim()==="## "+section);
   if(start<0)throw Error("缺少栏目："+section);
@@ -557,11 +534,12 @@ function row(parent,name,value){
 async function render(){
   root.empty();
   if(!file){label(root,"请先同步生活节奏文件。");return;}
-  let routine,baseline,practices,weekTasks,dayTasks;
+  let routine,baseline,practices,weekTasks,dayTasks,workouts;
   try{
     if(!weekFile)throw Error("Missing weekly file");
     const [raw,weekly]=await Promise.all([app.vault.read(file),app.vault.read(weekFile)]);
     routine=list(raw,"生活常规");baseline=list(raw,"生活底盘");practices=list(raw,"气质练习");
+    workouts=list(raw,"每周安排").filter(r=>/力量训练|爬坡|快走/.test(r.slice(1).join("｜")));
     weekTasks=list(weekly,"周重点");dayTasks=list(weekly,"确定日期");
   }catch(e){label(root,"生活节奏暂时无法读取，请确认「每周计划」已同步。");return;}
   const cn=Object.fromEntries(new Intl.DateTimeFormat("en-US",{timeZone:"Asia/Shanghai",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",hourCycle:"h23"}).formatToParts(new Date()).filter(p=>p.type!=="literal").map(p=>[p.type,p.value]));
@@ -572,21 +550,40 @@ async function render(){
   const weekMonday=new Date(dateUTC-((day+6)%7)*86400000).toISOString().slice(0,10);
   const previewNext=day===0&&Number(cn.hour)>=17;
   const visibleMonday=previewNext?new Date(Date.parse(weekMonday+"T00:00:00Z")+7*86400000).toISOString().slice(0,10):weekMonday;
+  const WEEKDAYS=["周一","周二","周三","周四","周五","周六","周日"];
+  const endOfWeek=monday=>new Date(Date.parse(monday+"T00:00:00Z")+6*86400000).toISOString().slice(0,10);
+  const hasPersonalPlan=monday=>weekTasks.some(r=>r[0]===monday)||
+    dayTasks.some(r=>r[0]>=monday&&r[0]<=endOfWeek(monday));
+  const routineFor=monday=>workouts.map(r=>{
+    const offset=WEEKDAYS.indexOf(r[0]);if(offset<0)return null;
+    const date=new Date(Date.parse(monday+"T00:00:00Z")+offset*86400000).toISOString().slice(0,10);
+    return {date,day:r[0],description:r.slice(1).join("｜")};
+  }).filter(Boolean);
+  const useTodayFallback=!hasPersonalPlan(weekMonday);
   label(root,"今日安排");
   const todayEvents=dayTasks.filter(r=>r[0]===nowDate).map(r=>r.slice(1).join("｜"));
   if(todayEvents.length)todayEvents.forEach(x=>row(root,"",x));
-  else label(root,"今天自由安排（周计划中没有写定事项）");
+  else if(useTodayFallback){
+    const suggestion=routineFor(weekMonday).find(x=>x.date===nowDate);
+    if(suggestion)row(root,"常规建议",suggestion.description+"（可灵活调整）");
+    else label(root,"今天自由安排");
+  }else label(root,"今天自由安排（没有写确定日期的事）");
   const focus=weekTasks.filter(r=>r[0]===visibleMonday);
+  const fallbackWeek=!hasPersonalPlan(visibleMonday);
   label(root,previewNext?"下周想做的事":"本周想做的事");
   if(focus.length)focus.slice(0,4).forEach(r=>row(root,r[1]||"",r.slice(2).join("｜")));
-  else label(root,(previewNext?"下周":"这周")+"还没有特别安排；想做什么再补充。");
   if(focus.length>4)label(root,"还有 "+(focus.length-4)+" 件在每周计划中。");
+  if(fallbackWeek){
+    label(root,"还没有个人安排，先按常规运动节奏建议：");
+    routineFor(visibleMonday).forEach(x=>row(root,x.day,x.description));
+    label(root,"这是默认参考，不代表已确认或已完成；你一旦写了个人计划，就以自己的安排为准。");
+  }else if(!focus.length)label(root,"本周已有确定日期的安排，可在每周计划中查看。");
   const editLink=root.createEl("a",{text:"编辑每周计划"});
   editLink.href="#";editLink.style.cssText="display:inline-block;padding:5px 0;";
   editLink.addEventListener("click",e=>{e.preventDefault();app.workspace.openLinkText(WEEK_PLAN,"",false);});
   const fold=root.createEl("details");
   fold.style.cssText="margin-top:10px;border-top:1px solid var(--background-modifier-border);padding-top:8px;";
-  const summary=fold.createEl("summary",{text:"🌱 生活底盘（优雅 · 健身 · 生活常规）"});
+  const summary=fold.createEl("summary",{text:"🌱 生活底盘"});
   summary.style.cssText="cursor:pointer;padding:5px 0;opacity:.86;";
   if(practices.length){
     const index=((Math.floor((dateUTC-Date.UTC(2026,10,16))/86400000)%practices.length)+practices.length)%practices.length;
@@ -595,79 +592,7 @@ async function render(){
   baseline.forEach(r=>row(fold,r[0]||"",r.slice(1).join("｜")));
   label(fold,"生活常规（柔性参考）");
   routine.forEach(r=>row(fold,r[0]||"",r.slice(1).join("｜")));
-  const finance=root.createEl("div");finance.style.cssText="margin-top:10px;border-top:1px solid var(--background-modifier-border);padding-top:10px;";
-  label(finance,"生活记账 · 两阶段");
-  if(!moneyFile)label(finance,"账本尚未同步，请先同步 Profile/生活费周账.md。");
-  else{
-    let cash="";try{cash=await app.vault.read(moneyFile);}catch(e){label(finance,"账本暂时无法读取。");}
-    if(cash){
-      let mode="";try{mode=list(cash,"记账模式").find(r=>r[0]==="当前")?.[1]||"";}catch(e){mode="";}
-      if(mode==="信用卡过渡"){
-        label(finance,"当前：信用卡过渡 · 尚未确认已还清");
-        label(finance,"每周日19:00（北京时间）将同一张信用卡「全部待还／总欠款」截图发到 ChatGPT。首张建立基线；还款和非消费调整需要核对。");
-        let cards=[];try{cards=list(cash,"信用卡核算").filter(r=>/^\d{4}-\d{2}-\d{2}\s+\d{2}:\d{2}$/.test(r[0]||"")).sort((a,b)=>a[0].localeCompare(b[0]));}catch(e){}
-        if(cards.length){
-          const last=cards[cards.length-1];
-          row(finance,"最新截图",last[0]);
-          if(last[1])row(finance,"总欠款",last[1]);
-          if(last[6])row(finance,"预算内支出",last[6]);
-          if(last[7])row(finance,"核对状态",last[7]);
-        }else label(finance,"尚未建立第一张信用卡总欠款基线。");
-        const toggle=finance.createEl("button",{text:confirmReturnToBalance?"收起切换说明":"已还清并停用信用卡？切换余额记录"});
-        toggle.style.cssText="margin-top:8px;padding:6px 10px;cursor:pointer;";
-        toggle.addEventListener("click",()=>{confirmReturnToBalance=!confirmReturnToBalance;void render();});
-        if(confirmReturnToBalance){
-          label(finance,"仅在全部信用卡欠款确实结清、且不再使用该卡后确认。切换只修改 Obsidian 记账方式，不会替你实际还款。");
-          const confirm=finance.createEl("button",{text:"确认已结清，恢复每周余额记录"});
-          confirm.style.cssText="padding:7px 10px;cursor:pointer;";
-          confirm.addEventListener("click",async()=>{
-            confirm.disabled=true;
-            try{
-              const latest=await app.vault.read(moneyFile);
-              const updated=changeAccountingMode(latest,"余额方式",nowDate+" 本人确认全部结清并停用信用卡");
-              await app.vault.modify(moneyFile,updated);
-              confirmReturnToBalance=false;await render();
-            }catch(e){confirm.disabled=false;label(finance,"切换失败，请同步后重试。");}
-          });
-        }
-      }else if(mode==="余额方式"){
-        label(finance,"当前：余额方式 · 信用卡已停用（由你确认切换）");
-        label(finance,"每周只记日常支付账户现在还剩多少；余额不能用来推算本周实际消费。");
-        let records=[];try{records=list(cash,"余额快照").filter(r=>/^\d{4}-\d{2}-\d{2}$/.test(r[0]||"")&&/^余额\s*¥/.test(r[1]||"")).sort((a,b)=>a[0].localeCompare(b[0]));}catch(e){}
-        const recent=records[records.length-1];if(recent)row(finance,"最近余额",recent[0]+" · "+recent[1]);
-        const open=finance.createEl("button",{text:editingBalance?"收起余额记录":"本周还剩多少钱 · 记录"});
-        open.style.cssText="padding:7px 10px;margin-top:7px;cursor:pointer;";
-        open.addEventListener("click",()=>{editingBalance=!editingBalance;void render();});
-        if(editingBalance){
-          const sunday=new Date(dateUTC+((7-day)%7)*86400000).toISOString().slice(0,10);
-          const existing=records.find(r=>r[0]===sunday);
-          label(finance,"本周（截止 "+sunday+"），填你查看时的账户实际余额。");
-          const amount=finance.createEl("input");amount.type="text";amount.inputMode="decimal";amount.placeholder="还剩多少钱（元）";
-          amount.value=(existing?.[1]?.match(/余额\s*¥\s*(\d+(?:\.\d{1,2})?)/)||[])[1]||"";
-          amount.style.cssText="box-sizing:border-box;width:100%;display:block;margin:6px 0;padding:7px;";
-          const note=finance.createEl("input");note.type="text";note.maxLength=60;note.placeholder="账户或备注（可选）";
-          note.value=existing?.slice(2).join("／")||"";
-          note.style.cssText="box-sizing:border-box;width:100%;display:block;margin:6px 0;padding:7px;";
-          const save=finance.createEl("button",{text:"保存本周余额"});save.style.cssText="padding:7px 10px;cursor:pointer;";
-          save.addEventListener("click",async()=>{
-            const val=amount.value.trim();
-            if(!/^\d+(?:\.\d{1,2})?$/.test(val)||!Number.isFinite(Number(val))||Number(val)>1e9){label(finance,"请输入有效余额。");return;}
-            save.disabled=true;
-            try{
-              const latest=await app.vault.read(moneyFile);
-              if(!list(latest,"记账模式").some(r=>r[0]==="当前"&&r[1]==="余额方式"))throw Error("mode changed");
-              const memo=(note.value||"").slice(0,60).replace(/[\r\n|]/g,"／");
-              await app.vault.modify(moneyFile,saveWeeklyBalance(latest,sunday,String(Number(val)),memo));
-              await render();
-            }catch(e){save.disabled=false;label(finance,"保存失败，请同步后重试。");}
-          });
-        }
-      }else label(finance,"记账模式未识别，请查看周账文件。");
-    }
-  }
-  const ledgerLink=finance.createEl("a",{text:"查看信用卡与余额历史"});ledgerLink.href="#";ledgerLink.style.cssText="display:inline-block;margin-top:6px;";
-  ledgerLink.addEventListener("click",e=>{e.preventDefault();app.workspace.openLinkText(CASH,"",false);});
-  const annual=root.createEl("a",{text:"本月计划 · 年度生活手帐"});
+  const annual=root.createEl("a",{text:"打开 2027 年度生活地图"});
   annual.href="#";annual.style.cssText="display:inline-block;margin-top:12px;";
   annual.addEventListener("click",e=>{e.preventDefault();app.workspace.openLinkText("Profile/2027年度生活地图.md","",false);});
 }
