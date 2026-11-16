@@ -608,11 +608,11 @@ function button(parent,label,fn,scope="优雅") {
   el.style.cssText="margin:4px 6px 4px 0;padding:5px 9px;cursor:pointer;border-radius:6px;font-size:.87em;";
   el.addEventListener("click",async()=>{
     el.disabled=true;
-    try {await fn();await render(true,scope);}
+    try {await fn();await render(scope);}
     catch(err){el.disabled=false;tip(parent,"保存失败：请核对输入或检查文件是否可写。");}
   });
 }
-async function render(reopen=false,scope="优雅") {
+async function render(scope=null) {
   card.empty();
   if(!rhythmFile){tip(card,"缺少生活节奏数据文件，请先同步。");return;}
   let raw;
@@ -657,17 +657,21 @@ async function render(reopen=false,scope="优雅") {
   else tip(card,"今天没有固定安排");
   if(focus)item(card,"本周练习",focus.description);
   else tip(card,"气质主题都已养成，暂时没有新的练习。");
-  const weekly=details(card,"本周安排");
-  for(const day of [1,2,3,4,5,6,0])
-    item(weekly,DAYS[day],scheduled[day].length?scheduled[day].join("；"):"无固定安排");
-  const routine=details(card,"生活常规");
-  for(const l of s["生活常规"]){
-    const cut=l.indexOf("|");
-    if(cut<0)item(routine,"",l);
-    else item(routine,l.slice(0,cut).trim(),l.slice(cut+1).trim());
+  // 三个平级按钮，点一次显示对应记录，再点同一个按钮收起；不使用嵌套折叠。
+  const tabs=card.createEl("div");
+  tabs.style.cssText="display:flex;gap:8px;margin:12px 0 4px;";
+  for(const name of ["优雅","健身","生活费"]){
+    const tab=tabs.createEl("button",{text:name});
+    tab.type="button";
+    tab.style.cssText="flex:1;min-width:0;padding:9px 2px;border-radius:8px;cursor:pointer;font-size:.9em;"+
+      (scope===name?"border:1px solid var(--interactive-accent);font-weight:600;":"opacity:.86;");
+    tab.setAttribute("aria-pressed",scope===name?"true":"false");
+    tab.addEventListener("click",()=>{void render(scope===name?null:name);});
   }
-  const panel=details(card,"每周记录与进度",reopen);
-  const elegance=details(panel,"优雅养成",reopen&&scope==="优雅");
+  const panel=card.createEl("div");
+  panel.style.cssText="margin-top:6px;";
+  const elegance=panel.createEl("div");
+  elegance.style.display=scope==="优雅"?"block":"none";
   if(focus) {
     const entry=reviews.find((r)=>r.week===week&&r.id===focus.id);
     tip(elegance,focus.id+" · "+stage(focus.id,reviews,mastered)+" · 本周："+(entry?.result||"未记录"));
@@ -711,7 +715,8 @@ async function render(reopen=false,scope="优雅") {
   const guide=elegance.createEl("a",{text:"查看完整优雅培养方法"});
   guide.href="#";
   guide.addEventListener("click",(e)=>{e.preventDefault();app.workspace.openLinkText(GUIDE_PATH,"",false);});
-  const gym=details(panel,"健身记录",reopen&&scope==="健身");
+  const gym=panel.createEl("div");
+  gym.style.display=scope==="健身"?"block":"none";
   const sessions=workouts.map((w)=>{
     const date=new Date(monday+((w.day+6)%7)*86400000).toISOString().slice(0,10);
     return {...w,date,record:trainRecords.find((r)=>r.date===date)};
@@ -739,7 +744,8 @@ async function render(reopen=false,scope="优雅") {
     return difference>=-6&&difference<28&&["完成","调整完成"].includes(r.status);
   });
   if(recent.length)tip(gym,"近四周有记录的训练完成或调整完成共 "+recent.length+" 次。");
-  const money=details(panel,"生活费周账",reopen&&scope==="生活费");
+  const money=panel.createEl("div");
+  money.style.display=scope==="生活费"?"block":"none";
   tip(money,"每周日只看一次余额，保留结转；不逐笔记账。");
   if(!cashFile)tip(money,"找不到 Profile/生活费周账.md，请同步文件。");
   else {
@@ -768,6 +774,16 @@ async function render(reopen=false,scope="优雅") {
       for(const r of cashRows.slice(-4).reverse())item(money,r.date.slice(5),r.amount);
     }
   }
+  const weekly=details(card,"本周安排与生活常规");
+  tip(weekly,"本周安排");
+  for(const day of [1,2,3,4,5,6,0])
+    item(weekly,DAYS[day],scheduled[day].length?scheduled[day].join("；"):"无固定安排");
+  tip(weekly,"生活常规");
+  for(const line of s["生活常规"]){
+    const cut=line.indexOf("|");
+    if(cut<0)item(weekly,"",line);
+    else item(weekly,line.slice(0,cut).trim(),line.slice(cut+1).trim());
+  }
   const annual = card.createEl("a",{text:"2027 年度生活地图 · 月度回顾"});
   annual.href="#";
   annual.style.cssText="display:inline-block;margin-top:12px;font-size:.9em;";
@@ -776,7 +792,7 @@ async function render(reopen=false,scope="优雅") {
     app.workspace.openLinkText("Profile/2027年度生活地图.md","",false);
   });
 }
-void render(false);
+void render();
 ```
 
 > [!draw] 🎴 今日抽卡
