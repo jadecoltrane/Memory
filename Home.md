@@ -511,14 +511,14 @@ if (window.MutationObserver) {
 > 据《卫报》11月15日报道,伊朗伊斯兰革命卫队(伊朗的一支军事组织)称向巴林境内的美军防空雷达设施发射六架无人机;巴林当局说无人机被拦截,没有报告人员伤亡。巴林是波斯湾的一个小国,驻有美军基地;「防空雷达」用来发现和跟踪空中的飞机、导弹等目标。前情是美军近几周袭击了伊朗境内目标,伊朗把这次行动称为报复,美伊之间的停战谈判也已陷入僵局。影响:(推论)双方继续互相袭击会增加海湾地区冲突升级的风险,让周边国家的安全和航运更加不确定;伊朗其他未经独立证实的战果说法不应当作事实。
 
 ```dataviewjs
-// 🌿 生活节奏：每日提醒不打卡；每周计划无星期格，生活费记录每周总支出。
+// 🌿 生活节奏：北京时间；今日只显示确定日期，生活费每周仅记录剩余余额。
 const RHYTHM="Profile/习惯打卡.md";
 const CASH="Profile/生活费周账.md";
 const WEEK_PLAN="Profile/每周计划.md";
 // 日期来自 Obsidian 当前设备的本地日历，周日晚上进入下周预览。
 const file=app.vault.getAbstractFileByPath(RHYTHM),moneyFile=app.vault.getAbstractFileByPath(CASH),weekFile=app.vault.getAbstractFileByPath(WEEK_PLAN);
 const root=dv.container.createEl("div",{cls:"wb-habits"});
-let editingSpend=false;
+let editingBalance=false;
 function list(text,section){
   const lines=text.split(/\r?\n/),start=lines.findIndex(s=>s.trim()==="## "+section);
   if(start<0)throw Error("缺少栏目："+section);
@@ -533,14 +533,14 @@ function row(parent,name,value){
   if(name){const k=line.createEl("span",{text:name});k.style.cssText="flex:0 0 66px;opacity:.72;font-size:.9em;";}
   line.createEl("span",{text:value});return line;
 }
-function upsertSpending(text,sunday,amount,note){
+function upsertBalance(text,sunday,amount,note){
   const lines=text.split(/\r?\n/),start=lines.findIndex(s=>s.trim()==="## 记录");
-  if(start<0)throw Error("无支出记录区");
+  if(start<0)throw Error("无余额记录区");
   let end=start+1;while(end<lines.length&&!/^##\s/.test(lines[end]))end++;
-  // 只替换同一周的「支出」行；旧余额记录不能静默转化或删除。
-  const rest=lines.slice(start+1,end).filter(s=>!new RegExp("^\\s*-\\s*"+sunday+"\\s*\\|\\s*支出\\s*¥").test(s));
+  // 只替换同一周的「余额」行；旧「支出」历史不可静默删除或转换。
+  const rest=lines.slice(start+1,end).filter(s=>!new RegExp("^\\s*-\\s*"+sunday+"\\s*\\|\\s*余额\\s*¥").test(s));
   while(rest.length&&rest[rest.length-1]==="")rest.pop();
-  const item="- "+sunday+" | 支出 ¥"+amount+(note?" | "+note:"");
+  const item="- "+sunday+" | 余额 ¥"+amount+(note?" | "+note:"");
   return lines.slice(0,start+1).concat(rest,["",item,""],lines.slice(end)).join("\n");
 }
 async function render(){
@@ -553,12 +553,13 @@ async function render(){
     routine=list(raw,"生活常规");baseline=list(raw,"生活底盘");practices=list(raw,"气质练习");
     weekTasks=list(weekly,"周重点");dayTasks=list(weekly,"确定日期");
   }catch(e){label(root,"生活节奏暂时无法读取，请确认「每周计划」已同步。");return;}
-  const now=new Date(),day=now.getDay(),dateUTC=Date.UTC(now.getFullYear(),now.getMonth(),now.getDate());
+  const cn=Object.fromEntries(new Intl.DateTimeFormat("en-US",{timeZone:"Asia/Shanghai",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",hourCycle:"h23"}).formatToParts(new Date()).filter(p=>p.type!=="literal").map(p=>[p.type,p.value]));
+  const nowDate=[cn.year,cn.month,cn.day].join("-"),dateUTC=Date.parse(nowDate+"T00:00:00Z");
+  const day=new Date(dateUTC).getUTCDay();
   const title=root.createEl("div",{cls:"wb-reunion-head"});
   title.createEl("span",{cls:"wb-reunion-tag",text:"🌿 生活节奏"});
-  const nowDate=new Date(dateUTC).toISOString().slice(0,10);
   const weekMonday=new Date(dateUTC-((day+6)%7)*86400000).toISOString().slice(0,10);
-  const previewNext=day===0&&now.getHours()>=17;
+  const previewNext=day===0&&Number(cn.hour)>=17;
   const visibleMonday=previewNext?new Date(Date.parse(weekMonday+"T00:00:00Z")+7*86400000).toISOString().slice(0,10):weekMonday;
   label(root,"今日安排");
   const todayEvents=dayTasks.filter(r=>r[0]===nowDate).map(r=>r.slice(1).join("｜"));
@@ -584,41 +585,42 @@ async function render(){
   label(fold,"生活常规（柔性参考）");
   routine.forEach(r=>row(fold,r[0]||"",r.slice(1).join("｜")));
   const finance=root.createEl("div");finance.style.cssText="margin-top:10px;border-top:1px solid var(--background-modifier-border);padding-top:10px;";
-  const toggle=finance.createEl("button",{text:editingSpend?"本周生活费支出 · 收起":"本周生活费支出 · 记录"});
+  const toggle=finance.createEl("button",{text:editingBalance?"本周还剩多少钱 · 收起":"本周还剩多少钱 · 记录"});
   toggle.style.cssText="padding:7px 10px;border-radius:7px;cursor:pointer;";
-  toggle.addEventListener("click",()=>{editingSpend=!editingSpend;void render();});
-  if(editingSpend){
+  toggle.addEventListener("click",()=>{editingBalance=!editingBalance;void render();});
+  if(editingBalance){
     if(!moneyFile)label(finance,"找不到生活费周账，请先同步。");
     else{
-      let cash;try{cash=await app.vault.read(moneyFile);}catch(e){label(finance,"读取周账失败。");}
+      let cash;try{cash=await app.vault.read(moneyFile);}catch(e){label(finance,"周账暂时无法读取。");}
       if(cash){
-        // 本周为周一至周日；周日日期为该周记录的唯一键。
+        // 当周以星期日日期标记，所有日期均使用北京时间。
         const sunday=new Date(dateUTC+((7-day)%7)*86400000).toISOString().slice(0,10);
         const history=list(cash,"记录");
-        const spends=history.filter(v=>/^\d{4}-\d{2}-\d{2}$/.test(v[0])&&/支出\s*¥/.test(v[1]||"")).sort((a,b)=>a[0].localeCompare(b[0]));
-        const existing=spends.find(v=>v[0]===sunday);
-        label(finance,"本周（周一至周日，截止 "+sunday+"）"+(existing?"已记 "+existing[1]:"尚未记录支出"));
-        label(finance,"填周一至今天已发生的生活费总支出，周末再补齐整周；不是卡里余额，也不需要逐笔登记。");
+        const balances=history.filter(v=>/^\d{4}-\d{2}-\d{2}$/.test(v[0])&&/^余额\s*¥\s*\d+(?:\.\d{1,2})?$/.test(v[1]||"")).sort((a,b)=>a[0].localeCompare(b[0]));
+        const existing=balances.find(v=>v[0]===sunday);
+        label(finance,"本周（截至 "+sunday+"）"+(existing?" · "+existing[1]:" · 暂无余额记录"));
+        label(finance,"只填现在还剩多少钱，不记本周花了多少。建议记录用于日常生活费的卡内余额；如购物也用同一张卡，余额仅代表该卡资金，不代表单独的吃饭预算。");
         const amount=finance.createEl("input");amount.type="text";amount.inputMode="decimal";
-        amount.value=(existing?.[1]?.match(/支出\s*¥\s*(\d+(?:\.\d{1,2})?)/)||[])[1]||"";
-        amount.placeholder="本周实际花费（元）";amount.style.cssText="display:block;width:100%;box-sizing:border-box;padding:7px;margin:6px 0;";
+        amount.value=(existing?.[1]?.match(/余额\s*¥\s*(\d+(?:\.\d{1,2})?)/)||[])[1]||"";
+        amount.placeholder="现在还剩多少钱（元）";
+        amount.style.cssText="display:block;width:100%;box-sizing:border-box;padding:7px;margin:6px 0;";
         const note=finance.createEl("input");note.type="text";note.maxLength=60;note.value=existing?.slice(2).join("／")||"";
         note.placeholder="备注（可选）";note.style.cssText="display:block;width:100%;box-sizing:border-box;padding:7px;margin:6px 0;";
-        const save=finance.createEl("button",{text:"保存本周支出"});save.style.cssText="padding:7px 10px;cursor:pointer;";
+        const save=finance.createEl("button",{text:"保存本周余额"});save.style.cssText="padding:7px 10px;cursor:pointer;";
         save.addEventListener("click",async()=>{
           const val=amount.value.trim();
-          if(!/^\d+(?:\.\d{1,2})?$/.test(val)||!Number.isFinite(Number(val))||Number(val)>1e9){label(finance,"请输入有效的本周实际支出金额（元）。");return;}
+          if(!/^\d+(?:\.\d{1,2})?$/.test(val)||!Number.isFinite(Number(val))||Number(val)>1e9){label(finance,"请输入有效余额（元）。");return;}
           save.disabled=true;
           try{
             const latest=await app.vault.read(moneyFile);
             const details=(note.value||"").slice(0,60).replace(/[\r\n|]/g,"／");
-            await app.vault.modify(moneyFile,upsertSpending(latest,sunday,String(Number(val)),details));
+            await app.vault.modify(moneyFile,upsertBalance(latest,sunday,String(Number(val)),details));
             await render();
-          }catch(e){save.disabled=false;label(finance,"保存失败，请检查文件是否可写。");}
+          }catch(e){save.disabled=false;label(finance,"保存失败，请检查同步和写入权限。");}
         });
-        if(spends.length){
-          label(finance,"最近的每周支出");
-          spends.slice(-4).reverse().forEach(v=>row(finance,v[0].slice(5),v[1]));
+        if(balances.length){
+          label(finance,"最近四周的余额快照");
+          balances.slice(-4).reverse().forEach(v=>row(finance,v[0].slice(5),v[1]));
         }
       }
     }
