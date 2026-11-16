@@ -192,7 +192,8 @@ def main():
     for p in notes:
         f = fm(p.read_text(encoding="utf-8"))
         for v in (f.get("source", ""), f.get("原文位置", "")):
-            for u in re.findall(r"https?://[^\s,,)]+", v):
+            # source 常用分号继续写说明；URL 必须在中英文标点前停下，否则 --net 会把说明吞进地址。
+            for u in re.findall(r"https?://[^\s,，;；)]+", v):
                 urls.setdefault(u, p.relative_to(ROOT).as_posix())
     if "--net" in sys.argv:
         dead = []
