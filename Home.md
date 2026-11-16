@@ -511,212 +511,263 @@ if (window.MutationObserver) {
 > 据《卫报》11月15日报道,伊朗伊斯兰革命卫队(伊朗的一支军事组织)称向巴林境内的美军防空雷达设施发射六架无人机;巴林当局说无人机被拦截,没有报告人员伤亡。巴林是波斯湾的一个小国,驻有美军基地;「防空雷达」用来发现和跟踪空中的飞机、导弹等目标。前情是美军近几周袭击了伊朗境内目标,伊朗把这次行动称为报复,美伊之间的停战谈判也已陷入僵局。影响:(推论)双方继续互相袭击会增加海湾地区冲突升级的风险,让周边国家的安全和航运更加不确定;伊朗其他未经独立证实的战果说法不应当作事实。
 
 ```dataviewjs
-// 🌿 生活节奏：每日简洁展示；每周只需一次主动记录，毕业需本人确认。
-const FILE_PATH = "Profile/习惯打卡.md";
+// 🌿 生活节奏：只展示今日与本周重点，其余周记录默认折叠。
+const RHYTHM_PATH = "Profile/习惯打卡.md";
+const CASH_PATH = "Profile/生活费周账.md";
 const GUIDE_PATH = "Notes/个人/日常/温柔有力量的优雅-低负担养成与验收.md";
-const DAYS = ["周日", "周一", "周二", "周三", "周四", "周五", "周六"];
-const DAY_INDEX = Object.fromEntries(DAYS.map((d, i) => [d, i]));
-const file = app.vault.getAbstractFileByPath(FILE_PATH);
-const card = dv.container.createEl("div", { cls: "wb-habits" });
-function parseSections(text) {
-  const sections = {};
-  let section = null;
+const DAYS = ["周日","周一","周二","周三","周四","周五","周六"];
+const DAY_INDEX = Object.fromEntries(DAYS.map((d,i) => [d,i]));
+const rhythmFile = app.vault.getAbstractFileByPath(RHYTHM_PATH);
+const cashFile = app.vault.getAbstractFileByPath(CASH_PATH);
+const card = dv.container.createEl("div", {cls:"wb-habits"});
+function sections(text) {
+  let current = null;
+  const map = {};
   for (const line of text.split(/\r?\n/)) {
-    const heading = line.match(/^##\s+(.+?)\s*$/);
-    if (heading) { section = heading[1]; sections[section] = []; continue; }
-    if (section && /^\s*-\s+/.test(line)) {
-      sections[section].push(line.replace(/^\s*-\s+/, "").trim());
-    }
+    const match = line.match(/^##\s+(.+?)\s*$/);
+    if (match) {current = match[1];map[current] = [];continue;}
+    if (current && /^\s*-\s+/.test(line)) map[current].push(line.replace(/^\s*-\s+/,"").trim());
   }
-  return sections;
+  return map;
 }
-function updateSection(text, sectionName, changeRows) {
+function editList(text,title,transform) {
   const lines = text.split(/\r?\n/);
-  const start = lines.findIndex((line) => line.trim() === "## " + sectionName);
-  if (start < 0) throw new Error("Missing data section: " + sectionName);
-  let end = start + 1;
-  while (end < lines.length && !/^##\s/.test(lines[end])) end++;
-  const block = lines.slice(start + 1, end);
-  if (block.some((line) => line.trim() && !line.trim().startsWith("- "))) {
-    throw new Error("Unexpected data in " + sectionName + "; stopped to protect your notes");
-  }
-  const previous = block.filter((line) => line.trim().startsWith("- ")).map((line) => line.trim().slice(2));
-  const newRows = changeRows(previous);
-  return lines.slice(0, start + 1).concat([""], newRows.map((line) => "- " + line), [""], lines.slice(end)).join("\n");
+  const start = lines.findIndex((l) => l.trim() === "## " + title);
+  if (start < 0) throw new Error("Missing section " + title);
+  let end = start+1;
+  while (end<lines.length && !/^##\s/.test(lines[end])) end++;
+  const block = lines.slice(start+1,end);
+  if (block.some((l) => l.trim() && !l.trim().startsWith("- "))) throw new Error("Unexpected content in " + title);
+  const old = block.filter((l) => l.trim().startsWith("- ")).map((l) => l.trim().slice(2));
+  return lines.slice(0,start+1).concat([""],transform(old).map((v)=>"- "+v),[""],lines.slice(end)).join("\n");
 }
-function parseTopics(section) {
-  return (section || []).map((row) => {
-    const sep = row.indexOf("|");
-    return sep < 0 ? { id: row, description: row } :
-      { id: row.slice(0, sep).trim(), description: row.slice(sep + 1).trim() };
-  }).filter((item) => item.id && item.description);
+function upsertCash(text,date,amount,note) {
+  const lines = text.split(/\r?\n/);
+  const start = lines.findIndex((l) => l.trim() === "## 记录");
+  if (start < 0) throw new Error("Missing finance records");
+  let end=start+1;
+  while (end<lines.length && !/^##\s/.test(lines[end])) end++;
+  const kept = lines.slice(start+1,end).filter((l)=>!l.trim().startsWith("- "+date+" |"));
+  while (kept.length && kept[kept.length-1] === "") kept.pop();
+  const entry = "- " + date + " | 余额 ¥" + amount + (note ? " | " + note : "");
+  return lines.slice(0,start+1).concat(kept,["",entry,""],lines.slice(end)).join("\n");
 }
-function parseReviews(section) {
-  return (section || []).map((row) => {
-    const cols = row.split("|").map((x) => x.trim());
-    return { week: cols[0], id: cols[1], result: cols[2], note: cols.slice(3).join("／") };
-  }).filter((r) => /^\d{4}-\d{2}-\d{2}$/.test(r.week) && r.id && ["做到了", "还需练习", "没有机会"].includes(r.result))
-    .sort((a, b) => a.week.localeCompare(b.week));
+function parseReviews(rows) {
+  return (rows||[]).map((l)=>{
+    const c=l.split("|").map((x)=>x.trim());
+    return {week:c[0],id:c[1],result:c[2],note:c.slice(3).join("／")};
+  }).filter((r)=>/^\d{4}-\d{2}-\d{2}$/.test(r.week)&&r.id&&
+    ["做到了","还需练习","没有机会"].includes(r.result)).sort((a,b)=>a.week.localeCompare(b.week));
 }
-function stage(id, reviews, mastered) {
-  if (mastered.has(id)) return "已养成";
-  const actual = reviews.filter((r) => r.id === id && r.result !== "没有机会");
-  if (actual.length >= 4 && actual.slice(-4).every((r) => r.result === "做到了")) return "可验收";
-  if (actual.length >= 2 && actual.slice(-2).every((r) => r.result === "做到了")) return "巩固中";
+function stage(id,reviews,mastered) {
+  if(mastered.has(id))return "已养成";
+  const actual=reviews.filter((r)=>r.id===id&&r.result!=="没有机会");
+  if(actual.length>=4&&actual.slice(-4).every((r)=>r.result==="做到了"))return "可验收";
+  if(actual.length>=2&&actual.slice(-2).every((r)=>r.result==="做到了"))return "巩固中";
   return "正在练习";
 }
-function row(parent, title, content) {
-  const node = parent.createEl("div", { cls: "wb-habit" });
-  node.style.cssText = "display:flex;align-items:baseline;gap:8px;padding:5px 0;";
-  if (title) {
-    const name = node.createEl("span", { text: title });
-    name.style.cssText = "opacity:.68;flex:0 0 65px;font-size:.9em;";
+function parseTraining(rows) {
+  return (rows||[]).map((l)=>{
+    const c=l.split("|").map((x)=>x.trim());
+    return {date:c[0],status:c[1],note:c.slice(2).join("／")};
+  }).filter((r)=>/^\d{4}-\d{2}-\d{2}$/.test(r.date)&&
+    ["完成","调整完成","休息"].includes(r.status));
+}
+function financeEntries(text) {
+  const parts=text.split(/^## 记录\s*$/m);
+  if(parts.length<2)return [];
+  return parts[1].split(/\r?\n##\s/)[0].split(/\r?\n/)
+    .filter((l)=>/^\s*-\s+\d{4}-\d{2}-\d{2}\s*\|/.test(l))
+    .map((l)=>{
+      const c=l.replace(/^\s*-\s*/,"").split("|").map((x)=>x.trim());
+      return {date:c[0],amount:c[1],note:c.slice(2).join("／")};
+    }).sort((a,b)=>a.date.localeCompare(b.date));
+}
+function item(parent,label,content) {
+  const line=parent.createEl("div",{cls:"wb-habit"});
+  line.style.cssText="display:flex;gap:8px;align-items:baseline;padding:5px 0;";
+  if(label) {
+    const name=line.createEl("span",{text:label});
+    name.style.cssText="opacity:.68;flex:0 0 63px;font-size:.9em;";
   }
-  node.createEl("span", { cls: "wb-habit-name", text: content });
+  line.createEl("span",{cls:"wb-habit-name",text:content});
 }
-function fold(title, fill, open) {
-  const section = card.createEl("details");
-  section.open = !!open;
-  section.style.cssText = "margin-top:9px;padding-top:8px;border-top:1px solid var(--background-modifier-border);";
-  const summary = section.createEl("summary", { text: title });
-  summary.style.cssText = "cursor:pointer;opacity:.8;font-size:.92em;padding:3px 0;";
-  fill(section);
+function tip(parent,text) {
+  const el=parent.createEl("div",{text});
+  el.style.cssText="opacity:.78;font-size:.88em;line-height:1.55;padding:5px 0;";
 }
-function small(parent, text) {
-  const el = parent.createEl("div", { text });
-  el.style.cssText = "font-size:.87em;opacity:.75;line-height:1.6;padding:5px 0;";
+function details(parent,label,open=false) {
+  const el=parent.createEl("details");el.open=open;
+  el.style.cssText="padding-top:8px;margin-top:9px;border-top:1px solid var(--background-modifier-border);";
+  const summary=el.createEl("summary",{text:label});
+  summary.style.cssText="cursor:pointer;padding:3px 0;opacity:.86;";
   return el;
 }
-function addButton(parent, text, action) {
-  const btn = parent.createEl("button", { text });
-  btn.style.cssText = "margin:4px 6px 4px 0;padding:5px 9px;cursor:pointer;border-radius:6px;font-size:.87em;";
-  btn.addEventListener("click", async () => {
-    btn.disabled = true;
-    try { await action(); await render(true); }
-    catch (e) {
-      btn.disabled = false;
-      small(parent, "保存失败：请确认文件可写，或重新打开页面再试。");
-    }
+function button(parent,label,fn,scope="优雅") {
+  const el=parent.createEl("button",{text:label});
+  el.style.cssText="margin:4px 6px 4px 0;padding:5px 9px;cursor:pointer;border-radius:6px;font-size:.87em;";
+  el.addEventListener("click",async()=>{
+    el.disabled=true;
+    try {await fn();await render(true,scope);}
+    catch(err){el.disabled=false;tip(parent,"保存失败：请核对输入或检查文件是否可写。");}
   });
-  return btn;
 }
-async function render(keepReviewOpen) {
+async function render(reopen=false,scope="优雅") {
   card.empty();
-  if (!file) { small(card, "找不到数据文件：" + FILE_PATH); return; }
-  let text;
-  try { text = await app.vault.read(file); }
-  catch (e) { small(card, "读取生活节奏失败，请检查文件是否同步。"); return; }
-  const sections = parseSections(text);
-  if (!sections["每周安排"] || !sections["气质练习"] || !sections["生活常规"] ||
-      !sections["气质周复盘"] || !sections["气质已养成"]) {
-    small(card, "生活节奏数据缺少栏目，请同步最新 Profile/习惯打卡.md。");
-    return;
+  if(!rhythmFile){tip(card,"缺少生活节奏数据文件，请先同步。");return;}
+  let raw;
+  try{raw=await app.vault.read(rhythmFile);}
+  catch(err){tip(card,"生活节奏数据暂时无法读取。");return;}
+  const s=sections(raw);
+  if(!["每周安排","气质练习","气质周复盘","气质已养成","生活常规","健身周记录"].every((key)=>Array.isArray(s[key]))) {
+    tip(card,"请先同步最新的 Profile/习惯打卡.md。");return;
   }
-  const topics = parseTopics(sections["气质练习"]);
-  const reviews = parseReviews(sections["气质周复盘"]);
-  const mastered = new Set(sections["气质已养成"]);
-  const schedule = Array.from({ length: 7 }, () => []);
-  for (const line of sections["每周安排"]) {
-    const sep = line.indexOf("|");
-    if (sep < 0) continue;
-    const key = line.slice(0, sep).trim();
-    const content = line.slice(sep + 1).trim();
-    if (Object.prototype.hasOwnProperty.call(DAY_INDEX, key) && content) schedule[DAY_INDEX[key]].push(content);
+  const topics=s["气质练习"].map((l)=>{
+    const cut=l.indexOf("|");return cut<0?{id:l,description:l}:
+    {id:l.slice(0,cut).trim(),description:l.slice(cut+1).trim()};
+  }).filter((t)=>t.id&&t.description);
+  const reviews=parseReviews(s["气质周复盘"]);
+  const mastered=new Set(s["气质已养成"]);
+  const trainRecords=parseTraining(s["健身周记录"]);
+  const scheduled=Array.from({length:7},()=>[]);
+  const workouts=[];
+  for(const l of s["每周安排"]) {
+    const cut=l.indexOf("|");if(cut<0)continue;
+    const day=l.slice(0,cut).trim(),txt=l.slice(cut+1).trim();
+    if(!Object.prototype.hasOwnProperty.call(DAY_INDEX,day)||!txt)continue;
+    const d=DAY_INDEX[day];
+    scheduled[d].push(txt);
+    if(!/(生活费|对账|周账)/.test(txt))workouts.push({day:d,dayName:day,title:txt});
   }
-  const now = new Date();
-  const dateUTC = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
-  const monday = dateUTC - ((now.getDay() + 6) % 7) * 86400000;
-  const week = new Date(monday).toISOString().slice(0, 10);
-  const weekNo = Math.floor((monday - Date.UTC(2026, 10, 16)) / (86400000 * 7));
-  let focus = null;
-  for (let step = 0; step < topics.length; step++) {
-    const index = ((weekNo + step) % topics.length + topics.length) % topics.length;
-    if (!mastered.has(topics[index].id)) { focus = topics[index]; break; }
+  const now=new Date();
+  const dateUTC=Date.UTC(now.getFullYear(),now.getMonth(),now.getDate());
+  const monday=dateUTC-((now.getDay()+6)%7)*86400000;
+  const week=new Date(monday).toISOString().slice(0,10);
+  const sunday=new Date(monday+6*86400000).toISOString().slice(0,10);
+  const weekNo=Math.floor((monday-Date.UTC(2026,10,16))/(7*86400000));
+  let focus=null;
+  for(let i=0;i<topics.length;i++){
+    const idx=((weekNo+i)%topics.length+topics.length)%topics.length;
+    if(!mastered.has(topics[idx].id)){focus=topics[idx];break;}
   }
-  const head = card.createEl("div", { cls: "wb-reunion-head" });
-  head.createEl("span", { cls: "wb-reunion-tag", text: "🌿 生活节奏" });
-  small(card, "今日安排");
-  if (schedule[now.getDay()].length) schedule[now.getDay()].forEach((text) => row(card, "", text));
-  else small(card, "今天没有固定安排");
-  if (focus) {
-    const focusLine = card.createEl("div", { text: "本周练习 · " + focus.description });
-    focusLine.style.cssText = "padding:7px 0;line-height:1.55;";
-  } else small(card, "所有气质主题都已养成，暂时没有新的练习任务。");
-  fold("本周安排", (area) => {
-    for (const day of [1, 2, 3, 4, 5, 6, 0])
-      row(area, DAYS[day], schedule[day].length ? schedule[day].join("；") : "无固定安排");
-  }, false);
-  fold("生活常规（不打卡）", (area) => {
-    sections["生活常规"].forEach((line) => {
-      const sep = line.indexOf("|");
-      if (sep < 0) row(area, "", line);
-      else row(area, line.slice(0, sep).trim(), line.slice(sep + 1).trim());
-    });
-  }, false);
-  fold("每周复盘与进度", (area) => {
-    small(area, "周日有空时选一次即可；没有相关经历就选「没有机会」，不用补打卡。");
-    if (focus) {
-      const thisReview = reviews.find((r) => r.week === week && r.id === focus.id);
-      small(area, focus.id + " · " + stage(focus.id, reviews, mastered) +
-        "；本周：" + (thisReview ? thisReview.result : "尚未记录"));
-      const input = area.createEl("input");
-      input.type = "text";
-      input.placeholder = "选填一句实际场景（最多80字）";
-      input.value = thisReview ? thisReview.note : "";
-      input.maxLength = 80;
-      input.style.cssText = "width:100%;box-sizing:border-box;margin:5px 0;padding:7px;";
-      for (const outcome of ["做到了", "还需练习", "没有机会"]) {
-        addButton(area, outcome, async () => {
-          const latest = await app.vault.read(file);
-          const latestTopics = parseTopics(parseSections(latest)["气质练习"]);
-          if (!latestTopics.some((t) => t.id === focus.id)) throw new Error("Theme changed");
-          const note = (input.value || "").slice(0, 80).replace(/[\r\n|]/g, "／");
-          const entry = week + " | " + focus.id + " | " + outcome + " | " + note;
-          const next = updateSection(latest, "气质周复盘", (rows) =>
-            rows.filter((r) => {
-              const cols = r.split("|").map((x) => x.trim());
-              return !(cols[0] === week && cols[1] === focus.id);
-            }).concat([entry]).sort((a, b) => a.localeCompare(b))
-          );
-          await app.vault.modify(file, next);
-        });
-      }
-      if (stage(focus.id, reviews, mastered) === "可验收") {
-        small(area, "最近四次有真实机会都做到了。如果在疲惫和压力下也能较自然地保持分寸，可自行确认已养成。");
-        addButton(area, "确认已养成", async () => {
-          const latest = await app.vault.read(file);
-          const latestSections = parseSections(latest);
-          const latestReviews = parseReviews(latestSections["气质周复盘"]);
-          if (stage(focus.id, latestReviews, new Set(latestSections["气质已养成"])) !== "可验收")
-            throw new Error("Not ready");
-          const next = updateSection(latest, "气质已养成", (rows) =>
-            rows.includes(focus.id) ? rows : rows.concat([focus.id]));
-          await app.vault.modify(file, next);
-        });
-      }
+  const head=card.createEl("div",{cls:"wb-reunion-head"});
+  head.createEl("span",{cls:"wb-reunion-tag",text:"🌿 生活节奏"});
+  tip(card,"今日安排");
+  if(scheduled[now.getDay()].length)scheduled[now.getDay()].forEach((txt)=>item(card,"",txt));
+  else tip(card,"今天没有固定安排");
+  if(focus)item(card,"本周练习",focus.description);
+  else tip(card,"气质主题都已养成，暂时没有新的练习。");
+  const weekly=details(card,"本周安排");
+  for(const day of [1,2,3,4,5,6,0])
+    item(weekly,DAYS[day],scheduled[day].length?scheduled[day].join("；"):"无固定安排");
+  const routine=details(card,"生活常规");
+  for(const l of s["生活常规"]){
+    const cut=l.indexOf("|");
+    if(cut<0)item(routine,"",l);
+    else item(routine,l.slice(0,cut).trim(),l.slice(cut+1).trim());
+  }
+  const panel=details(card,"每周记录与进度",reopen);
+  const elegance=details(panel,"优雅养成",reopen&&scope==="优雅");
+  if(focus) {
+    const entry=reviews.find((r)=>r.week===week&&r.id===focus.id);
+    tip(elegance,focus.id+" · "+stage(focus.id,reviews,mastered)+" · 本周："+(entry?.result||"未记录"));
+    const comment=elegance.createEl("input");
+    comment.type="text";comment.maxLength=80;
+    comment.placeholder="选填一句真实情境";
+    comment.value=entry?.note||"";
+    comment.style.cssText="width:100%;box-sizing:border-box;padding:7px;margin:4px 0;";
+    for(const result of ["做到了","还需练习","没有机会"]){
+      button(elegance,result,async()=>{
+        const latest=await app.vault.read(rhythmFile);
+        const note=(comment.value||"").slice(0,80).replace(/[\r\n|]/g,"／");
+        const rec=week+" | "+focus.id+" | "+result+" | "+note;
+        await app.vault.modify(rhythmFile,editList(latest,"气质周复盘",(rows)=>
+          rows.filter((r)=>{
+            const c=r.split("|").map((x)=>x.trim());
+            return !(c[0]===week&&c[1]===focus.id);
+          }).concat([rec]).sort((a,b)=>a.localeCompare(b))));
+      },"优雅");
     }
-    small(area, "各主题状态（按真实机会算，不追求连续打卡）");
-    for (const topic of topics) {
-      const current = stage(topic.id, reviews, mastered);
-      const meaningful = reviews.filter((r) => r.id === topic.id && r.result !== "没有机会");
-      const doneCount = meaningful.slice(-4).filter((r) => r.result === "做到了").length;
-      row(area, topic.id, current + " · 最近四次真实机会中做到 " + doneCount + " 次");
-      if (mastered.has(topic.id)) {
-        addButton(area, "恢复练习：" + topic.id, async () => {
-          const latest = await app.vault.read(file);
-          const next = updateSection(latest, "气质已养成", (rows) => rows.filter((r) => r !== topic.id));
-          await app.vault.modify(file, next);
-        });
-      }
+    if(stage(focus.id,reviews,mastered)==="可验收"){
+      tip(elegance,"最近四次真实机会都做到了；如果已经比较自然，可以自己确认已养成。");
+      button(elegance,"确认已养成",async()=>{
+        const latest=await app.vault.read(rhythmFile);
+        const current=sections(latest);
+        if(stage(focus.id,parseReviews(current["气质周复盘"]),new Set(current["气质已养成"]))!=="可验收")
+          throw new Error("Not ready");
+        await app.vault.modify(rhythmFile,editList(latest,"气质已养成",(rows)=>
+          rows.includes(focus.id)?rows:rows.concat([focus.id])));
+      },"优雅");
     }
-    const guide = area.createEl("a", { text: "查看完整的优雅培养方法" });
-    guide.href = "#";
-    guide.style.cssText = "display:inline-block;margin-top:10px;";
-    guide.addEventListener("click", (event) => {
-      event.preventDefault();
-      app.workspace.openLinkText(GUIDE_PATH, "", false);
-    });
-  }, keepReviewOpen);
+  }
+  for(const t of topics) {
+    const status=stage(t.id,reviews,mastered);
+    item(elegance,t.id,status);
+    if(mastered.has(t.id))button(elegance,"恢复练习："+t.id,async()=>{
+      const latest=await app.vault.read(rhythmFile);
+      await app.vault.modify(rhythmFile,editList(latest,"气质已养成",(rows)=>rows.filter((r)=>r!==t.id)));
+    },"优雅");
+  }
+  const guide=elegance.createEl("a",{text:"查看完整优雅培养方法"});
+  guide.href="#";
+  guide.addEventListener("click",(e)=>{e.preventDefault();app.workspace.openLinkText(GUIDE_PATH,"",false);});
+  const gym=details(panel,"健身记录",reopen&&scope==="健身");
+  const sessions=workouts.map((w)=>{
+    const date=new Date(monday+((w.day+6)%7)*86400000).toISOString().slice(0,10);
+    return {...w,date,record:trainRecords.find((r)=>r.date===date)};
+  });
+  const completed=sessions.filter((w)=>["完成","调整完成"].includes(w.record?.status)).length;
+  tip(gym,"本周已完成或调整完成 "+completed+" / "+sessions.length+" 次。休息与未记录不自动视为失败。");
+  for(const w of sessions){
+    item(gym,w.dayName,w.title+" · "+(w.record?.status||"未记录"));
+    const comment=gym.createEl("input");
+    comment.type="text";comment.maxLength=60;comment.value=w.record?.note||"";
+    comment.placeholder="可选：练习内容或调整原因";
+    comment.style.cssText="width:100%;box-sizing:border-box;padding:6px;margin:3px 0;";
+    for(const result of ["完成","调整完成","休息"]){
+      button(gym,result,async()=>{
+        const latest=await app.vault.read(rhythmFile);
+        const note=(comment.value||"").slice(0,60).replace(/[\r\n|]/g,"／");
+        const rec=w.date+" | "+result+" | "+note;
+        await app.vault.modify(rhythmFile,editList(latest,"健身周记录",(rows)=>
+          rows.filter((r)=>r.split("|")[0].trim()!==w.date).concat([rec]).sort((a,b)=>a.localeCompare(b))));
+      },"健身");
+    }
+  }
+  const recent=trainRecords.filter((r)=>{
+    const difference=Math.round((monday-Date.parse(r.date+"T00:00:00Z"))/86400000);
+    return difference>=-6&&difference<28&&["完成","调整完成"].includes(r.status);
+  });
+  if(recent.length)tip(gym,"近四周有记录的训练完成或调整完成共 "+recent.length+" 次。");
+  const money=details(panel,"生活费周账",reopen&&scope==="生活费");
+  tip(money,"每周日只看一次余额，保留结转；不逐笔记账。");
+  if(!cashFile)tip(money,"找不到 Profile/生活费周账.md，请同步文件。");
+  else {
+    let cashRows=[];
+    try{cashRows=financeEntries(await app.vault.read(cashFile));}
+    catch(err){tip(money,"生活费周账暂时无法读取。");}
+    const current=cashRows.find((r)=>r.date===sunday);
+    tip(money,sunday+" 余额："+(current?.amount||"未记录"));
+    const amount=money.createEl("input");
+    amount.type="text";amount.inputMode="decimal";amount.placeholder="生活卡余额（元）";
+    const m=current?.amount.match(/余额\s*¥\s*(\d+(?:\.\d{1,2})?)/);
+    amount.value=m?m[1]:"";amount.style.cssText="width:100%;box-sizing:border-box;padding:7px;margin:4px 0;";
+    const remark=money.createEl("input");
+    remark.type="text";remark.maxLength=60;remark.value=current?.note||"";
+    remark.placeholder="可选备注，例如临时补款";
+    remark.style.cssText="width:100%;box-sizing:border-box;padding:7px;margin:4px 0;";
+    button(money,"保存本周余额",async()=>{
+      const val=amount.value.trim();
+      if(!/^\d+(?:\.\d{1,2})?$/.test(val)||!Number.isFinite(Number(val)))throw new Error("Invalid money");
+      const latest=await app.vault.read(cashFile);
+      const note=(remark.value||"").slice(0,60).replace(/[\r\n|]/g,"／");
+      await app.vault.modify(cashFile,upsertCash(latest,sunday,Number(val).toString(),note));
+    },"生活费");
+    if(cashRows.length){
+      tip(money,"最近四次记录：");
+      for(const r of cashRows.slice(-4).reverse())item(money,r.date.slice(5),r.amount);
+    }
+  }
 }
 void render(false);
 ```
