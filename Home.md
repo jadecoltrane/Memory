@@ -592,9 +592,12 @@ async function render(){
   baseline.forEach(r=>row(fold,r[0]||"",r.slice(1).join("｜")));
   label(fold,"生活常规（柔性参考）");
   routine.forEach(r=>row(fold,r[0]||"",r.slice(1).join("｜")));
-  const annual=root.createEl("a",{text:"打开 2027 年度生活地图"});
+  const annual=root.createEl("a",{text:"年度生活地图"});
   annual.href="#";annual.style.cssText="display:inline-block;margin-top:12px;";
   annual.addEventListener("click",e=>{e.preventDefault();app.workspace.openLinkText("Profile/2027年度生活地图.md","",false);});
+  const months=root.createEl("a",{text:"月度生活看板"});
+  months.href="#";months.style.cssText="display:inline-block;margin:12px 0 0 16px;";
+  months.addEventListener("click",e=>{e.preventDefault();app.workspace.openLinkText("Profile/月度生活看板.md","",false);});
 }
 void render();
 ```
