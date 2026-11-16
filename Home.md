@@ -511,14 +511,13 @@ if (window.MutationObserver) {
 > 据《卫报》11月15日报道,伊朗伊斯兰革命卫队(伊朗的一支军事组织)称向巴林境内的美军防空雷达设施发射六架无人机;巴林当局说无人机被拦截,没有报告人员伤亡。巴林是波斯湾的一个小国,驻有美军基地;「防空雷达」用来发现和跟踪空中的飞机、导弹等目标。前情是美军近几周袭击了伊朗境内目标,伊朗把这次行动称为报复,美伊之间的停战谈判也已陷入僵局。影响:(推论)双方继续互相袭击会增加海湾地区冲突升级的风险,让周边国家的安全和航运更加不确定;伊朗其他未经独立证实的战果说法不应当作事实。
 
 ```dataviewjs
-// 🌿 生活节奏：北京时间；今日只显示确定日期，生活费每周仅记录剩余余额。
+// 🌿 生活节奏：北京时间；每日确定安排及每周信用卡截图核算状态。
 const RHYTHM="Profile/习惯打卡.md";
 const CASH="Profile/生活费周账.md";
 const WEEK_PLAN="Profile/每周计划.md";
 // 日期来自 Obsidian 当前设备的本地日历，周日晚上进入下周预览。
 const file=app.vault.getAbstractFileByPath(RHYTHM),moneyFile=app.vault.getAbstractFileByPath(CASH),weekFile=app.vault.getAbstractFileByPath(WEEK_PLAN);
 const root=dv.container.createEl("div",{cls:"wb-habits"});
-let editingBalance=false;
 function list(text,section){
   const lines=text.split(/\r?\n/),start=lines.findIndex(s=>s.trim()==="## "+section);
   if(start<0)throw Error("缺少栏目："+section);
@@ -532,16 +531,6 @@ function row(parent,name,value){
   const line=parent.createEl("div",{cls:"wb-habit"});line.style.cssText="display:flex;gap:8px;align-items:baseline;padding:5px 0;";
   if(name){const k=line.createEl("span",{text:name});k.style.cssText="flex:0 0 66px;opacity:.72;font-size:.9em;";}
   line.createEl("span",{text:value});return line;
-}
-function upsertBalance(text,sunday,amount,note){
-  const lines=text.split(/\r?\n/),start=lines.findIndex(s=>s.trim()==="## 记录");
-  if(start<0)throw Error("无余额记录区");
-  let end=start+1;while(end<lines.length&&!/^##\s/.test(lines[end]))end++;
-  // 只替换同一周的「余额」行；旧「支出」历史不可静默删除或转换。
-  const rest=lines.slice(start+1,end).filter(s=>!new RegExp("^\\s*-\\s*"+sunday+"\\s*\\|\\s*余额\\s*¥").test(s));
-  while(rest.length&&rest[rest.length-1]==="")rest.pop();
-  const item="- "+sunday+" | 余额 ¥"+amount+(note?" | "+note:"");
-  return lines.slice(0,start+1).concat(rest,["",item,""],lines.slice(end)).join("\n");
 }
 async function render(){
   root.empty();
@@ -585,46 +574,23 @@ async function render(){
   label(fold,"生活常规（柔性参考）");
   routine.forEach(r=>row(fold,r[0]||"",r.slice(1).join("｜")));
   const finance=root.createEl("div");finance.style.cssText="margin-top:10px;border-top:1px solid var(--background-modifier-border);padding-top:10px;";
-  const toggle=finance.createEl("button",{text:editingBalance?"本周还剩多少钱 · 收起":"本周还剩多少钱 · 记录"});
-  toggle.style.cssText="padding:7px 10px;border-radius:7px;cursor:pointer;";
-  toggle.addEventListener("click",()=>{editingBalance=!editingBalance;void render();});
-  if(editingBalance){
-    if(!moneyFile)label(finance,"找不到生活费周账，请先同步。");
-    else{
-      let cash;try{cash=await app.vault.read(moneyFile);}catch(e){label(finance,"周账暂时无法读取。");}
-      if(cash){
-        // 当周以星期日日期标记，所有日期均使用北京时间。
-        const sunday=new Date(dateUTC+((7-day)%7)*86400000).toISOString().slice(0,10);
-        const history=list(cash,"记录");
-        const balances=history.filter(v=>/^\d{4}-\d{2}-\d{2}$/.test(v[0])&&/^余额\s*¥\s*\d+(?:\.\d{1,2})?$/.test(v[1]||"")).sort((a,b)=>a[0].localeCompare(b[0]));
-        const existing=balances.find(v=>v[0]===sunday);
-        label(finance,"本周（截至 "+sunday+"）"+(existing?" · "+existing[1]:" · 暂无余额记录"));
-        label(finance,"只填钱包现在还剩多少钱。新试行预算建议吃饭、购物娱乐合用每周约 ¥690；水电、护肤品等按月另留。若账户混用，余额不能判断每周是否超支。");
-        const amount=finance.createEl("input");amount.type="text";amount.inputMode="decimal";
-        amount.value=(existing?.[1]?.match(/余额\s*¥\s*(\d+(?:\.\d{1,2})?)/)||[])[1]||"";
-        amount.placeholder="现在还剩多少钱（元）";
-        amount.style.cssText="display:block;width:100%;box-sizing:border-box;padding:7px;margin:6px 0;";
-        const note=finance.createEl("input");note.type="text";note.maxLength=60;note.value=existing?.slice(2).join("／")||"";
-        note.placeholder="备注（可选）";note.style.cssText="display:block;width:100%;box-sizing:border-box;padding:7px;margin:6px 0;";
-        const save=finance.createEl("button",{text:"保存本周余额"});save.style.cssText="padding:7px 10px;cursor:pointer;";
-        save.addEventListener("click",async()=>{
-          const val=amount.value.trim();
-          if(!/^\d+(?:\.\d{1,2})?$/.test(val)||!Number.isFinite(Number(val))||Number(val)>1e9){label(finance,"请输入有效余额（元）。");return;}
-          save.disabled=true;
-          try{
-            const latest=await app.vault.read(moneyFile);
-            const details=(note.value||"").slice(0,60).replace(/[\r\n|]/g,"／");
-            await app.vault.modify(moneyFile,upsertBalance(latest,sunday,String(Number(val)),details));
-            await render();
-          }catch(e){save.disabled=false;label(finance,"保存失败，请检查同步和写入权限。");}
-        });
-        if(balances.length){
-          label(finance,"最近四周的余额快照");
-          balances.slice(-4).reverse().forEach(v=>row(finance,v[0].slice(5),v[1]));
-        }
-      }
-    }
-  }
+  label(finance,"信用卡周账 · 截图核算");
+  label(finance,"每周日19:00（北京时间）把同一张信用卡的「全部待还／总欠款」截图发到 ChatGPT 对话。第一次建立基线，以后核对还款与调整；不用手工输入余额。");
+  if(moneyFile){
+    try{
+      const cash=await app.vault.read(moneyFile);
+      const cards=list(cash,"信用卡核算").filter(r=>/^\d{4}-\d{2}-\d{2}\s+\d{2}:\d{2}$/.test(r[0]||"")).sort((a,b)=>a[0].localeCompare(b[0]));
+      if(cards.length){
+        const last=cards[cards.length-1];
+        row(finance,"最新截图",last[0]);
+        if(last[1])row(finance,"总欠款",last[1]);
+        if(last[6])row(finance,"预算内支出",last[6]);
+        if(last[7])row(finance,"核对状态",last[7]);
+      }else label(finance,"等待首张截图建立信用卡总欠款基线。");
+    }catch(e){label(finance,"周账暂时无法读取，请同步数据文件。");}
+  }else label(finance,"信用卡周账尚未同步。");
+  const l=finance.createEl("a",{text:"查看信用卡核算记录"});l.href="#";l.style.cssText="display:inline-block;padding:6px 0;";
+  l.addEventListener("click",e=>{e.preventDefault();app.workspace.openLinkText(CASH,"",false);});
   const annual=root.createEl("a",{text:"年度生活手帐 · 月度回望"});
   annual.href="#";annual.style.cssText="display:inline-block;margin-top:12px;";
   annual.addEventListener("click",e=>{e.preventDefault();app.workspace.openLinkText("Profile/2027年度生活地图.md","",false);});
