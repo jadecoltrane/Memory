@@ -511,201 +511,95 @@ if (window.MutationObserver) {
 > 据《卫报》11月15日报道,伊朗伊斯兰革命卫队(伊朗的一支军事组织)称向巴林境内的美军防空雷达设施发射六架无人机;巴林当局说无人机被拦截,没有报告人员伤亡。巴林是波斯湾的一个小国,驻有美军基地;「防空雷达」用来发现和跟踪空中的飞机、导弹等目标。前情是美军近几周袭击了伊朗境内目标,伊朗把这次行动称为报复,美伊之间的停战谈判也已陷入僵局。影响:(推论)双方继续互相袭击会增加海湾地区冲突升级的风险,让周边国家的安全和航运更加不确定;伊朗其他未经独立证实的战果说法不应当作事实。
 
 ```dataviewjs
-// ✅ 每日习惯:清单、频率、已练成、打卡记录全在 Profile/习惯打卡.md,纯 markdown。
-// 不用 localStorage——换设备就没了,而且 AI 看不见;工作台只是它的一个界面
-const HABITS_PATH = "Profile/习惯打卡.md";
-const DAY = 86400000;
-const d2s = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-const TODAY = d2s(new Date());
-const gap = (a, b) => Math.round((new Date(a) - new Date(b)) / DAY); // a 比 b 晚几天
-
-// 频率两种写法:`每N天`(间隔型)、`周二周四`(星期型,写几个算几个)。
-// 都不写就是每天。原始 spec 字符串原样留着,回写时照抄,不做重新拼装
-const WEEKDAY = { 日: 0, 天: 0, 一: 1, 二: 2, 三: 3, 四: 4, 五: 5, 六: 6 };
-const WEEKNAME = ["日", "一", "二", "三", "四", "五", "六"];
-const parseSpec = (spec) => {
-  const n = spec.match(/每?\s*(\d+)\s*天/);
-  if (n) return { every: Math.max(1, Number(n[1])), days: null };
-  const num = (c) => (c in WEEKDAY ? WEEKDAY[c] : Number(c) % 7);
-  const days = [];
-  // 「周一到周五」这种区间要展开,否则会被当成"周一和周五"两天,还不报错
-  const range = spec.match(/([日天一二三四五六1-7])\s*[-~—到至]\s*[周週礼拜]*\s*([日天一二三四五六1-7])/);
-  if (range) {
-    for (let d = num(range[1]), guard = 0; guard < 7; guard++) {
-      days.push(d);
-      if (d === num(range[2])) break;
-      d = (d + 1) % 7;
-    }
-    return { every: 1, days: days.sort() };
-  }
-  for (const m of spec.matchAll(/([日天一二三四五六])|([1-7])/g)) {
-    const v = num(m[1] !== undefined ? m[1] : m[2]);
-    if (!days.includes(v)) days.push(v);
-  }
-  return days.length ? { every: 1, days: days.sort() } : { every: 1, days: null };
-};
-
-// 「习惯」区:`- 名称`、`- 名称 | 每N天` 或 `- 名称 | 周二周四`;「已练成」区原样展示;
-// 「记录」区:`- 日期 | 当天勾掉的习惯`
-const parse = (text) => {
-  const habits = [], graduated = [], done = new Map();
-  let sec = "";
-  for (const line of text.split("\n")) {
-    const h2 = line.match(/^##\s+(.+?)\s*$/);
-    if (h2) { sec = h2[1]; continue; }
-    const rec = line.match(/^-\s*(\d{4}-\d{2}-\d{2})\s*\|\s*(.*)$/);
-    if (rec) { done.set(rec[1], rec[2].split(",").map((x) => x.trim()).filter(Boolean)); continue; }
-    const item = line.match(/^-\s+(.+?)\s*$/);
-    if (!item) continue;
-    if (sec === "习惯") {
-      const [name, spec = ""] = item[1].split("|").map((x) => x.trim());
-      habits.push({ name, spec, ...parseSpec(spec) });
-    } else if (sec === "已练成") {
-      graduated.push(item[1]);
+// 🌿 生活节奏：按星期显示今日安排，本周计划与生活常规默认折叠；没有打卡、没有自动完成状态。
+const RHYTHM_PATH = "Profile/习惯打卡.md";
+const WEEK_DAYS = ["周日", "周一", "周二", "周三", "周四", "周五", "周六"];
+const DAY_OF_WEEK = Object.fromEntries(WEEK_DAYS.map((name, i) => [name, i]));
+const parseRhythm = (text) => {
+  const sections = {};
+  let current = "";
+  for (const line of text.split(/\r?\n/)) {
+    const h = line.match(/^##\s+(.+?)\s*$/);
+    if (h) { current = h[1]; sections[current] = []; continue; }
+    if (current && /^\s*-\s+/.test(line)) {
+      sections[current].push(line.replace(/^\s*-\s+/, "").trim());
     }
   }
-  return { habits, graduated, done };
+  return sections;
 };
-
-// 三个区整段重写,比在原地插行稳。所以正文只写在第一个 ## 之前
-const serialize = (text, st) => {
-  const lines = text.split("\n");
-  const start = lines.findIndex((l) => /^##\s+习惯\s*$/.test(l));
-  if (start < 0) return null;
-  const out = lines.slice(0, start);
-  out.push("## 习惯", "");
-  for (const h of st.habits) out.push(h.spec ? `- ${h.name} | ${h.spec}` : `- ${h.name}`);
-  out.push("", "## 已练成", "");
-  for (const g of st.graduated) out.push(`- ${g}`);
-  out.push("", "## 记录", "");
-  for (const [k, v] of [...st.done.entries()].filter(([, v]) => v.length).sort((a, b) => a[0].localeCompare(b[0]))) {
-    out.push(`- ${k} | ${v.join(", ")}`);
-  }
-  out.push("");
-  return out.join("\n");
-};
-
-const daysOf = (name, done) =>
-  [...done.entries()].filter(([, v]) => v.includes(name)).map(([k]) => k).sort();
-
-// 连续多少次。每天型:间隔 1 天算连上;每 N 天型:间隔 ≤ N 天就算连上;
-// 星期型:只看该做的那几天,漏掉一个应做日才算断。
-// 三种都遵守同一条:今天还没勾不算断,从上一个应做日往回数
-const streakOf = (h, done) => {
-  if (h.days) {
-    const d = new Date();
-    if (!(done.get(TODAY) ?? []).includes(h.name)) d.setDate(d.getDate() - 1);
-    let n = 0;
-    for (let guard = 0; guard < 400; guard++) {
-      if (h.days.includes(d.getDay())) {
-        if ((done.get(d2s(d)) ?? []).includes(h.name)) n++; else break;
-      }
-      d.setDate(d.getDate() - 1);
-    }
-    return n;
-  }
-  const days = daysOf(h.name, done).reverse();
-  if (!days.length || gap(TODAY, days[0]) > h.every) return 0;
-  let n = 1;
-  for (let i = 1; i < days.length; i++) {
-    if (gap(days[i - 1], days[i]) <= h.every) n++; else break;
-  }
-  return n;
-};
-
-// 今天该不该做:每天型天天该做;每 N 天型要等上次打卡满 N 天;星期型看今天星期几
-const dueToday = (h, done) => {
-  if (h.days) return h.days.includes(new Date().getDay());
-  const days = daysOf(h.name, done);
-  const last = days[days.length - 1];
-  return !last || gap(TODAY, last) >= h.every;
-};
-
-const statsOf = (name, done) => {
-  const days = daysOf(name, done);
-  if (!days.length) return null;
-  let best = 1, cur = 1;
-  for (let i = 1; i < days.length; i++) {
-    cur = gap(days[i], days[i - 1]) === 1 ? cur + 1 : 1;
-    if (cur > best) best = cur;
-  }
-  return { first: days[0], last: days[days.length - 1], total: days.length, best };
-};
-
-const file = app.vault.getAbstractFileByPath(HABITS_PATH);
+const file = app.vault.getAbstractFileByPath(RHYTHM_PATH);
 if (!file) {
-  dv.container.createEl("div", { cls: "wb-heartbeat", text: `找不到 ${HABITS_PATH},习惯卡没数据源` });
+  dv.container.createEl("div", { cls: "wb-heartbeat", text: "找不到生活节奏数据：" + RHYTHM_PATH });
 } else {
   const card = dv.container.createEl("div", { cls: "wb-habits" });
   const head = card.createEl("div", { cls: "wb-reunion-head" });
-  head.createEl("span", { cls: "wb-reunion-tag", text: "✅ 每日习惯" });
-  const counter = head.createEl("span", { cls: "wb-habits-count" });
-  const list = card.createEl("div", { cls: "wb-habit-list" });
-  const foot = card.createEl("div", { cls: "wb-habit-grads" });
-
-  const write = async (st) => {
-    const out = serialize(await app.vault.read(file), st);
-    if (out == null) {
-      card.createEl("div", { cls: "wb-heartbeat", text: "习惯打卡.md 里找不到「## 习惯」那一段,没敢写" });
-      return false;
+  head.createEl("span", { cls: "wb-reunion-tag", text: "🌿 生活节奏" });
+  const addRow = (parent, title, content) => {
+    const row = parent.createEl("div", { cls: "wb-habit" });
+    row.style.cssText = "display:flex; gap:10px; align-items:baseline; padding:6px 0;";
+    if (title) {
+      const label = row.createEl("span", { text: title });
+      label.style.cssText = "opacity:0.66; flex:0 0 58px; font-size:0.9em;";
     }
-    await app.vault.modify(file, out);
-    return true;
+    row.createEl("span", { cls: "wb-habit-name", text: content });
+    return row;
   };
-
-  const draw = (st) => {
-    const todays = st.done.get(TODAY) ?? [];
-    const due = st.habits.filter((h) => todays.includes(h.name) || dueToday(h, st.done));
-    counter.textContent = `${todays.length} / ${due.length}`;
-    list.empty();
-    for (const h of st.habits) {
-      const on = todays.includes(h.name);
-      const off = !on && !dueToday(h, st.done); // 今天轮空
-      const row = list.createEl("label", { cls: `wb-habit${on ? " is-done" : ""}${off ? " is-off" : ""}` });
-      const box = row.createEl("input", { type: "checkbox" });
-      box.checked = on;
-      const name = row.createEl("span", { cls: "wb-habit-name", text: h.name });
-      const tag = h.days ? `周${h.days.map((d) => WEEKNAME[d]).join("·")}` : h.every > 1 ? `每${h.every}天` : "";
-      if (tag) name.createEl("span", { cls: "wb-habit-every", text: ` ${tag}` });
-      const n = streakOf(h, st.done);
-      row.createEl("span", {
-        cls: "wb-habit-streak",
-        text: off ? "今天轮空" : n ? `🔥 ${n} ${h.days || h.every > 1 ? "次" : "天"}` : "",
-      });
-      // 练成了就毕业:从清单移进「已练成」,打卡记录原样留着,统计从记录里算
-      const grad = row.createEl("button", { cls: "wb-habit-grad", text: "🎓" });
-      grad.setAttr("title", "标记为已练成");
-      grad.onclick = async (e) => {
-        e.preventDefault();
-        e.stopPropagation();
-        const s = statsOf(h.name, st.done);
-        st.graduated.push(
-          s
-            ? `${h.name} | ${s.first} → ${s.last} · 打卡 ${s.total} 天 · 最长连续 ${s.best} 天 · ${TODAY} 练成`
-            : `${h.name} | 没留下打卡记录 · ${TODAY} 练成`
-        );
-        st.habits = st.habits.filter((x) => x.name !== h.name);
-        if (await write(st)) draw(st);
-      };
-      box.onchange = async () => {
-        const st2 = parse(await app.vault.read(file));
-        const day = new Set(st2.done.get(TODAY) ?? []);
-        box.checked ? day.add(h.name) : day.delete(h.name);
-        st2.done.set(TODAY, [...day]);
-        if (await write(st2)) draw(st2); else box.checked = on;
-      };
-    }
-    foot.empty();
-    if (st.graduated.length) {
-      foot.createEl("span", { text: `🎓 已练成 ${st.graduated.length}:` });
-      foot.createEl("span", {
-        cls: "wb-habit-grads-names",
-        text: st.graduated.map((g) => g.split("|")[0].trim()).join(" · "),
-      });
-    }
+  const addFold = (title, rows) => {
+    const fold = card.createEl("details");
+    fold.style.cssText = "margin-top:10px; padding-top:9px; border-top:1px solid var(--background-modifier-border);";
+    const summary = fold.createEl("summary", { text: title });
+    summary.style.cssText = "cursor:pointer; font-size:0.92em; opacity:0.8; padding:3px 0;";
+    rows(fold);
   };
-
-  (async () => draw(parse(await app.vault.read(file))))();
+  (async () => {
+    try {
+      const sections = parseRhythm(await app.vault.read(file));
+      if (!sections["每周安排"] || !sections["气质练习"] || !sections["生活常规"]) {
+        card.createEl("div", { cls: "wb-heartbeat", text: "生活节奏缺少配置区，请检查 Profile/习惯打卡.md。" });
+        return;
+      }
+      const week = Array.from({ length: 7 }, () => []);
+      for (const line of sections["每周安排"]) {
+        const sep = line.indexOf("|");
+        if (sep < 0) continue;
+        const day = line.slice(0, sep).trim(), item = line.slice(sep + 1).trim();
+        if (Object.hasOwn(DAY_OF_WEEK, day) && item) week[DAY_OF_WEEK[day]].push(item);
+      }
+      const now = new Date();
+      const today = now.getDay();
+      const todayHead = card.createEl("div", { text: "今日安排" });
+      todayHead.style.cssText = "font-size:0.9em; opacity:0.7; margin-top:9px; margin-bottom:2px;";
+      if (week[today].length) {
+        for (const item of week[today]) addRow(card, "", item);
+      } else {
+        const empty = card.createEl("div", { text: "今天没有固定安排" });
+        empty.style.cssText = "padding:7px 0; opacity:0.75;";
+      }
+      const focusItems = sections["气质练习"];
+      if (focusItems.length) {
+        // 用日历日期算周数，避开跨夏令时的毫秒误差；2026-11-16 起每周一轮换。
+        const days = Math.floor((Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) - Date.UTC(2026, 10, 16)) / 86400000);
+        const weekNo = Math.floor(days / 7);
+        const index = ((weekNo % focusItems.length) + focusItems.length) % focusItems.length;
+        const focus = card.createEl("div", { text: "本周气质练习 · " + focusItems[index] });
+        focus.style.cssText = "font-size:0.92em; line-height:1.6; opacity:0.85; padding-top:9px;";
+      }
+      addFold("本周安排", (container) => {
+        for (const d of [1, 2, 3, 4, 5, 6, 0]) {
+          addRow(container, WEEK_DAYS[d], week[d].length ? week[d].join("；") : "无固定安排");
+        }
+      });
+      addFold("生活常规（不打卡）", (container) => {
+        for (const line of sections["生活常规"]) {
+          const sep = line.indexOf("|");
+          if (sep >= 0) addRow(container, line.slice(0, sep).trim(), line.slice(sep + 1).trim());
+          else addRow(container, "", line);
+        }
+      });
+    } catch (err) {
+      card.createEl("div", { cls: "wb-heartbeat", text: "读取生活节奏失败，请检查本地数据和 Dataview 插件。" });
+    }
+  })();
 }
 ```
 
