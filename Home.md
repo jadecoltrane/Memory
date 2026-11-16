@@ -768,6 +768,13 @@ async function render(reopen=false,scope="优雅") {
       for(const r of cashRows.slice(-4).reverse())item(money,r.date.slice(5),r.amount);
     }
   }
+  const annual = card.createEl("a",{text:"2027 年度生活地图 · 月度回顾"});
+  annual.href="#";
+  annual.style.cssText="display:inline-block;margin-top:12px;font-size:.9em;";
+  annual.addEventListener("click",(e)=>{
+    e.preventDefault();
+    app.workspace.openLinkText("Profile/2027年度生活地图.md","",false);
+  });
 }
 void render(false);
 ```
