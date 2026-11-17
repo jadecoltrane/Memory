@@ -22,8 +22,8 @@
 简讯里每个链接都必须在清单里。清单不在时本地只警告;CI 里清单不在还写了链接,
 说明没走固定源,直接拦。
 
-位置也查:手机上简讯紧挨「今日画作」DataviewJS 下方、生活节奏 DataviewJS 上方；
-电脑端保留画作/生活节奏左右并排，简讯在下一行。日更不能挪回旧位置。
+位置也查:手机上「今日安排」随生活节奏一体卡紧跟「今日画作」，简讯位于生活节奏之后、随机重逢之前；
+电脑端仍保持画作与生活卡左右并排，简讯在下一行。日更不能恢复画作→简讯→生活节奏的旧顺序。
 
 「影响:」讲这事会带来什么变化,每条必须有(用户靠它看懂国家大事)。落在国家、社会、
 国际格局还是普通人看情况——它的前身「对你:」先被写成每条都硬扯到车,改成"对普通人"
@@ -145,11 +145,11 @@ def main() -> int:
 
     before = "\n".join(text.split("\n")[:s]).rstrip("\n")
     after = "\n".join(text.split("\n")[e:]).lstrip("\n")
-    painting_start = before.rfind("```dataviewjs\nconst p = dv.current();")
-    if painting_start < 0 or before.rfind("```dataviewjs\n") != painting_start or not before.endswith("\n```"):
-        errs.append("简讯必须紧接今日画作 DataviewJS 块(只许空行)")
-    if not after.startswith("```dataviewjs\n// 🌿 生活节奏"):
-        errs.append("简讯后必须紧接生活节奏 DataviewJS 块(只许空行)")
+    rhythm_start = before.rfind("```dataviewjs\n// 🌿 生活节奏")
+    if rhythm_start < 0 or before.rfind("```dataviewjs\n") != rhythm_start or not before.endswith("\n```"):
+        errs.append("简讯必须紧接生活节奏 DataviewJS 块(只许空行)")
+    if not after.startswith("```dataviewjs\n// 随机重逢"):
+        errs.append("简讯后必须紧接随机重逢 DataviewJS 块(只许空行)")
     if not REUNION_RE.search(after):
         errs.append("缺少后续随机重逢 DataviewJS 块")
 

@@ -1354,7 +1354,7 @@
   .workbench .markdown-preview-sizer > *:has(.wb-habits) { flex: 1 1 100%; }
 }
 @container (min-width: 860px) {
-  /* 宽正文仍把画作与生活节奏并排，简讯独占下一行；窄屏按源码顺序。 */
+  /* 画作/生活卡在宽正文继续 58/42 并排；窄屏依次为画作→今日安排所在生活卡→简讯。 */
   .workbench .markdown-preview-sizer > *:has(.wb-daily-painting) ~ * { order: 2; }
   .workbench .markdown-preview-sizer > *:has(.wb-habits) { order: 1; }
   .workbench .markdown-preview-sizer > *:has(.wb-daily-painting) {
