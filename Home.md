@@ -479,7 +479,7 @@ const cleanupRhythmCopies=()=>{
 };
 let rhythmObserver=null;
 if(window.MutationObserver&&rhythmHost!==dv.container){
-  rhythmObserver=new MutationObserver(mutations=>{
+  rhythmObserver=new window.MutationObserver(mutations=>{
     if(!rhythmActive()){rhythmObserver.disconnect();return;}
     // 只有真正插入了生活卡节点时才扫描，避免日常输入引起全页检查。
     if(mutations.some(m=>Array.from(m.addedNodes).some(node=>
