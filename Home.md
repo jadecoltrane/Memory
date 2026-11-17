@@ -577,11 +577,11 @@ function openNote(parent,text,path){
 async function render(){
   root.empty();
   if(!file){label(root,"请先同步生活节奏文件。");return;}
-  let modules,growthFocus,weekPractices,weekFeedback,weekTasks,dayTasks,fitnessText="";
+  let growthFocus,weekPractices,weekFeedback,weekTasks,dayTasks,fitnessText="";
   try{
     if(!weekFile)throw Error("Missing weekly file");
     const [raw,weekly]=await Promise.all([app.vault.read(file),app.vault.read(weekFile)]);
-    modules=list(raw,"成长模块");growthFocus=list(raw,"本周成长焦点");weekPractices=list(raw,"成长周实践");weekFeedback=list(raw,"成长实践反馈");
+    growthFocus=list(raw,"本周成长焦点");weekPractices=list(raw,"成长周实践");weekFeedback=list(raw,"成长实践反馈");
     weekTasks=list(weekly,"周重点");dayTasks=list(weekly,"确定日期");
     if(fitnessFile)try{fitnessText=await app.vault.read(fitnessFile);}catch(e){}
   }catch(e){label(root,"生活节奏暂时无法读取，请确认「每周计划」已同步。");return;}
@@ -643,10 +643,13 @@ async function render(){
     x.style.cssText="border:0;background:transparent;box-shadow:none;padding:4px 2px;color:var(--text-muted);font-size:.87em;cursor:pointer;";
     return x;
   };
-  if(current?.[6]==="本人选择"){
-    const [week,id,topic,,,source]=current;
+  if(current){
+    const [week,id,topic,reason,action,source]=current;
     const title=growth.createEl("div",{text:topic||"成长焦点"});
     title.style.cssText="font-weight:650;font-size:1.16em;line-height:1.45;margin:2px 0 8px;";
+    muted(growth,"为什么关注 · "+(reason||"根据近期可靠资料整理"));
+    const practice=growth.createEl("div",{text:"可以试一次 · "+(action||"按自己的生活节奏选择尝试")});
+    practice.style.cssText="line-height:1.6;font-size:.94em;margin-top:8px;overflow-wrap:anywhere;";
     const actions=growth.createEl("div");
     actions.style.cssText="display:flex;align-items:center;flex-wrap:wrap;gap:7px 16px;margin-top:12px;";
     const checkRow=actions.createEl("label");
@@ -697,29 +700,6 @@ async function render(){
     openNote(actions,"依据资料 ↗",source);
     if(previous)muted(growth,"已留下一条本周反馈，可展开修改。");
   }
-  const chooser=growth.createEl("details");
-  chooser.style.cssText="margin-top:9px;";
-  const selector=chooser.createEl("summary",{text:"调整方向 · "+modules.length+" 个长期领域"});
-  selector.style.cssText="cursor:pointer;font-size:.87em;color:var(--text-muted);padding:4px 0;";
-  const options=chooser.createEl("div");
-  options.style.cssText="display:flex;flex-wrap:wrap;gap:6px;padding-top:9px;";
-  modules.forEach(m=>{
-    const button=options.createEl("button",{text:m[2]||m[0]});
-    button.type="button";
-    button.style.cssText="border-radius:8px;padding:6px 9px;font-size:.83em;cursor:pointer;background:var(--background-secondary);box-shadow:none;";
-    button.addEventListener("click",async()=>{
-      button.disabled=true;
-      try{
-        const fresh=await app.vault.read(file);
-        const chosen=list(fresh,"成长模块").find(r=>r[0]===m[0]);
-        if(!chosen)throw Error("Module missing");
-        const entry=rowFor([weekMonday,chosen[0],chosen[2],"这周由你主动选择的培养方向。",chosen[3],chosen[4],"本人选择"]);
-        const next=changeSectionRow(fresh,"本周成长焦点",r=>r[0]===weekMonday,entry);
-        if(next!==fresh)await app.vault.modify(file,next);
-        await render();
-      }catch(e){button.disabled=false;muted(chooser,"暂时无法更换焦点，请重试。");}
-    });
-  });
   const links=root.createEl("div");
   links.style.cssText="display:flex;flex-wrap:wrap;gap:8px 17px;margin-top:13px;padding-top:11px;border-top:1px solid var(--background-modifier-border);";
   openNote(links,"年度生活地图 ↗","Profile/2027年度生活地图.md");
