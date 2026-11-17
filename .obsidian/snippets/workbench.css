@@ -868,6 +868,19 @@
   text-decoration-color: currentColor !important;
 }
 
+/* Home 正文的外部链接使用与普通笔记一致的主题外链色（通常为蓝色）。
+   内部双链、导航入口、胶囊和图片链接沿用各自原有样式。 */
+.workbench a.external-link:not(:has(img)),
+.markdown-source-view.workbench .cm-link:not(.cm-hmd-internal-link),
+.markdown-source-view.workbench .cm-url,
+.markdown-source-view.workbench .cm-link:not(.cm-hmd-internal-link) a,
+.markdown-source-view.workbench .cm-url a {
+  color: var(--link-external-color, var(--link-color)) !important;
+}
+.workbench a.external-link:not(:has(img)):hover {
+  color: var(--link-external-color-hover, var(--link-color-hover, var(--link-external-color, var(--link-color)))) !important;
+}
+
 .workbench .callout[data-callout="write"] {
   background: var(--wb-surface);
   box-shadow: var(--wb-shadow-flat);
