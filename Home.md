@@ -561,14 +561,38 @@ function rewriteMonthGoals(text,key,main,extras){
  const inserted=[rowFor([key,"主线",main]),...extras.map(t=>rowFor([key,"补充",t]))];
  return lines.slice(0,start+1).concat(kept,["",...inserted,""],lines.slice(end)).join("\n");
 }
+function changeGrowthMoment(raw,mode,id,content,date){
+  const lines=raw.split(/\r?\n/),start=lines.findIndex(s=>s.trim()==="## 成长瞬间");
+  if(start<0)throw Error("Missing 成长瞬间");
+  let end=start+1;while(end<lines.length&&!/^##\s/.test(lines[end]))end++;
+  const inside=lines.slice(start+1,end);
+  const rowAt=inside.findIndex(line=>/^\s*-\s+/.test(line)&&line.replace(/^\s*-\s+/,"").split("|")[0].trim()===id);
+  if(mode==="add"){
+    if(rowAt>=0||!date||!content)throw Error("Duplicate or empty growth moment");
+    while(inside.length&&!inside[inside.length-1].trim())inside.pop();
+    inside.push("",rowFor([id,date,content]),"");
+  }else{
+    if(rowAt<0)throw Error("Growth moment was edited elsewhere");
+    if(mode==="delete")inside.splice(rowAt,1);
+    else if(mode==="edit"){
+      if(!content)throw Error("Empty growth moment");
+      const originalDate=inside[rowAt].replace(/^\s*-\s+/,"").split("|")[1].trim();
+      inside[rowAt]=rowFor([id,originalDate,content]);
+    }else throw Error("Unknown growth moment change");
+  }
+  return lines.slice(0,start+1).concat(inside,lines.slice(end)).join("\n");
+}
+function cleanGrowthText(value){
+  return String(value||"").trim().replace(/\r?\n+/g,"；").replace(/\|/g,"｜").slice(0,500);
+}
 async function render(){
   root.empty();
   if(!file){label(root,"请先同步生活节奏文件。");return;}
-  let echoReplies,weekTasks,dayTasks,fitnessText="";
+  let echoReplies,growthMoments,weekTasks,dayTasks,fitnessText="";
   try{
     if(!weekFile)throw Error("Missing weekly file");
     const [raw,weekly]=await Promise.all([app.vault.read(file),app.vault.read(weekFile)]);
-    echoReplies=list(raw,"成长回声回应");
+    echoReplies=list(raw,"成长回声回应");growthMoments=list(raw,"成长瞬间");
     weekTasks=list(weekly,"周重点");dayTasks=list(weekly,"确定日期");
     if(fitnessFile)try{fitnessText=await app.vault.read(fitnessFile);}catch(e){}
   }catch(e){label(root,"生活节奏暂时无法读取，请确认「每周计划」已同步。");return;}
@@ -805,12 +829,13 @@ async function render(){
       date&&date>=cutoff&&date<=nowDate&&String(pg.tier||"").trim()==="核心"&&
       fromMe(String(pg.source||""));
   }).sort((a,b)=>noteDate(b).localeCompare(noteDate(a))||a.file.path.localeCompare(b.file.path)).slice(0,2);
+  // 成长轨迹始终可记录，不以是否有新笔记为前提。
+  const growth=root.createEl("section",{cls:"wb-growth"});
+  growth.createEl("div",{cls:"wb-growth-heading",text:"成长轨迹"});
   if(recent.length){
-    const growth=root.createEl("section",{cls:"wb-growth"});
-    growth.createEl("div",{cls:"wb-growth-heading",text:"成长轨迹"});
-    const listEl=growth.createEl("div",{cls:"wb-growth-notes"});
+    const notes=growth.createEl("div",{cls:"wb-growth-notes"});
     for(const pg of recent){
-      const link=listEl.createEl("a",{cls:"wb-growth-note",attr:{href:"#",title:pg.file.name}});
+      const link=notes.createEl("a",{cls:"wb-growth-note",attr:{href:"#",title:pg.file.name}});
       link.createEl("span",{cls:"wb-growth-note-title",text:pg.file.name});
       link.createEl("span",{cls:"wb-growth-note-date",text:noteDate(pg).slice(5)});
       link.addEventListener("click",e=>{e.preventDefault();app.workspace.openLinkText(pg.file.path,"/",false);});
@@ -823,6 +848,92 @@ async function render(){
       }
     }
   }
+  const moments=growthMoments.filter(r=>r.length>=3&&/^m-[a-z0-9-]+$/.test(r[0])&&
+    /^\d{4}-\d{2}-\d{2}$/.test(r[1])&&r.slice(2).some(Boolean))
+    .sort((a,b)=>b[1].localeCompare(a[1])||b[0].localeCompare(a[0]));
+  const createMoment=(parent,r)=>{
+    const [id,date]=r,words=r.slice(2).join("／");
+    const item=parent.createEl("div",{cls:"wb-growth-moment"});
+    item.createEl("div",{cls:"wb-growth-moment-date",text:date.slice(5)});
+    item.createEl("div",{cls:"wb-growth-moment-text",text:words});
+    const controls=item.createEl("div",{cls:"wb-growth-moment-controls"});
+    const edit=controls.createEl("details",{cls:"wb-growth-moment-edit"});
+    edit.createEl("summary",{text:"修改"});
+    const editBox=edit.createEl("div",{cls:"wb-growth-moment-editor"});
+    const input=editBox.createEl("textarea",{attr:{"aria-label":"修改成长瞬间",maxlength:"500"}});
+    input.rows=3;input.value=words;
+    const save=editBox.createEl("button",{text:"保存修改"});save.type="button";
+    save.addEventListener("click",async()=>{
+      const value=cleanGrowthText(input.value);
+      if(!value)return;
+      save.disabled=true;
+      try{
+        const fresh=await app.vault.read(file),next=changeGrowthMoment(fresh,"edit",id,value);
+        if(next!==fresh)await app.vault.modify(file,next);
+        await render();
+      }catch(e){
+        save.disabled=false;
+        editBox.createEl("div",{cls:"wb-growth-error",text:"未能修改，请重试。"});
+      }
+    });
+    const remove=controls.createEl("button",{cls:"wb-growth-moment-remove",text:"删除"});
+    remove.type="button";remove.setAttribute("aria-label","删除 "+date+" 的成长瞬间");
+    let deletionConfirmed=false;
+    remove.addEventListener("click",async()=>{
+      if(!deletionConfirmed){
+        deletionConfirmed=true;
+        remove.setText("确认删除");
+        remove.setAttribute("aria-label","确认永久删除这条成长瞬间");
+        return;
+      }
+      remove.disabled=true;
+      try{
+        const fresh=await app.vault.read(file),next=changeGrowthMoment(fresh,"delete",id);
+        if(next!==fresh)await app.vault.modify(file,next);
+        await render();
+      }catch(e){
+        remove.disabled=false;
+        item.createEl("div",{cls:"wb-growth-error",text:"未能删除，请重试。"});
+      }
+    });
+  };
+  if(moments.length){
+    growth.createEl("div",{cls:"wb-growth-subtitle",text:"我留下的成长瞬间"});
+    const listEl=growth.createEl("div",{cls:"wb-growth-moments"});
+    moments.slice(0,3).forEach(r=>createMoment(listEl,r));
+    if(moments.length>3){
+      const more=growth.createEl("details",{cls:"wb-growth-moment-more"});
+      more.createEl("summary",{text:"查看更早的 "+(moments.length-3)+" 条成长瞬间"});
+      const rest=more.createEl("div",{cls:"wb-growth-moments"});
+      moments.slice(3).forEach(r=>createMoment(rest,r));
+    }
+  }
+  const compose=growth.createEl("details",{cls:"wb-growth-compose wb-growth-moment-compose"});
+  compose.createEl("summary",{text:"＋ 留下一个成长瞬间"});
+  const editor=compose.createEl("div",{cls:"wb-growth-moment-editor"});
+  const textarea=editor.createEl("textarea",{attr:{"aria-label":"记录成长瞬间",maxlength:"500",
+    placeholder:"今天尝试了什么？发现了什么？或者哪种想法发生了变化？"}});
+  textarea.rows=3;
+  const save=editor.createEl("button",{text:"保存这次经历"});save.type="button";
+  save.addEventListener("click",async()=>{
+    const words=cleanGrowthText(textarea.value);
+    if(!words)return;
+    save.disabled=true;
+    try{
+      const timestamp="m-"+Date.now().toString(36)+"-"+Math.floor(Math.random()*1000000).toString(36);
+      const today=Object.fromEntries(new Intl.DateTimeFormat("en-US",
+        {timeZone:"Asia/Shanghai",year:"numeric",month:"2-digit",day:"2-digit"})
+        .formatToParts(new Date()).filter(p=>p.type!=="literal").map(p=>[p.type,p.value]));
+      const dayKey=[today.year,today.month,today.day].join("-");
+      const fresh=await app.vault.read(file);
+      const next=changeGrowthMoment(fresh,"add",timestamp,words,dayKey);
+      await app.vault.modify(file,next);
+      await render();
+    }catch(e){
+      save.disabled=false;
+      editor.createEl("div",{cls:"wb-growth-error",text:"保存失败，请重试。"});
+    }
+  });
 }
 void render();
 if(dv.component?.registerInterval)dv.component.registerInterval(setInterval(()=>{
