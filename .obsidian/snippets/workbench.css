@@ -1069,6 +1069,38 @@
   color: var(--text-muted);
   font-size: 0.89em;
 }
+/* 成长瞬间：只写真实本人观察，记录默认精简，可展开修改与两次点击删除。 */
+.workbench .wb-growth-moment-compose { margin-top: 13px; }
+.workbench .wb-growth-moment-editor { margin: 9px 0 5px; }
+.workbench .wb-growth-moment-editor textarea {
+  display: block; width: min(100%, 560px); box-sizing: border-box; min-height: 82px;
+  background: var(--background-primary); color: var(--text-normal);
+  border: 1px solid var(--wb-hairline); border-radius: 9px;
+  padding: 10px 11px; font: inherit; font-size: .9em; line-height: 1.6; resize: vertical;
+}
+.workbench .wb-growth-moment-editor button { margin-top: 8px; padding: 6px 11px; font-size: .84em; cursor: pointer; }
+.workbench .wb-growth-moments { display: grid; gap: 0; }
+.workbench .wb-growth-moment {
+  padding: 11px 0; border-bottom: 1px solid var(--wb-hairline); min-width: 0;
+}
+.workbench .wb-growth-moment-date { color: var(--text-muted); font-size: .8em; margin-bottom: 5px; }
+.workbench .wb-growth-moment-text { font-size: .92em; line-height: 1.65; overflow-wrap: anywhere; white-space: pre-wrap; }
+.workbench .wb-growth-moment-controls {
+  display: flex; align-items: flex-start; gap: 14px; flex-wrap: wrap; margin-top: 5px;
+}
+.workbench .wb-growth-moment-edit { min-width: 0; }
+.workbench .wb-growth-moment-edit[open] { flex: 1 1 100%; order: 2; }
+.workbench .wb-growth-moment-edit > summary, .workbench .wb-growth-moment-remove,
+.workbench .wb-growth-moment-more > summary {
+  cursor: pointer; font: inherit; font-size: .79em; line-height: 1.6;
+  color: var(--text-muted);
+}
+.workbench .wb-growth-moment-edit > summary, .workbench .wb-growth-moment-more > summary { list-style: none; }
+.workbench .wb-growth-moment-edit > summary::-webkit-details-marker,
+.workbench .wb-growth-moment-more > summary::-webkit-details-marker { display: none; }
+.workbench .wb-growth-moment-remove { border: 0; background: transparent; padding: 0; box-shadow: none; }
+.workbench .wb-growth-moment-more { margin-top: 10px; }
+.workbench .wb-growth-moment-more > summary { padding: 4px 0; }
 .workbench .wb-growth-compose { min-width: 0; }
 .workbench .wb-growth-compose[open] { flex: 1 1 100%; order: 2; }
 .workbench .wb-growth-compose > summary {
