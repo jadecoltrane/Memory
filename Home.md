@@ -29,138 +29,7 @@ const tick = () => {
 tick();
 // registerInterval(而非裸 setInterval)把计时器生命周期绑定到本次渲染,组件卸载时自动清理,避免切页再回来时计时器叠加
 dv.component.registerInterval(setInterval(tick, 15000));
-```
-
-```dataviewjs
-const p = dv.current();
-// closest(".workbench") 而非 querySelector——reading/source 两个视图容器都在 DOM 里,querySelector 只会拿第一个,可能拿到隐藏的那个
-const root = dv.container.closest(".workbench");
-
-// 清掉历史版本用 setProperty 写在容器上的内联变量。这两个变量的定义已经搬回 CSS,
-// 但内联值挂在 DOM 元素上,删掉写它的代码并不会让它消失——只要视图不被重建就一直
-// 压着 CSS 里的新值(2026-08-16:胶囊死活不变色就是 --wb-accent 还留着画作取的土黄)。
-// 每次渲染主动 remove 一次,不用靠用户重启 Obsidian
-root?.style.removeProperty("--wb-accent");
-root?.style.removeProperty("--wb-page-gradient");
-
-const banner = dv.container.createEl("div", { cls: "wb-daily-painting" });
-const narrowScreen = window.matchMedia("(max-width: 520px)").matches;
-banner.style.cssText = [
-  "display:flex",
-  `flex-direction:${narrowScreen ? "column" : "row"}`,
-  `align-items:${narrowScreen ? "stretch" : "flex-start"}`,
-  "gap:16px",
-  "height:auto", "box-sizing:border-box", "min-height:0", "max-height:none", "aspect-ratio:auto",
-  "overflow:visible", "position:static", "padding:16px",
-].join(";");
-
-const imgWrap = banner.createEl("div", { cls: "wb-daily-painting-imgwrap" });
-imgWrap.style.cssText = `text-align:center; position:static; flex:0 ${narrowScreen ? "0 auto" : "1 46%"};`;
-const bimg = imgWrap.createEl("img", { cls: "wb-daily-painting-img" });
-if (p["painting-url"]) bimg.src = p["painting-url"];
-bimg.style.cssText = `max-width:100%; max-height:${narrowScreen ? "260px" : "300px"}; border-radius:12px; display:inline-block; position:static;`;
-
-const caption = banner.createEl("div", { cls: "wb-daily-painting-side" });
-caption.style.cssText = `position:static; min-width:160px; flex:${narrowScreen ? "0 0 auto" : "1 1 200px"};`;
-const paintingHead = caption.createEl("div", { cls: "wb-painting-head" });
-paintingHead.createEl("span", { cls: "wb-reunion-tag wb-painting-tag", text: "🖼 今日画作" });
-const titleEl = caption.createEl("div", { cls: "wb-daily-painting-name", text: p["painting-title"] ?? "" });
-titleEl.style.cssText = "font-weight:600; font-size:1.05em; line-height:1.4; margin-bottom:8px; position:static; background:none; text-shadow:none;";
-const introEl = caption.createEl("div", { cls: "wb-daily-painting-desc", text: p["painting-intro"] ?? "" });
-introEl.style.cssText = "font-size:0.92em; line-height:1.6; opacity:0.75; position:static; background:none; text-shadow:none;";
-// 导览默认收起:手机上卡片本来就占满一屏,展开与否由用户决定。每行「标签:正文」,标签加粗
-const guide = String(p["painting-guide"] ?? "").trim();
-if (guide) {
-  const det = caption.createEl("details", { cls: "wb-painting-guide" });
-  det.style.cssText = "margin-top:10px; font-size:0.9em; line-height:1.65; position:static;";
-  const sum = det.createEl("summary", { text: "📖 看懂这幅画" });
-  sum.style.cssText = "cursor:pointer; font-weight:600; color:var(--wb-accent-text); padding:4px 0;";
-  for (const row of guide.split("\n")) {
-    const m = row.match(/^([^::]+)[::](.*)$/);
-    const para = det.createEl("p");
-    para.style.cssText = `margin:8px 0 0; ${m && m[1] === "资料" ? "font-size:0.85em; opacity:0.6;" : ""}`;
-    if (m) { para.createEl("strong", { text: m[1] + " " }); para.appendText(m[2].trim()); }
-    else para.setText(row);
-  }
-}
-
-// 2026-08-16 删掉「按当天画作取主色调写进 --wb-accent」那段(canvas 采样 + 色相分桶投票)。
-// 用户要求胶囊固定用浅紫:强调色每天跟着画走,意味着整页配色每天赌一次运气,今天是土黄
-// 明天可能是墨绿,跟页面底色撞不撞全看画。--wb-accent 现在在 CSS 里直接指向 --wb-tint。
-
-const gen = p.generated;
-const genMs = gen?.toMillis ? gen.toMillis() : (gen ? new Date(String(gen)).getTime() : NaN);
-const ageH = isNaN(genMs) ? Infinity : (Date.now() - genMs) / 36e5;
-if (ageH > 48) dv.container.createEl("div", {
-  cls: "wb-heartbeat",
-  text: `⚠️ 工作台已 ${isFinite(ageH) ? Math.floor(ageH / 24) + " 天" : "很久"}没更新,每日任务可能没在跑`,
-});
-```
-
-```dataviewjs
-// 随机重逢:选中的笔记存 localStorage,重开页面保持不变,只有点↻才换一篇(存的那篇被删/改名则退回随机一篇)
-const REUNION_KEY = "wb-reunion-pick";
-const open = (path) => app.workspace.openLinkText(path, "/", false);
-// 不走 dv.pages('"Notes"') 这种文件夹源:macOS 文件系统不分大小写,只改大小写的重命名
-// Obsidian 监听不到,内存索引里的路径大小写会跟磁盘对不上,文件夹源就静默匹配不到任何东西
-const pagesIn = (top) => {
-  const prefix = top.toLowerCase() + "/";
-  return dv.pages().where((p) => p.file.path.toLowerCase().startsWith(prefix));
-};
-const renderReunion = async (container, forceNew = false) => {
-  container.innerHTML = "";
-  const arr = pagesIn("Notes").array();
-  if (!arr.length) return;
-  let pick;
-  const cur = window.localStorage.getItem(REUNION_KEY);
-  if (!forceNew && cur) pick = arr.find(p => p.file.path === cur);
-  if (!pick) {
-    const pool = (forceNew && cur && arr.length > 1) ? arr.filter(p => p.file.path !== cur) : arr;
-    pick = pool[Math.floor(Math.random() * pool.length)];
-    window.localStorage.setItem(REUNION_KEY, pick.file.path);
-  }
-  const head = container.createEl("div", { cls: "wb-reunion-head" });
-  head.createEl("span", { cls: "wb-reunion-tag", text: "🎲 随机重逢" });
-  const reroll = head.createEl("button", { cls: "wb-reunion-reroll" });
-  const rerollGlyph = reroll.createSpan({ cls: "wb-reroll-glyph", text: "↻" });
-  container.createEl("div", { cls: "wb-reunion-title", text: pick.file.name });
-  const excerptEl = container.createEl("div", { cls: "wb-reunion-excerpt" });
-  const excerptTextEl = excerptEl.createEl("div", { cls: "wb-reunion-excerpt-text", text: "…" });
-  container.onclick = () => open(pick.file.path);
-  // 旋转用 Web Animations API 播放一次(而非 :hover——手机没有真正的 hover,会来回摆动而非持续旋转);
-  // 先 await 动画播完再重建卡片内容,避免动画节点被提前销毁;结束后清掉内联 transform,把控制权交还 CSS 的 hover 效果
-  reroll.onclick = async (e) => {
-    e.stopPropagation();
-    if (reroll.disabled) return;
-    reroll.disabled = true;
-    const anim = rerollGlyph.animate(
-      [{ transform: "rotate(0deg)" }, { transform: "rotate(360deg)" }],
-      { duration: 450, easing: "ease" }
-    );
-    try { await anim.finished; } catch (_) { /* 动画被打断也继续换下一篇 */ }
-    rerollGlyph.style.removeProperty("transform");
-    renderReunion(container, true);
-  };
-  const raw = await dv.io.load(pick.file.path).catch(() => "");
-  const body = (raw || "")
-    .replace(/^---[\s\S]*?---/, "")
-    .replace(/\[\[([^\]|]*)\|?[^\]]*\]\]/g, "$1")
-    .replace(/[#>*`_]/g, "")
-    .trim();
-  const snippet = body.slice(0, 1500).replace(/\s+/g, " ").trim();
-  excerptTextEl.setText(snippet + (body.length > 1500 ? "…" : ""));
-};
-// 两张卡等高现在纯靠 CSS(随机重逢绝对定位铺满画作那一行),这里不再测量。
-// 旧写法是 JS 量画作高度 + ResizeObserver 追,有两个甩不掉的毛病:一是 querySelector
-// 拿的是文档里第一个 .workbench,而 reading/source 两个视图容器同时在 DOM 里,可能量到
-// 隐藏的那个;二是图片异步加载、面板展开都会改高度,追不齐就是一次错位。
-// ⚠️ 代码块不能以行注释结尾:dataview 把代码包成 `(async () => { 代码 })()`,而它拿到的
-// 代码块末尾没有换行,那句 ` })()` 会直接接在最后一行 // 后面被吃掉,报 Unexpected end of input
-const reunionEl = dv.container.createEl("div", { cls: "wb-reunion" });
-renderReunion(reunionEl);
-```
-
-```dataviewjs
+``````dataviewjs
 // dv.pages() 读内存索引不重新扫盘;面板一律走 renderRows 默认 8 条上限,笔记再多也不会一次性铺出几百个 DOM 节点
 const open = (path) => app.workspace.openLinkText(path, "/", false);
 const openGraph = () => app.commands.executeCommandById("graph:open");
@@ -485,6 +354,137 @@ if (window.MutationObserver) {
   dv.component.register(() => mo.disconnect());
 }
 ```
+
+```dataviewjs
+const p = dv.current();
+// closest(".workbench") 而非 querySelector——reading/source 两个视图容器都在 DOM 里,querySelector 只会拿第一个,可能拿到隐藏的那个
+const root = dv.container.closest(".workbench");
+
+// 清掉历史版本用 setProperty 写在容器上的内联变量。这两个变量的定义已经搬回 CSS,
+// 但内联值挂在 DOM 元素上,删掉写它的代码并不会让它消失——只要视图不被重建就一直
+// 压着 CSS 里的新值(2026-08-16:胶囊死活不变色就是 --wb-accent 还留着画作取的土黄)。
+// 每次渲染主动 remove 一次,不用靠用户重启 Obsidian
+root?.style.removeProperty("--wb-accent");
+root?.style.removeProperty("--wb-page-gradient");
+
+const banner = dv.container.createEl("div", { cls: "wb-daily-painting" });
+const narrowScreen = window.matchMedia("(max-width: 520px)").matches;
+banner.style.cssText = [
+  "display:flex",
+  `flex-direction:${narrowScreen ? "column" : "row"}`,
+  `align-items:${narrowScreen ? "stretch" : "flex-start"}`,
+  "gap:16px",
+  "height:auto", "box-sizing:border-box", "min-height:0", "max-height:none", "aspect-ratio:auto",
+  "overflow:visible", "position:static", "padding:16px",
+].join(";");
+
+const imgWrap = banner.createEl("div", { cls: "wb-daily-painting-imgwrap" });
+imgWrap.style.cssText = `text-align:center; position:static; flex:0 ${narrowScreen ? "0 auto" : "1 46%"};`;
+const bimg = imgWrap.createEl("img", { cls: "wb-daily-painting-img" });
+if (p["painting-url"]) bimg.src = p["painting-url"];
+bimg.style.cssText = `max-width:100%; max-height:${narrowScreen ? "260px" : "300px"}; border-radius:12px; display:inline-block; position:static;`;
+
+const caption = banner.createEl("div", { cls: "wb-daily-painting-side" });
+caption.style.cssText = `position:static; min-width:160px; flex:${narrowScreen ? "0 0 auto" : "1 1 200px"};`;
+const paintingHead = caption.createEl("div", { cls: "wb-painting-head" });
+paintingHead.createEl("span", { cls: "wb-reunion-tag wb-painting-tag", text: "🖼 今日画作" });
+const titleEl = caption.createEl("div", { cls: "wb-daily-painting-name", text: p["painting-title"] ?? "" });
+titleEl.style.cssText = "font-weight:600; font-size:1.05em; line-height:1.4; margin-bottom:8px; position:static; background:none; text-shadow:none;";
+const introEl = caption.createEl("div", { cls: "wb-daily-painting-desc", text: p["painting-intro"] ?? "" });
+introEl.style.cssText = "font-size:0.92em; line-height:1.6; opacity:0.75; position:static; background:none; text-shadow:none;";
+// 导览默认收起:手机上卡片本来就占满一屏,展开与否由用户决定。每行「标签:正文」,标签加粗
+const guide = String(p["painting-guide"] ?? "").trim();
+if (guide) {
+  const det = caption.createEl("details", { cls: "wb-painting-guide" });
+  det.style.cssText = "margin-top:10px; font-size:0.9em; line-height:1.65; position:static;";
+  const sum = det.createEl("summary", { text: "📖 看懂这幅画" });
+  sum.style.cssText = "cursor:pointer; font-weight:600; color:var(--wb-accent-text); padding:4px 0;";
+  for (const row of guide.split("\n")) {
+    const m = row.match(/^([^::]+)[::](.*)$/);
+    const para = det.createEl("p");
+    para.style.cssText = `margin:8px 0 0; ${m && m[1] === "资料" ? "font-size:0.85em; opacity:0.6;" : ""}`;
+    if (m) { para.createEl("strong", { text: m[1] + " " }); para.appendText(m[2].trim()); }
+    else para.setText(row);
+  }
+}
+
+// 2026-08-16 删掉「按当天画作取主色调写进 --wb-accent」那段(canvas 采样 + 色相分桶投票)。
+// 用户要求胶囊固定用浅紫:强调色每天跟着画走,意味着整页配色每天赌一次运气,今天是土黄
+// 明天可能是墨绿,跟页面底色撞不撞全看画。--wb-accent 现在在 CSS 里直接指向 --wb-tint。
+
+const gen = p.generated;
+const genMs = gen?.toMillis ? gen.toMillis() : (gen ? new Date(String(gen)).getTime() : NaN);
+const ageH = isNaN(genMs) ? Infinity : (Date.now() - genMs) / 36e5;
+if (ageH > 48) dv.container.createEl("div", {
+  cls: "wb-heartbeat",
+  text: `⚠️ 工作台已 ${isFinite(ageH) ? Math.floor(ageH / 24) + " 天" : "很久"}没更新,每日任务可能没在跑`,
+});
+```
+
+```dataviewjs
+// 随机重逢:选中的笔记存 localStorage,重开页面保持不变,只有点↻才换一篇(存的那篇被删/改名则退回随机一篇)
+const REUNION_KEY = "wb-reunion-pick";
+const open = (path) => app.workspace.openLinkText(path, "/", false);
+// 不走 dv.pages('"Notes"') 这种文件夹源:macOS 文件系统不分大小写,只改大小写的重命名
+// Obsidian 监听不到,内存索引里的路径大小写会跟磁盘对不上,文件夹源就静默匹配不到任何东西
+const pagesIn = (top) => {
+  const prefix = top.toLowerCase() + "/";
+  return dv.pages().where((p) => p.file.path.toLowerCase().startsWith(prefix));
+};
+const renderReunion = async (container, forceNew = false) => {
+  container.innerHTML = "";
+  const arr = pagesIn("Notes").array();
+  if (!arr.length) return;
+  let pick;
+  const cur = window.localStorage.getItem(REUNION_KEY);
+  if (!forceNew && cur) pick = arr.find(p => p.file.path === cur);
+  if (!pick) {
+    const pool = (forceNew && cur && arr.length > 1) ? arr.filter(p => p.file.path !== cur) : arr;
+    pick = pool[Math.floor(Math.random() * pool.length)];
+    window.localStorage.setItem(REUNION_KEY, pick.file.path);
+  }
+  const head = container.createEl("div", { cls: "wb-reunion-head" });
+  head.createEl("span", { cls: "wb-reunion-tag", text: "🎲 随机重逢" });
+  const reroll = head.createEl("button", { cls: "wb-reunion-reroll" });
+  const rerollGlyph = reroll.createSpan({ cls: "wb-reroll-glyph", text: "↻" });
+  container.createEl("div", { cls: "wb-reunion-title", text: pick.file.name });
+  const excerptEl = container.createEl("div", { cls: "wb-reunion-excerpt" });
+  const excerptTextEl = excerptEl.createEl("div", { cls: "wb-reunion-excerpt-text", text: "…" });
+  container.onclick = () => open(pick.file.path);
+  // 旋转用 Web Animations API 播放一次(而非 :hover——手机没有真正的 hover,会来回摆动而非持续旋转);
+  // 先 await 动画播完再重建卡片内容,避免动画节点被提前销毁;结束后清掉内联 transform,把控制权交还 CSS 的 hover 效果
+  reroll.onclick = async (e) => {
+    e.stopPropagation();
+    if (reroll.disabled) return;
+    reroll.disabled = true;
+    const anim = rerollGlyph.animate(
+      [{ transform: "rotate(0deg)" }, { transform: "rotate(360deg)" }],
+      { duration: 450, easing: "ease" }
+    );
+    try { await anim.finished; } catch (_) { /* 动画被打断也继续换下一篇 */ }
+    rerollGlyph.style.removeProperty("transform");
+    renderReunion(container, true);
+  };
+  const raw = await dv.io.load(pick.file.path).catch(() => "");
+  const body = (raw || "")
+    .replace(/^---[\s\S]*?---/, "")
+    .replace(/\[\[([^\]|]*)\|?[^\]]*\]\]/g, "$1")
+    .replace(/[#>*`_]/g, "")
+    .trim();
+  const snippet = body.slice(0, 1500).replace(/\s+/g, " ").trim();
+  excerptTextEl.setText(snippet + (body.length > 1500 ? "…" : ""));
+};
+// 两张卡等高现在纯靠 CSS(随机重逢绝对定位铺满画作那一行),这里不再测量。
+// 旧写法是 JS 量画作高度 + ResizeObserver 追,有两个甩不掉的毛病:一是 querySelector
+// 拿的是文档里第一个 .workbench,而 reading/source 两个视图容器同时在 DOM 里,可能量到
+// 隐藏的那个;二是图片异步加载、面板展开都会改高度,追不齐就是一次错位。
+// ⚠️ 代码块不能以行注释结尾:dataview 把代码包成 `(async () => { 代码 })()`,而它拿到的
+// 代码块末尾没有换行,那句 ` })()` 会直接接在最后一行 // 后面被吃掉,报 Unexpected end of input
+const reunionEl = dv.container.createEl("div", { cls: "wb-reunion" });
+renderReunion(reunionEl);
+```
+
+
 
 > [!feed] 📰 简讯
 > **First 300-MW artificial cavern compressed air energy storage station operational**
