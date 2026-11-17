@@ -124,17 +124,6 @@
   display: none !important;
 }
 
-.workbench .markdown-preview-sizer,
-.workbench .cm-sizer,
-.workbench.is-readable-line-width .markdown-preview-sizer,
-.workbench.is-readable-line-width .cm-sizer,
-.is-readable-line-width .workbench .markdown-preview-sizer,
-.is-readable-line-width .workbench .cm-sizer {
-  max-width: none !important;
-  width: 100% !important;
-  margin-inline: 0 !important;
-}
-
 .workbench .el-pre,
 .workbench .cm-embed-block,
 .workbench .cm-preview-code-block {
