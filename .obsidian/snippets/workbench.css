@@ -1317,54 +1317,38 @@
   font-weight: 600;
   font-size: 1.07em;
 }
-.workbench .wb-feed-toggle, .workbench .wb-explore-toggle {
-  flex: none;
-  margin-left: auto;
-  border: 0;
-  background: none;
-  box-shadow: none;
-  color: var(--text-muted);
-  font: inherit;
-  font-size: 0.78em;
-  cursor: pointer;
-  white-space: nowrap;
-  padding: 4px 2px 4px 12px;
+.workbench .wb-explore-toggle {
+  flex: none; margin-left: auto; border: 0; background: none; box-shadow: none;
+  color: var(--text-muted); font: inherit; font-size: 0.78em;
+  cursor: pointer; white-space: nowrap; padding: 4px 2px 4px 12px;
 }
-.workbench .callout[data-callout="feed"].wb-feed-compact .callout-content {
-  counter-reset: wbnews;
+/* 四条新闻标题常显，各自独立展开；原始 Markdown 保留不变。 */
+.workbench .callout[data-callout="feed"].wb-feed-by-item .callout-content { counter-reset: wbnews; }
+.workbench .callout[data-callout="feed"].wb-feed-by-item .wb-feed-item-head {
+  position: relative; counter-increment: wbnews;
+  margin: 0; padding: 10px 0 10px 37px; border-bottom: 1px solid var(--wb-hairline);
+  color: var(--text-normal); font-size: 0.94em; line-height: 1.55;
+  overflow-wrap: anywhere; cursor: pointer;
 }
-.workbench .callout[data-callout="feed"].wb-feed-compact .callout-content > p:has(> strong:first-child) {
-  position: relative;
-  counter-increment: wbnews;
-  margin: 0;
-  padding: 10px 0 10px 37px;
-  border-bottom: 1px solid var(--wb-hairline);
-  color: var(--text-normal);
-  font-size: 0.94em;
-  line-height: 1.55;
-  overflow-wrap: anywhere;
+.workbench .callout[data-callout="feed"].wb-feed-by-item .wb-feed-item-head::before {
+  content: counter(wbnews, decimal-leading-zero); position: absolute; left: 0;
+  color: var(--wb-accent-text); font-size: 0.85em; font-variant-numeric: tabular-nums;
 }
-.workbench .callout[data-callout="feed"].wb-feed-compact .callout-content > p:has(> strong:first-child)::before {
-  content: counter(wbnews, decimal-leading-zero);
-  position: absolute;
-  left: 0;
-  color: var(--wb-accent-text);
-  font-size: 0.85em;
-  font-variant-numeric: tabular-nums;
+.workbench .callout[data-callout="feed"].wb-feed-by-item .wb-feed-item-head > strong:first-child,
+.workbench .callout[data-callout="feed"].wb-feed-by-item .wb-feed-item-head > br,
+.workbench .callout[data-callout="feed"].wb-feed-by-item .wb-feed-item-divider { display: none; }
+.workbench .callout[data-callout="feed"].wb-feed-by-item .wb-feed-item-detail:not(.is-open) { display: none !important; }
+.workbench .callout[data-callout="feed"].wb-feed-by-item .wb-feed-item-detail.is-open {
+  display: block; margin: 7px 0 14px 37px; font-size: 0.89em;
 }
-.workbench .callout[data-callout="feed"].wb-feed-compact:not(.wb-feed-expanded) .callout-content > p > strong:first-child,
-.workbench .callout[data-callout="feed"].wb-feed-compact:not(.wb-feed-expanded) .callout-content > p:has(> strong:first-child) > br,
-.workbench .callout[data-callout="feed"].wb-feed-compact:not(.wb-feed-expanded) .callout-content > p:not(:has(> strong:first-child)),
-.workbench .callout[data-callout="feed"].wb-feed-compact:not(.wb-feed-expanded) .callout-content > hr {
-  display: none;
+.workbench .wb-feed-item-toggle {
+  border: 0; background: none; box-shadow: none; color: var(--text-muted);
+  cursor: pointer; font-size: 0.84em; padding: 2px 4px; margin-left: 9px; white-space: nowrap;
 }
-.workbench .callout[data-callout="feed"].wb-feed-expanded .callout-content > p:not(:has(> strong:first-child)) {
-  display: block;
-  margin: 4px 0 14px 37px;
-  font-size: 0.89em;
+.workbench .wb-feed-item-toggle:focus-visible,
+.workbench .wb-explore-toggle:focus-visible {
+  outline: 2px solid var(--interactive-accent); outline-offset: 2px;
 }
-.workbench .callout[data-callout="feed"].wb-feed-expanded .callout-content > hr { display: none; }
-
 /* 今日探索：只有文字和发丝线，原文随时可展开。 */
 .workbench .wb-explore-heading {
   margin: 7px 0 10px;
@@ -1448,18 +1432,32 @@
   line-height: 1.5;
   color: var(--text-normal);
 }
-.workbench .callout.wb-explore-entry:not(.wb-explore-expanded) > .callout-content > :not(h4) {
+/* 抽卡直接显示第一题；延伸直接显示核心观点和来源；一读按需展开。 */
+.workbench .callout.wb-explore-draw > .callout-content > h4 { display: none; }
+.workbench .callout.wb-explore-draw > .callout-content > p {
+  font-size: 0.82em; color: var(--text-muted); margin: 4px 0;
+}
+.workbench .callout.wb-explore-draw > .callout-content > ol {
+  margin: 5px 0 0; padding-left: 1.5em;
+}
+.workbench .callout.wb-explore-draw > .callout-content > ol > li:not(:first-child) { display: none; }
+.workbench .callout.wb-explore-seed:not(.wb-explore-expanded) > .callout-content > :not(h4):not(p:first-of-type):not(.wb-seed-sources),
+.workbench .callout.wb-explore-read:not(.wb-explore-expanded) > .callout-content > :not(h4) {
   display: none !important;
 }
-.workbench .callout.wb-explore-entry:not(.wb-explore-expanded) > .callout-content > h4 {
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-  overflow: hidden;
+.workbench .callout.wb-explore-seed:not(.wb-explore-expanded) > .callout-content > p:first-of-type {
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3;
+  overflow: hidden; margin: 6px 0 0; font-size: 0.88em; line-height: 1.55;
 }
-.workbench .callout.wb-explore-entry.wb-explore-expanded > .callout-content {
-  padding-top: 8px;
+.workbench .wb-seed-sources {
+  font-size: 0.82em; line-height: 1.5; color: var(--text-muted);
+  overflow-wrap: anywhere; margin-top: 5px;
 }
+.workbench .wb-explore-seed.wb-explore-expanded .wb-seed-sources { display: none; }
+.workbench .callout.wb-explore-read:not(.wb-explore-expanded) > .callout-content > h4 {
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden;
+}
+.workbench .callout.wb-explore-entry.wb-explore-expanded > .callout-content { padding-top: 8px; }
 .workbench .callout[data-callout="write"] {
   margin: 16px 0 0;
   padding: 12px 4px;

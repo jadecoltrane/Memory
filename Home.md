@@ -363,41 +363,65 @@ const mountDiaryBtn = () => {
 // 懒渲染的,而这个井在整页最底下——不滚到那儿它根本不在 DOM 里,5 秒当然等不到。
 // 改成 MutationObserver 一直盯着,井什么时候进 DOM 就什么时候挂;而且不 disconnect,
 // 滚走再滚回来井被重新渲染时还能再挂一次(mountDiaryBtn 自身幂等,不会挂重复)
-// 所有长内容默认保留在 Markdown 原文里，只在渲染层提供按需阅读。
+// 新闻保留原始 Markdown 与来源，只做逐条展开的渲染增强。
 const enhanceFeed = () => {
-  const feed = wbRoot.querySelector('.callout[data-callout="feed"]');
-  if (!feed || feed.querySelector(".wb-feed-toggle")) return;
-  const content = feed.querySelector(".callout-content");
-  const title = feed.querySelector(".callout-title");
-  if (!title || !content || !content.querySelector("p > strong:first-child")) return;
-  feed.classList.add("wb-feed-compact");
-  const button = title.createEl("button", { cls: "wb-feed-toggle", text: "展开解读 ↓" });
-  button.type = "button";
-  button.setAttribute("aria-expanded", "false");
-  button.addEventListener("click", (event) => {
-    event.preventDefault();
-    event.stopPropagation();
-    const expanded = feed.classList.toggle("wb-feed-expanded");
-    button.setAttribute("aria-expanded", String(expanded));
-    button.setText(expanded ? "收起解读 ↑" : "展开解读 ↓");
+  const feed=wbRoot.querySelector('.callout[data-callout="feed"]');
+  if(!feed||feed.classList.contains("wb-feed-by-item"))return;
+  const content=feed.querySelector(".callout-content");
+  if(!content)return;
+  const nodes=[...content.children];
+  const titles=nodes.filter(el=>el.tagName==="P"&&el.querySelector(":scope > strong:first-child"));
+  if(!titles.length)return;
+  const details=titles.map(()=>[]);
+  let i=-1;
+  for(const el of nodes){
+    if(titles.includes(el))i++;
+    else if(el.tagName==="HR")el.classList.add("wb-feed-item-divider");
+    else if(i>=0){el.classList.add("wb-feed-item-detail");details[i].push(el);}
+  }
+  feed.classList.add("wb-feed-by-item");
+  titles.forEach((headline,index)=>{
+    headline.classList.add("wb-feed-item-head");
+    const button=headline.createEl("button",{cls:"wb-feed-item-toggle",text:"详情 ↓"});
+    button.type="button";
+    button.setAttribute("aria-expanded","false");
+    button.setAttribute("aria-label","展开第 "+(index+1)+" 条新闻详情");
+    const toggle=()=>{
+      const expanded=headline.classList.toggle("is-open");
+      details[index].forEach(el=>el.classList.toggle("is-open",expanded));
+      button.setAttribute("aria-expanded",String(expanded));
+      button.setText(expanded?"收起 ↑":"详情 ↓");
+    };
+    button.addEventListener("click",e=>{e.preventDefault();e.stopPropagation();toggle();});
+    headline.addEventListener("click",e=>{if(!e.target.closest("a, button"))toggle();});
   });
 };
+// 今日抽卡首问常显，延伸观点/来源常显，一读按需阅读全文。
 const enhanceExplore = () => {
-  for (const kind of ["draw", "seed", "read"]) {
-    const card = wbRoot.querySelector(`.callout[data-callout="${kind}"]`);
-    if (!card || card.querySelector(".wb-explore-toggle")) continue;
-    const title = card.querySelector(".callout-title");
-    if (!title || !card.querySelector(".callout-content")) continue;
-    card.classList.add("wb-explore-entry");
-    const button = title.createEl("button", { cls: "wb-explore-toggle", text: "展开 ↓" });
-    button.type = "button";
-    button.setAttribute("aria-expanded", "false");
-    button.addEventListener("click", (event) => {
-      event.preventDefault();
-      event.stopPropagation();
-      const expanded = card.classList.toggle("wb-explore-expanded");
-      button.setAttribute("aria-expanded", String(expanded));
-      button.setText(expanded ? "收起 ↑" : "展开 ↓");
+  for(const kind of ["draw","seed","read"]){
+    const card=wbRoot.querySelector('.callout[data-callout="'+kind+'"]');
+    if(!card||card.classList.contains("wb-explore-entry"))continue;
+    const title=card.querySelector(".callout-title");
+    const content=card.querySelector(".callout-content");
+    if(!title||!content)continue;
+    card.classList.add("wb-explore-entry","wb-explore-"+kind);
+    if(kind==="draw")continue;
+    if(kind==="seed"){
+      const links=[...content.querySelectorAll("a[href]")].slice(0,2);
+      if(links.length){
+        const sources=content.createEl("div",{cls:"wb-seed-sources"});
+        sources.createEl("span",{text:"来源 · "});
+        links.forEach((a,i)=>{if(i)sources.appendText(" · ");sources.appendChild(a.cloneNode(true));});
+      }
+    }
+    const button=title.createEl("button",{cls:"wb-explore-toggle",text:"阅读全文 ↓"});
+    button.type="button";
+    button.setAttribute("aria-expanded","false");
+    button.addEventListener("click",e=>{
+      e.preventDefault();e.stopPropagation();
+      const expanded=card.classList.toggle("wb-explore-expanded");
+      button.setAttribute("aria-expanded",String(expanded));
+      button.setText(expanded?"收起 ↑":"阅读全文 ↓");
     });
   }
 };
@@ -731,85 +755,54 @@ async function render(){
   }
   openNote(goalArea,"打开月度生活看板 ↗","Profile/月度生活看板.md");
 
-  // 成长回声：只回访最近三个自然月内、有明确本人来源的核心记录。
-  // 不从 AI 的论证推断本人认同或能力变化，也不自动生成成长任务。
+  // 成长轨迹：只取近三个月内有本人来源的核心记录，按日期新到旧显示最多两条。
   const noteDate=pg=>{
     if(!pg.created)return "";
     if(typeof pg.created.toISODate==="function")return pg.created.toISODate()||"";
-    const m=String(pg.created).match(/\d{4}-\d{2}-\d{2}/);
-    return m?m[0]:"";
+    const m=String(pg.created).match(/\d{4}-\d{2}-\d{2}/);return m?m[0]:"";
   };
   const fromMe=src=>/(用户自述|本人自述|用户原话|本人原话|用户亲历|本人亲历|亲身经历|用户提问|本人提问|起点是自述|起点是.{0,12}自述|用户.{0,16}(明确表达|回忆|观察|选择|亲口说|提出|追问)|来自用户.{0,12}(经历|观点|表达))/.test(src);
-  // 月份回退先置1号，再截到目标月最后一天，避免31号溢出到下下个月。
   const startOfWindow=new Date(dateUTC),monthDay=startOfWindow.getUTCDate();
-  startOfWindow.setUTCDate(1);
-  startOfWindow.setUTCMonth(startOfWindow.getUTCMonth()-3);
+  startOfWindow.setUTCDate(1);startOfWindow.setUTCMonth(startOfWindow.getUTCMonth()-3);
   const lastOfMonth=new Date(Date.UTC(startOfWindow.getUTCFullYear(),startOfWindow.getUTCMonth()+1,0)).getUTCDate();
   startOfWindow.setUTCDate(Math.min(monthDay,lastOfMonth));
   const cutoff=startOfWindow.toISOString().slice(0,10);
-  const olderThan=new Date(dateUTC-14*86400000).toISOString().slice(0,10);
-  const personalNotes=dv.pages('"Notes"').array().filter(pg=>{
+  const recent=dv.pages('"Notes"').array().filter(pg=>{
     const path=String(pg.file?.path||""),date=noteDate(pg);
     return (path.startsWith("Notes/个人/")||path.startsWith("Notes/思考/")||
       path.startsWith("Notes/练习/"))&&pg.file.name.toLowerCase()!=="readme"&&
       date&&date>=cutoff&&date<=nowDate&&String(pg.tier||"").trim()==="核心"&&
       fromMe(String(pg.source||""));
-  });
-  const past=personalNotes.filter(pg=>noteDate(pg)<=olderThan)
-    .sort((a,b)=>noteDate(a).localeCompare(noteDate(b))||
-      a.file.path.localeCompare(b.file.path));
-  // 每周只有一个入口；按北京时间本周周一取确定性轮换，不因日常刷新随机跳转。
-  const weekSerial=Math.floor(Date.parse(weekMonday+"T00:00:00Z")/(7*86400000));
-  const selected=past.length?past[weekSerial%past.length]:null;
-  if(selected){
-    const tagsOf=pg=>{
-      const raw=pg.tags,items=Array.isArray(raw)?raw:(raw&&typeof raw.array==="function"?raw.array():raw?[raw]:[]);
-      const generic=new Set(["个人","成长","自我","生活","心理","认知","思考","方法","记录","关系"]);
-      return items.flatMap(t=>String(t).split(/[,，]/)).map(t=>t.trim().replace(/^#/,"").toLowerCase())
-        .filter(t=>t&&!generic.has(t));
-    };
-    const oldTags=new Set(tagsOf(selected));
-    // 没有明确重合的细分标签就不制造“相关的新线索”。
-    const later=oldTags.size?personalNotes.filter(pg=>
-      pg.file.path!==selected.file.path&&noteDate(pg)>noteDate(selected)&&
-      tagsOf(pg).some(t=>oldTags.has(t)))
-      .sort((a,b)=>noteDate(b).localeCompare(noteDate(a))||
-        a.file.path.localeCompare(b.file.path))[0]:null;
+  }).sort((a,b)=>noteDate(b).localeCompare(noteDate(a))||a.file.path.localeCompare(b.file.path)).slice(0,2);
+  if(recent.length){
     const growth=root.createEl("section",{cls:"wb-growth"});
-    growth.createEl("div",{cls:"wb-growth-heading",text:"✦ 成长回声"});
-    growth.createEl("div",{cls:"wb-growth-subtitle",text:"一条值得回访的旧记录"});
+    growth.createEl("div",{cls:"wb-growth-heading",text:"✦ 成长轨迹"});
     const listEl=growth.createEl("div",{cls:"wb-growth-notes"});
-    const linkTo=(pg,caption)=>{
+    for(const pg of recent){
       const link=listEl.createEl("a",{cls:"wb-growth-note",attr:{href:"#",title:pg.file.name}});
-      link.createEl("span",{cls:"wb-growth-note-title",text:caption||pg.file.name});
+      link.createEl("span",{cls:"wb-growth-note-title",text:pg.file.name});
       link.createEl("span",{cls:"wb-growth-note-date",text:noteDate(pg).slice(5)});
       link.addEventListener("click",e=>{e.preventDefault();app.workspace.openLinkText(pg.file.path,"/",false);});
-      return link;
-    };
-    linkTo(selected);
-    if(later){
-      growth.createEl("div",{cls:"wb-growth-subtitle",text:"另一条可能相关的记录"});
-      linkTo(later);
+      const previous=echoReplies.filter(r=>r[0]===pg.file.path&&r.length>=3&&r.slice(2).some(Boolean))
+        .sort((a,b)=>b[1].localeCompare(a[1]))[0];
+      if(previous){
+        const reflection=growth.createEl("div",{cls:"wb-growth-reflection"});
+        reflection.createEl("div",{cls:"wb-growth-subtitle",text:"你在 "+previous[1]+" 的回访"});
+        reflection.createEl("div",{text:previous.slice(2).join("／")});
+      }
     }
-    const previous=echoReplies.filter(r=>r[0]===selected.file.path&&r.length>=3&&r.slice(2).some(Boolean))
-      .sort((a,b)=>b[1].localeCompare(a[1]))[0];
-    if(previous){
-      const reflection=growth.createEl("div",{cls:"wb-growth-reflection"});
-      reflection.createEl("div",{cls:"wb-growth-subtitle",text:"你上次回访时写下 · "+previous[1]});
-      reflection.createEl("div",{text:previous.slice(2).join("／")});
-    }
+    const selected=recent[0];
     const actions=growth.createEl("div",{cls:"wb-growth-actions"});
     const form=actions.createEl("details",{cls:"wb-growth-compose"});
-    form.createEl("summary",{text:"＋ 写下现在的想法（可选）"});
+    form.createEl("summary",{text:"＋ 回访最近一条（可选）"});
     const editor=form.createEl("div",{cls:"wb-growth-editor"});
     const input=editor.createEl("textarea");input.rows=2;input.maxLength=280;
-    input.placeholder="现在重新看这条记录，你还认同什么、想调整什么？不需要证明自己进步。";
+    input.placeholder="重新看这条记录，现在你还认同什么、想调整什么？";
     input.setAttribute("aria-label","回访后的想法");
     const save=editor.createEl("button",{text:"保存想法"});save.type="button";
     save.addEventListener("click",async()=>{
       const words=input.value.trim().replace(/[|\r\n]+/g,"；").slice(0,280);
-      if(!words)return;
-      save.disabled=true;
+      if(!words)return;save.disabled=true;
       try{
         const fresh=await app.vault.read(file);
         const next=changeSectionRow(fresh,"成长回声回应",
@@ -817,12 +810,9 @@ async function render(){
           rowFor([selected.file.path,nowDate,words]));
         if(next!==fresh)await app.vault.modify(file,next);
         await render();
-      }catch(e){
-        save.disabled=false;
-        editor.createEl("div",{cls:"wb-growth-error",text:"暂时无法保存，请重试。"});
-      }
+      }catch(e){save.disabled=false;editor.createEl("div",{cls:"wb-growth-error",text:"暂时无法保存，请重试。"});}
     });
-    openNote(actions,"重新看看这段记录 ↗",selected.file.path);
+    openNote(actions,"打开最近这条记录 ↗",selected.file.path);
   }
 }
 void render();
@@ -902,12 +892,16 @@ const renderReunion = async (container, forceNew = false) => {
   };
   const raw = await dv.io.load(pick.file.path).catch(() => "");
   const body = (raw || "")
-    .replace(/^---[\s\S]*?---/, "")
-    .replace(/\[\[([^\]|]*)\|?[^\]]*\]\]/g, "$1")
-    .replace(/[#>*`_]/g, "")
+    .replace(/^---[\s\S]*?---\s*/, "")
+    .replace(/^#{1,6}\s+.*$/gm, "")
+    .replace(/\[\[([^\]|]+)\|([^\]]+)\]\]/g, "$2")
+    .replace(/\[\[([^\]]+)\]\]/g, "$1")
+    .replace(/[#>*\x60_]/g, "")
     .trim();
-  const snippet = body.slice(0, 280).replace(/\s+/g, " ").trim();
-  excerptTextEl.setText(snippet + (body.length > 1500 ? "…" : ""));
+  const para=body.split(/\n\s*\n/).map(s=>s.replace(/\s+/g," ").trim()).find(Boolean)||"";
+  const firstSentence=para.match(/^.{1,180}?[。！？!?]/u)?.[0]??para.split(/[；;]/)[0];
+  const snippet=firstSentence.slice(0,105).trim();
+  excerptTextEl.setText(snippet+(firstSentence.length>105?"…":""));
 };
 // 两张卡等高现在纯靠 CSS(随机重逢绝对定位铺满画作那一行),这里不再测量。
 // 旧写法是 JS 量画作高度 + ResizeObserver 追,有两个甩不掉的毛病:一是 querySelector
