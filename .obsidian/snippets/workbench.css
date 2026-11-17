@@ -1015,7 +1015,12 @@
 @media (hover: hover) and (pointer: fine) {
   .workbench .wb-rhythm-link:hover { color: var(--wb-accent-text); }
 }
-/* 本月目标：一句话意向，不做进度条/完成率；与成长回声共享 Home 正文宽度。 */
+/* 本月主线：一条主方向、两条可选方向，不做完成率。 */
+.workbench .wb-month-main { font-size:.98em;font-weight:640;line-height:1.6;padding:3px 0 8px;overflow-wrap:anywhere; }
+.workbench .wb-month-goal-trace { font-size:.88em;line-height:1.6;padding:3px 0;overflow-wrap:anywhere; }
+.workbench .wb-month-goal-trace-link { display:block;color:var(--text-normal);font-size:.88em;line-height:1.55;padding:5px 0;text-decoration:none;overflow-wrap:anywhere; }
+.workbench .wb-month-goal-trace-link:hover { text-decoration:underline; }
+.workbench .wb-month-goal-disclaimer { color:var(--text-muted);font-size:.78em;line-height:1.55;margin-top:7px; }
 .workbench .wb-month-goal-list { display: grid; gap: 1px; margin: 0 0 9px; }
 .workbench .wb-month-goal {
   display: flex; align-items: center; gap: 8px; justify-content: space-between;
