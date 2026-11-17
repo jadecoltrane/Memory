@@ -145,7 +145,8 @@ const notesPanel = async (host) => {
   }
   if (works.length) groups.set(WORKS_CAT, works.array());
   const sorted = [...groups.entries()].sort((a, b) => b[1].length - a[1].length);
-  await buildNotesBase(sorted);
+  // 导出数据库失败不影响笔记面板展开和搜索。
+  try{await buildNotesBase(sorted);}catch(e){console.warn("Home Notes base export failed",e);}
 
   const searchWrap = host.createEl("div", { cls: "wb-panel-search" });
   const searchInput = searchWrap.createEl("input", { cls: "wb-panel-search-input" });
@@ -257,11 +258,13 @@ const viewedPanel = (host) => {
 };
 
 // 四格核心统计入口，下方是两条独立的近期阅读入口。
+// Dataview 重新执行时，不在同一个嵌入容器重复保留快捷入口和面板。
+for(const old of dv.container.querySelectorAll(".wb-quicknav, .wb-panel"))old.remove();
 const quickNav = dv.container.createEl("div", { cls: "wb-quicknav" });
 const bar = quickNav.createEl("div", { cls: "wb-cards" });
 const recentLinks = quickNav.createEl("div", { cls: "wb-recent-tools" });
 const panel = dv.container.createEl("div", { cls: "wb-panel" });
-panel.style.display = "none";
+panel.hidden = true;
 
 let activeCard = null;
 const addTab = (icon, num, lbl, render, host = bar, style = "wb-card") => {
@@ -276,13 +279,13 @@ const addTab = (icon, num, lbl, render, host = bar, style = "wb-card") => {
     if (activeCard === card) {
       activeCard = null;
       card.classList.remove("is-active");card.setAttribute("aria-expanded", "false");
-      panel.style.display = "none";
+      panel.hidden = true;
       return;
     }
     if (activeCard) {activeCard.classList.remove("is-active");activeCard.setAttribute("aria-expanded", "false");}
     activeCard = card;
     card.classList.add("is-active");card.setAttribute("aria-expanded", "true");
-    panel.style.display = "";
+    panel.hidden = false;
     render(panel);
   };
   card.addEventListener("click", toggle);
@@ -323,7 +326,7 @@ const enhanceFeed = () => {
   for(const el of nodes){
     if(titles.includes(el))i++;
     else if(el.tagName==="HR")el.classList.add("wb-feed-item-divider");
-    else if(i>=0){el.classList.add("wb-feed-item-detail");details[i].push(el);}
+    else if(i>=0){el.classList.add("wb-feed-item-detail");el.hidden=true;details[i].push(el);}
   }
   titles.forEach((headline,index)=>{
     headline.classList.add("wb-feed-item-head");
@@ -333,7 +336,7 @@ const enhanceFeed = () => {
     button.setAttribute("aria-label","展开第 "+(index+1)+" 条新闻详情");
     const toggle=()=>{
       const expanded=headline.classList.toggle("is-open");
-      details[index].forEach(el=>el.classList.toggle("is-open",expanded));
+      details[index].forEach(el=>{el.classList.toggle("is-open",expanded);el.hidden=!expanded;});
       button.setAttribute("aria-expanded",String(expanded));
       button.setText(expanded?"收起 ↑":"详情 ↓");
     };
@@ -375,17 +378,29 @@ const enhanceExplore = () => {
         const label=title.querySelector(".callout-title-inner");
         if(label)label.textContent="📖 今日一读";
       }
+      // 直接控制每一段的显隐；不依赖桌面主题是否正确识别 CSS 选择器。
+      const children=Array.from(content.children);
+      const firstParagraph=children.find(el=>el.tagName==="P");
+      const setExpanded=(expanded)=>{
+        card.classList.toggle("wb-explore-expanded",expanded);
+        for(const child of children){
+          const isSources=child.classList.contains("wb-seed-sources");
+          const shownWhenClosed=child.tagName==="H4"||child===firstParagraph||(kind==="seed"&&isSources);
+          child.hidden=isSources?expanded:(!expanded&&!shownWhenClosed);
+        }
+        button.setAttribute("aria-expanded",String(expanded));
+        button.setText(expanded?"收起 ↑":"阅读全文 ↓");
+      };
       let button=title.querySelector(".wb-explore-toggle");
       if(!button)button=title.createEl("button",{cls:"wb-explore-toggle",text:"阅读全文 ↓"});
       button.type="button";
       button.setAttribute("aria-expanded","false");
       button.addEventListener("click",e=>{
         e.preventDefault();e.stopPropagation();
-        const expanded=card.classList.toggle("wb-explore-expanded");
-        button.setAttribute("aria-expanded",String(expanded));
-        button.setText(expanded?"收起 ↑":"阅读全文 ↓");
+        setExpanded(!card.classList.contains("wb-explore-expanded"));
       });
       card.classList.add("wb-explore-entry","wb-explore-"+kind);
+      setExpanded(false);
     }catch(e){
       // 保留原文，跳过这一条，而不是让其它探索项一同失效。
       console.warn("Home explore "+kind+" enhancement failed",e);
@@ -476,6 +491,9 @@ const FITNESS_NOTE="Notes/个人/身体/公司健身房四周入门计划-每周
 const MONTH_GOAL_SOURCE="Profile/2027年度生活地图.md";
 // 所有日期使用 Asia/Shanghai 北京时间，周日17:00之后预览下周重点。
 const file=app.vault.getAbstractFileByPath(RHYTHM),weekFile=app.vault.getAbstractFileByPath(WEEK_PLAN),fitnessFile=app.vault.getAbstractFileByPath(FITNESS_NOTE),monthGoalFile=app.vault.getAbstractFileByPath(MONTH_GOAL_SOURCE);
+// 同一 Obsidian 视图只渲染一张生活节奏卡，防止 Dataview 重执行留下第二个「今日安排」。
+const ownView=dv.container.closest(".markdown-preview-view.workbench, .markdown-source-view.workbench");
+for(const old of (ownView||dv.container).querySelectorAll(".wb-habits"))old.remove();
 const root=dv.container.createEl("div",{cls:"wb-habits"});
 function list(text,section){
   const lines=text.split(/\r?\n/),start=lines.findIndex(s=>s.trim()==="## "+section);
@@ -506,7 +524,7 @@ function personalFitness(rows){
   const words=/(健身|锻炼|训练|力量[ABＡＢ]?|爬坡|快走|慢跑|跑步|游泳|骑行|瑜伽|普拉提|拉伸|有氧|体能|跳操|跳舞|舞蹈|攀岩|深蹲|俯卧撑|划船|运动课)/;
   return rows.some(r=>r[1]==="运动"||words.test(r.slice(1).join("｜")));
 }
-let lastRenderedDate=null;
+let lastRenderedDate=null,renderSerial=0;
 function rowFor(parts){
   if(parts.some(x=>String(x).includes("|")))throw Error("Unescaped field separator");
   return "- "+parts.join(" | ");
@@ -586,6 +604,7 @@ function cleanGrowthText(value){
   return String(value||"").trim().replace(/\r?\n+/g,"；").replace(/\|/g,"｜").slice(0,500);
 }
 async function render(){
+  const thisRender=++renderSerial;
   root.empty();
   if(!file){label(root,"请先同步生活节奏文件。");return;}
   let echoReplies,growthMoments,noteThoughts,weekTasks,dayTasks,fitnessText="";
@@ -595,7 +614,9 @@ async function render(){
     echoReplies=list(raw,"成长回声回应");growthMoments=list(raw,"成长瞬间");noteThoughts=list(raw,"成长笔记回望");
     weekTasks=list(weekly,"周重点");dayTasks=list(weekly,"确定日期");
     if(fitnessFile)try{fitnessText=await app.vault.read(fitnessFile);}catch(e){}
-  }catch(e){label(root,"生活节奏暂时无法读取，请确认「每周计划」已同步。");return;}
+  }catch(e){if(thisRender===renderSerial)label(root,"生活节奏暂时无法读取，请确认「每周计划」已同步。");return;}
+  // 旧一轮异步读取较晚完成时，不能再把「今日安排」叠加到新一轮界面。
+  if(thisRender!==renderSerial)return;
   const cn=Object.fromEntries(new Intl.DateTimeFormat("en-US",{timeZone:"Asia/Shanghai",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",hourCycle:"h23"}).formatToParts(new Date()).filter(p=>p.type!=="literal").map(p=>[p.type,p.value]));
   const nowDate=[cn.year,cn.month,cn.day].join("-"),dateUTC=Date.parse(nowDate+"T00:00:00Z");
   if(lastRenderedDate!==nowDate)lastRenderedDate=nowDate;
@@ -712,6 +733,7 @@ async function render(){
       readable=true;
     }catch(e){}
   }
+  if(thisRender!==renderSerial)return;
   const goalArea=root.createEl("section",{cls:"wb-growth wb-month-goals"});
   goalArea.createEl("div",{cls:"wb-growth-heading",text:"本月主线 · "+Number(cn.month)+"月"});
   if(goals.main)goalArea.createEl("div",{cls:"wb-month-main",text:goals.main});
@@ -879,7 +901,7 @@ async function render(){
     const line=item.createEl("div",{cls:"wb-growth-moment-line"});
     line.createEl("div",{cls:"wb-growth-moment-text",text:words});
     line.createEl("time",{cls:"wb-growth-moment-date",text:date.slice(5),attr:{datetime:date}});
-    const menu=line.createEl("button",{cls:"wb-growth-moment-action",text:"···",
+    const menu=line.createEl("button",{cls:"wb-growth-moment-action",text:"⋯",
       attr:{type:"button","aria-label":"管理这条成长瞬间","aria-expanded":"false"}});
     // 平时只显示正文和日期；点击更多后才展开修改与删除。
     const editBox=item.createEl("div",{cls:"wb-growth-moment-editor wb-growth-moment-editor-inline"});
