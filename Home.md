@@ -527,7 +527,7 @@ renderReunion(reunionEl);
 > 据《卫报》11月16日报道,乌克兰无人机袭击刻赤大桥后,桥上道路交通一度受限,损坏程度仍不清楚。克里米亚原属乌克兰,目前由俄罗斯控制;刻赤大桥把它和俄罗斯本土连起来,既是普通人通行的道路,也是重要运输通道。俄方承认遭到袭击,但称损坏较轻;关于桥梁结构受损的更严重说法尚无独立确认。影响:(推论)这次袭击显示双方仍在争夺关键交通设施,即使损坏有限,短暂封桥也会扰乱当地运输,并增加局势进一步升级的风险。
 
 ```dataviewjs
-// 🌿 生活安排：每日运动与周计划不变；个人成长导航按周更新，所有实践由用户手动确认。
+// 🌿 生活节奏：今日事项与真实记录分层；成长区自动呈现已有笔记，不推断进步结论。
 const RHYTHM="Profile/习惯打卡.md";
 const WEEK_PLAN="Profile/每周计划.md";
 const FITNESS_NOTE="Notes/个人/身体/公司健身房四周入门计划-每周两次力量两次爬坡.md";
@@ -544,9 +544,10 @@ function label(parent,text){
   const div=parent.createEl("div",{text});div.style.cssText="padding:5px 0;line-height:1.5;";return div;
 }
 function row(parent,name,value){
-  const line=parent.createEl("div",{cls:"wb-habit"});line.style.cssText="display:flex;gap:8px;align-items:baseline;padding:5px 0;";
-  if(name){const k=line.createEl("span",{text:name});k.style.cssText="flex:0 0 66px;opacity:.72;font-size:.9em;";}
-  line.createEl("span",{text:value});return line;
+  const line=parent.createEl("div",{cls:"wb-habit wb-rhythm-row"});
+  if(name)line.createEl("span",{cls:"wb-rhythm-row-name",text:name});
+  line.createEl("span",{cls:"wb-rhythm-row-value",text:value});
+  return line;
 }
 function dailyFitness(text,day){
   const lines=text.split(/\r?\n/);
@@ -584,8 +585,8 @@ function rowFor(parts){
 }
 function openNote(parent,text,path){
   if(!path||!app.vault.getAbstractFileByPath(path))return;
-  const link=parent.createEl("a",{text});
-  link.href="#";link.style.cssText="display:inline-block;margin:4px 10px 0 0;font-size:.85em;color:var(--text-muted);text-decoration:none;";
+  const link=parent.createEl("a",{cls:"wb-rhythm-link",text});
+  link.href="#";
   link.addEventListener("click",e=>{e.preventDefault();app.workspace.openLinkText(path,"",false);});
 }
 async function render(){
@@ -621,11 +622,6 @@ async function render(){
     row(root,"运动参考",schedule);
   }
   if(!todayEvents.length&&!todayFitness)label(root,"今天自由安排");
-  if(fitnessFile){
-    const link=root.createEl("a",{text:"训练详情 ↗"});
-    link.href="#";link.style.cssText="display:inline-block;margin:4px 0 9px;font-size:.85em;color:var(--text-muted);text-decoration:none;";
-    link.addEventListener("click",e=>{e.preventDefault();app.workspace.openLinkText(FITNESS_NOTE,"",false);});
-  }
   // 仅未分配具体日期的「周重点」进入本周待定；已定日期只在当天出现在今日安排。
   const focus=weekTasks.filter(r=>r[0]===visibleMonday&&r.length>=3&&r.slice(2).some(x=>x));
   if(focus.length){
@@ -634,60 +630,73 @@ async function render(){
     focus.slice(0,4).forEach(r=>row(root,r[1]||"",r.slice(2).join("｜")));
     if(focus.length>4)label(root,"还有 "+(focus.length-4)+" 件待定，详见每周计划。");
   }
-  const editLink=root.createEl("a",{text:"编辑周计划 ↗"});
-  editLink.href="#";editLink.style.cssText="display:inline-block;padding:6px 0;font-size:.85em;color:var(--text-muted);text-decoration:none;";
-  editLink.addEventListener("click",e=>{e.preventDefault();app.workspace.openLinkText(WEEK_PLAN,"",false);});
-  // 成长轨迹只显示本人明确选择的方向和本人留下的真实观察，不自动制造任务或进步结论。
+  const tools=root.createEl("div",{cls:"wb-rhythm-links"});
+  if(todayFitness&&fitnessFile)openNote(tools,"训练详情 ↗",FITNESS_NOTE);
+  openNote(tools,"编辑周计划 ↗",WEEK_PLAN);
+
+  // 只自动展示可核对的笔记标题和创建日期；本人观察仍保留为自愿输入。
   const chosen=growthFocus.filter(r=>r[6]==="本人选择").sort((a,b)=>b[0].localeCompare(a[0]));
   const feedback=weekFeedback.filter(r=>r.length>=4&&r.slice(3).some(x=>x)).sort((a,b)=>b[2].localeCompare(a[2]));
-  const growth=root.createEl("section");
-  growth.style.cssText="border-top:1px solid var(--background-modifier-border);padding-top:14px;margin-top:15px;";
-  const heading=growth.createEl("div",{text:"✦ 我的成长轨迹"});
-  heading.style.cssText="font-weight:680;font-size:1.06em;line-height:1.4;margin-bottom:10px;";
+  const noteDate=pg=>{
+    if(!pg.created)return "";
+    if(typeof pg.created.toISODate==="function")return pg.created.toISODate()||"";
+    const match=String(pg.created).match(/\d{4}-\d{2}-\d{2}/);
+    return match?match[0]:"";
+  };
+  const recentNotes=dv.pages('"Notes"').array()
+    .filter(pg=>pg.file?.path&&noteDate(pg)&&pg.file.name.toLowerCase()!=="readme")
+    .sort((a,b)=>noteDate(b).localeCompare(noteDate(a)))
+    .slice(0,2);
+  const growth=root.createEl("section",{cls:"wb-growth"});
+  growth.createEl("div",{cls:"wb-growth-heading",text:"✦ 我的成长轨迹"});
   if(chosen.length){
-    const topic=chosen[0][2];
-    const active=growth.createEl("div",{text:"正在关注 · "+topic});
-    active.style.cssText="line-height:1.6;font-size:.94em;";
+    const isCurrent=chosen[0][0]===weekMonday;
+    growth.createEl("div",{cls:"wb-growth-context",text:(isCurrent?"本周主动关注 · ":"曾经主动关注 · ")+(chosen[0][2]||"未命名方向")});
   }
   if(feedback.length){
     const latest=feedback[0];
-    const note=growth.createEl("div",{text:"最近的发现 · "+latest.slice(3).join("／")});
-    note.style.cssText="line-height:1.6;font-size:.94em;margin-top:8px;overflow-wrap:anywhere;";
-    const when=growth.createEl("div",{text:latest[2]});
-    when.style.cssText="font-size:.82em;color:var(--text-muted);margin-top:3px;";
-  }else{
-    const empty=growth.createEl("div",{text:"还没有记录新的发现。"});
-    empty.style.cssText="font-size:.9em;color:var(--text-muted);padding:8px 0;";
+    const reflection=growth.createEl("div",{cls:"wb-growth-reflection"});
+    reflection.createEl("div",{cls:"wb-growth-subtitle",text:"自己写下的发现 · "+latest[2]});
+    reflection.createEl("div",{text:latest.slice(3).join("／")});
   }
-  const actions=growth.createEl("div");
-  actions.style.cssText="display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:10px;";
-  const record=actions.createEl("a",{text:"记录一次变化 ＋"});
-  record.href="#";record.style.cssText="font-size:.86em;color:var(--text-muted);text-decoration:none;";
-  const form=growth.createEl("details");form.style.cssText="margin-top:8px;";
-  const summary=form.createEl("summary",{text:"记录新的发现"});
-  summary.style.cssText="cursor:pointer;font-size:.86em;color:var(--text-muted);";
-  const input=form.createEl("textarea");input.rows=2;input.maxLength=200;
-  input.placeholder="最近你注意到自己有什么变化？只记录真实发生的事。";
-  input.style.cssText="display:block;width:100%;box-sizing:border-box;margin-top:8px;padding:9px;resize:vertical;border-radius:9px;font:inherit;font-size:.92em;";
-  const save=form.createEl("button",{text:"保存发现"});save.type="button";
-  save.style.cssText="margin-top:8px;padding:5px 10px;cursor:pointer;";
-  record.addEventListener("click",e=>{e.preventDefault();form.open=true;input.focus();});
+  if(recentNotes.length){
+    growth.createEl("div",{cls:"wb-growth-subtitle",text:"近期沉淀的笔记"});
+    const listEl=growth.createEl("div",{cls:"wb-growth-notes"});
+    for(const pg of recentNotes){
+      const link=listEl.createEl("a",{cls:"wb-growth-note",attr:{href:"#",title:pg.file.name}});
+      link.createEl("span",{cls:"wb-growth-note-title",text:pg.file.name});
+      link.createEl("span",{cls:"wb-growth-note-date",text:noteDate(pg).slice(5)});
+      link.addEventListener("click",e=>{e.preventDefault();app.workspace.openLinkText(pg.file.path,"/",false);});
+    }
+  }
+  if(!chosen.length&&!feedback.length&&!recentNotes.length){
+    growth.createEl("div",{cls:"wb-growth-empty",text:"暂时没有可展示的近期记录。"});
+  }
+  const actions=growth.createEl("div",{cls:"wb-growth-actions"});
+  const form=actions.createEl("details",{cls:"wb-growth-compose"});
+  form.createEl("summary",{text:"＋ 记下一次真实发现"});
+  const editor=form.createEl("div",{cls:"wb-growth-editor"});
+  const input=editor.createEl("textarea");input.rows=2;input.maxLength=200;
+  input.placeholder="最近你观察到什么变化？只记录真实发生的事。";
+  input.setAttribute("aria-label","真实发现");
+  const save=editor.createEl("button",{text:"保存发现"});save.type="button";
   save.addEventListener("click",async()=>{
-    const words=input.value.trim().replace(/[|\\r\\n]+/g,"；").slice(0,200);
+    const words=input.value.trim().replace(/[|\r\n]+/g,"；").slice(0,200);
     if(!words)return;
     save.disabled=true;
     try{
       const fresh=await app.vault.read(file);
-      const rows=list(fresh,"成长实践反馈");
       const id="reflection-"+nowDate;
       const newRow=rowFor([weekMonday,id,nowDate,words]);
       const next=changeSectionRow(fresh,"成长实践反馈",r=>r[1]===id,newRow);
       if(next!==fresh)await app.vault.modify(file,next);
       await render();
-    }catch(e){save.disabled=false;form.createEl("div",{text:"暂时无法保存，请重试。"});}
+    }catch(e){
+      save.disabled=false;
+      editor.createEl("div",{cls:"wb-growth-error",text:"暂时无法保存，请重试。"});
+    }
   });
   openNote(actions,"查看成长记录 ↗",RHYTHM);
-  form.open=false;
 }
 void render();
 if(dv.component?.registerInterval)dv.component.registerInterval(setInterval(()=>{
