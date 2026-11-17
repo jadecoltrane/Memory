@@ -1015,6 +1015,27 @@
 @media (hover: hover) and (pointer: fine) {
   .workbench .wb-rhythm-link:hover { color: var(--wb-accent-text); }
 }
+/* 本月目标：一句话意向，不做进度条/完成率；与成长回声共享 Home 正文宽度。 */
+.workbench .wb-month-goal-list { display: grid; gap: 1px; margin: 0 0 9px; }
+.workbench .wb-month-goal {
+  display: flex; align-items: center; gap: 8px; justify-content: space-between;
+  padding: 7px 0; border-bottom: 1px solid var(--wb-hairline);
+}
+.workbench .wb-month-goal-text { min-width: 0; font-size: .94em; line-height: 1.55; overflow-wrap: anywhere; }
+.workbench .wb-month-goal-remove {
+  flex: none; background: transparent; border: none; box-shadow: none;
+  color: var(--text-muted); font-size: .78em; cursor: pointer; padding: 4px 2px;
+}
+.workbench .wb-month-goal-compose { margin: 7px 0 10px; }
+.workbench .wb-month-goal-input {
+  box-sizing: border-box; width: min(100%, 450px);
+  padding: 8px 10px; border-radius: 8px; border: 1px solid var(--wb-hairline);
+  color: var(--text-normal); background: var(--background-primary);
+  font: inherit; font-size: .9em; margin-right: 8px;
+}
+@media (hover:hover) and (pointer:fine) {
+  .workbench .wb-month-goal-remove:hover { color: var(--text-normal); }
+}
 .workbench .wb-growth {
   border-top: 1px solid var(--wb-hairline);
   padding-top: 17px;
