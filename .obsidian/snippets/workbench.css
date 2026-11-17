@@ -1049,6 +1049,16 @@
   line-height: 1.5;
   text-decoration: none;
 }
+.workbench .wb-growth-note-summary {
+  grid-column: 1 / -1;
+  min-width: 0;
+  color: var(--text-muted);
+  font-size: .9em;
+  line-height: 1.55;
+  font-weight: 400;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
 .workbench .wb-growth-note-title {
   display: block;
   min-width: 0;
