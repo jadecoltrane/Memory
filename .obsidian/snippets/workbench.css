@@ -1863,6 +1863,15 @@ body:not(.is-mobile) .workbench:not(.wb-editorial-mobile) .callout[data-callout=
     font-size: 1.05em;
     font-weight: 630;
   }
+  /* 桌面探索与简讯内容区共用左边界：细紫线从容器左侧起，
+     14px 内缩与简讯一致；双栏宽度、上下顺序及移动样式保持不变。 */
+  body:not(.is-mobile) .workbench:not(.wb-editorial-mobile) .wb-explore .wb-reunion,
+  body:not(.is-mobile) .workbench:not(.wb-editorial-mobile) .callout:is([data-callout="draw"], [data-callout="seed"], [data-callout="read"]) {
+    box-sizing: border-box;
+    margin-left: 0;
+    padding-inline-start: 14px;
+    border-inline-start: 2px solid color-mix(in srgb, var(--wb-accent) 25%, var(--wb-hairline));
+  }
   /* 桌面今日探索：保留上排双栏／下排通栏和完整阅读内容，
      只统一入口层级并轻收紧内边距；不影响手机端的竖线目录。 */
   body:not(.is-mobile) .workbench:not(.wb-editorial-mobile) .wb-explore .wb-reunion,
