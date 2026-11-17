@@ -588,11 +588,11 @@ function cleanGrowthText(value){
 async function render(){
   root.empty();
   if(!file){label(root,"请先同步生活节奏文件。");return;}
-  let echoReplies,growthMoments,weekTasks,dayTasks,fitnessText="";
+  let echoReplies,growthMoments,noteThoughts,weekTasks,dayTasks,fitnessText="";
   try{
     if(!weekFile)throw Error("Missing weekly file");
     const [raw,weekly]=await Promise.all([app.vault.read(file),app.vault.read(weekFile)]);
-    echoReplies=list(raw,"成长回声回应");growthMoments=list(raw,"成长瞬间");
+    echoReplies=list(raw,"成长回声回应");growthMoments=list(raw,"成长瞬间");noteThoughts=list(raw,"成长笔记回望");
     weekTasks=list(weekly,"周重点");dayTasks=list(weekly,"确定日期");
     if(fitnessFile)try{fitnessText=await app.vault.read(fitnessFile);}catch(e){}
   }catch(e){label(root,"生活节奏暂时无法读取，请确认「每周计划」已同步。");return;}
@@ -833,11 +833,31 @@ async function render(){
   const growth=root.createEl("section",{cls:"wb-growth"});
   growth.createEl("div",{cls:"wb-growth-heading",text:"成长轨迹"});
   if(recent.length){
+    // 手工核对过的 AI 回望优先；其他笔记仅从正文摘一句，不假定属于本人原话。
+    const summaries=new Map(noteThoughts.filter(r=>r.length>=2&&r[0]&&r[1])
+      .map(r=>[r[0],r.slice(1).join("／")]));
     const notes=growth.createEl("div",{cls:"wb-growth-notes"});
     for(const pg of recent){
       const link=notes.createEl("a",{cls:"wb-growth-note",attr:{href:"#",title:pg.file.name}});
       link.createEl("span",{cls:"wb-growth-note-title",text:pg.file.name});
       link.createEl("span",{cls:"wb-growth-note-date",text:noteDate(pg).slice(5)});
+      const reviewed=summaries.get(pg.file.path);
+      let brief=reviewed||"",kind="当时的思考 · AI整理：";
+      if(!brief){
+        kind="笔记摘录：";
+        try{
+          const source=app.vault.getAbstractFileByPath(pg.file.path);
+          const text=source?await app.vault.read(source):"";
+          const body=text.replace(/^---\s*\n[\s\S]*?\n---\s*\n/,"")
+            .replace(/^#\s+[^\n]*\n/,"").trim();
+          const intro=body.split(/\n\s*\n/).map(t=>t.trim())
+            .find(t=>t&&!/^(?:#|>|-|[*]\s|[|])/.test(t))||"";
+          const clean=intro.replace(/[*_#]/g,"").replace(/\s+/g," ").trim();
+          brief=(clean.match(/^.{1,105}?[。！？!?]/u)?.[0]||clean.slice(0,105));
+          if(clean.length>brief.length)brief+="…";
+        }catch(e){}
+      }
+      if(brief)link.createEl("span",{cls:"wb-growth-note-summary",text:kind+brief});
       link.addEventListener("click",e=>{e.preventDefault();app.workspace.openLinkText(pg.file.path,"/",false);});
       const previous=echoReplies.filter(r=>r[0]===pg.file.path&&r.length>=3&&r.slice(2).some(Boolean))
         .sort((a,b)=>b[1].localeCompare(a[1]))[0];
