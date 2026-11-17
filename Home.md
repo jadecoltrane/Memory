@@ -343,6 +343,11 @@ const enhanceExplore = () => {
     const content=card.querySelector(".callout-content");
     if(!title||!content)continue;
     card.classList.add("wb-explore-entry","wb-explore-"+kind);
+    // 只隐藏视觉上的体裁尾缀；原 Markdown 仍保留「· <体裁>」供台账去重校验。
+    if(kind==="read"){
+      const label=title.querySelector(".callout-title-inner");
+      if(label)label.textContent="📖 今日一读";
+    }
     if(kind==="draw")continue;
     if(kind==="seed"){
       const links=[...content.querySelectorAll("a[href]")].slice(0,2);

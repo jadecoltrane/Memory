@@ -1403,17 +1403,18 @@
   margin: 5px 0 0; padding-left: 1.5em;
 }
 .workbench .callout.wb-explore-draw > .callout-content > ol > li:not(:first-child) { display: none; }
+/* 延伸与一读：标题及正文前三行常显，其余原文按需阅读全文。 */
 .workbench .callout.wb-explore-seed:not(.wb-explore-expanded) > .callout-content > :not(h4):not(p:first-of-type):not(.wb-seed-sources),
-.workbench .callout.wb-explore-read:not(.wb-explore-expanded) > .callout-content > :not(h4) {
+.workbench .callout.wb-explore-read:not(.wb-explore-expanded) > .callout-content > :not(h4):not(p:first-of-type) {
   display: none !important;
 }
-/* 收起与展开用同样字号、行距和段落位置，收起只截断文本。 */
-.workbench .callout.wb-explore-seed > .callout-content > p:first-of-type {
+/* 展开前后共用同一字号、行距和段落间距，仅收起状态限制三行。 */
+.workbench .callout:is(.wb-explore-seed, .wb-explore-read) > .callout-content > p:first-of-type {
   margin: 6px 0 0;
   font-size: 1em;
   line-height: 1.65;
 }
-.workbench .callout.wb-explore-seed:not(.wb-explore-expanded) > .callout-content > p:first-of-type {
+.workbench .callout:is(.wb-explore-seed, .wb-explore-read):not(.wb-explore-expanded) > .callout-content > p:first-of-type {
   display: -webkit-box;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 3;
