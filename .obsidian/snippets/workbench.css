@@ -172,7 +172,7 @@
 .workbench .wb-infobar {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
-  grid-template-areas: "intro clock" "nav nav";
+  grid-template-areas: "intro clock" "nav clock";
   align-items: start;
   column-gap: 16px;
   row-gap: 11px;
@@ -198,7 +198,8 @@
 }
 .workbench .wb-infobar .wb-clock {
   grid-area: clock;
-  padding-top: 1px;
+  align-self: center;
+  padding-top: 0;
   white-space: nowrap;
   font-size: clamp(1.8em, 6vw, 2.4em);
   font-weight: 200;
