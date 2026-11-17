@@ -234,26 +234,48 @@
 /* 原本是半透明白 + backdrop-filter 的毛玻璃,靠身后的彩色渐变才看得出来。
    渐变去掉之后白底上叠半透明白等于什么都没有,所以整套换成实心白 + 发丝边 + 双层投影 */
 .workbench .wb-daily-painting {
-  align-self: flex-start;
-  height: auto;
-  background: var(--wb-surface);
-  border: 1px solid var(--wb-hairline);
-  border-radius: var(--wb-radius);
-  box-shadow: var(--wb-shadow);
-  transition: box-shadow 0.4s var(--wb-ease), transform 0.4s var(--wb-ease);
+  display: grid;
+  grid-template-columns: minmax(0, 1.13fr) minmax(0, 0.87fr);
+  gap: 28px;
+  align-items: center;
+  width: 100%;
+  min-width: 0;
+  padding: 0;
+  margin: 0;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  overflow: visible;
 }
-
-@media (hover: hover) and (pointer: fine) {
-  .workbench .wb-daily-painting:hover {
-    box-shadow: var(--wb-shadow-hover);
-    transform: translateY(-2px);
-  }
+.workbench .wb-daily-painting-imgwrap { min-width: 0; background: transparent; }
+.workbench .wb-daily-painting-img {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 410px;
+  object-fit: contain;
+  object-position: center;
+  background: transparent;
+  border: 0;
+  border-radius: 3px;
+}
+.workbench .wb-daily-painting-side {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
 }
 .workbench .wb-daily-painting-name {
-  font-weight: 500;
-  font-size: 1.05em;
+  font-weight: 600;
+  font-size: 1.06em;
   line-height: 1.45;
-  margin-bottom: 8px;
+  margin: 0 0 12px;
+}
+.workbench .wb-daily-painting-desc {
+  overflow: visible;
+  max-height: none;
+  display: block;
 }
 .workbench :is(.wb-daily-painting-desc, .wb-reunion-excerpt) {
   /* 画作介绍覆盖 Home.md 的内联字号、行距与透明度，与简讯和摘要正文保持一致。 */
@@ -1345,13 +1367,10 @@
 }
 
 
-/* ── Home 杂志式版面：画作主卡 + 轻量生活信息 + 无框阅读列表 ── */
-.workbench .markdown-preview-sizer > *:has(.wb-daily-painting) {
-  flex: 1 1 calc(59% - 8px);
-  min-width: 0;
-}
+/* ── Home 两条独立整行：画作｜介绍，以及 今日／本月｜成长轨迹 ── */
+.workbench .markdown-preview-sizer > *:has(.wb-daily-painting),
 .workbench .markdown-preview-sizer > *:has(.wb-habits) {
-  flex: 1 1 calc(41% - 8px);
+  flex: 1 1 100%;
   min-width: 0;
 }
 .workbench .markdown-preview-sizer > *:has(.wb-reunion),
@@ -1362,20 +1381,11 @@
   flex: 1 1 100%;
   min-width: 0;
 }
-/* Obsidian 可读行宽常在 700–800px：不要以 790px 判定成手机单列。
-   用实际正文容器宽度判定，620px 以下才转单列。 */
+/* 两个区域均独占一行。窗口窄时由组件自己的左右栏转成纵向内容。 */
 @container (max-width: 859px) {
-  .workbench .markdown-preview-sizer > *:has(.wb-daily-painting),
-  .workbench .markdown-preview-sizer > *:has(.wb-habits) { flex: 1 1 100%; }
-}
-@container (min-width: 860px) {
-  /* 源码本来就是画作→生活卡→简讯。不要给后续所有块加 order；
-     懒渲染中的 :has() 时有时无会把生活卡误推到页尾。 */
-  .workbench .markdown-preview-sizer > *:has(.wb-daily-painting) {
-    flex: 0 0 calc(58% - 8px);
-  }
-  .workbench .markdown-preview-sizer > *:has(.wb-habits) {
-    flex: 0 0 calc(42% - 8px);
+  .workbench .wb-daily-painting {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 17px;
   }
 }
 /* Dataview 旧容器复活时的 CSS 兜底：第二张生活卡及跑到新闻后面的孤儿卡不展示。
@@ -1385,29 +1395,61 @@
   display: none !important;
 }
 
-/* 同一标签页只能存在一份生活节奏根组件。 */
-/* 一张浅底、轻边线、无明显阴影的生活整合卡。 */
+/* 生活卡一整行，内部两栏。今日＋本月在左，成长轨迹独立在右。 */
 .workbench .wb-habits {
+  display: grid;
+  grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
+  gap: 28px;
+  align-items: start;
   box-sizing: border-box;
   width: 100%;
   min-width: 0;
-  padding: 18px;
+  padding: 22px 24px;
   background: color-mix(in srgb, var(--wb-surface) 48%, transparent);
   border: 1px solid var(--wb-hairline);
   border-radius: 20px;
   box-shadow: none;
+}
+.workbench .wb-life-core { min-width: 0; }
+.workbench .wb-habits > .wb-growth-side {
+  min-width: 0;
+  border-top: 0;
+  border-left: 1px solid var(--wb-hairline);
+  margin: 0;
+  padding: 0 0 0 26px;
 }
 .workbench .wb-habits .wb-reunion-tag {
   padding: 0;
   background: none;
   color: var(--text-muted);
 }
-.workbench .wb-habits .wb-growth { margin-top: 18px; }
+.workbench .wb-life-core > .wb-growth { margin-top: 18px; }
+@container (max-width: 859px) {
+  .workbench .wb-habits {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+  .workbench .wb-habits > .wb-growth-side {
+    padding: 19px 0 0;
+    margin-top: 20px;
+    border-left: 0;
+    border-top: 1px solid var(--wb-hairline);
+  }
+}
 @container (max-width: 520px) {
   .workbench .wb-habits { padding: 16px; }
 }
-.workbench .wb-daily-painting { overflow: hidden; }
-.workbench .wb-painting-guide { border-top: 1px solid var(--wb-hairline); padding-top: 4px; }
+.workbench .wb-painting-guide {
+  margin-top: 15px;
+  padding-top: 0;
+  border: 0;
+  font-size: .9em;
+  line-height: 1.65;
+}
+.workbench .wb-painting-guide > summary {
+  cursor: pointer;
+  padding: 5px 0;
+}
 .workbench .callout[data-callout="feed"] {
   padding: 16px 4px 7px;
   border: 0;
