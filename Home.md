@@ -309,8 +309,8 @@ addTab("🕘", editedToday.length, "今日编辑", recentPanel);
 addTab("🌱", "", "最新笔记", latestPanel, recentLinks, "wb-recent-link");
 addTab("👀", "", "最近浏览", viewedPanel, recentLinks, "wb-recent-link");
 
-// 启动阶段只能扫描本条笔记所在标签页，绝不能回退到整个 document.body。
-// Dataview 在挂载前执行时，后面的短期重试会在容器接入 leaf 后重新定位。
+// 只在 Home 的单次初始化中查找当前标签页，不回退到整个 document.body。
+ // 不使用 DOM Observer、循环扫描或重试计时器。
 const editorialRoot=()=>dv.container.closest(".workspace-leaf")||
   dv.container.closest(".workbench")||dv.container;
 const editorialMobile=()=>Boolean(
@@ -323,7 +323,7 @@ const setEditorialPlatform=()=>{
   for(const view of root.querySelectorAll(".workbench"))view.classList.toggle("wb-editorial-mobile",mobile);
   return mobile;
 };
-// 新闻保持原 Markdown 数据，用原生 details 独立展开；首轮未挂载时允许重试。
+// 新闻保持原 Markdown 数据，若单次初始化时已渲染则用原生 details 独立展开。
 const enhanceFeed=()=>{
   // 同一 leaf 的 Live Preview/阅读视图可能各自有一个 Callout，不能只增强找到的第一张。
   for(const feed of editorialRoot().querySelectorAll('.callout[data-callout="feed"]')){
@@ -411,54 +411,20 @@ const enhanceExplore=()=>{
     }
   }
 };
-// Markdown 暂时未加载完成时允许 observer 重试，不把一次错误永久锁死。
-// 严禁全局 document.body MutationObserver + 永不停止的轮询：会在 Obsidian 加载工作区时
-// 重复遍历其他插件的 DOM，拖慢甚至卡住启动。仅当前标签页监听，延迟任务限次后退出。
-let editorialDisposed=false,editorialPending=false,editorialObserver=null,editorialWatched=null;
-const mountEditorial=()=>{
+// 仅运行一次：Markdown 挂载后短暂延迟执行，不监听 DOM、不轮询、不过整套工作区。
+// Callout 若当次尚未就绪则保留原文和 CSS 兜底；重新打开 Home 才会再次初始化。
+let editorialDisposed=false;
+const mountEditorialOnce=()=>{
   if(editorialDisposed)return;
-  setEditorialPlatform();
+  try{setEditorialPlatform();}catch(e){console.warn("Home 平台样式初始化失败",e);}
   for(const [name,fn] of [["feed",enhanceFeed],["explore",enhanceExplore]]){
-    try{fn();}catch(e){console.warn("Home "+name+" enhancement failed",e);}
+    try{fn();}catch(e){console.warn("Home "+name+" 初始化失败",e);}
   }
 };
-const scheduleEditorial=()=>{
-  if(editorialDisposed||editorialPending)return;
-  editorialPending=true;
-  setTimeout(()=>{
-    editorialPending=false;
-    if(editorialDisposed)return;
-    mountEditorial();
-    watchEditorial();
-  },120);
-};
-const watchEditorial=()=>{
-  if(editorialDisposed||!window.MutationObserver)return;
-  const host=editorialRoot();
-  if(host===editorialWatched)return;
-  editorialObserver?.disconnect();
-  editorialWatched=host;
-  editorialObserver=new MutationObserver(mutations=>{
-    if(mutations.some(m=>m.addedNodes.length))scheduleEditorial();
-  });
-  editorialObserver.observe(host,{childList:true,subtree:true});
-};
-mountEditorial();
-watchEditorial();
-// 只在启动挂载窗口重试七次，防止 iOS 分批渲染漏掉 Callout；之后停止轮询。
-let editorialWarmupCount=0;
-const editorialWarmup=setInterval(()=>{
-  if(editorialDisposed||++editorialWarmupCount>7){
-    clearInterval(editorialWarmup);
-    return;
-  }
-  mountEditorial();
-  watchEditorial();
-},1200);
+const editorialTimer=setTimeout(mountEditorialOnce,450);
 dv.component?.register?.(()=>{
   editorialDisposed=true;
-  editorialObserver?.disconnect();
-  clearInterval(editorialWarmup);
+  clearTimeout(editorialTimer);
 });
 ```
 
@@ -531,27 +497,8 @@ const rhythmInstance={root};
 rhythmRegistry.set(rhythmHost,rhythmInstance);
 // 实例身份+Dataview 的 dispose 才是生命周期边界；root.isConnected 在首次挂载前可能为 false。
 const rhythmActive=()=>rhythmRegistry.get(rhythmHost)===rhythmInstance;
-// Dataview 有时先挂载新容器，之后才把旧预览插回页面；只在启动时查一次不够。
-const cleanupRhythmCopies=()=>{
-  if(!rhythmActive())return;
-  for(const copy of rhythmHost.querySelectorAll(".wb-habits")){
-    if(copy!==root)copy.remove();
-  }
-};
-let rhythmObserver=null;
-if(window.MutationObserver&&rhythmHost!==dv.container){
-  rhythmObserver=new window.MutationObserver(mutations=>{
-    if(!rhythmActive()){rhythmObserver.disconnect();return;}
-    // 只有真正插入了生活卡节点时才扫描，避免日常输入引起全页检查。
-    if(mutations.some(m=>Array.from(m.addedNodes).some(node=>
-      node.nodeType===1&&(node.matches?.(".wb-habits")||node.querySelector?.(".wb-habits"))))){
-      cleanupRhythmCopies();
-    }
-  });
-  rhythmObserver.observe(rhythmHost,{childList:true,subtree:true});
-}
+// 只在创建时清理当前视图的旧生活卡，不订阅 DOM 变化，不周期扫描页面。
 if(dv.component?.register)dv.component.register(()=>{
-  rhythmObserver?.disconnect();
   if(rhythmRegistry.get(rhythmHost)===rhythmInstance){
     rhythmRegistry.delete(rhythmHost);
     root.remove();
@@ -1078,10 +1025,8 @@ void render().catch(e=>{
   }
   console.warn("Home 生活节奏渲染失败",e);
 });
-if(dv.component?.registerInterval)dv.component.registerInterval(setInterval(()=>{
-  const parts=Object.fromEntries(new Intl.DateTimeFormat("en-US",{timeZone:"Asia/Shanghai",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(new Date()).filter(p=>p.type!=="literal").map(p=>[p.type,p.value]));
-  if(lastRenderedDate&&[parts.year,parts.month,parts.day].join("-")!==lastRenderedDate)void render();
-},60000));
+// 今日计划仅在打开 Home 或主动保存时重绘；跨日后重新打开首页即可刷新。
+ // 不设置每分钟的检查循环。
 ```
 
 > [!feed] 简讯
