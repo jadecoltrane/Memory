@@ -42,6 +42,7 @@
 **Home 正文外链颜色**：必须与其他笔记当前启用的 `border-reading.css` 中 `--br-external-link` / `--br-external-link-hover` 色值完全一致：浅色模式 `#1775d9`（hover 同色），深色模式 `#89bdf4`（hover 同色），不是只要求“看起来蓝色”。Home 不继承 `--br-` 变量，因为 Border Reading 有意排除了 `.workbench`，因此 `workbench.css` 的 `--wb-link-blue` / `--wb-link-blue-hover` 必须和原样式同步维护。继续使用足够高优先级覆盖 `.workbench .callout a[href]` 的通用紫色规则，阅读和编辑视图均适用；外链图标/虚线下划线保留，内部笔记双链、按钮、导航、统计胶囊和图片链接不受影响。
 
 **Home 正文宽度**：与普通 Obsidian 笔记完全一致，遵循 Obsidian 当前「可读行长度」设置和主题默认正文宽度；`workbench.css` 不得对 `.markdown-preview-sizer` / `.cm-sizer` 强制 `max-width:none`、`width:100%` 或清除居中边距。卡片内部响应式布局可保留，但不能撑破正文容器。
+**普通笔记正文宽度**：`border-reading.css` 已取消电脑端普通笔记 `.markdown-preview-sizer` 和 `.cm-sizer` 的 65%/820px 强制限宽、600px 最小宽度、居中边距及 `--file-line-width` 覆盖；现在由 Obsidian「可读行长度」和 Border 主题决定。当前 `.obsidian/app.json` 的 `readableLineLength` 为 `false`。保持手机端内边距与列表微调，勿恢复上述强制规则。
 
 **视觉基调**:由横幅画作在客户端用 canvas 取主色调自动算出(色相分桶投票,不用平均色——平均会把所有颜色互相抵消成灰)、写进 CSS 变量 `--wb-accent`,CSS 里再用 OKLCH 相对颜色语法派生锁定亮度的文字色/柔光底。**卡片不做入场渐显**:`wb-rise-in` 那套 keyframes、逐块延迟阶梯、滚动驱动的 `animation-timeline: view()` 已整体从 `workbench.css` 删除,别再加回来——悬停/按下的 transition 不在此列,保留。
 
