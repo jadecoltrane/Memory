@@ -1451,15 +1451,26 @@
   cursor: pointer;
   padding: 5px 0;
 }
+/* 简讯：标题保持独立，四条新闻共用浅紫灰底色与细紫左线，像轻量日报。
+   今日探索仍是透明的无框阅读目录。 */
 .workbench .callout[data-callout="feed"] {
-  padding: 16px 4px 7px;
+  padding: 14px 0 16px;
   border: 0;
-  border-top: 1px solid var(--wb-hairline);
   border-radius: 0;
   background: transparent;
   box-shadow: none;
 }
 .workbench .callout[data-callout="feed"]:hover { box-shadow: none; }
+.workbench .callout[data-callout="feed"] > .callout-content {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 10px 14px 12px;
+  background: color-mix(in srgb, var(--wb-accent) 5%, var(--wb-surface) 95%);
+  border: 0;
+  border-inline-start: 2px solid color-mix(in srgb, var(--wb-accent) 48%, transparent);
+  border-radius: 12px;
+  box-shadow: none;
+}
 .workbench .callout[data-callout="feed"] > .callout-title {
   display: flex;
   align-items: center;
@@ -1486,8 +1497,8 @@
 /* 直接写入 hidden 的折叠状态是最终准绳，桌面主题不覆盖。 */
 .workbench .callout .callout-content > [hidden] { display: none !important; }
 .workbench .wb-feed-item-detail[hidden] { display: none !important; }
-/* 简讯为无框清单：原生 details 每条独立展开；无单独「详情/收起」按钮，
-   仍可点标题查看全文，保留编号、原文与来源链接。 */
+/* 简讯列表统一浅色底；内部仍以原生 details 独立展开，保留编号、原文和来源，
+   不再加「详情/收起」按钮或子卡。 */
 .workbench .callout[data-callout="feed"].wb-feed-native-mode > .callout-content {
   counter-reset: wbnews;
   width: 100%;
@@ -1797,4 +1808,5 @@ body:not(.is-mobile) .workbench .callout[data-callout="seed"] > .callout-content
 @container (max-width: 520px) {
   .workbench .wb-explore .wb-reunion { padding-inline: 2px; }
   .workbench .callout[data-callout="feed"] { padding-top: 12px; }
+  .workbench .callout[data-callout="feed"] > .callout-content { padding: 8px 10px 10px; }
 }
