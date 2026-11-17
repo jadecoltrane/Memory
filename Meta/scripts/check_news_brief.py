@@ -9,7 +9,7 @@
 
 版面也一起查,因为 workbench.css 是按结构认的(第一段粗体=标题行,其余段=正文),
 结构一歪样式就跟着歪,而且不报错:
-  > [!feed] 📰 简讯
+  > [!feed] 简讯
   > **原文标题**
   > 中文标题 · [来源](https://...)
   >
@@ -48,7 +48,7 @@ ROOT = Path(__file__).resolve().parent.parent.parent
 HOME = ROOT / "Home.md"
 CANDIDATES = ROOT / ".news-candidates.md"
 
-TITLE_RE = re.compile(r"^> \[!feed\][+-]? 📰 简讯")
+TITLE_RE = re.compile(r"^> \[!feed\][+-]? 简讯\s*$")
 REUNION_RE = re.compile(r"^```dataviewjs\n// 随机重逢", re.M)
 SOURCE_RE = re.compile(r"^.+ · \[[^\]]+\]\((https?://[^)\s]+)\)\s*$")
 URL_RE = re.compile(r"\]\((https?://[^)\s]+)\)")
@@ -138,7 +138,7 @@ def main() -> int:
     blk = feed_block(text)
     if blk is None:
         n = sum(1 for l in text.split("\n") if TITLE_RE.match(l))
-        print(f"✗ Home.md 里 `> [!feed] 📰 简讯` 应该正好一张,现在 {n} 张", file=sys.stderr)
+        print(f"✗ Home.md 里 `> [!feed] 简讯` 应该正好一张,现在 {n} 张", file=sys.stderr)
         return 1
     s, e, body = blk
     errs = []

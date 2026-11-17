@@ -1002,7 +1002,7 @@ if(dv.component?.registerInterval)dv.component.registerInterval(setInterval(()=>
 },60000));
 ```
 
-> [!feed] 📰 简讯
+> [!feed] 简讯
 > **First 300-MW artificial cavern compressed air energy storage station operational**
 > 甘肃300兆瓦人工洞穴压缩空气储能电站并网 · [原文](https://news.cgtn.com/news/2026-11-16/First-300-MW-artificial-cavern-CAES-station-operational-1S7JZ9OQo24/p.html)
 >
