@@ -477,6 +477,16 @@
   cursor: pointer;
   transition: box-shadow 0.3s var(--wb-ease), transform 0.3s var(--wb-ease);
 }
+/* 桌面端：六个胶囊留白略放松，手机端三列布局保持原样。 */
+@media (min-width: 521px) {
+  .workbench .wb-cards {
+    gap: 10px;
+    margin: 20px 0 24px;
+  }
+  .workbench .wb-card {
+    padding: 9px 16px;
+  }
+}
 @media (hover: hover) and (pointer: fine) {
   .workbench .wb-card:hover {
     box-shadow: var(--wb-shadow-hover);
