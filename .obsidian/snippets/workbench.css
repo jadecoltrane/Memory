@@ -1000,6 +1000,8 @@
   line-height: 1.4;
   margin-bottom: 15px;
 }
+/* 今日安排沿用本月主线/成长轨迹的字体系统，只单独收紧正文前留白。 */
+.workbench .wb-growth-heading.wb-today-heading { margin: 0 0 7px; }
 .workbench .wb-growth-note:focus-visible { outline: 2px solid var(--interactive-accent); outline-offset: 3px; }
 .workbench .wb-growth-echo-hint { color: var(--text-muted); font-size: .85em; line-height: 1.5; }
 .workbench .wb-growth-subtitle {

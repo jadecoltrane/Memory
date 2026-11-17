@@ -567,7 +567,7 @@ async function render(){
   const weekMonday=new Date(dateUTC-((day+6)%7)*86400000).toISOString().slice(0,10);
   const previewNext=day===0&&Number(cn.hour)>=17;
   const visibleMonday=previewNext?new Date(Date.parse(weekMonday+"T00:00:00Z")+7*86400000).toISOString().slice(0,10):weekMonday;
-  const todayLabel=root.createEl("div",{text:"今日安排"});todayLabel.style.cssText="font-weight:650;margin:0 0 7px;";
+  root.createEl("div",{cls:"wb-growth-heading wb-today-heading",text:"今日安排"});
   const todayEvents=dayTasks.filter(r=>r[0]===nowDate).map(r=>r.slice(1).join("｜"));
   if(todayEvents.length)todayEvents.forEach(x=>row(root,"",x));
   const todayWeekEnd=new Date(Date.parse(weekMonday+"T00:00:00Z")+6*86400000).toISOString().slice(0,10);
