@@ -405,20 +405,45 @@ const enhanceExplore=()=>{
     }
   }
 };
-// 仅运行一次：Markdown 挂载后短暂延迟执行，不监听 DOM、不轮询、不过整套工作区。
-// Callout 若当次尚未就绪则保留原文和 CSS 兜底；重新打开 Home 才会再次初始化。
+// 手机端下方 Callout 可能在 450ms 后才渲染到 DOM：首次初始化照旧，
+// 若延伸／一读的折叠入口尚未挂载，仅监听当前 leaf 的新增节点直到两者就绪。
+// 监听最多持续 15 秒，并在 Dataview 卸载时清理；不做常驻轮询或全局扫描。
 let editorialDisposed=false;
+let editorialObserver=null,editorialWatchdog=null;
+const mobileExploreReady=()=>{
+  if(!editorialMobile())return true;
+  const root=editorialRoot();
+  return ["seed","read"].every(kind=>{
+    const card=root.querySelector('.callout[data-callout="'+kind+'"]');
+    return card?.classList.contains("wb-explore-entry")&&Boolean(card.querySelector(".wb-explore-native"));
+  });
+};
+const stopEditorialWatch=()=>{
+  editorialObserver?.disconnect();
+  editorialObserver=null;
+  if(editorialWatchdog!==null)clearTimeout(editorialWatchdog);
+  editorialWatchdog=null;
+};
 const mountEditorialOnce=()=>{
   if(editorialDisposed)return;
   try{setEditorialPlatform();}catch(e){console.warn("Home 平台样式初始化失败",e);}
   for(const [name,fn] of [["feed",enhanceFeed],["explore",enhanceExplore]]){
     try{fn();}catch(e){console.warn("Home "+name+" 初始化失败",e);}
   }
+  if(mobileExploreReady())stopEditorialWatch();
 };
-const editorialTimer=setTimeout(mountEditorialOnce,450);
+const startEditorialMount=()=>{
+  mountEditorialOnce();
+  if(editorialDisposed||mobileExploreReady()||typeof MutationObserver!=="function")return;
+  editorialObserver=new MutationObserver(()=>mountEditorialOnce());
+  editorialObserver.observe(editorialRoot(),{childList:true,subtree:true});
+  editorialWatchdog=setTimeout(stopEditorialWatch,15000);
+};
+const editorialTimer=setTimeout(startEditorialMount,450);
 dv.component?.register?.(()=>{
   editorialDisposed=true;
   clearTimeout(editorialTimer);
+  stopEditorialWatch();
 });
 ```
 
