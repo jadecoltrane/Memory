@@ -531,6 +531,50 @@ function openNote(parent,text,path){
   link.href="#";
   link.addEventListener("click",e=>{e.preventDefault();app.workspace.openLinkText(path,"",false);});
 }
+
+function parseMonthlyGoal(rows,key){
+ const state={main:"",extras:[]};
+ for(const r of rows.filter(r=>r[0]===key&&r[1])){
+   const typed=r[1]==="主线"||r[1]==="补充";
+   const value=(typed?r.slice(2):r.slice(1)).join("／").trim();
+   if(!value)continue;
+   if(r[1]==="主线"&&!state.main)state.main=value;
+   else if(r[1]==="主线")state.extras.push(value);
+   else if(r[1]==="补充")state.extras.push(value);
+   else if(!state.main)state.main=value;
+   else state.extras.push(value);
+ }
+ return state;
+}
+function possiblyRelevant(goal,record){
+ if(!goal||!record)return false;
+ const fields=[
+   ["设计","作品集","界面","交互","视觉","审美"],
+   ["写作","文章","创作","内容","输出","表达","分享"],
+   ["英语","英文","口语","语言学习"],
+   ["运动","健身","训练","力量","爬坡","舞蹈","跳舞"],
+   ["旅行","城市","展览","博物馆","建筑","文化","故居"],
+   ["阅读","读书","书籍","哲学","认知"],
+   ["存款","财务","预算","消费","购物"],
+   ["人际","关系","边界","倾听","社交","沟通"],
+   ["日常","生活节奏","秩序","习惯","作息","睡眠"]
+ ];
+ return fields.some(g=>g.some(w=>goal.includes(w))&&g.some(w=>record.includes(w)));
+}
+
+function rewriteMonthGoals(text,key,main,extras){
+ if(!main||extras.length>2)throw Error("Invalid monthly focus");
+ const lines=text.split(/\r?\n/),start=lines.findIndex(x=>x.trim()==="## 月度目标");
+ if(start<0)throw Error("Missing 月度目标");
+ let end=start+1;while(end<lines.length&&!/^##\s/.test(lines[end]))end++;
+ const kept=lines.slice(start+1,end).filter(s=>{
+   if(!/^\s*-\s+/.test(s))return true;
+   return s.replace(/^\s*-\s+/,"").split("|")[0].trim()!==key;
+ });
+ while(kept.length&&!kept[kept.length-1].trim())kept.pop();
+ const inserted=[rowFor([key,"主线",main]),...extras.map(t=>rowFor([key,"补充",t]))];
+ return lines.slice(0,start+1).concat(kept,["",...inserted,""],lines.slice(end)).join("\n");
+}
 async function render(){
   root.empty();
   if(!file){label(root,"请先同步生活节奏文件。");return;}
@@ -576,64 +620,114 @@ async function render(){
   if(todayFitness&&fitnessFile)openNote(tools,"训练详情 ↗",FITNESS_NOTE);
   openNote(tools,"编辑周计划 ↗",WEEK_PLAN);
 
-  // 本月目标单独存放在年度生活地图，只在 Home 编辑，月度看板只读引用。
+  // 月度主线由本人决定，最多两条补充；只在这里编辑年度地图的数据。
   const monthKey=nowDate.slice(0,7);
-  let monthGoals=[],monthGoalsReadable=false;
+  let goals={main:"",extras:[]},facts=[],readable=false;
   if(monthGoalFile){
     try{
       const source=await app.vault.read(monthGoalFile);
-      monthGoals=list(source,"月度目标").filter(r=>r[0]===monthKey&&r[1]);
-      monthGoalsReadable=true;
+      goals=parseMonthlyGoal(list(source,"月度目标"),monthKey);
+      facts=list(source,"足迹").filter(r=>{
+        const path=(r[3]||"").split("#")[0];
+        return r.length>=4&&r[0].startsWith(monthKey+"-")&&
+          path.startsWith("Diary/")&&Boolean(app.vault.getAbstractFileByPath(path));
+      });
+      readable=true;
     }catch(e){}
   }
   const goalArea=root.createEl("section",{cls:"wb-growth wb-month-goals"});
-  goalArea.createEl("div",{cls:"wb-growth-heading",text:"✦ 本月想靠近的事 · "+Number(cn.month)+"月"});
-  if(monthGoals.length){
-    const goals=goalArea.createEl("div",{cls:"wb-month-goal-list"});
-    for(const r of monthGoals.slice(0,3)){
-      const goal=r.slice(1).join("／");
-      const line=goals.createEl("div",{cls:"wb-month-goal"});
-      line.createEl("span",{cls:"wb-month-goal-text",text:goal});
-      const remove=line.createEl("button",{cls:"wb-month-goal-remove",text:"移除"});
-      remove.type="button";remove.setAttribute("aria-label","移除本月目标："+goal);
-      remove.addEventListener("click",async()=>{
-        remove.disabled=true;
+  goalArea.createEl("div",{cls:"wb-growth-heading",text:"✦ 本月主线 · "+Number(cn.month)+"月"});
+  if(goals.main)goalArea.createEl("div",{cls:"wb-month-main",text:goals.main});
+  else goalArea.createEl("div",{cls:"wb-growth-empty",text:readable?"本月还没有设定主线，可以留白。":"月度目标数据暂时无法读取。"});
+  if(goals.extras.length){
+    goalArea.createEl("div",{cls:"wb-growth-subtitle",text:"可选的其他方向"});
+    const extras=goalArea.createEl("div",{cls:"wb-month-goal-list"});
+    for(const name of goals.extras.slice(0,2)){
+      const item=extras.createEl("div",{cls:"wb-month-goal"});
+      item.createEl("span",{cls:"wb-month-goal-text",text:name});
+      const del=item.createEl("button",{cls:"wb-month-goal-remove",text:"移除"});
+      del.type="button";del.setAttribute("aria-label","移除补充方向："+name);
+      del.addEventListener("click",async()=>{
+        del.disabled=true;
         try{
-          const fresh=await app.vault.read(monthGoalFile);
-          const next=changeSectionRow(fresh,"月度目标",r=>r[0]===monthKey&&r.slice(1).join("／")===goal,null);
-          if(next!==fresh)await app.vault.modify(monthGoalFile,next);
+          const text=await app.vault.read(monthGoalFile);
+          const current=parseMonthlyGoal(list(text,"月度目标"),monthKey);
+          if(current.extras.length>2||!current.main)throw Error("Invalid goals");
+          const next=rewriteMonthGoals(text,monthKey,current.main,current.extras.filter(x=>x!==name));
+          if(next!==text)await app.vault.modify(monthGoalFile,next);
           await render();
-        }catch(e){remove.disabled=false;goalArea.createEl("div",{cls:"wb-growth-error",text:"未能移除，请重试。"});}
+        }catch(e){del.disabled=false;item.createEl("span",{cls:"wb-growth-error",text:"暂时无法移除。"});}
       });
     }
-  }else{
-    goalArea.createEl("div",{cls:"wb-growth-empty",text:monthGoalsReadable?"这个月还没有写下想靠近的事。":"月度目标数据暂时不可读取。"});
   }
-  if(monthGoalsReadable&&monthGoals.length<3){
-    const form=goalArea.createEl("details",{cls:"wb-growth-compose wb-month-goal-compose"});
-    form.createEl("summary",{text:"＋ 添加本月目标（最多3条）"});
-    const editor=form.createEl("div",{cls:"wb-growth-editor"});
-    const input=editor.createEl("input",{attr:{type:"text",maxlength:"100",placeholder:"这个月，我希望更靠近什么？","aria-label":"本月目标"}});
-    input.classList.add("wb-month-goal-input");
-    const save=editor.createEl("button",{text:"保存目标"});save.type="button";
+  if(readable){
+    const editor=goalArea.createEl("details",{cls:"wb-growth-compose wb-month-goal-compose"});
+    editor.createEl("summary",{text:goals.main?"调整本月主线":"＋ 写下本月主线"});
+    const form=editor.createEl("div",{cls:"wb-growth-editor"});
+    const mainInput=form.createEl("input",{attr:{type:"text",maxlength:"100",
+      placeholder:"这个月最想推进的一件事","aria-label":"本月主线"}});
+    mainInput.classList.add("wb-month-goal-input");mainInput.value=goals.main;
+    const save=form.createEl("button",{text:"保存主线"});save.type="button";
     save.addEventListener("click",async()=>{
-      const words=input.value.trim().replace(/[|\r\n]+/g,"；").slice(0,100);
-      if(!words)return;
+      const value=mainInput.value.trim().replace(/[|\r\n]+/g,"；").slice(0,100);
+      if(!value)return;
       save.disabled=true;
       try{
-        const fresh=await app.vault.read(monthGoalFile);
-        const entries=list(fresh,"月度目标").filter(r=>r[0]===monthKey&&r[1]);
-        if(entries.length>=3)throw Error("Monthly limit");
-        if(!entries.some(r=>r.slice(1).join("／")===words)){
-          const next=changeSectionRow(fresh,"月度目标",()=>false,rowFor([monthKey,words]));
-          await app.vault.modify(monthGoalFile,next);
-        }
+        const text=await app.vault.read(monthGoalFile);
+        const current=parseMonthlyGoal(list(text,"月度目标"),monthKey);
+        if(current.extras.length>2)throw Error("Too many extras");
+        const next=rewriteMonthGoals(text,monthKey,value,current.extras);
+        if(next!==text)await app.vault.modify(monthGoalFile,next);
         await render();
-      }catch(e){
-        save.disabled=false;
-        editor.createEl("div",{cls:"wb-growth-error",text:"保存失败，请检查是否已有3条目标。"});
-      }
+      }catch(e){save.disabled=false;form.createEl("div",{cls:"wb-growth-error",text:"保存失败，请重试。"});}
     });
+    if(goals.main&&goals.extras.length<2){
+      const extra=goalArea.createEl("details",{cls:"wb-growth-compose wb-month-goal-compose"});
+      extra.createEl("summary",{text:"＋ 添加可选方向（最多两条）"});
+      const inner=extra.createEl("div",{cls:"wb-growth-editor"});
+      const input=inner.createEl("input",{attr:{type:"text",maxlength:"100",
+        placeholder:"另一个想保留空间的方向","aria-label":"可选月度方向"}});
+      input.classList.add("wb-month-goal-input");
+      const add=inner.createEl("button",{text:"添加"});add.type="button";
+      add.addEventListener("click",async()=>{
+        const value=input.value.trim().replace(/[|\r\n]+/g,"；").slice(0,100);
+        if(!value)return;
+        add.disabled=true;
+        try{
+          const text=await app.vault.read(monthGoalFile);
+          const current=parseMonthlyGoal(list(text,"月度目标"),monthKey);
+          if(!current.main||current.extras.length>=2)throw Error("Limit");
+          if(![current.main,...current.extras].includes(value)){
+            const next=rewriteMonthGoals(text,monthKey,current.main,[...current.extras,value]);
+            if(next!==text)await app.vault.modify(monthGoalFile,next);
+          }
+          await render();
+        }catch(e){add.disabled=false;inner.createEl("div",{cls:"wb-growth-error",text:"暂时无法添加，请重试。"});}
+      });
+    }
+    if(goals.main){
+      const first=Date.parse(monthKey+"-01T00:00:00Z");
+      const last=Date.UTC(Number(cn.year),Number(cn.month),0);
+      const planMatches=weekTasks.filter(r=>{
+        const n=Date.parse((r[0]||"")+"T00:00:00Z");
+        return Number.isFinite(n)&&n<=last&&n+6*86400000>=first;
+      }).map(r=>r.slice(1).join(" · ")).filter(t=>possiblyRelevant(goals.main,t)).slice(0,2);
+      const factMatches=facts.filter(r=>possiblyRelevant(goals.main,(r[1]||"")+" "+(r[2]||"")))
+        .sort((a,b)=>b[0].localeCompare(a[0])).slice(0,2);
+      if(planMatches.length){
+        goalArea.createEl("div",{cls:"wb-growth-subtitle",text:"周计划中可能相关 · 未代表完成"});
+        for(const t of planMatches)goalArea.createEl("div",{cls:"wb-month-goal-trace",text:"· "+t});
+      }
+      if(factMatches.length){
+        goalArea.createEl("div",{cls:"wb-growth-subtitle",text:"本月有日记来源的经历 · 可能相关"});
+        for(const r of factMatches){
+          const a=goalArea.createEl("a",{cls:"wb-month-goal-trace-link",text:"· "+r[0].slice(5)+" "+r[2]});
+          a.href="#";a.addEventListener("click",e=>{e.preventDefault();app.workspace.openLinkText(r[3],"",false);});
+        }
+      }
+      if(planMatches.length||factMatches.length)goalArea.createEl("div",
+        {cls:"wb-month-goal-disclaimer",text:"仅按关键词提供线索：计划不是完成，记录也不能直接证明目标达成。"});
+    }
   }
   openNote(goalArea,"打开月度生活看板 ↗","Profile/月度生活看板.md");
 
