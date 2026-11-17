@@ -173,7 +173,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  padding: 4px 4px 20px;
+  padding: 4px 4px 10px;
   margin: 0;
 }
 
@@ -446,7 +446,8 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 6px;
-  margin: 8px 0 12px;
+  margin: 2px 0 18px;
+  padding: 0 4px;
 }
 /* 桌面仍然按文字自然定宽;手机端另用固定三列网格,不让六颗胶囊挤在左侧。 */
 .workbench .wb-card {
@@ -470,7 +471,7 @@
 @media (min-width: 521px) {
   .workbench .wb-cards {
     gap: 10px;
-    margin: 10px 0 14px;
+    margin: 4px 0 28px;
   }
   .workbench .wb-card {
     padding: 9px 16px;
@@ -500,73 +501,59 @@
 }
 
 
-/* 年/月生活入口：轻量分段导航，和下方统计胶囊分层。 */
+/* 年/月是标题区里的文字导航，而不是第三套卡片/胶囊。 */
 .workbench .wb-life-nav {
   display: flex;
-  width: max-content;
-  max-width: 100%;
-  box-sizing: border-box;
-  align-items: stretch;
+  align-items: center;
+  flex-wrap: wrap;
   gap: 0;
-  margin: 0 0 8px;
-  padding: 4px;
-  border: 1px solid color-mix(in srgb, var(--wb-accent) 18%, var(--wb-hairline));
-  border-radius: 14px;
-  background: color-mix(in srgb, var(--wb-accent) 5%, var(--wb-surface));
+  margin: 0 0 20px;
+  padding: 0 4px;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
   font-family: var(--font-interface, -apple-system, BlinkMacSystemFont, sans-serif);
 }
 .workbench .wb-life-nav-link {
-  position: relative;
   display: inline-flex;
   align-items: center;
-  justify-content: center;
-  gap: 8px;
-  min-width: 0;
-  padding: 9px 17px;
-  border-radius: 10px;
+  flex: none;
+  padding: 2px 0;
   color: var(--text-muted);
   font-size: 0.89em;
   font-weight: 500;
-  line-height: 1.45;
+  line-height: 1.5;
   text-decoration: none;
   white-space: nowrap;
-  transition: background-color 0.2s ease, color 0.2s ease;
+  transition: color 0.2s ease;
 }
 .workbench .wb-life-nav-link + .wb-life-nav-link::before {
-  content: "";
-  position: absolute;
-  left: 0;
-  top: 9px;
-  bottom: 9px;
-  width: 1px;
-  background: var(--wb-hairline);
-}
-.workbench .wb-life-nav-icon {
-  flex: none;
-  color: var(--wb-accent-text);
-  font-size: 1.15em;
-  line-height: 1;
+  content: "/";
+  display: inline-block;
+  margin: 0 14px;
+  color: var(--text-faint, var(--text-muted));
+  font-weight: 400;
+  pointer-events: none;
 }
 @media (hover: hover) and (pointer: fine) {
   .workbench .wb-life-nav-link:hover {
-    color: var(--text-normal);
-    background: var(--wb-accent-soft);
+    color: var(--wb-accent-text);
   }
 }
 .workbench .wb-life-nav-link:focus-visible {
   outline: 2px solid var(--interactive-accent);
-  outline-offset: -2px;
+  outline-offset: 4px;
+  border-radius: 2px;
 }
 @media (max-width: 520px) {
   .workbench .wb-life-nav {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    width: 100%;
+    margin-bottom: 14px;
   }
   .workbench .wb-life-nav-link {
-    gap: 6px;
-    padding: 10px 6px;
-    font-size: 0.84em;
+    font-size: 0.85em;
+  }
+  .workbench .wb-life-nav-link + .wb-life-nav-link::before {
+    margin: 0 10px;
   }
 }
 
