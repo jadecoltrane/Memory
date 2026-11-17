@@ -879,9 +879,12 @@ async function render(){
       }
     }
   }
-  const moments=growthMoments.filter(r=>r.length>=3&&/^m-[a-z0-9-]+$/.test(r[0])&&
+  // 最近30个自然日的本人记录才出现在 Home；其余原文仍在 Profile/习惯打卡.md。
+  const allMoments=growthMoments.filter(r=>r.length>=3&&/^m-[a-z0-9-]+$/.test(r[0])&&
     /^\d{4}-\d{2}-\d{2}$/.test(r[1])&&r.slice(2).some(Boolean))
     .sort((a,b)=>b[1].localeCompare(a[1])||b[0].localeCompare(a[0]));
+  const momentCutoff=new Date(dateUTC-29*86400000).toISOString().slice(0,10);
+  const moments=allMoments.filter(r=>r[1]>=momentCutoff&&r[1]<=nowDate);
   const createMoment=(parent,r)=>{
     const [id,date]=r,words=r.slice(2).join("／");
     const item=parent.createEl("div",{cls:"wb-growth-moment"});
@@ -929,15 +932,19 @@ async function render(){
     });
   };
   if(moments.length){
-    growth.createEl("div",{cls:"wb-growth-subtitle",text:"我留下的成长瞬间"});
+    growth.createEl("div",{cls:"wb-growth-subtitle",text:"我留下的成长瞬间 · 近30天"});
     const listEl=growth.createEl("div",{cls:"wb-growth-moments"});
     moments.slice(0,3).forEach(r=>createMoment(listEl,r));
     if(moments.length>3){
       const more=growth.createEl("details",{cls:"wb-growth-moment-more"});
-      more.createEl("summary",{text:"查看更早的 "+(moments.length-3)+" 条成长瞬间"});
+      more.createEl("summary",{text:"查看近30天另外 "+(moments.length-3)+" 条"});
       const rest=more.createEl("div",{cls:"wb-growth-moments"});
       moments.slice(3).forEach(r=>createMoment(rest,r));
     }
+  }
+  if(allMoments.length>moments.length){
+    const archive=growth.createEl("div",{cls:"wb-growth-archive-link"});
+    openNote(archive,"往期成长瞬间 ↗",RHYTHM);
   }
   const compose=growth.createEl("details",{cls:"wb-growth-compose wb-growth-moment-compose"});
   compose.createEl("summary",{text:"＋ 留下一个成长瞬间"});
