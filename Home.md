@@ -307,6 +307,8 @@ addTab("🕘", editedToday.length, "今日编辑", recentPanel);
 addTab("🌱", "", "最新笔记", latestPanel);
 addTab("👀", "", "最近浏览", viewedPanel);
 
+// 新闻和探索模块共用当前 Home 视图容器；与日记入口无关，不能在移除旧日记按钮时删掉。
+const wbRoot = dv.container.closest(".workbench") ?? dv.container;
 // 新闻保留原始 Markdown 与来源，只做逐条展开的渲染增强。
 const enhanceFeed = () => {
   const feed=wbRoot.querySelector('.callout[data-callout="feed"]');
