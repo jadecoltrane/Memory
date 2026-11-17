@@ -677,7 +677,7 @@ async function render(){
     }catch(e){}
   }
   const goalArea=root.createEl("section",{cls:"wb-growth wb-month-goals"});
-  goalArea.createEl("div",{cls:"wb-growth-heading",text:"✦ 本月主线 · "+Number(cn.month)+"月"});
+  goalArea.createEl("div",{cls:"wb-growth-heading",text:"本月主线 · "+Number(cn.month)+"月"});
   if(goals.main)goalArea.createEl("div",{cls:"wb-month-main",text:goals.main});
   else goalArea.createEl("div",{cls:"wb-growth-empty",text:readable?"本月还没有设定主线，可以留白。":"月度目标数据暂时无法读取。"});
   if(goals.extras.length){
@@ -795,7 +795,7 @@ async function render(){
   }).sort((a,b)=>noteDate(b).localeCompare(noteDate(a))||a.file.path.localeCompare(b.file.path)).slice(0,2);
   if(recent.length){
     const growth=root.createEl("section",{cls:"wb-growth"});
-    growth.createEl("div",{cls:"wb-growth-heading",text:"✦ 成长轨迹"});
+    growth.createEl("div",{cls:"wb-growth-heading",text:"成长轨迹"});
     const listEl=growth.createEl("div",{cls:"wb-growth-notes"});
     for(const pg of recent){
       const link=listEl.createEl("a",{cls:"wb-growth-note",attr:{href:"#",title:pg.file.name}});
