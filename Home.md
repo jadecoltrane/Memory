@@ -14,11 +14,25 @@ painting-guide: "背景:美国画家弗雷德里克·埃德温·丘奇1859年完
 ​
 
 ```dataviewjs
+// 一个信息区负责问候、日期、时间以及年/月生活导航。
 const bar = dv.container.createEl("div", { cls: "wb-infobar" });
-const left = bar.createEl("div");
+const left = bar.createEl("div", { cls: "wb-info-left" });
 const greetEl = left.createEl("div", { cls: "wb-greet" });
 const dateEl = left.createEl("div", { cls: "wb-date" });
 const clockEl = bar.createEl("div", { cls: "wb-clock" });
+const lifeNav = bar.createEl("nav", { cls: "wb-life-nav" });
+lifeNav.setAttribute("aria-label", "生活地图导航");
+for (const [label, path] of [
+  ["年度生活地图", "Profile/2027年度生活地图.md"],
+  ["月度生活看板", "Profile/月度生活看板.md"],
+]) {
+  const link = lifeNav.createEl("a", { cls: "wb-life-nav-link", text: label });
+  link.href = "#";
+  link.addEventListener("click", (event) => {
+    event.preventDefault();
+    app.workspace.openLinkText(path, "/", false);
+  });
+}
 const wd = ["周日", "周一", "周二", "周三", "周四", "周五", "周六"];
 const tick = () => {
   const d = new Date(), h = d.getHours();
@@ -285,21 +299,6 @@ const viewedPanel = (host) => {
     row.onclick = () => open(f.path);
   }
 };
-
-// 年度/月份入口是全局生活导航，独立于六颗统计胶囊和「生活节奏」卡。
-const lifeNav = dv.container.createEl("nav", { cls: "wb-life-nav" });
-lifeNav.setAttribute("aria-label", "生活地图导航");
-for (const [label, path] of [
-  ["年度生活地图", "Profile/2027年度生活地图.md"],
-  ["月度生活看板", "Profile/月度生活看板.md"],
-]) {
-  const link = lifeNav.createEl("a", { cls: "wb-life-nav-link", text: label });
-  link.href = "#";
-  link.addEventListener("click", (event) => {
-    event.preventDefault();
-    open(path);
-  });
-}
 
 const bar = dv.container.createEl("div", { cls: "wb-cards" });
 const panel = dv.container.createEl("div", { cls: "wb-panel" });
