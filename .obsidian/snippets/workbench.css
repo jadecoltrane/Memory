@@ -421,7 +421,7 @@
   overflow-wrap: anywhere;
 }
 /* 四格核心入口 + 两条轻阅读入口，保证手机第一行始终四列。 */
-.workbench .wb-quicknav { width: 100%; max-width: 670px; box-sizing: border-box; margin: 0 0 20px; }
+.workbench .wb-quicknav { width: 100%; max-width: 670px; box-sizing: border-box; margin: 0 auto 20px; }
 .workbench .wb-cards {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -528,8 +528,12 @@
 
 /* 旧底部日记按钮已迁移到生活节奏。 */
 
+.workbench .wb-panel[hidden] { display: none !important; }
 .workbench .wb-panel {
-  margin: -6px 0 4px;
+  width: 100%;
+  max-width: 670px;
+  box-sizing: border-box;
+  margin: -6px auto 4px;
   padding: 12px 14px;
   background: var(--wb-surface);
   border: 1px solid var(--wb-hairline);
@@ -1116,7 +1120,7 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr) max-content 27px;
   align-items: start;
-  gap: 7px;
+  column-gap: 9px;
   min-width: 0;
 }
 .workbench .wb-growth-moment-text {
@@ -1130,15 +1134,15 @@
   color: var(--text-muted);
   font-size: .8em;
   font-variant-numeric: tabular-nums;
-  line-height: 1.65;
+  line-height: 1.8;
   white-space: nowrap;
   margin: 0;
-  padding-top: 1px;
+  padding-top: 0;
 }
 .workbench .wb-growth-moment-action {
-  display: flex; align-items: center; justify-content: center;
-  width: 27px; height: 29px;
-  padding: 0; margin: -3px 0 0;
+  display: grid; place-items: center; align-self: start;
+  width: 27px; height: 1.45em;
+  padding: 0; margin: 0;
   border: 0; border-radius: 7px;
   box-shadow: none; background: transparent;
   color: var(--text-muted);
@@ -1414,6 +1418,9 @@
   cursor: pointer; white-space: nowrap; padding: 4px 2px 4px 12px;
   text-align: right;
 }
+/* 直接写入 hidden 的折叠状态是最终准绳，桌面主题不覆盖。 */
+.workbench .callout .callout-content > [hidden] { display: none !important; }
+.workbench .wb-feed-item-detail[hidden] { display: none !important; }
 /* 四条新闻标题常显，各自独立展开；原始 Markdown 保留不变。 */
 .workbench .callout[data-callout="feed"].wb-feed-by-item .callout-content { counter-reset: wbnews; }
 .workbench .callout[data-callout="feed"].wb-feed-by-item .wb-feed-item-head {
