@@ -168,13 +168,21 @@
   display: none !important;
 }
 
+/* 顶部信息区：问候/日期在左，时间在右；年/月导航同属于下方一行。 */
 .workbench .wb-infobar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  padding: 4px 4px 10px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas: "intro clock" "nav nav";
+  align-items: start;
+  column-gap: 16px;
+  row-gap: 11px;
+  padding: 4px 4px 17px;
   margin: 0;
+  border-bottom: 1px solid var(--wb-hairline);
+}
+.workbench .wb-infobar .wb-info-left {
+  grid-area: intro;
+  min-width: 0;
 }
 
 .workbench .wb-infobar .wb-greet {
@@ -186,9 +194,12 @@
 .workbench .wb-infobar .wb-date {
   font-size: 0.82em;
   color: var(--text-muted);
-  margin-top: 3px;
+  margin-top: 5px;
 }
 .workbench .wb-infobar .wb-clock {
+  grid-area: clock;
+  padding-top: 1px;
+  white-space: nowrap;
   font-size: clamp(1.8em, 6vw, 2.4em);
   font-weight: 200;
   font-variant-numeric: tabular-nums;
@@ -446,7 +457,7 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 6px;
-  margin: 2px 0 18px;
+  margin: 0 0 18px;
   padding: 0 4px;
 }
 /* 桌面仍然按文字自然定宽;手机端另用固定三列网格,不让六颗胶囊挤在左侧。 */
@@ -471,7 +482,7 @@
 @media (min-width: 521px) {
   .workbench .wb-cards {
     gap: 10px;
-    margin: 4px 0 28px;
+    margin: 0 0 28px;
   }
   .workbench .wb-card {
     padding: 9px 16px;
@@ -503,12 +514,13 @@
 
 /* 年/月是标题区里的文字导航，而不是第三套卡片/胶囊。 */
 .workbench .wb-life-nav {
+  grid-area: nav;
   display: flex;
   align-items: center;
   flex-wrap: wrap;
   gap: 0;
-  margin: 0 0 20px;
-  padding: 0 4px;
+  margin: 0;
+  padding: 0;
   background: transparent;
   border: 0;
   box-shadow: none;
@@ -546,8 +558,9 @@
   border-radius: 2px;
 }
 @media (max-width: 520px) {
-  .workbench .wb-life-nav {
-    margin-bottom: 14px;
+  .workbench .wb-infobar {
+    row-gap: 10px;
+    padding-bottom: 14px;
   }
   .workbench .wb-life-nav-link {
     font-size: 0.85em;
