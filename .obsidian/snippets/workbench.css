@@ -226,7 +226,6 @@
   align-content: flex-start;
 }
 
-.workbench .markdown-preview-sizer > *:has(.callout[data-callout="write"]),
 .workbench .markdown-preview-sizer > *:has(.callout[data-callout="note"]) {
   flex: 1 1 max(280px, 40%);
 }
@@ -799,23 +798,6 @@
   color: var(--wb-link-blue-hover) !important;
 }
 
-.workbench .callout[data-callout="write"] {
-  background: var(--wb-surface);
-  box-shadow: var(--wb-shadow-flat);
-}
-@media (hover: hover) and (pointer: fine) {
-  .workbench .callout[data-callout="write"]:hover {
-    box-shadow: var(--wb-shadow);
-  }
-}
-.workbench .callout[data-callout="write"] .callout-title {
-  color: var(--text-muted);
-}
-.workbench .callout[data-callout="write"] .callout-content {
-  min-height: 2.4em;
-  color: var(--text-normal);
-}
-
 /* 📰 简讯:每条 = 一段「**原文标题** 换行 中文标题 · 来源链接」+ 正文段,条与条之间 ---。
    认结构不认类名:以粗体开头的段是标题行(check_news_brief.py 保证正文段不以粗体开头),
    标题行整段压成小号灰字,只把粗体那句提回正文色、放大——和参考截图一致:黑标题、灰副标题、蓝来源 */
@@ -878,20 +860,6 @@
 }
 .workbench .callout .callout[data-callout="note"]:hover {
   box-shadow: none;
-}
-
-.workbench .callout .callout[data-callout="write"],
-.workbench .callout .callout[data-callout="write"]:hover {
-  margin-top: 0.8em;
-  border-radius: var(--wb-radius-sm);
-  background: var(--wb-sunken);
-  border: none;
-  box-shadow: none;
-}
-.theme-dark .workbench .callout .callout[data-callout="write"],
-.theme-dark .workbench .callout .callout[data-callout="write"]:hover {
-  background: rgba(0, 0, 0, 0.18);
-  box-shadow: inset 0 1px 4px rgba(0, 0, 0, 0.4);
 }
 
 .workbench hr {
@@ -988,9 +956,6 @@
   margin-top: 7px; font-size: 0.82em; color: var(--text-muted);
   overflow-wrap: anywhere;
 }
-/* 旧日记井保留在 Home 源码供旧内容次日归档，阅读界面不重复展示。 */
-.workbench .markdown-preview-sizer > *:has(.callout[data-callout="write"]) { display: none; }
-
 .workbench .wb-month-map-links {
   display: flex;
   gap: 8px 20px;
@@ -1773,17 +1738,6 @@ body:not(.is-mobile) .workbench:not(.wb-editorial-mobile) .callout[data-callout=
     overflow: hidden !important;
   }
 }
-.workbench .callout[data-callout="write"] {
-  margin: 16px 0 0;
-  padding: 12px 4px;
-  background: transparent;
-  border: 0;
-  border-top: 1px solid var(--wb-hairline);
-  border-radius: 0;
-  box-shadow: none;
-}
-.workbench .callout[data-callout="write"]:hover { box-shadow: none; }
-.workbench .callout[data-callout="write"] .callout-content { min-height: 0; }
 /* 桌面今日探索：上排两个短入口各占半行，下面两篇长文分别通栏。
    不以 wb-explore-expanded 判断全区布局：电脑端延伸/一读本来就默认全文展开。
    只作用于当前正文容器和 CSS，不移动 Dataview 节点、不注册 DOM 监听。 */
