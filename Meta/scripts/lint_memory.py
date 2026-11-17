@@ -30,6 +30,32 @@ LINK_CHECK_FILES = ["Home.md"]  # CLAUDE/RESOLVER 里是示例链接,不查
 # 排除反斜杠:表格单元格里的双链必须把竖线转义成 [[目标\|别名]],不排掉会把 \ 当成目标的一部分而误报断链
 WIKILINK = re.compile(r"\[\[([^\]|#^\\]+)")
 
+def strip_markdown_code(text: str) -> str:
+    """Do not mistake code samples or JavaScript nested arrays for Obsidian links.
+
+    For example, a Home dataviewjs loop with nested arrays used to produce
+    a fake broken-link error on every push. Real prose links remain checkable.
+    """
+    output = []
+    fence = None
+    for line in text.splitlines(keepends=True):
+        raw = line.rstrip("\r\n")
+        if fence is not None:
+            closing = re.fullmatch(r" {0,3}([\x60~]{3,})[ \t]*", raw)
+            if closing and closing.group(1)[0] == fence[0] and len(closing.group(1)) >= fence[1]:
+                fence = None
+            output.append("\n")
+            continue
+        opening = re.match(r" {0,3}(\x60{3,}|~{3,})", raw)
+        if opening:
+            token = opening.group(1)
+            fence = (token[0], len(token))
+            output.append("\n")
+            continue
+        # Inline-code spans, including literal wikilink examples, are not links.
+        output.append(re.sub(r"(\x60+)([^\x60\n]*?)\1", lambda m: " " * len(m.group(0)), line))
+    return "".join(output)
+
 MAX_NOTE_LINKS = 2  # 单篇 note→note 上限;标了"上下篇"的那行不计入
 MAX_TOP_FOLDERS = 10  # Notes/ 直属子文件夹数上限;2026-08-16 定,当时 8 个
 MAX_EXTENSIONS = 6  # 概念页「延伸」区条目上限
@@ -129,7 +155,7 @@ def check_archive_frontmatter():
 
 def check_links(path: Path, paths, basenames, aliases, archived=frozenset()):
     rel = path.relative_to(ROOT).as_posix()
-    for target in WIKILINK.findall(path.read_text(encoding="utf-8")):
+    for target in WIKILINK.findall(strip_markdown_code(path.read_text(encoding="utf-8"))):
         target = target.strip()
         if not target or target.startswith("Concepts/"):
             continue  # 幽灵概念是设计允许的
@@ -196,7 +222,7 @@ def check_note_links(path: Path):
     真的是同一论证上下篇时,在那一行里写上「上下篇」豁免。"""
     rel = path.relative_to(ROOT).as_posix()
     plain = 0
-    for line in path.read_text(encoding="utf-8").splitlines():
+    for line in strip_markdown_code(path.read_text(encoding="utf-8")).splitlines():
         hits = [t for t in WIKILINK.findall(line) if t.strip().startswith("Notes/")]
         if hits and not SERIES_MARK.search(line):
             plain += len(hits)
@@ -221,7 +247,7 @@ def strip_review_log(text: str) -> str:
 def check_naked_concepts(path: Path, concept_names: dict):
     """已有概念页的名字在正文里裸文本反复出现,却一次双链都没打 → 图谱连不上。"""
     rel = path.relative_to(ROOT).as_posix()
-    text = strip_review_log(path.read_text(encoding="utf-8"))
+    text = strip_markdown_code(strip_review_log(path.read_text(encoding="utf-8")))
     linked = {t.strip() for t in WIKILINK.findall(text)}
     stripped = WIKILINK.sub("", text)  # 去掉双链本身,只看裸文本
     for cpath, names in concept_names.items():
@@ -248,11 +274,11 @@ def check_concept_backlinks(concept_names: dict):
         if m:
             rest = text[m.end():]
             nxt = re.search(r"^## ", rest, re.M)
-            for x in WIKILINK.findall(rest[: nxt.start()] if nxt else rest):
+            for x in WIKILINK.findall(strip_markdown_code(rest[: nxt.start()] if nxt else rest)):
                 listed.add(x.strip().split("|")[0].rsplit("/", 1)[-1])
         miss = []
         for n in sorted((ROOT / "Notes").rglob("*.md")):
-            targets = [x.strip().split("|")[0] for x in WIKILINK.findall(n.read_text(encoding="utf-8"))]
+            targets = [x.strip().split("|")[0] for x in WIKILINK.findall(strip_markdown_code(n.read_text(encoding="utf-8")))]
             if (cpath in targets or cpath.split("/")[-1] in targets) and n.stem not in listed:
                 miss.append(n.stem)
         if miss:
