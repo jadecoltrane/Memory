@@ -1081,7 +1081,25 @@
   line-height: 1.45;
   margin: 12px 0 3px;
 }
-.workbench .wb-growth-moment-compose { margin-top: 12px; }
+/* 新增成长瞬间：与上方记录拉开距离，输入框/保存按钮不再贴在一起。
+   单独作用于新增表单，不影响「···」内联编辑。 */
+.workbench .wb-growth-moment-compose {
+  margin-top: 19px;
+}
+.workbench .wb-growth-moment-compose > summary {
+  display: list-item;
+  padding: 4px 0;
+  line-height: 1.6;
+}
+.workbench .wb-growth-moment-compose[open] > .wb-growth-moment-editor {
+  margin-top: 14px;
+}
+.workbench .wb-growth-moment-compose > .wb-growth-moment-editor > button {
+  display: inline-flex;
+  align-items: center;
+  margin-top: 15px;
+  margin-bottom: 5px;
+}
 .workbench .wb-growth-moments { display: grid; gap: 0; min-width: 0; }
 .workbench .wb-growth-moment {
   padding: 7px 0 9px;
