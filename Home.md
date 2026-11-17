@@ -363,9 +363,48 @@ const mountDiaryBtn = () => {
 // 懒渲染的,而这个井在整页最底下——不滚到那儿它根本不在 DOM 里,5 秒当然等不到。
 // 改成 MutationObserver 一直盯着,井什么时候进 DOM 就什么时候挂;而且不 disconnect,
 // 滚走再滚回来井被重新渲染时还能再挂一次(mountDiaryBtn 自身幂等,不会挂重复)
-mountDiaryBtn();
+// 所有长内容默认保留在 Markdown 原文里，只在渲染层提供按需阅读。
+const enhanceFeed = () => {
+  const feed = wbRoot.querySelector('.callout[data-callout="feed"]');
+  if (!feed || feed.querySelector(".wb-feed-toggle")) return;
+  const content = feed.querySelector(".callout-content");
+  const title = feed.querySelector(".callout-title");
+  if (!title || !content || !content.querySelector("p > strong:first-child")) return;
+  feed.classList.add("wb-feed-compact");
+  const button = title.createEl("button", { cls: "wb-feed-toggle", text: "展开解读 ↓" });
+  button.type = "button";
+  button.setAttribute("aria-expanded", "false");
+  button.addEventListener("click", (event) => {
+    event.preventDefault();
+    event.stopPropagation();
+    const expanded = feed.classList.toggle("wb-feed-expanded");
+    button.setAttribute("aria-expanded", String(expanded));
+    button.setText(expanded ? "收起解读 ↑" : "展开解读 ↓");
+  });
+};
+const enhanceExplore = () => {
+  for (const kind of ["draw", "seed", "read"]) {
+    const card = wbRoot.querySelector(`.callout[data-callout="${kind}"]`);
+    if (!card || card.querySelector(".wb-explore-toggle")) continue;
+    const title = card.querySelector(".callout-title");
+    if (!title || !card.querySelector(".callout-content")) continue;
+    card.classList.add("wb-explore-entry");
+    const button = title.createEl("button", { cls: "wb-explore-toggle", text: "展开 ↓" });
+    button.type = "button";
+    button.setAttribute("aria-expanded", "false");
+    button.addEventListener("click", (event) => {
+      event.preventDefault();
+      event.stopPropagation();
+      const expanded = card.classList.toggle("wb-explore-expanded");
+      button.setAttribute("aria-expanded", String(expanded));
+      button.setText(expanded ? "收起 ↑" : "展开 ↓");
+    });
+  }
+};
+const mountEditorial = () => { mountDiaryBtn(); enhanceFeed(); enhanceExplore(); };
+mountEditorial();
 if (window.MutationObserver) {
-  const mo = new MutationObserver(() => mountDiaryBtn());
+  const mo = new MutationObserver(mountEditorial);
   mo.observe(wbRoot, { childList: true, subtree: true });
   dv.component.register(() => mo.disconnect());
 }
@@ -384,30 +423,21 @@ root?.style.removeProperty("--wb-accent");
 root?.style.removeProperty("--wb-page-gradient");
 
 const banner = dv.container.createEl("div", { cls: "wb-daily-painting" });
-const narrowScreen = window.matchMedia("(max-width: 520px)").matches;
-banner.style.cssText = [
-  "display:flex",
-  `flex-direction:${narrowScreen ? "column" : "row"}`,
-  `align-items:${narrowScreen ? "stretch" : "flex-start"}`,
-  "gap:16px",
-  "height:auto", "box-sizing:border-box", "min-height:0", "max-height:none", "aspect-ratio:auto",
-  "overflow:visible", "position:static", "padding:16px",
-].join(";");
-
+// 画作是首页唯一保留的视觉主卡；完整画面用 contain，不裁切作品。
+banner.style.cssText = "display:flex;flex-direction:column;gap:12px;height:auto;box-sizing:border-box;min-height:0;max-height:none;overflow:visible;padding:14px;";
 const imgWrap = banner.createEl("div", { cls: "wb-daily-painting-imgwrap" });
-imgWrap.style.cssText = `text-align:center; position:static; flex:0 ${narrowScreen ? "0 auto" : "1 46%"};`;
+imgWrap.style.cssText = "width:100%;text-align:center;";
 const bimg = imgWrap.createEl("img", { cls: "wb-daily-painting-img" });
 if (p["painting-url"]) bimg.src = p["painting-url"];
-bimg.style.cssText = `max-width:100%; max-height:${narrowScreen ? "260px" : "300px"}; border-radius:12px; display:inline-block; position:static;`;
-
+bimg.style.cssText = "display:block;width:100%;max-height:290px;aspect-ratio:16/9;object-fit:contain;object-position:center;border-radius:12px;background:var(--wb-sunken);";
 const caption = banner.createEl("div", { cls: "wb-daily-painting-side" });
-caption.style.cssText = `position:static; min-width:160px; flex:${narrowScreen ? "0 0 auto" : "1 1 200px"};`;
+caption.style.cssText = "min-width:0;";
 const paintingHead = caption.createEl("div", { cls: "wb-painting-head" });
 paintingHead.createEl("span", { cls: "wb-reunion-tag wb-painting-tag", text: "🖼 今日画作" });
 const titleEl = caption.createEl("div", { cls: "wb-daily-painting-name", text: p["painting-title"] ?? "" });
 titleEl.style.cssText = "font-weight:600; font-size:1.05em; line-height:1.4; margin-bottom:8px; position:static; background:none; text-shadow:none;";
 const introEl = caption.createEl("div", { cls: "wb-daily-painting-desc", text: p["painting-intro"] ?? "" });
-introEl.style.cssText = "font-size:0.92em; line-height:1.6; opacity:0.75; position:static; background:none; text-shadow:none;";
+introEl.style.cssText = "font-size:0.92em;line-height:1.65;opacity:0.75;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;";
 // 导览默认收起:手机上卡片本来就占满一屏,展开与否由用户决定。每行「标签:正文」,标签加粗
 const guide = String(p["painting-guide"] ?? "").trim();
 if (guide) {
@@ -436,95 +466,6 @@ if (ageH > 48) dv.container.createEl("div", {
   text: `⚠️ 工作台已 ${isFinite(ageH) ? Math.floor(ageH / 24) + " 天" : "很久"}没更新,每日任务可能没在跑`,
 });
 ```
-
-```dataviewjs
-// 随机重逢:选中的笔记存 localStorage,重开页面保持不变,只有点↻才换一篇(存的那篇被删/改名则退回随机一篇)
-const REUNION_KEY = "wb-reunion-pick";
-const open = (path) => app.workspace.openLinkText(path, "/", false);
-// 不走 dv.pages('"Notes"') 这种文件夹源:macOS 文件系统不分大小写,只改大小写的重命名
-// Obsidian 监听不到,内存索引里的路径大小写会跟磁盘对不上,文件夹源就静默匹配不到任何东西
-const pagesIn = (top) => {
-  const prefix = top.toLowerCase() + "/";
-  return dv.pages().where((p) => p.file.path.toLowerCase().startsWith(prefix));
-};
-const renderReunion = async (container, forceNew = false) => {
-  container.innerHTML = "";
-  const arr = pagesIn("Notes").array();
-  if (!arr.length) return;
-  let pick;
-  const cur = window.localStorage.getItem(REUNION_KEY);
-  if (!forceNew && cur) pick = arr.find(p => p.file.path === cur);
-  if (!pick) {
-    const pool = (forceNew && cur && arr.length > 1) ? arr.filter(p => p.file.path !== cur) : arr;
-    pick = pool[Math.floor(Math.random() * pool.length)];
-    window.localStorage.setItem(REUNION_KEY, pick.file.path);
-  }
-  const head = container.createEl("div", { cls: "wb-reunion-head" });
-  head.createEl("span", { cls: "wb-reunion-tag", text: "🎲 随机重逢" });
-  const reroll = head.createEl("button", { cls: "wb-reunion-reroll" });
-  const rerollGlyph = reroll.createSpan({ cls: "wb-reroll-glyph", text: "↻" });
-  container.createEl("div", { cls: "wb-reunion-title", text: pick.file.name });
-  const excerptEl = container.createEl("div", { cls: "wb-reunion-excerpt" });
-  const excerptTextEl = excerptEl.createEl("div", { cls: "wb-reunion-excerpt-text", text: "…" });
-  container.onclick = () => open(pick.file.path);
-  // 旋转用 Web Animations API 播放一次(而非 :hover——手机没有真正的 hover,会来回摆动而非持续旋转);
-  // 先 await 动画播完再重建卡片内容,避免动画节点被提前销毁;结束后清掉内联 transform,把控制权交还 CSS 的 hover 效果
-  reroll.onclick = async (e) => {
-    e.stopPropagation();
-    if (reroll.disabled) return;
-    reroll.disabled = true;
-    const anim = rerollGlyph.animate(
-      [{ transform: "rotate(0deg)" }, { transform: "rotate(360deg)" }],
-      { duration: 450, easing: "ease" }
-    );
-    try { await anim.finished; } catch (_) { /* 动画被打断也继续换下一篇 */ }
-    rerollGlyph.style.removeProperty("transform");
-    renderReunion(container, true);
-  };
-  const raw = await dv.io.load(pick.file.path).catch(() => "");
-  const body = (raw || "")
-    .replace(/^---[\s\S]*?---/, "")
-    .replace(/\[\[([^\]|]*)\|?[^\]]*\]\]/g, "$1")
-    .replace(/[#>*`_]/g, "")
-    .trim();
-  const snippet = body.slice(0, 1500).replace(/\s+/g, " ").trim();
-  excerptTextEl.setText(snippet + (body.length > 1500 ? "…" : ""));
-};
-// 两张卡等高现在纯靠 CSS(随机重逢绝对定位铺满画作那一行),这里不再测量。
-// 旧写法是 JS 量画作高度 + ResizeObserver 追,有两个甩不掉的毛病:一是 querySelector
-// 拿的是文档里第一个 .workbench,而 reading/source 两个视图容器同时在 DOM 里,可能量到
-// 隐藏的那个;二是图片异步加载、面板展开都会改高度,追不齐就是一次错位。
-// ⚠️ 代码块不能以行注释结尾:dataview 把代码包成 `(async () => { 代码 })()`,而它拿到的
-// 代码块末尾没有换行,那句 ` })()` 会直接接在最后一行 // 后面被吃掉,报 Unexpected end of input
-const reunionEl = dv.container.createEl("div", { cls: "wb-reunion" });
-renderReunion(reunionEl);
-```
-
-
-
-> [!feed] 📰 简讯
-> **First 300-MW artificial cavern compressed air energy storage station operational**
-> 甘肃300兆瓦人工洞穴压缩空气储能电站并网 · [原文](https://news.cgtn.com/news/2026-11-16/First-300-MW-artificial-cavern-CAES-station-operational-1S7JZ9OQo24/p.html)
->
-> 据CGTN 11月16日报道,甘肃酒泉的「元储一号」人工洞穴压缩空气储能电站首次并网发电。「储能」就是在电力有富余时先存起来,需要时再放出来;这座电站把空气压进地下洞穴,发电时让高压空气推动机器。报道所说的300兆瓦是同时能输出多大功率,1800兆瓦时是一次能储存多少电,设计上可连续放电六小时。影响:(推论)这类设施有望在无风或无阳光时补充供电,帮助电网接纳更多风电和光伏,但实际效益仍取决于长期运行成本与稳定性。
->
-> ---
-> **China steps up supplier payment oversight covering 17 automakers including BYD, Nio and Xiaomi**
-> 中国将核查17家车企是否按承诺及时向供应商付款 · [原文](https://cnevpost.com/2026/11/16/china-steps-up-supplier-payment-oversight/)
->
-> 据CnEVPost北京时间11月16日报道,中国汽车工业协会受工信部委托,将检查比亚迪、蔚来、小米等17家车企是否兑现向零部件供应商60天内付款的承诺。「供应商」是给整车厂提供电池、座椅等零件的企业;车厂拖着货款不付,小企业就可能没钱支付工资和采购材料。协会计划每家随机抽查至少15家供应商,车企须在2027年1月31日前提交首批报告。影响:(推论)从口头承诺转为报告和抽查,可能减轻供应链被大企业占款的压力;但是否真缩短付款时间,要看公开的核查结果。
->
-> ---
-> **Five EU states announce plans for immigration ‘return hubs’ in Rwanda**
-> 欧盟五国拟在卢旺达设立移民遣返中转中心 · [原文](https://www.theguardian.com/world/2026/nov/16/eu-states-immigration-return-hubs-rwanda)
->
-> 据《卫报》11月16日报道,德国、奥地利、荷兰、丹麦和希腊宣布,拟在非洲国家卢旺达设立「遣返中转中心」,并将启动谈判。欧盟是欧洲多国共同制定部分法律和政策的组织;「遣返」是把没有合法居留资格的人送离所在国,这项计划针对庇护申请已被拒绝或没有居留权的成年人,不是还在等待庇护审查的人。参与国希望明年先以约100人试行,支持者称可减少非法移民,批评者担忧被送往第三国的人权保障。影响:(推论)它将考验欧盟新遣返规则能否合法落地,并可能引发跨国法律争议;宣布计划不等于中心已经投入使用。
->
-> ---
-> **Ukraine hits Kerch bridge between Russia and occupied Crimea**
-> 乌克兰无人机袭击连接俄罗斯与克里米亚的刻赤大桥 · [原文](https://www.theguardian.com/world/2026/nov/16/ukraine-drone-kerch-bridge-russia-occupied-crimea)
->
-> 据《卫报》11月16日报道,乌克兰无人机袭击刻赤大桥后,桥上道路交通一度受限,损坏程度仍不清楚。克里米亚原属乌克兰,目前由俄罗斯控制;刻赤大桥把它和俄罗斯本土连起来,既是普通人通行的道路,也是重要运输通道。俄方承认遭到袭击,但称损坏较轻;关于桥梁结构受损的更严重说法尚无独立确认。影响:(推论)这次袭击显示双方仍在争夺关键交通设施,即使损坏有限,短暂封桥也会扰乱当地运输,并增加局势进一步升级的风险。
 
 ```dataviewjs
 // 🌿 生活节奏：今日事项与真实记录分层；成长区自动呈现已有笔记，不推断进步结论。
@@ -704,6 +645,99 @@ if(dv.component?.registerInterval)dv.component.registerInterval(setInterval(()=>
   if(lastRenderedDate&&[parts.year,parts.month,parts.day].join("-")!==lastRenderedDate)void render();
 },60000));
 ```
+
+> [!feed] 📰 简讯
+> **First 300-MW artificial cavern compressed air energy storage station operational**
+> 甘肃300兆瓦人工洞穴压缩空气储能电站并网 · [原文](https://news.cgtn.com/news/2026-11-16/First-300-MW-artificial-cavern-CAES-station-operational-1S7JZ9OQo24/p.html)
+>
+> 据CGTN 11月16日报道,甘肃酒泉的「元储一号」人工洞穴压缩空气储能电站首次并网发电。「储能」就是在电力有富余时先存起来,需要时再放出来;这座电站把空气压进地下洞穴,发电时让高压空气推动机器。报道所说的300兆瓦是同时能输出多大功率,1800兆瓦时是一次能储存多少电,设计上可连续放电六小时。影响:(推论)这类设施有望在无风或无阳光时补充供电,帮助电网接纳更多风电和光伏,但实际效益仍取决于长期运行成本与稳定性。
+>
+> ---
+> **China steps up supplier payment oversight covering 17 automakers including BYD, Nio and Xiaomi**
+> 中国将核查17家车企是否按承诺及时向供应商付款 · [原文](https://cnevpost.com/2026/11/16/china-steps-up-supplier-payment-oversight/)
+>
+> 据CnEVPost北京时间11月16日报道,中国汽车工业协会受工信部委托,将检查比亚迪、蔚来、小米等17家车企是否兑现向零部件供应商60天内付款的承诺。「供应商」是给整车厂提供电池、座椅等零件的企业;车厂拖着货款不付,小企业就可能没钱支付工资和采购材料。协会计划每家随机抽查至少15家供应商,车企须在2027年1月31日前提交首批报告。影响:(推论)从口头承诺转为报告和抽查,可能减轻供应链被大企业占款的压力;但是否真缩短付款时间,要看公开的核查结果。
+>
+> ---
+> **Five EU states announce plans for immigration ‘return hubs’ in Rwanda**
+> 欧盟五国拟在卢旺达设立移民遣返中转中心 · [原文](https://www.theguardian.com/world/2026/nov/16/eu-states-immigration-return-hubs-rwanda)
+>
+> 据《卫报》11月16日报道,德国、奥地利、荷兰、丹麦和希腊宣布,拟在非洲国家卢旺达设立「遣返中转中心」,并将启动谈判。欧盟是欧洲多国共同制定部分法律和政策的组织;「遣返」是把没有合法居留资格的人送离所在国,这项计划针对庇护申请已被拒绝或没有居留权的成年人,不是还在等待庇护审查的人。参与国希望明年先以约100人试行,支持者称可减少非法移民,批评者担忧被送往第三国的人权保障。影响:(推论)它将考验欧盟新遣返规则能否合法落地,并可能引发跨国法律争议;宣布计划不等于中心已经投入使用。
+>
+> ---
+> **Ukraine hits Kerch bridge between Russia and occupied Crimea**
+> 乌克兰无人机袭击连接俄罗斯与克里米亚的刻赤大桥 · [原文](https://www.theguardian.com/world/2026/nov/16/ukraine-drone-kerch-bridge-russia-occupied-crimea)
+>
+> 据《卫报》11月16日报道,乌克兰无人机袭击刻赤大桥后,桥上道路交通一度受限,损坏程度仍不清楚。克里米亚原属乌克兰,目前由俄罗斯控制;刻赤大桥把它和俄罗斯本土连起来,既是普通人通行的道路,也是重要运输通道。俄方承认遭到袭击,但称损坏较轻;关于桥梁结构受损的更严重说法尚无独立确认。影响:(推论)这次袭击显示双方仍在争夺关键交通设施,即使损坏有限,短暂封桥也会扰乱当地运输,并增加局势进一步升级的风险。
+
+```dataviewjs
+// 随机重逢:选中的笔记存 localStorage,重开页面保持不变,只有点↻才换一篇(存的那篇被删/改名则退回随机一篇)
+const REUNION_KEY = "wb-reunion-pick";
+const open = (path) => app.workspace.openLinkText(path, "/", false);
+// 不走 dv.pages('"Notes"') 这种文件夹源:macOS 文件系统不分大小写,只改大小写的重命名
+// Obsidian 监听不到,内存索引里的路径大小写会跟磁盘对不上,文件夹源就静默匹配不到任何东西
+const pagesIn = (top) => {
+  const prefix = top.toLowerCase() + "/";
+  return dv.pages().where((p) => p.file.path.toLowerCase().startsWith(prefix));
+};
+const renderReunion = async (container, forceNew = false) => {
+  container.innerHTML = "";
+  const arr = pagesIn("Notes").array();
+  if (!arr.length) return;
+  let pick;
+  const cur = window.localStorage.getItem(REUNION_KEY);
+  if (!forceNew && cur) pick = arr.find(p => p.file.path === cur);
+  if (!pick) {
+    const pool = (forceNew && cur && arr.length > 1) ? arr.filter(p => p.file.path !== cur) : arr;
+    pick = pool[Math.floor(Math.random() * pool.length)];
+    window.localStorage.setItem(REUNION_KEY, pick.file.path);
+  }
+  const head = container.createEl("div", { cls: "wb-reunion-head" });
+  head.createEl("span", { cls: "wb-reunion-tag", text: "🎲 随机重逢" });
+  const reroll = head.createEl("button", { cls: "wb-reunion-reroll" });
+  const rerollGlyph = reroll.createSpan({ cls: "wb-reroll-glyph", text: "↻" });
+  container.createEl("div", { cls: "wb-reunion-title", text: pick.file.name });
+  const excerptEl = container.createEl("div", { cls: "wb-reunion-excerpt" });
+  const excerptTextEl = excerptEl.createEl("div", { cls: "wb-reunion-excerpt-text", text: "…" });
+  container.onclick = () => open(pick.file.path);
+  // 旋转用 Web Animations API 播放一次(而非 :hover——手机没有真正的 hover,会来回摆动而非持续旋转);
+  // 先 await 动画播完再重建卡片内容,避免动画节点被提前销毁;结束后清掉内联 transform,把控制权交还 CSS 的 hover 效果
+  reroll.onclick = async (e) => {
+    e.stopPropagation();
+    if (reroll.disabled) return;
+    reroll.disabled = true;
+    const anim = rerollGlyph.animate(
+      [{ transform: "rotate(0deg)" }, { transform: "rotate(360deg)" }],
+      { duration: 450, easing: "ease" }
+    );
+    try { await anim.finished; } catch (_) { /* 动画被打断也继续换下一篇 */ }
+    rerollGlyph.style.removeProperty("transform");
+    renderReunion(container, true);
+  };
+  const raw = await dv.io.load(pick.file.path).catch(() => "");
+  const body = (raw || "")
+    .replace(/^---[\s\S]*?---/, "")
+    .replace(/\[\[([^\]|]*)\|?[^\]]*\]\]/g, "$1")
+    .replace(/[#>*`_]/g, "")
+    .trim();
+  const snippet = body.slice(0, 280).replace(/\s+/g, " ").trim();
+  excerptTextEl.setText(snippet + (body.length > 1500 ? "…" : ""));
+};
+// 两张卡等高现在纯靠 CSS(随机重逢绝对定位铺满画作那一行),这里不再测量。
+// 旧写法是 JS 量画作高度 + ResizeObserver 追,有两个甩不掉的毛病:一是 querySelector
+// 拿的是文档里第一个 .workbench,而 reading/source 两个视图容器同时在 DOM 里,可能量到
+// 隐藏的那个;二是图片异步加载、面板展开都会改高度,追不齐就是一次错位。
+// ⚠️ 代码块不能以行注释结尾:dataview 把代码包成 `(async () => { 代码 })()`,而它拿到的
+// 代码块末尾没有换行,那句 ` })()` 会直接接在最后一行 // 后面被吃掉,报 Unexpected end of input
+const explore = dv.container.createEl("section", { cls: "wb-explore" });
+explore.createEl("div", { cls: "wb-explore-heading", text: "今日探索" });
+const reunionEl = explore.createEl("div", { cls: "wb-reunion" });
+renderReunion(reunionEl);
+```
+
+
+
+
 
 > [!draw] 🎴 今日抽卡
 > #### 旅行先保住舒适底盘,再挑少而深的内容
