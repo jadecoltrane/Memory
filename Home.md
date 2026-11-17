@@ -311,65 +311,44 @@ addTab("👀", "", "最近浏览", viewedPanel, recentLinks, "wb-recent-link");
 
 // 新闻和探索模块共用当前 Home 视图容器；与日记入口无关，不能在移除旧日记按钮时删掉。
 const wbRoot = dv.container.closest(".workbench") ?? dv.container;
-// 新闻保留原始 Markdown 与来源，只做逐条展开的渲染增强。
-const enhanceFeed = () => {
+// 新闻保持原 Markdown 数据，但交互改成 HTML 原生 details；不再监听标题 click。
+const enhanceFeed=()=>{
   const feed=wbRoot.querySelector('.callout[data-callout="feed"]');
-  if(!feed||feed.classList.contains("wb-feed-by-item"))return;
-  const content=feed.querySelector(".callout-content");
-  if(!content)return;
-  const nodes=Array.from(content.children);
-  // iOS Obsidian 的 WebView 与桌面渲染细节可能不同，避免复杂 :scope 选择器。
-  const titles=nodes.filter(el=>el.tagName==="P"&&el.firstElementChild?.tagName==="STRONG");
-  if(!titles.length)return;
-  const details=titles.map(()=>[]);
-  let i=-1;
+  if(!feed||feed.classList.contains("wb-feed-native-mode"))return;
+  const content=feed.querySelector(".callout-content");if(!content)return;
+  const nodes=Array.from(content.children),groups=[];
   for(const el of nodes){
-    if(titles.includes(el))i++;
-    else if(el.tagName==="HR")el.classList.add("wb-feed-item-divider");
-    else if(i>=0){el.classList.add("wb-feed-item-detail");el.hidden=true;details[i].push(el);}
+    if(el.tagName==="P"&&el.firstElementChild?.tagName==="STRONG")groups.push({heading:el,body:[]});
+    else if(groups.length&&el.tagName!=="HR")groups[groups.length-1].body.push(el);
   }
-  titles.forEach((headline,index)=>{
-    headline.classList.add("wb-feed-item-head");
-    const button=headline.createEl("button",{cls:"wb-feed-item-toggle",text:"详情 ↓"});
-    button.type="button";
-    button.setAttribute("aria-expanded","false");
-    button.setAttribute("aria-label","展开第 "+(index+1)+" 条新闻详情");
-    const toggle=()=>{
-      const expanded=headline.classList.toggle("is-open");
-      details[index].forEach(el=>{el.classList.toggle("is-open",expanded);el.hidden=!expanded;});
-      button.setAttribute("aria-expanded",String(expanded));
-      button.setText(expanded?"收起 ↑":"详情 ↓");
-    };
-    button.addEventListener("click",e=>{e.preventDefault();e.stopPropagation();toggle();});
-    headline.addEventListener("click",e=>{
-      if(e.target?.closest?.("a, button"))return;
-      toggle();
-    });
-  });
-  // 加上此类名才会收起各新闻正文；出错时仍显示原始 Markdown，不能白屏。
-  feed.classList.add("wb-feed-by-item");
+  if(groups.length!==4)return; // Markdown 未完全渲染时下一次 observer 再试。
+  for(const group of groups){
+    const det=content.createEl("details",{cls:"wb-feed-native"});
+    const summary=det.createEl("summary",{cls:"wb-feed-native-head"});
+    summary.appendChild(group.heading);
+    for(const el of group.body)det.appendChild(el);
+  }
+  nodes.filter(el=>el.tagName==="HR").forEach(el=>el.remove());
+  feed.classList.add("wb-feed-native-mode");
 };
-// 三条探索各自增强：其中一条失败不能让另外两条长期显示整篇原文。
-const enhanceExplore = () => {
+// 原生 details 提供展开/收起状态；JS 只同步内容可见性。
+const enhanceExplore=()=>{
   for(const kind of ["draw","seed","read"]){
     const card=wbRoot.querySelector('.callout[data-callout="'+kind+'"]');
     if(!card||card.classList.contains("wb-explore-entry"))continue;
-    const title=card.querySelector(".callout-title");
-    const content=card.querySelector(".callout-content");
+    const title=card.querySelector(".callout-title"),content=card.querySelector(".callout-content");
     if(!title||!content)continue;
     try{
-      // 成功设置好交互后才打标记，避免半成功状态永久跳过。
       if(kind==="draw"){
-        // 与今日延伸一致：先看问题，原笔记以「来源 · 链接」呈现在下面。
-        // 只有链接成功复制才隐藏旧行；失败时保留原 Markdown。
-        const first=Array.from(content.children).find(el=>el.tagName==="P");
+        const first=Array.from(content.children).find(x=>x.tagName==="P");
         const link=first?.querySelector("a[href]");
         if(link&&!content.querySelector(".wb-draw-sources")){
           const row=content.createEl("div",{cls:"wb-seed-sources wb-draw-sources"});
-          row.createEl("span",{text:"来源 · "});
-          row.appendChild(link.cloneNode(true));
+          row.createEl("span",{text:"来源 · "});row.appendChild(link.cloneNode(true));
           first.classList.add("wb-draw-original-source");
         }
+        const ol=content.querySelector("ol");
+        if(ol)Array.from(ol.children).slice(1).forEach(x=>{x.hidden=true;});
         card.classList.add("wb-explore-entry","wb-explore-draw");
         continue;
       }
@@ -378,56 +357,36 @@ const enhanceExplore = () => {
         if(links.length){
           const sources=content.createEl("div",{cls:"wb-seed-sources"});
           sources.createEl("span",{text:"来源 · "});
-          links.forEach((a,i)=>{
-            if(i)sources.appendChild(document.createTextNode(" · "));
-            sources.appendChild(a.cloneNode(true));
-          });
+          links.forEach((a,i)=>{if(i)sources.appendChild(document.createTextNode(" · "));sources.appendChild(a.cloneNode(true));});
         }
       }
       if(kind==="read"){
         const label=title.querySelector(".callout-title-inner");
         if(label)label.textContent="📖 今日一读";
       }
-      // 直接控制每一段的显隐；不依赖桌面主题是否正确识别 CSS 选择器。
-      const children=Array.from(content.children);
-      const firstParagraph=children.find(el=>el.tagName==="P");
-      const setExpanded=(expanded)=>{
-        card.classList.toggle("wb-explore-expanded",expanded);
-        for(const child of children){
-          const isSources=child.classList.contains("wb-seed-sources");
-          const shownWhenClosed=child.tagName==="H4"||child===firstParagraph||(kind==="seed"&&isSources);
-          child.hidden=isSources?expanded:(!expanded&&!shownWhenClosed);
+      const det=title.createEl("details",{cls:"wb-explore-native"});
+      const summary=det.createEl("summary",{text:"阅读全文 ↓"});
+      summary.setAttribute("aria-label","展开或收起正文");
+      const children=Array.from(content.children),first=children.find(x=>x.tagName==="P");
+      const sync=()=>{
+        const open=det.open;
+        card.classList.toggle("wb-explore-expanded",open);
+        for(const x of children){
+          const sources=x.classList.contains("wb-seed-sources");
+          x.hidden=sources?open:(!open&&!(x.tagName==="H4"||x===first));
         }
-        button.setAttribute("aria-expanded",String(expanded));
-        button.setText(expanded?"收起 ↑":"阅读全文 ↓");
+        summary.setText(open?"收起 ↑":"阅读全文 ↓");
       };
-      let button=title.querySelector(".wb-explore-toggle");
-      if(!button)button=title.createEl("button",{cls:"wb-explore-toggle",text:"阅读全文 ↓"});
-      button.type="button";
-      button.setAttribute("aria-expanded","false");
-      button.addEventListener("click",e=>{
-        e.preventDefault();e.stopPropagation();
-        setExpanded(!card.classList.contains("wb-explore-expanded"));
-      });
+      det.addEventListener("toggle",sync);
       card.classList.add("wb-explore-entry","wb-explore-"+kind);
-      setExpanded(false);
-    }catch(e){
-      // 保留原文，跳过这一条，而不是让其它探索项一同失效。
-      console.warn("Home explore "+kind+" enhancement failed",e);
-    }
+      sync();
+    }catch(e){console.warn("Home "+kind+" native details enhancement failed",e);}
   }
 };
-// 渐进增强不是首页加载的前置条件：任一按钮失败，也不得阻断六颗胶囊与画作。
-const enhancementFailed=new Set();
-const mountEditorial = () => {
-  for(const [name,render] of [["feed",enhanceFeed],["explore",enhanceExplore]]){
-    if(enhancementFailed.has(name))continue;
-    try{render();}
-    catch(e){
-      enhancementFailed.add(name);
-      if(name==="feed")wbRoot.querySelector('.callout[data-callout="feed"]')?.classList.remove("wb-feed-by-item");
-      console.warn("Home "+name+" progressive enhancement failed; showing original content",e);
-    }
+// Markdown 暂时未加载完成时允许 observer 重试，不把一次错误永久锁死。
+const mountEditorial=()=>{
+  for(const [name,fn] of [["feed",enhanceFeed],["explore",enhanceExplore]]){
+    try{fn();}catch(e){console.warn("Home "+name+" enhancement failed",e);}
   }
 };
 mountEditorial();
@@ -501,10 +460,19 @@ const FITNESS_NOTE="Notes/个人/身体/公司健身房四周入门计划-每周
 const MONTH_GOAL_SOURCE="Profile/2027年度生活地图.md";
 // 所有日期使用 Asia/Shanghai 北京时间，周日17:00之后预览下周重点。
 const file=app.vault.getAbstractFileByPath(RHYTHM),weekFile=app.vault.getAbstractFileByPath(WEEK_PLAN),fitnessFile=app.vault.getAbstractFileByPath(FITNESS_NOTE),monthGoalFile=app.vault.getAbstractFileByPath(MONTH_GOAL_SOURCE);
-// 同一 Obsidian 视图只渲染一张生活节奏卡，防止 Dataview 重执行留下第二个「今日安排」。
-const ownView=dv.container.closest(".markdown-preview-view.workbench, .markdown-source-view.workbench");
-for(const old of (ownView||dv.container).querySelectorAll(".wb-habits"))old.remove();
+// 按 Obsidian 标签页保持生活卡唯一；阻止编辑/阅读模式交替时留下旧渲染。
+const rhythmHost=dv.container.closest(".workspace-leaf")||
+  dv.container.closest(".markdown-preview-view.workbench, .markdown-source-view.workbench")||dv.container;
+const rhythmRegistry=window.__jadeWorkbenchRhythmRoots||
+  (window.__jadeWorkbenchRhythmRoots=new WeakMap());
+for(const old of rhythmHost.querySelectorAll(".wb-habits"))old.remove();
 const root=dv.container.createEl("div",{cls:"wb-habits"});
+const rhythmInstance={root};
+rhythmRegistry.set(rhythmHost,rhythmInstance);
+const rhythmActive=()=>rhythmRegistry.get(rhythmHost)===rhythmInstance&&root.isConnected;
+if(dv.component?.register)dv.component.register(()=>{
+  if(rhythmRegistry.get(rhythmHost)===rhythmInstance)rhythmRegistry.delete(rhythmHost);
+});
 function list(text,section){
   const lines=text.split(/\r?\n/),start=lines.findIndex(s=>s.trim()==="## "+section);
   if(start<0)throw Error("缺少栏目："+section);
@@ -615,6 +583,7 @@ function cleanGrowthText(value){
 }
 async function render(){
   const thisRender=++renderSerial;
+  if(!rhythmActive())return;
   root.empty();
   if(!file){label(root,"请先同步生活节奏文件。");return;}
   let echoReplies,growthMoments,noteThoughts,weekTasks,dayTasks,fitnessText="";
@@ -626,7 +595,7 @@ async function render(){
     if(fitnessFile)try{fitnessText=await app.vault.read(fitnessFile);}catch(e){}
   }catch(e){if(thisRender===renderSerial)label(root,"生活节奏暂时无法读取，请确认「每周计划」已同步。");return;}
   // 旧一轮异步读取较晚完成时，不能再把「今日安排」叠加到新一轮界面。
-  if(thisRender!==renderSerial)return;
+  if(thisRender!==renderSerial||!rhythmActive())return;
   const cn=Object.fromEntries(new Intl.DateTimeFormat("en-US",{timeZone:"Asia/Shanghai",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",hourCycle:"h23"}).formatToParts(new Date()).filter(p=>p.type!=="literal").map(p=>[p.type,p.value]));
   const nowDate=[cn.year,cn.month,cn.day].join("-"),dateUTC=Date.parse(nowDate+"T00:00:00Z");
   if(lastRenderedDate!==nowDate)lastRenderedDate=nowDate;
@@ -743,7 +712,7 @@ async function render(){
       readable=true;
     }catch(e){}
   }
-  if(thisRender!==renderSerial)return;
+  if(thisRender!==renderSerial||!rhythmActive())return;
   const goalArea=root.createEl("section",{cls:"wb-growth wb-month-goals"});
   goalArea.createEl("div",{cls:"wb-growth-heading",text:"本月主线 · "+Number(cn.month)+"月"});
   if(goals.main)goalArea.createEl("div",{cls:"wb-month-main",text:goals.main});
