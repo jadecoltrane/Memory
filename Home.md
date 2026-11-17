@@ -335,7 +335,10 @@ const enhanceFeed=()=>{
 const enhanceExplore=()=>{
   for(const kind of ["draw","seed","read"]){
     const card=wbRoot.querySelector('.callout[data-callout="'+kind+'"]');
-    if(!card||card.classList.contains("wb-explore-entry"))continue;
+    const isMobile=document.body.classList.contains("is-mobile");
+    // 桌面增强允许重复执行，以修复从旧视图遗留的折叠状态。
+    if(!card||(isMobile&&card.classList.contains("wb-explore-entry"))||
+      (kind==="draw"&&card.classList.contains("wb-explore-entry")))continue;
     const title=card.querySelector(".callout-title"),content=card.querySelector(".callout-content");
     if(!title||!content)continue;
     try{
@@ -364,10 +367,10 @@ const enhanceExplore=()=>{
         const label=title.querySelector(".callout-title-inner");
         if(label)label.textContent="📖 今日一读";
       }
-      // 电脑端无需操作按钮，直接展示原文；手机端沿用三行预览与原生 details。
-      // 根据 Obsidian 客户端标记而非窗口宽度判断，桌面分栏变窄时也不会折叠。
-      const isMobile=document.body.classList.contains("is-mobile")||app.isMobile===true;
+      // 桌面恢复全部正文；遗留在 DOM 中的手机端折叠状态也需清除。
       if(!isMobile){
+        title.querySelector(".wb-explore-native")?.remove();
+        for(const el of content.children){if(el.hidden)el.hidden=false;}
         card.classList.add("wb-explore-entry","wb-explore-"+kind,"wb-explore-expanded");
         continue;
       }

@@ -1692,8 +1692,8 @@
   display: none !important;
 }
 /* 手机端延伸/一读默认三行；桌面直接全文展开且不生成收起按钮。 */
-.workbench .callout.wb-explore-seed:not(.wb-explore-expanded) > .callout-content > :not(h4):not(p:first-of-type):not(.wb-seed-sources),
-.workbench .callout.wb-explore-read:not(.wb-explore-expanded) > .callout-content > :not(h4):not(p:first-of-type) {
+body.is-mobile .workbench .callout.wb-explore-seed:not(.wb-explore-expanded) > .callout-content > :not(h4):not(p:first-of-type):not(.wb-seed-sources),
+body.is-mobile .workbench .callout.wb-explore-read:not(.wb-explore-expanded) > .callout-content > :not(h4):not(p:first-of-type) {
   display: none !important;
 }
 /* 展开前后共用同一字号、行距和段落间距，仅收起状态限制三行。 */
@@ -1702,7 +1702,7 @@
   font-size: 1em;
   line-height: 1.65;
 }
-.workbench .callout:is(.wb-explore-seed, .wb-explore-read):not(.wb-explore-expanded) > .callout-content > p:first-of-type {
+body.is-mobile .workbench .callout:is(.wb-explore-seed, .wb-explore-read):not(.wb-explore-expanded) > .callout-content > p:first-of-type {
   display: -webkit-box;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 3;
@@ -1711,7 +1711,7 @@
   overflow: hidden;
 }
 /* Hard cap the collapsed read card even if Markdown yields extra wrappers. */
-.workbench .callout.wb-explore-read:not(.wb-explore-expanded) > .callout-content {
+body.is-mobile .workbench .callout.wb-explore-read:not(.wb-explore-expanded) > .callout-content {
   max-height: 9.5em;
   overflow: hidden;
 }
@@ -1720,11 +1720,28 @@
   overflow-wrap: anywhere; margin-top: 5px;
 }
 .workbench .wb-explore-seed.wb-explore-expanded .wb-seed-sources { display: none; }
-.workbench .callout.wb-explore-read:not(.wb-explore-expanded) > .callout-content > h4 {
+body.is-mobile .workbench .callout.wb-explore-read:not(.wb-explore-expanded) > .callout-content > h4 {
   display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden;
 }
 /* 标题到正文的间距无论展开与否都一致，避免阅读时上下跳动。 */
 .workbench .callout.wb-explore-entry:is(.wb-explore-seed, .wb-explore-read) > .callout-content { padding-top: 8px; }
+/* 桌面兜底：JS 未执行或沿用了移动端 hidden 状态，也完整显示正文。 */
+body:not(.is-mobile) .workbench .callout:is([data-callout="seed"], [data-callout="read"]) > .callout-content {
+  height: auto !important;
+  max-height: none !important;
+  overflow: visible !important;
+}
+body:not(.is-mobile) .workbench .callout:is([data-callout="seed"], [data-callout="read"]) > .callout-content > [hidden] {
+  display: revert !important;
+}
+body:not(.is-mobile) .workbench .callout:is([data-callout="seed"], [data-callout="read"]) > .callout-content > p:first-of-type {
+  display: block !important;
+  -webkit-line-clamp: unset !important;
+  max-height: none !important;
+  overflow: visible !important;
+}
+body:not(.is-mobile) .workbench .callout:is([data-callout="seed"], [data-callout="read"]) .wb-explore-native { display: none !important; }
+body:not(.is-mobile) .workbench .callout[data-callout="seed"] > .callout-content > .wb-seed-sources { display: none !important; }
 .workbench .callout[data-callout="write"] {
   margin: 16px 0 0;
   padding: 12px 4px;
