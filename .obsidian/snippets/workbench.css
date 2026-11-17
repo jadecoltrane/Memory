@@ -1557,12 +1557,12 @@
 /* 今日探索：只有文字和发丝线，原文随时可展开。 */
 /* 手机今日探索：杂志式阅读目录。一级标题仍与「简讯」一致，
    四条入口以轻紫色竖线串联、发丝线分隔；不生成新卡片、不改变桌面排版。
-   与上方「简讯」内容区对齐左侧竖线，避免两个板块左右错位。 */
+   以简讯内容区的左边界为基准，不额外施加负边距。 */
 :is(body.is-mobile .workbench, .workbench.wb-editorial-mobile) .wb-explore .wb-reunion,
 :is(body.is-mobile .workbench, .workbench.wb-editorial-mobile) .callout:is([data-callout="draw"], [data-callout="seed"], [data-callout="read"]) {
   box-sizing: border-box;
   min-width: 0;
-  margin-left: -12px;
+  margin-left: 0;
   padding: 4px 3px 12px 12px;
   border: 0;
   border-inline-start: 2px solid color-mix(in srgb, var(--wb-accent) 25%, var(--wb-hairline));
