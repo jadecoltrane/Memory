@@ -135,7 +135,7 @@ const buildNotesBase = async (catGroups) => {
   await app.vault.adapter.write(NOTES_BASE_PATH, lines.join("\n") + "\n");
 };
 
-const notesPanel = async (host) => {
+const notesPanel = (host) => {
   const groups = new Map();
   for (const pg of notes) {
     const seg = pg.file.folder.split("/");
@@ -145,8 +145,8 @@ const notesPanel = async (host) => {
   }
   if (works.length) groups.set(WORKS_CAT, works.array());
   const sorted = [...groups.entries()].sort((a, b) => b[1].length - a[1].length);
-  // 导出数据库失败不影响笔记面板展开和搜索。
-  try{await buildNotesBase(sorted);}catch(e){console.warn("Home Notes base export failed",e);}
+  // 分类列表立即可点击；后台导出 .base 与面板渲染分离，防止用户切换入口后旧异步任务回填面板。
+  void buildNotesBase(sorted).catch(e=>console.warn("Home Notes base export failed",e));
 
   const searchWrap = host.createEl("div", { cls: "wb-panel-search" });
   const searchInput = searchWrap.createEl("input", { cls: "wb-panel-search-input" });
