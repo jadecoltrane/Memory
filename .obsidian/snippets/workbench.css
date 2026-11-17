@@ -1026,50 +1026,8 @@
   line-height: 1.4;
   margin-bottom: 15px;
 }
-/* 成长方向盘：最多三个自选关注，不显示进度条或强制任务。 */
-.workbench .wb-growth-axes { display: grid; gap: 8px; margin-bottom: 10px; }
-.workbench .wb-growth-axis {
-  border: 1px solid var(--wb-hairline);
-  border-radius: 10px;
-  padding: 10px 12px;
-  min-width: 0;
-}
-.workbench .wb-growth-axis-title { font-weight: 600; font-size: .94em; }
-.workbench .wb-growth-axis-focus { color: var(--text-muted); font-size: .89em; margin-top: 4px; overflow-wrap: anywhere; }
-.workbench .wb-growth-axis-edit { margin-top: 5px; }
-.workbench .wb-growth-axis-edit > summary { cursor: pointer; font-size: .82em; color: var(--text-muted); }
-.workbench .wb-growth-axis-edit input {
-  width: min(100%, 380px); box-sizing: border-box; font: inherit; font-size: .88em;
-  padding: 6px 8px; margin: 8px 7px 0 0;
-  background: var(--background-primary); color: var(--text-normal);
-  border: 1px solid var(--wb-hairline); border-radius: 7px;
-}
-.workbench .wb-growth-axis-edit button {
-  padding: 5px 9px; font-size: .82em; border-radius: 7px; cursor: pointer;
-}
-.workbench .wb-growth-picker { margin: 8px 0 15px; }
-.workbench .wb-growth-picker > summary { cursor: pointer; font-size: .86em; color: var(--text-muted); }
-.workbench .wb-growth-picker-group { font-size: .8em; color: var(--text-muted); margin: 12px 0 6px; }
-.workbench .wb-growth-choices { display: flex; flex-wrap: wrap; gap: 7px; }
-.workbench .wb-growth-choice {
-  cursor: pointer; font: inherit; font-size: .82em; line-height: 1.35;
-  color: var(--text-normal); background: var(--background-primary);
-  border: 1px solid var(--wb-hairline); border-radius: 999px; padding: 6px 10px;
-  box-shadow: none;
-}
-.workbench .wb-growth-choice[aria-pressed="true"] {
-  background: var(--wb-accent-soft); border-color: var(--wb-accent-line);
-  color: var(--wb-accent-text);
-}
-.workbench .wb-growth-choice:disabled { cursor: default; opacity: .45; }
-.workbench .wb-growth-filter-hint {
-  margin: 8px 0 1px; color: var(--text-muted);
-  line-height: 1.55; font-size: .78em;
-}
-@media (hover: hover) and (pointer: fine) {
-  .workbench .wb-growth-choice:not(:disabled):hover { border-color: var(--wb-accent-line); }
-}
-
+.workbench .wb-growth-note:focus-visible { outline: 2px solid var(--interactive-accent); outline-offset: 3px; }
+.workbench .wb-growth-echo-hint { color: var(--text-muted); font-size: .85em; line-height: 1.5; }
 .workbench .wb-growth-context {
   line-height: 1.6;
   font-size: 0.91em;
