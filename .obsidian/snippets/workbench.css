@@ -1625,7 +1625,6 @@
   overflow: visible;
   background: transparent;
   border: 0;
-  border-bottom: 1px solid var(--wb-hairline);
   border-radius: 0;
   box-shadow: none;
 }
@@ -1675,6 +1674,10 @@
   background: transparent;
   box-shadow: none;
 }
+/* 上排短入口不各自画两根短横线；由下方通栏的「今日延伸」绘制一条整行分隔线。
+   宽屏双列和窄屏单列共用，纯 CSS，无 DOM 监听或定时扫描。 */
+.workbench .callout[data-callout="draw"] { border-bottom: 0; }
+.workbench .callout[data-callout="seed"] { border-top: 1px solid var(--wb-hairline); }
 .workbench .callout:is([data-callout="draw"], [data-callout="seed"], [data-callout="read"]):hover {
   box-shadow: none;
 }
