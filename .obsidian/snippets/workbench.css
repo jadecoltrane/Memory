@@ -250,13 +250,7 @@
    查询:决定换不换行的是笔记面板的宽度,开个侧栏窗口宽度根本不变。
    706px 是算出来的换行临界点——画作基准 58%W、随机重逢基准 280px、间距 16px,
    0.58W + 296 > W 时换行,解得 W < 705 */
-@container (min-width: 706px) {
-  .workbench .markdown-preview-sizer > *:has(.wb-reunion) > .wb-reunion,
-  .workbench .markdown-preview-sizer > *:has(.wb-reunion) *:has(> .wb-reunion) {
-    position: absolute;
-    inset: 0;
-  }
-}
+/* 随机重逢已移到下方探索区，删除旧并排等高的绝对定位。 */
 
 /* 原本是半透明白 + backdrop-filter 的毛玻璃,靠身后的彩色渐变才看得出来。
    渐变去掉之后白底上叠半透明白等于什么都没有,所以整套换成实心白 + 发丝边 + 双层投影 */
@@ -1262,4 +1256,219 @@
 .markdown-preview-view.growth-data .metadata-container,
 .markdown-source-view.growth-data .metadata-container {
   display: none;
+}
+
+
+/* ── Home 杂志式版面：画作主卡 + 轻量生活信息 + 无框阅读列表 ── */
+.workbench .markdown-preview-sizer > *:has(.wb-daily-painting) {
+  flex: 1 1 calc(59% - 8px);
+  min-width: 0;
+}
+.workbench .markdown-preview-sizer > *:has(.wb-habits) {
+  flex: 1 1 calc(41% - 8px);
+  min-width: 0;
+}
+.workbench .markdown-preview-sizer > *:has(.wb-reunion),
+.workbench .markdown-preview-sizer > *:has(.callout[data-callout="feed"]),
+.workbench .markdown-preview-sizer > *:has(.callout[data-callout="draw"]),
+.workbench .markdown-preview-sizer > *:has(.callout[data-callout="seed"]),
+.workbench .markdown-preview-sizer > *:has(.callout[data-callout="read"]) {
+  flex: 1 1 100%;
+  min-width: 0;
+}
+@container (max-width: 790px) {
+  .workbench .markdown-preview-sizer > *:has(.wb-daily-painting),
+  .workbench .markdown-preview-sizer > *:has(.wb-habits) { flex: 1 1 100%; }
+}
+.workbench .wb-habits {
+  padding: 4px 4px 6px;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+.workbench .wb-habits .wb-reunion-tag {
+  padding: 0;
+  background: none;
+  color: var(--text-muted);
+}
+.workbench .wb-habits .wb-growth { margin-top: 18px; }
+.workbench .wb-daily-painting { overflow: hidden; }
+.workbench .wb-painting-guide { border-top: 1px solid var(--wb-hairline); padding-top: 4px; }
+.workbench .callout[data-callout="feed"] {
+  padding: 16px 4px 7px;
+  border: 0;
+  border-top: 1px solid var(--wb-hairline);
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.workbench .callout[data-callout="feed"]:hover { box-shadow: none; }
+.workbench .callout[data-callout="feed"] > .callout-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  background: transparent;
+  padding: 0;
+  color: var(--text-normal);
+  margin: 0 0 10px;
+  font-weight: 600;
+  font-size: 1.07em;
+}
+.workbench .wb-feed-toggle, .workbench .wb-explore-toggle {
+  flex: none;
+  margin-left: auto;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  color: var(--text-muted);
+  font: inherit;
+  font-size: 0.78em;
+  cursor: pointer;
+  white-space: nowrap;
+  padding: 4px 2px 4px 12px;
+}
+.workbench .callout[data-callout="feed"].wb-feed-compact .callout-content {
+  counter-reset: wbnews;
+}
+.workbench .callout[data-callout="feed"].wb-feed-compact .callout-content > p:has(> strong:first-child) {
+  position: relative;
+  counter-increment: wbnews;
+  margin: 0;
+  padding: 10px 0 10px 37px;
+  border-bottom: 1px solid var(--wb-hairline);
+  color: var(--text-normal);
+  font-size: 0.94em;
+  line-height: 1.55;
+}
+.workbench .callout[data-callout="feed"].wb-feed-compact .callout-content > p:has(> strong:first-child)::before {
+  content: counter(wbnews, decimal-leading-zero);
+  position: absolute;
+  left: 0;
+  color: var(--wb-accent-text);
+  font-size: 0.85em;
+  font-variant-numeric: tabular-nums;
+}
+.workbench .callout[data-callout="feed"].wb-feed-compact:not(.wb-feed-expanded) .callout-content > p > strong:first-child,
+.workbench .callout[data-callout="feed"].wb-feed-compact:not(.wb-feed-expanded) .callout-content > p:not(:has(> strong:first-child)),
+.workbench .callout[data-callout="feed"].wb-feed-compact:not(.wb-feed-expanded) .callout-content > hr {
+  display: none;
+}
+.workbench .callout[data-callout="feed"].wb-feed-expanded .callout-content > p:not(:has(> strong:first-child)) {
+  display: block;
+  margin: 4px 0 14px 37px;
+  font-size: 0.89em;
+}
+.workbench .callout[data-callout="feed"].wb-feed-expanded .callout-content > hr { display: none; }
+
+/* 今日探索：只有文字和发丝线，原文随时可展开。 */
+.workbench .wb-explore-heading {
+  margin: 7px 0 10px;
+  font-size: 1.1em;
+  line-height: 1.5;
+  font-weight: 650;
+  color: var(--text-normal);
+}
+.workbench .wb-explore .wb-reunion {
+  display: block;
+  height: auto;
+  max-height: none;
+  padding: 10px 4px 13px;
+  margin: 0;
+  overflow: visible;
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid var(--wb-hairline);
+  border-radius: 0;
+  box-shadow: none;
+}
+.workbench .wb-explore .wb-reunion:hover,
+.workbench .wb-explore .wb-reunion:active {
+  box-shadow: none;
+  transform: none;
+}
+.workbench .wb-explore .wb-reunion-tag {
+  background: transparent;
+  color: var(--text-muted);
+  padding: 0;
+}
+.workbench .wb-explore .wb-reunion-title {
+  margin: 5px 0 0;
+  font-size: 0.96em;
+  font-weight: 550;
+}
+.workbench .wb-explore .wb-reunion-excerpt {
+  display: block;
+  max-height: none;
+  mask-image: none;
+  -webkit-mask-image: none;
+}
+.workbench .wb-explore .wb-reunion-excerpt-text {
+  display: -webkit-box;
+  margin: 5px 0 0;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  line-height: 1.55;
+  color: var(--text-muted);
+  font-size: 0.87em;
+}
+.workbench .callout.wb-explore-entry:is([data-callout="draw"], [data-callout="seed"], [data-callout="read"]) {
+  margin: 0;
+  padding: 12px 4px 14px;
+  border: 0;
+  border-bottom: 1px solid var(--wb-hairline);
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.workbench .callout.wb-explore-entry:is([data-callout="draw"], [data-callout="seed"], [data-callout="read"]):hover {
+  box-shadow: none;
+}
+.workbench .callout.wb-explore-entry:is([data-callout="draw"], [data-callout="seed"], [data-callout="read"]) > .callout-title {
+  display: flex;
+  width: 100%;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0;
+  margin: 0;
+  background: transparent;
+  font-weight: 500;
+  color: var(--text-muted);
+}
+.workbench .callout.wb-explore-entry > .callout-content > h4 {
+  padding: 0;
+  margin: 5px 0 0;
+  font-size: 0.96em;
+  font-weight: 550;
+  line-height: 1.5;
+  color: var(--text-normal);
+}
+.workbench .callout.wb-explore-entry:not(.wb-explore-expanded) > .callout-content > :not(h4) {
+  display: none !important;
+}
+.workbench .callout.wb-explore-entry:not(.wb-explore-expanded) > .callout-content > h4 {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+.workbench .callout.wb-explore-entry.wb-explore-expanded > .callout-content {
+  padding-top: 8px;
+}
+.workbench .callout[data-callout="write"] {
+  margin: 16px 0 0;
+  padding: 12px 4px;
+  background: transparent;
+  border: 0;
+  border-top: 1px solid var(--wb-hairline);
+  border-radius: 0;
+  box-shadow: none;
+}
+.workbench .callout[data-callout="write"]:hover { box-shadow: none; }
+.workbench .callout[data-callout="write"] .callout-content { min-height: 0; }
+@media (max-width: 520px) {
+  .workbench .wb-explore .wb-reunion { padding-inline: 2px; }
+  .workbench .callout[data-callout="feed"] { padding-top: 12px; }
 }
