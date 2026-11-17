@@ -2034,8 +2034,19 @@ body:not(.is-mobile) .workbench:not(.wb-editorial-mobile) .callout[data-callout=
   .wb-week-plan .wb-week-plan-form {
     grid-template-columns: minmax(92px, 108px) minmax(0, 1fr);
   }
+  /* iOS 原生日期输入有较大的固有宽度：单独放一行，
+     下行让事项与添加按钮并排，避免日期框压住事项输入框。 */
   .wb-week-plan .wb-week-plan-date-form {
-    grid-template-columns: minmax(126px, 43%) minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .wb-week-plan .wb-week-plan-date-form > input[type="date"] {
+    grid-column: 1 / -1;
+    justify-self: start;
+    width: min(190px, 100%);
+    max-width: 100%;
+  }
+  .wb-week-plan .wb-week-plan-date-form > input[type="text"] {
+    grid-column: 1;
   }
   .wb-week-plan .wb-week-plan-add {
     grid-column: 2;
