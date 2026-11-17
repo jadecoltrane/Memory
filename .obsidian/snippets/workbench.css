@@ -1369,15 +1369,20 @@
   .workbench .markdown-preview-sizer > *:has(.wb-habits) { flex: 1 1 100%; }
 }
 @container (min-width: 860px) {
-  /* 画作/生活卡在宽正文继续 58/42 并排；窄屏依次为画作→今日安排所在生活卡→简讯。 */
-  .workbench .markdown-preview-sizer > *:has(.wb-daily-painting) ~ * { order: 2; }
-  .workbench .markdown-preview-sizer > *:has(.wb-habits) { order: 1; }
+  /* 源码本来就是画作→生活卡→简讯。不要给后续所有块加 order；
+     懒渲染中的 :has() 时有时无会把生活卡误推到页尾。 */
   .workbench .markdown-preview-sizer > *:has(.wb-daily-painting) {
     flex: 0 0 calc(58% - 8px);
   }
   .workbench .markdown-preview-sizer > *:has(.wb-habits) {
     flex: 0 0 calc(42% - 8px);
   }
+}
+/* Dataview 旧容器复活时的 CSS 兜底：第二张生活卡及跑到新闻后面的孤儿卡不展示。
+   不影响原来在简讯之前的唯一生活卡，不隐藏真实计划数据。 */
+.workbench .markdown-preview-sizer > *:has(.wb-habits) ~ *:has(.wb-habits),
+.workbench .markdown-preview-sizer > *:has(.callout[data-callout="feed"]) ~ *:has(.wb-habits) {
+  display: none !important;
 }
 
 /* 同一标签页只能存在一份生活节奏根组件。 */
@@ -1442,13 +1447,14 @@
 .workbench .callout[data-callout="feed"].wb-feed-native-mode > .callout-content { counter-reset: wbnews; }
 .workbench .wb-feed-native { counter-increment: wbnews; border-bottom: 1px solid var(--wb-hairline); margin: 0; }
 .workbench .wb-feed-native > summary {
-  display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline;
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center;
   gap: 9px; position: relative; padding: 10px 0 10px 37px;
   list-style: none; cursor: pointer; color: var(--text-normal); line-height: 1.55;
 }
 .workbench .wb-feed-native > summary::-webkit-details-marker { display: none; }
 .workbench .wb-feed-native > summary::before {
-  content: counter(wbnews, decimal-leading-zero); position: absolute; left: 0;
+  content: counter(wbnews, decimal-leading-zero); position: absolute;
+  left: 0; top: 50%; transform: translateY(-50%);
   color: var(--wb-accent-text); font-variant-numeric: tabular-nums;
 }
 .workbench .wb-feed-native > summary::after {
@@ -1477,7 +1483,7 @@
   display: block;
   height: auto;
   max-height: none;
-  padding: 10px 4px 13px;
+  padding: 12px 4px 13px;
   margin: 0;
   overflow: visible;
   background: transparent;
@@ -1538,10 +1544,12 @@
 .workbench .callout:is([data-callout="draw"], [data-callout="seed"], [data-callout="read"]) > .callout-title {
   display: flex;
   width: 100%;
+  min-height: 40px;
+  box-sizing: border-box;
   justify-content: space-between;
   align-items: center;
   padding: 0;
-  margin: 0;
+  margin: 0 0 5px;
   background: transparent;
   border-radius: 0;
   --callout-title-weight: 500;
