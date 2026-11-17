@@ -1544,55 +1544,9 @@
   .workbench .wb-feed-native > summary::before { left: 0; }
   .workbench .wb-feed-native > p { margin-left: 35px; margin-right: 0; }
 }
-/* 手机简讯：默认就呈现可点按的轻量入口，展开后保留选中态。
-   仅作用于移动版；保留原生 details 的键盘操作、独立展开和桌面布局。 */
-:is(body.is-mobile .workbench, .workbench.wb-editorial-mobile) .wb-feed-native {
-  border-bottom: 0;
-  margin: 0 0 7px;
-}
-:is(body.is-mobile .workbench, .workbench.wb-editorial-mobile) .wb-feed-native:last-child {
-  margin-bottom: 0;
-}
-:is(body.is-mobile .workbench, .workbench.wb-editorial-mobile) .wb-feed-native > summary {
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: 8px;
-  min-height: 52px;
-  padding: 12px 10px 12px 38px;
-  background: color-mix(in srgb, var(--wb-accent) 3%, var(--wb-surface));
-  border: 1px solid color-mix(in srgb, var(--wb-accent) 12%, var(--wb-hairline));
-  border-radius: 10px;
-  -webkit-tap-highlight-color: transparent;
-  transition: background-color .18s ease, border-color .18s ease;
-}
-:is(body.is-mobile .workbench, .workbench.wb-editorial-mobile) .wb-feed-native > summary::before {
-  left: 10px;
-}
-:is(body.is-mobile .workbench, .workbench.wb-editorial-mobile) .wb-feed-native > summary::after {
-  content: "展开";
-  justify-self: end;
-  white-space: nowrap;
-  padding: 3px 7px;
-  border-radius: 999px;
-  font-size: .75em;
-  line-height: 1.5;
-  font-weight: 550;
-  color: var(--wb-accent-text);
-  background: color-mix(in srgb, var(--wb-accent) 9%, transparent);
-}
-:is(body.is-mobile .workbench, .workbench.wb-editorial-mobile) .wb-feed-native[open] > summary {
-  background: color-mix(in srgb, var(--wb-accent) 11%, var(--wb-surface));
-  border-color: color-mix(in srgb, var(--wb-accent) 32%, var(--wb-hairline));
-}
-:is(body.is-mobile .workbench, .workbench.wb-editorial-mobile) .wb-feed-native[open] > summary::after {
-  content: "收起";
-  background: color-mix(in srgb, var(--wb-accent) 16%, transparent);
-}
+/* 手机简讯：仅在手指按下时短暂高亮，不改默认和展开外观。 */
 :is(body.is-mobile .workbench, .workbench.wb-editorial-mobile) .wb-feed-native > summary:active {
-  background: color-mix(in srgb, var(--wb-accent) 17%, var(--wb-surface));
-}
-:is(body.is-mobile .workbench, .workbench.wb-editorial-mobile) .wb-feed-native > p {
-  margin: 6px 8px 11px 12px;
-  padding: 6px 8px 6px 12px;
+  background: color-mix(in srgb, var(--wb-accent) 13%, transparent);
 }
 
 .workbench .wb-feed-native > summary:focus-visible,
