@@ -1982,6 +1982,9 @@ body:not(.is-mobile) .workbench:not(.wb-editorial-mobile) .callout[data-callout=
   align-items: center;
   margin-top: 12px;
 }
+.wb-week-plan .wb-week-plan-wish-form {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
 .wb-week-plan .wb-week-plan-date-form {
   grid-template-columns: minmax(132px, 160px) minmax(0, 1fr) auto;
 }
@@ -2040,6 +2043,13 @@ body:not(.is-mobile) .workbench:not(.wb-editorial-mobile) .callout[data-callout=
 @media (max-width: 520px) {
   .wb-week-plan .wb-week-plan-form {
     grid-template-columns: minmax(92px, 108px) minmax(0, 1fr);
+  }
+  /* 周重点不用分类：输入独占整行，添加按钮保持右对齐。 */
+  .wb-week-plan .wb-week-plan-wish-form {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .wb-week-plan .wb-week-plan-wish-form > input[type="text"] {
+    grid-column: 1 / -1;
   }
   /* 日期原生控件仅负责唤起 iOS 日期选择器；可见入口只显示月日，
      与「想做的事」分类选择框等宽，事项输入框仍在同一排。 */
