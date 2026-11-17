@@ -14,6 +14,8 @@
 
 **📱 小组件速览段**:frontmatter 之后、第一个 dataviewjs 之前有**固定五行**纯文本(抽卡笔记名+日期 / 抽卡第一问 / 今日一读的体裁 / 两行零宽空格占位)。它只服务 iOS 主屏的「查看笔记」小组件——那个小组件跑在系统扩展进程里,不加载插件也不套主题 CSS,只把笔记原始文本切一段显示,所以文件开头是什么它就念什么。**末两行占位不是凑数**:小组件有多少空间就往下念多少,速览不把那一屏占满,剩下的空间它就接着念 ```dataviewjs。页面里由 `workbench.css` 整段藏掉——阅读视图靠段内的 `#工作台` 标签认,实时预览按行切 DOM、只能从带标签那行往下数四级,所以**行数(脚本里的 `WIDGET_LINES`)和 CSS 里的 `+ .cm-line` 链长是死绑的,改一个必须改另一个**,标签也固定在第一行(兄弟选择器只能往后数)。**`Home.md` 里不许再出现第二个标签**(实时预览那条只认得出「这行有标签」,认不出是哪个;脚本的 `stray_tags` 会拦,拦住就是当天日更失败)。**由 `Meta/scripts/update_widget_block.py` 机械重写**(日更 workflow 在生成之后、体检之前跑;整段被删了会自动补回),**AI 生成工作台时原样保留、不要手改**。第一行带日期,是「日更还活着」在手机上唯一看得见的信号——小组件停在旧日期,说明云端没跑或 Obsidian Git 没拉下来。
 
+**Home 正文宽度**：与普通 Obsidian 笔记完全一致，遵循 Obsidian 当前「可读行长度」设置和主题默认正文宽度；`workbench.css` 不得对 `.markdown-preview-sizer` / `.cm-sizer` 强制 `max-width:none`、`width:100%` 或清除居中边距。卡片内部响应式布局可保留，但不能撑破正文容器。
+
 **视觉基调**:由横幅画作在客户端用 canvas 取主色调自动算出(色相分桶投票,不用平均色——平均会把所有颜色互相抵消成灰)、写进 CSS 变量 `--wb-accent`,CSS 里再用 OKLCH 相对颜色语法派生锁定亮度的文字色/柔光底。**卡片不做入场渐显**:`wb-rise-in` 那套 keyframes、逐块延迟阶梯、滚动驱动的 `animation-timeline: view()` 已整体从 `workbench.css` 删除,别再加回来——悬停/按下的 transition 不在此列,保留。
 
 **🖼 每日画作**(横幅背景):**由 `Meta/scripts/pick_painting.py` 在生成之前纯脚本挑好,AI 不参与、不要动这三个 frontmatter 字段**(`painting-url`/`painting-title`/`painting-intro`)。候选池 `Meta/画作池.md` 由 `build_painting_pool.py` 从 Wikidata 拉,知名度按 sitelinks 排;流派和国别各有冷却期,所以"时代/地域/风格轮换"是机械执行的,不再写在 prompt 里。查重仍由 `painting_log.py --check/--record` 拦在提交之前。
