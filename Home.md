@@ -29,7 +29,9 @@ const tick = () => {
 tick();
 // registerInterval(而非裸 setInterval)把计时器生命周期绑定到本次渲染,组件卸载时自动清理,避免切页再回来时计时器叠加
 dv.component.registerInterval(setInterval(tick, 15000));
-``````dataviewjs
+```
+
+```dataviewjs
 // dv.pages() 读内存索引不重新扫盘;面板一律走 renderRows 默认 8 条上限,笔记再多也不会一次性铺出几百个 DOM 节点
 const open = (path) => app.workspace.openLinkText(path, "/", false);
 const openGraph = () => app.commands.executeCommandById("graph:open");
@@ -575,11 +577,11 @@ function openNote(parent,text,path){
 async function render(){
   root.empty();
   if(!file){label(root,"请先同步生活节奏文件。");return;}
-  let routine,modules,growthFocus,weekPractices,weekFeedback,weekTasks,dayTasks,fitnessText="";
+  let modules,growthFocus,weekPractices,weekFeedback,weekTasks,dayTasks,fitnessText="";
   try{
     if(!weekFile)throw Error("Missing weekly file");
     const [raw,weekly]=await Promise.all([app.vault.read(file),app.vault.read(weekFile)]);
-    routine=list(raw,"生活常规");modules=list(raw,"成长模块");growthFocus=list(raw,"本周成长焦点");weekPractices=list(raw,"成长周实践");weekFeedback=list(raw,"成长实践反馈");
+    modules=list(raw,"成长模块");growthFocus=list(raw,"本周成长焦点");weekPractices=list(raw,"成长周实践");weekFeedback=list(raw,"成长实践反馈");
     weekTasks=list(weekly,"周重点");dayTasks=list(weekly,"确定日期");
     if(fitnessFile)try{fitnessText=await app.vault.read(fitnessFile);}catch(e){}
   }catch(e){label(root,"生活节奏暂时无法读取，请确认「每周计划」已同步。");return;}
@@ -641,15 +643,10 @@ async function render(){
     x.style.cssText="border:0;background:transparent;box-shadow:none;padding:4px 2px;color:var(--text-muted);font-size:.87em;cursor:pointer;";
     return x;
   };
-  if(current){
-    const [week,id,topic,reason,action,source,status]=current;
-    const state=header.createEl("span",{text:status==="本人选择"?"本人选择":"AI建议"});
-    state.style.cssText="font-size:.82em;color:var(--text-muted);";
+  if(current?.[6]==="本人选择"){
+    const [week,id,topic,,,source]=current;
     const title=growth.createEl("div",{text:topic||"成长焦点"});
     title.style.cssText="font-weight:650;font-size:1.16em;line-height:1.45;margin:2px 0 8px;";
-    muted(growth,"为什么关注 · "+(reason||"根据近期可靠资料整理"));
-    const practice=growth.createEl("div",{text:"可以试一次 · "+(action||"按自己的生活节奏选择尝试")});
-    practice.style.cssText="line-height:1.6;font-size:.94em;margin-top:8px;overflow-wrap:anywhere;";
     const actions=growth.createEl("div");
     actions.style.cssText="display:flex;align-items:center;flex-wrap:wrap;gap:7px 16px;margin-top:12px;";
     const checkRow=actions.createEl("label");
@@ -699,8 +696,6 @@ async function render(){
     });
     openNote(actions,"依据资料 ↗",source);
     if(previous)muted(growth,"已留下一条本周反馈，可展开修改。");
-  }else{
-    muted(growth,"这周还没有成长焦点，可以主动选择一个方向；不需要为了填满页面安排任务。");
   }
   const chooser=growth.createEl("details");
   chooser.style.cssText="margin-top:9px;";
@@ -725,13 +720,6 @@ async function render(){
       }catch(e){button.disabled=false;muted(chooser,"暂时无法更换焦点，请重试。");}
     });
   });
-  if(routine.length){
-    const daily=growth.createEl("details");
-    daily.style.cssText="margin:9px 0 0;";
-    const summary=daily.createEl("summary",{text:"日常生活"});
-    summary.style.cssText="font-size:.85em;color:var(--text-muted);cursor:pointer;padding:4px 0;";
-    routine.forEach(r=>row(daily,r[0]||"",r.slice(1).join("｜")));
-  }
   const links=root.createEl("div");
   links.style.cssText="display:flex;flex-wrap:wrap;gap:8px 17px;margin-top:13px;padding-top:11px;border-top:1px solid var(--background-modifier-border);";
   openNote(links,"年度生活地图 ↗","Profile/2027年度生活地图.md");
