@@ -286,6 +286,21 @@ const viewedPanel = (host) => {
   }
 };
 
+// 年度/月份入口是全局生活导航，独立于六颗统计胶囊和「生活节奏」卡。
+const lifeNav = dv.container.createEl("nav", { cls: "wb-life-nav" });
+lifeNav.setAttribute("aria-label", "生活地图导航");
+for (const [label, path] of [
+  ["🗺 年度生活地图", "Profile/2027年度生活地图.md"],
+  ["◫ 月度生活看板", "Profile/月度生活看板.md"],
+]) {
+  const link = lifeNav.createEl("a", { cls: "wb-life-nav-link", text: label });
+  link.href = "#";
+  link.addEventListener("click", (event) => {
+    event.preventDefault();
+    open(path);
+  });
+}
+
 const bar = dv.container.createEl("div", { cls: "wb-cards" });
 const panel = dv.container.createEl("div", { cls: "wb-panel" });
 panel.style.display = "none";
@@ -323,21 +338,6 @@ linksCard.onclick = openGraph;
 addTab("🕘", editedToday.length, "今日编辑", recentPanel);
 addTab("🌱", "", "最新笔记", latestPanel);
 addTab("👀", "", "最近浏览", viewedPanel);
-
-// 年度/月份入口是全局生活导航，独立于六颗统计胶囊和「生活节奏」卡。
-const lifeNav = dv.container.createEl("nav", { cls: "wb-life-nav" });
-lifeNav.setAttribute("aria-label", "生活地图导航");
-for (const [label, path] of [
-  ["🗺 年度生活地图", "Profile/2027年度生活地图.md"],
-  ["◫ 月度生活看板", "Profile/月度生活看板.md"],
-]) {
-  const link = lifeNav.createEl("a", { cls: "wb-life-nav-link", text: label });
-  link.href = "#";
-  link.addEventListener("click", (event) => {
-    event.preventDefault();
-    open(path);
-  });
-}
 
 // 「写日记」挂进页面最后那个 📔 日记井,而不是写进 markdown——日更每天会重写这个井,
 // 写进去的按钮会被当成用户手写的日记正文原文归档掉(见 Meta/WORKBENCH.md 归档流程第 2 条)
