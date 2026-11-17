@@ -472,8 +472,9 @@ if (ageH > 48) dv.container.createEl("div", {
 const RHYTHM="Profile/习惯打卡.md";
 const WEEK_PLAN="Profile/每周计划.md";
 const FITNESS_NOTE="Notes/个人/身体/公司健身房四周入门计划-每周两次力量两次爬坡.md";
+const MONTH_GOAL_SOURCE="Profile/2027年度生活地图.md";
 // 所有日期使用 Asia/Shanghai 北京时间，周日17:00之后预览下周重点。
-const file=app.vault.getAbstractFileByPath(RHYTHM),weekFile=app.vault.getAbstractFileByPath(WEEK_PLAN),fitnessFile=app.vault.getAbstractFileByPath(FITNESS_NOTE);
+const file=app.vault.getAbstractFileByPath(RHYTHM),weekFile=app.vault.getAbstractFileByPath(WEEK_PLAN),fitnessFile=app.vault.getAbstractFileByPath(FITNESS_NOTE),monthGoalFile=app.vault.getAbstractFileByPath(MONTH_GOAL_SOURCE);
 const root=dv.container.createEl("div",{cls:"wb-habits"});
 function list(text,section){
   const lines=text.split(/\r?\n/),start=lines.findIndex(s=>s.trim()==="## "+section);
@@ -574,6 +575,67 @@ async function render(){
   const tools=root.createEl("div",{cls:"wb-rhythm-links"});
   if(todayFitness&&fitnessFile)openNote(tools,"训练详情 ↗",FITNESS_NOTE);
   openNote(tools,"编辑周计划 ↗",WEEK_PLAN);
+
+  // 本月目标单独存放在年度生活地图，只在 Home 编辑，月度看板只读引用。
+  const monthKey=nowDate.slice(0,7);
+  let monthGoals=[],monthGoalsReadable=false;
+  if(monthGoalFile){
+    try{
+      const source=await app.vault.read(monthGoalFile);
+      monthGoals=list(source,"月度目标").filter(r=>r[0]===monthKey&&r[1]);
+      monthGoalsReadable=true;
+    }catch(e){}
+  }
+  const goalArea=root.createEl("section",{cls:"wb-growth wb-month-goals"});
+  goalArea.createEl("div",{cls:"wb-growth-heading",text:"✦ 本月想靠近的事 · "+Number(cn.month)+"月"});
+  if(monthGoals.length){
+    const goals=goalArea.createEl("div",{cls:"wb-month-goal-list"});
+    for(const r of monthGoals.slice(0,3)){
+      const goal=r.slice(1).join("／");
+      const line=goals.createEl("div",{cls:"wb-month-goal"});
+      line.createEl("span",{cls:"wb-month-goal-text",text:goal});
+      const remove=line.createEl("button",{cls:"wb-month-goal-remove",text:"移除"});
+      remove.type="button";remove.setAttribute("aria-label","移除本月目标："+goal);
+      remove.addEventListener("click",async()=>{
+        remove.disabled=true;
+        try{
+          const fresh=await app.vault.read(monthGoalFile);
+          const next=changeSectionRow(fresh,"月度目标",r=>r[0]===monthKey&&r.slice(1).join("／")===goal,null);
+          if(next!==fresh)await app.vault.modify(monthGoalFile,next);
+          await render();
+        }catch(e){remove.disabled=false;goalArea.createEl("div",{cls:"wb-growth-error",text:"未能移除，请重试。"});}
+      });
+    }
+  }else{
+    goalArea.createEl("div",{cls:"wb-growth-empty",text:monthGoalsReadable?"这个月还没有写下想靠近的事。":"月度目标数据暂时不可读取。"});
+  }
+  if(monthGoalsReadable&&monthGoals.length<3){
+    const form=goalArea.createEl("details",{cls:"wb-growth-compose wb-month-goal-compose"});
+    form.createEl("summary",{text:"＋ 添加本月目标（最多3条）"});
+    const editor=form.createEl("div",{cls:"wb-growth-editor"});
+    const input=editor.createEl("input",{attr:{type:"text",maxlength:"100",placeholder:"这个月，我希望更靠近什么？","aria-label":"本月目标"}});
+    input.classList.add("wb-month-goal-input");
+    const save=editor.createEl("button",{text:"保存目标"});save.type="button";
+    save.addEventListener("click",async()=>{
+      const words=input.value.trim().replace(/[|\r\n]+/g,"；").slice(0,100);
+      if(!words)return;
+      save.disabled=true;
+      try{
+        const fresh=await app.vault.read(monthGoalFile);
+        const entries=list(fresh,"月度目标").filter(r=>r[0]===monthKey&&r[1]);
+        if(entries.length>=3)throw Error("Monthly limit");
+        if(!entries.some(r=>r.slice(1).join("／")===words)){
+          const next=changeSectionRow(fresh,"月度目标",()=>false,rowFor([monthKey,words]));
+          await app.vault.modify(monthGoalFile,next);
+        }
+        await render();
+      }catch(e){
+        save.disabled=false;
+        editor.createEl("div",{cls:"wb-growth-error",text:"保存失败，请检查是否已有3条目标。"});
+      }
+    });
+  }
+  openNote(goalArea,"打开月度生活看板 ↗","Profile/月度生活看板.md");
 
   // 成长回声：只回访最近三个自然月内、有明确本人来源的核心记录。
   // 不从 AI 的论证推断本人认同或能力变化，也不自动生成成长任务。
