@@ -8,6 +8,8 @@
   --wb-accent-soft: color-mix(in srgb, var(--wb-accent) 9%, white);
   --wb-accent-line: color-mix(in srgb, var(--wb-accent) 38%, transparent);
   --wb-accent-text: var(--wb-accent);
+  --wb-link-blue: #2563eb;
+  --wb-link-blue-hover: #1d4ed8;
   /* 兜底值(不支持 relative oklch 时用):比下面 oklch 那套略糙,但同样是低彩度 */
   --wb-page: color-mix(in srgb, var(--wb-tint) 4%, #f7f7f9);
   --wb-surface: #ffffff;
@@ -25,6 +27,8 @@
 }
 
 .theme-dark .workbench {
+  --wb-link-blue: #93c5fd;
+  --wb-link-blue-hover: #bfdbfe;
   --wb-sunken: rgba(0, 0, 0, 0.22);
   --wb-hairline: rgba(255, 255, 255, 0.09);
   /* 深色底翻的是 --wb-surface 本身,不是每个用到它的块各写一条 .theme-dark 覆盖——
@@ -423,7 +427,7 @@
   margin: 0 0 18px;
   padding: 0 4px;
 }
-/* 桌面仍然按文字自然定宽;手机端另用固定三列网格,不让六颗胶囊挤在左侧。 */
+/* 六颗按钮均按文字自然定宽；窄屏空间不足时自动换行。 */
 .workbench .wb-card {
   display: flex;
   align-items: center;
@@ -441,7 +445,7 @@
   cursor: pointer;
   transition: box-shadow 0.3s var(--wb-ease), transform 0.3s var(--wb-ease);
 }
-/* 桌面端：六个胶囊留白略放松，手机端三列布局保持原样。 */
+/* 桌面端保留既有内边距。 */
 @media (min-width: 521px) {
   .workbench .wb-cards {
     gap: 10px;
@@ -479,38 +483,39 @@
   .workbench .wb-infobar { padding-bottom: 14px; }
 }
 
-/* 手机端六颗胶囊更轻巧：三列两排不变，保留至少 44px 触摸高度。 */
+/* 手机端按钮宽度仅由图标和文本决定，不再占固定三列。 */
 @media (max-width: 520px) {
   .workbench .wb-cards {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-start;
+    align-items: center;
     width: 100%;
     box-sizing: border-box;
-    gap: 8px 6px;
+    gap: 5px 4px;
     margin-bottom: 16px;
   }
   .workbench .wb-card {
-    flex: initial;
+    flex: 0 0 auto;
+    width: auto;
     min-width: 0;
-    width: 92%;
-    justify-self: center;
+    max-width: 100%;
     min-height: 44px;
-    box-sizing: border-box;
     align-items: center;
     justify-content: center;
-    flex-wrap: wrap;
-    gap: 0 3px;
-    padding: 4px 3px;
+    flex-wrap: nowrap;
+    gap: 3px;
+    padding: 4px 8px;
+    white-space: nowrap;
   }
   .workbench .wb-card .wb-num,
   .workbench .wb-card .wb-lbl {
     font-size: calc(var(--wb-pill-font-size) * 0.92);
   }
 }
-/* 极窄屏优先保证「最近浏览」等文字完整，仍保留三列和触摸高度。 */
 @media (max-width: 355px) {
-  .workbench .wb-cards { gap: 8px 4px; }
-  .workbench .wb-card { width: 100%; gap: 2px; padding-inline: 1px; }
+  .workbench .wb-cards { gap: 4px 3px; }
+  .workbench .wb-card { padding-inline: 6px; }
 }
 
 .workbench .wb-card.is-active {
@@ -741,17 +746,19 @@
   text-decoration-color: currentColor !important;
 }
 
-/* Home 正文的外部链接使用与普通笔记一致的主题外链色（通常为蓝色）。
-   内部双链、导航入口、胶囊和图片链接沿用各自原有样式。 */
+/* 外链强制使用蓝色；更高优先级覆盖 callout 内所有链接的紫色通用规则。
+   内链、图片链接、标签、胶囊保持原色。 */
 .workbench a.external-link:not(:has(img)),
+.workbench .callout a.external-link[href]:not(:has(img)),
 .markdown-source-view.workbench .cm-link:not(.cm-hmd-internal-link),
 .markdown-source-view.workbench .cm-url,
 .markdown-source-view.workbench .cm-link:not(.cm-hmd-internal-link) a,
 .markdown-source-view.workbench .cm-url a {
-  color: var(--link-external-color, var(--link-color)) !important;
+  color: var(--wb-link-blue) !important;
 }
-.workbench a.external-link:not(:has(img)):hover {
-  color: var(--link-external-color-hover, var(--link-color-hover, var(--link-external-color, var(--link-color)))) !important;
+.workbench a.external-link:not(:has(img)):hover,
+.workbench .callout a.external-link[href]:not(:has(img)):hover {
+  color: var(--wb-link-blue-hover) !important;
 }
 
 .workbench .callout[data-callout="write"] {
