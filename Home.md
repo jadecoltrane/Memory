@@ -309,11 +309,10 @@ addTab("🕘", editedToday.length, "今日编辑", recentPanel);
 addTab("🌱", "", "最新笔记", latestPanel, recentLinks, "wb-recent-link");
 addTab("👀", "", "最近浏览", viewedPanel, recentLinks, "wb-recent-link");
 
-// 手机端阅读/编辑视图可能不在 Dataview 容器的同一棵临时 DOM 内：
-// 每次重新寻找当前标签页，首轮尚未挂载时退回活动标签页或 document.body。
+// 启动阶段只能扫描本条笔记所在标签页，绝不能回退到整个 document.body。
+// Dataview 在挂载前执行时，后面的短期重试会在容器接入 leaf 后重新定位。
 const editorialRoot=()=>dv.container.closest(".workspace-leaf")||
-  dv.container.closest(".workbench")||
-  document.querySelector(".workspace-leaf.mod-active")||document.body;
+  dv.container.closest(".workbench")||dv.container;
 const editorialMobile=()=>Boolean(
   app.isMobile===true||document.body.classList.contains("is-mobile")||
   (window.matchMedia?.("(hover: none) and (pointer: coarse)")?.matches&&window.innerWidth<=600)
@@ -413,21 +412,54 @@ const enhanceExplore=()=>{
   }
 };
 // Markdown 暂时未加载完成时允许 observer 重试，不把一次错误永久锁死。
+// 严禁全局 document.body MutationObserver + 永不停止的轮询：会在 Obsidian 加载工作区时
+// 重复遍历其他插件的 DOM，拖慢甚至卡住启动。仅当前标签页监听，延迟任务限次后退出。
+let editorialDisposed=false,editorialPending=false,editorialObserver=null,editorialWatched=null;
 const mountEditorial=()=>{
+  if(editorialDisposed)return;
   setEditorialPlatform();
   for(const [name,fn] of [["feed",enhanceFeed],["explore",enhanceExplore]]){
     try{fn();}catch(e){console.warn("Home "+name+" enhancement failed",e);}
   }
 };
+const scheduleEditorial=()=>{
+  if(editorialDisposed||editorialPending)return;
+  editorialPending=true;
+  setTimeout(()=>{
+    editorialPending=false;
+    if(editorialDisposed)return;
+    mountEditorial();
+    watchEditorial();
+  },120);
+};
+const watchEditorial=()=>{
+  if(editorialDisposed||!window.MutationObserver)return;
+  const host=editorialRoot();
+  if(host===editorialWatched)return;
+  editorialObserver?.disconnect();
+  editorialWatched=host;
+  editorialObserver=new MutationObserver(mutations=>{
+    if(mutations.some(m=>m.addedNodes.length))scheduleEditorial();
+  });
+  editorialObserver.observe(host,{childList:true,subtree:true});
+};
 mountEditorial();
-if(window.MutationObserver){
-  const mo=new MutationObserver(mountEditorial);
-  // 首次运行时 Dataview 可能尚未挂进 leaf，观察 document.body 才能发现之后的 Callout。
-  mo.observe(document.body,{childList:true,subtree:true});
-  dv.component?.register?.(()=>mo.disconnect());
-}
-// 兼容 iOS 延迟/分批渲染：observer 事件丢失时也能继续挂接，重复调用不会重复创建按钮。
-if(dv.component?.registerInterval)dv.component.registerInterval(setInterval(mountEditorial,1800));
+watchEditorial();
+// 只在启动挂载窗口重试七次，防止 iOS 分批渲染漏掉 Callout；之后停止轮询。
+let editorialWarmupCount=0;
+const editorialWarmup=setInterval(()=>{
+  if(editorialDisposed||++editorialWarmupCount>7){
+    clearInterval(editorialWarmup);
+    return;
+  }
+  mountEditorial();
+  watchEditorial();
+},1200);
+dv.component?.register?.(()=>{
+  editorialDisposed=true;
+  editorialObserver?.disconnect();
+  clearInterval(editorialWarmup);
+});
 ```
 
 ```dataviewjs
