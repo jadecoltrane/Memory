@@ -511,11 +511,12 @@ if (window.MutationObserver) {
 > 据《卫报》11月16日报道,乌克兰无人机袭击刻赤大桥后,桥上道路交通一度受限,损坏程度仍不清楚。克里米亚原属乌克兰,目前由俄罗斯控制;刻赤大桥把它和俄罗斯本土连起来,既是普通人通行的道路,也是重要运输通道。俄方承认遭到袭击,但称损坏较轻;关于桥梁结构受损的更严重说法尚无独立确认。影响:(推论)这次袭击显示双方仍在争夺关键交通设施,即使损坏有限,短暂封桥也会扰乱当地运输,并增加局势进一步升级的风险。
 
 ```dataviewjs
-// 🌿 生活安排：本周计划、独立健身参考、简洁生活底盘，各自负责一种信息。
+// 🌿 生活安排：今日直接读取原健身笔记的当日训练建议；如有本人本周其它健身安排则不叠加。
 const RHYTHM="Profile/习惯打卡.md";
 const WEEK_PLAN="Profile/每周计划.md";
+const FITNESS_NOTE="Notes/个人/身体/公司健身房四周入门计划-每周两次力量两次爬坡.md";
 // 所有日期使用 Asia/Shanghai 北京时间，周日17:00之后预览下周重点。
-const file=app.vault.getAbstractFileByPath(RHYTHM),weekFile=app.vault.getAbstractFileByPath(WEEK_PLAN);
+const file=app.vault.getAbstractFileByPath(RHYTHM),weekFile=app.vault.getAbstractFileByPath(WEEK_PLAN),fitnessFile=app.vault.getAbstractFileByPath(FITNESS_NOTE);
 const root=dv.container.createEl("div",{cls:"wb-habits"});
 function list(text,section){
   const lines=text.split(/\r?\n/),start=lines.findIndex(s=>s.trim()==="## "+section);
@@ -531,16 +532,30 @@ function row(parent,name,value){
   if(name){const k=line.createEl("span",{text:name});k.style.cssText="flex:0 0 66px;opacity:.72;font-size:.9em;";}
   line.createEl("span",{text:value});return line;
 }
+function dailyFitness(text,day){
+  const lines=text.split(/\r?\n/);
+  const start=lines.findIndex(s=>s.trim()==="## 每日任务表");
+  if(start<0)return null;
+  for(let i=start+1;i<lines.length&&!/^##\s/.test(lines[i]);i++){
+    const m=lines[i].match(/^\|\s*(周[一二三四五六日])\s*\|\s*([^|]+?)\s*\|\s*([^|]+?)\s*\|?\s*$/);
+    if(m&&m[1]===day)return {task:m[2].trim(),duration:m[3].trim()};
+  }
+  return null;
+}
+function personalFitness(rows){
+  const words=/(健身|锻炼|训练|力量[ABＡＢ]?|爬坡|快走|慢跑|跑步|游泳|骑行|瑜伽|普拉提|拉伸|有氧|体能|跳操|跳舞|舞蹈|攀岩|深蹲|俯卧撑|划船|运动课)/;
+  return rows.some(r=>r[1]==="运动"||words.test(r.slice(1).join("｜")));
+}
 async function render(){
   root.empty();
   if(!file){label(root,"请先同步生活节奏文件。");return;}
-  let routine,practices,weekTasks,dayTasks,workouts;
+  let routine,practices,weekTasks,dayTasks,fitnessText="";
   try{
     if(!weekFile)throw Error("Missing weekly file");
     const [raw,weekly]=await Promise.all([app.vault.read(file),app.vault.read(weekFile)]);
     routine=list(raw,"生活常规");practices=list(raw,"气质练习");
-    workouts=list(raw,"健身计划");
     weekTasks=list(weekly,"周重点");dayTasks=list(weekly,"确定日期");
+    if(fitnessFile)try{fitnessText=await app.vault.read(fitnessFile);}catch(e){}
   }catch(e){label(root,"生活节奏暂时无法读取，请确认「每周计划」已同步。");return;}
   const cn=Object.fromEntries(new Intl.DateTimeFormat("en-US",{timeZone:"Asia/Shanghai",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",hourCycle:"h23"}).formatToParts(new Date()).filter(p=>p.type!=="literal").map(p=>[p.type,p.value]));
   const nowDate=[cn.year,cn.month,cn.day].join("-"),dateUTC=Date.parse(nowDate+"T00:00:00Z");
@@ -555,7 +570,21 @@ async function render(){
   label(root,"今日安排");
   const todayEvents=dayTasks.filter(r=>r[0]===nowDate).map(r=>r.slice(1).join("｜"));
   if(todayEvents.length)todayEvents.forEach(x=>row(root,"",x));
-  else label(root,"今天自由安排");
+  const todayWeekEnd=new Date(Date.parse(weekMonday+"T00:00:00Z")+6*86400000).toISOString().slice(0,10);
+  const thisWeekFitness=weekTasks.filter(r=>r[0]===weekMonday).concat(dayTasks.filter(r=>r[0]>=weekMonday&&r[0]<=todayWeekEnd));
+  const ownFitness=personalFitness(thisWeekFitness);
+  const weekday=["周日","周一","周二","周三","周四","周五","周六"][day];
+  const todayFitness=!ownFitness&&fitnessText?dailyFitness(fitnessText,weekday):null;
+  if(todayFitness){
+    const schedule=todayFitness.duration==="无需训练"?todayFitness.task:todayFitness.task+" · "+todayFitness.duration;
+    row(root,"运动参考",schedule);
+  }
+  if(!todayEvents.length&&!todayFitness)label(root,"今天自由安排");
+  if(fitnessFile){
+    const link=root.createEl("a",{text:"查看完整健身计划"});
+    link.href="#";link.style.cssText="display:inline-block;margin:3px 0 9px;font-size:.9em;";
+    link.addEventListener("click",e=>{e.preventDefault();app.workspace.openLinkText(FITNESS_NOTE,"",false);});
+  }
   const focus=weekTasks.filter(r=>r[0]===visibleMonday);
   label(root,previewNext?"下周想做的事":"本周想做的事");
   if(focus.length)focus.slice(0,4).forEach(r=>row(root,r[1]||"",r.slice(2).join("｜")));
@@ -569,12 +598,6 @@ async function render(){
   const editLink=root.createEl("a",{text:"编辑每周计划"});
   editLink.href="#";editLink.style.cssText="display:inline-block;padding:5px 0;";
   editLink.addEventListener("click",e=>{e.preventDefault();app.workspace.openLinkText(WEEK_PLAN,"",false);});
-  const exercise=root.createEl("div");
-  exercise.style.cssText="border:1px solid var(--background-modifier-border);border-radius:12px;padding:12px 14px;margin:13px 0 6px;background:var(--background-secondary);";
-  const fitnessHead=exercise.createEl("div",{text:"健身计划"});
-  fitnessHead.style.cssText="font-weight:650;margin-bottom:5px;";
-  if(workouts.length)workouts.forEach(r=>row(exercise,r[0]||"",r.slice(1).join(" · ")));
-  else label(exercise,"目前没有固定的运动参考。");
   const fold=root.createEl("details");
   fold.style.cssText="margin-top:10px;border-top:1px solid var(--background-modifier-border);padding-top:8px;";
   const summary=fold.createEl("summary",{text:"🌱 生活底盘"});
