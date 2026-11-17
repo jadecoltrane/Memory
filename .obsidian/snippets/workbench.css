@@ -1409,8 +1409,12 @@
   padding: 0;
   color: var(--text-normal);
   margin: 0 0 10px;
-  font-weight: 600;
-  font-size: 1.07em;
+  /* 与今日安排、本月主线和成长轨迹统一字体规格。 */
+  --callout-title-weight: 680;
+  font-weight: 680;
+  font-size: 1.06em;
+  line-height: 1.4;
+  letter-spacing: normal;
 }
 .workbench .wb-explore-toggle {
   flex: none; margin-left: auto; border: 0; background: none; box-shadow: none;
@@ -1549,6 +1553,14 @@
 }
 .workbench .callout.wb-explore-draw > .callout-content > ol {
   margin: 5px 0 0; padding-left: 1.5em;
+}
+/* 今日抽卡与今日延伸共用来源行样式：问题在前、笔记来源在后。 */
+.workbench .callout.wb-explore-draw > .callout-content > .wb-draw-original-source {
+  display: none !important;
+}
+.workbench .callout.wb-explore-draw > .callout-content > .wb-draw-sources {
+  margin: 8px 0 0;
+  padding: 0;
 }
 .workbench .callout.wb-explore-draw > .callout-content > ol > li:not(:first-child),
 .workbench .callout[data-callout="draw"] > .callout-content > ol > li:not(:first-child) {

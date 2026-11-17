@@ -360,6 +360,16 @@ const enhanceExplore = () => {
     try{
       // 成功设置好交互后才打标记，避免半成功状态永久跳过。
       if(kind==="draw"){
+        // 与今日延伸一致：先看问题，原笔记以「来源 · 链接」呈现在下面。
+        // 只有链接成功复制才隐藏旧行；失败时保留原 Markdown。
+        const first=Array.from(content.children).find(el=>el.tagName==="P");
+        const link=first?.querySelector("a[href]");
+        if(link&&!content.querySelector(".wb-draw-sources")){
+          const row=content.createEl("div",{cls:"wb-seed-sources wb-draw-sources"});
+          row.createEl("span",{text:"来源 · "});
+          row.appendChild(link.cloneNode(true));
+          first.classList.add("wb-draw-original-source");
+        }
         card.classList.add("wb-explore-entry","wb-explore-draw");
         continue;
       }
