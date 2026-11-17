@@ -309,39 +309,55 @@ addTab("🕘", editedToday.length, "今日编辑", recentPanel);
 addTab("🌱", "", "最新笔记", latestPanel, recentLinks, "wb-recent-link");
 addTab("👀", "", "最近浏览", viewedPanel, recentLinks, "wb-recent-link");
 
-// 新闻和探索模块共用当前 Home 视图容器；与日记入口无关，不能在移除旧日记按钮时删掉。
-const wbRoot = dv.container.closest(".workbench") ?? dv.container;
-// 新闻保持原 Markdown 数据，但交互改成 HTML 原生 details；不再监听标题 click。
+// 手机端阅读/编辑视图可能不在 Dataview 容器的同一棵临时 DOM 内：
+// 每次重新寻找当前标签页，首轮尚未挂载时退回活动标签页或 document.body。
+const editorialRoot=()=>dv.container.closest(".workspace-leaf")||
+  dv.container.closest(".workbench")||
+  document.querySelector(".workspace-leaf.mod-active")||document.body;
+const editorialMobile=()=>Boolean(
+  app.isMobile===true||document.body.classList.contains("is-mobile")||
+  (window.matchMedia?.("(hover: none) and (pointer: coarse)")?.matches&&window.innerWidth<=600)
+);
+const setEditorialPlatform=()=>{
+  const root=editorialRoot(),mobile=editorialMobile();
+  if(root.matches?.(".workbench"))root.classList.toggle("wb-editorial-mobile",mobile);
+  for(const view of root.querySelectorAll(".workbench"))view.classList.toggle("wb-editorial-mobile",mobile);
+  return mobile;
+};
+// 新闻保持原 Markdown 数据，用原生 details 独立展开；首轮未挂载时允许重试。
 const enhanceFeed=()=>{
-  const feed=wbRoot.querySelector('.callout[data-callout="feed"]');
-  if(!feed||feed.classList.contains("wb-feed-native-mode"))return;
-  const content=feed.querySelector(".callout-content");if(!content)return;
-  const nodes=Array.from(content.children),groups=[];
-  for(const el of nodes){
-    if(el.tagName==="P"&&el.firstElementChild?.tagName==="STRONG")groups.push({heading:el,body:[]});
-    else if(groups.length&&el.tagName!=="HR")groups[groups.length-1].body.push(el);
+  // 同一 leaf 的 Live Preview/阅读视图可能各自有一个 Callout，不能只增强找到的第一张。
+  for(const feed of editorialRoot().querySelectorAll('.callout[data-callout="feed"]')){
+    if(feed.classList.contains("wb-feed-native-mode"))continue;
+    const content=feed.querySelector(".callout-content");if(!content)continue;
+    const nodes=Array.from(content.children),groups=[];
+    for(const el of nodes){
+      if(el.tagName==="P"&&el.firstElementChild?.tagName==="STRONG")groups.push({heading:el,body:[]});
+      else if(groups.length&&el.tagName!=="HR")groups[groups.length-1].body.push(el);
+    }
+    if(groups.length!==4)continue; // 等 Markdown 完全渲染好再按四条独立分组。
+    for(const group of groups){
+      const det=content.createEl("details",{cls:"wb-feed-native"});
+      const summary=det.createEl("summary",{cls:"wb-feed-native-head"});
+      summary.appendChild(group.heading);
+      for(const el of group.body)det.appendChild(el);
+    }
+    nodes.filter(el=>el.tagName==="HR").forEach(el=>el.remove());
+    feed.classList.add("wb-feed-native-mode");
   }
-  if(groups.length!==4)return; // Markdown 未完全渲染时下一次 observer 再试。
-  for(const group of groups){
-    const det=content.createEl("details",{cls:"wb-feed-native"});
-    const summary=det.createEl("summary",{cls:"wb-feed-native-head"});
-    summary.appendChild(group.heading);
-    for(const el of group.body)det.appendChild(el);
-  }
-  nodes.filter(el=>el.tagName==="HR").forEach(el=>el.remove());
-  feed.classList.add("wb-feed-native-mode");
 };
 // 原生 details 提供展开/收起状态；JS 只同步内容可见性。
 const enhanceExplore=()=>{
+  const isMobile=editorialMobile();
   for(const kind of ["draw","seed","read"]){
-    const card=wbRoot.querySelector('.callout[data-callout="'+kind+'"]');
-    const isMobile=document.body.classList.contains("is-mobile");
-    // 桌面增强允许重复执行，以修复从旧视图遗留的折叠状态。
-    if(!card||(isMobile&&card.classList.contains("wb-explore-entry"))||
-      (kind==="draw"&&card.classList.contains("wb-explore-entry")))continue;
-    const title=card.querySelector(".callout-title"),content=card.querySelector(".callout-content");
-    if(!title||!content)continue;
-    try{
+    for(const card of editorialRoot().querySelectorAll('.callout[data-callout="'+kind+'"]')){
+      if(kind==="draw"&&card.classList.contains("wb-explore-entry"))continue;
+      // 仅有桌面版 expanded 标记、却没有移动版按钮的旧节点，需重新初始化为手机预览。
+      const hasMobileToggle=Boolean(card.querySelector(".wb-explore-native"));
+      if(isMobile&&hasMobileToggle&&card.classList.contains("wb-explore-entry"))continue;
+      const title=card.querySelector(".callout-title"),content=card.querySelector(".callout-content");
+      if(!title||!content)continue;
+      try{
       if(kind==="draw"){
         const first=Array.from(content.children).find(x=>x.tagName==="P");
         const link=first?.querySelector("a[href]");
@@ -374,6 +390,8 @@ const enhanceExplore=()=>{
         card.classList.add("wb-explore-entry","wb-explore-"+kind,"wb-explore-expanded");
         continue;
       }
+      // 若由桌面完整模式返回手机，先删除旧的 expanded 状态，避免首次就铺开全文。
+      card.classList.remove("wb-explore-expanded");
       const det=title.createEl("details",{cls:"wb-explore-native"});
       const summary=det.createEl("summary",{text:"阅读全文 ↓"});
       summary.setAttribute("aria-label","展开或收起正文");
@@ -390,21 +408,26 @@ const enhanceExplore=()=>{
       det.addEventListener("toggle",sync);
       card.classList.add("wb-explore-entry","wb-explore-"+kind);
       sync();
-    }catch(e){console.warn("Home "+kind+" native details enhancement failed",e);}
+      }catch(e){console.warn("Home "+kind+" native details enhancement failed",e);}
+    }
   }
 };
 // Markdown 暂时未加载完成时允许 observer 重试，不把一次错误永久锁死。
 const mountEditorial=()=>{
+  setEditorialPlatform();
   for(const [name,fn] of [["feed",enhanceFeed],["explore",enhanceExplore]]){
     try{fn();}catch(e){console.warn("Home "+name+" enhancement failed",e);}
   }
 };
 mountEditorial();
-if (window.MutationObserver) {
-  const mo = new MutationObserver(mountEditorial);
-  mo.observe(wbRoot, { childList: true, subtree: true });
-  dv.component.register(() => mo.disconnect());
+if(window.MutationObserver){
+  const mo=new MutationObserver(mountEditorial);
+  // 首次运行时 Dataview 可能尚未挂进 leaf，观察 document.body 才能发现之后的 Callout。
+  mo.observe(document.body,{childList:true,subtree:true});
+  dv.component?.register?.(()=>mo.disconnect());
 }
+// 兼容 iOS 延迟/分批渲染：observer 事件丢失时也能继续挂接，重复调用不会重复创建按钮。
+if(dv.component?.registerInterval)dv.component.registerInterval(setInterval(mountEditorial,1800));
 ```
 
 ```dataviewjs
