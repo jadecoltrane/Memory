@@ -364,6 +364,13 @@ const enhanceExplore=()=>{
         const label=title.querySelector(".callout-title-inner");
         if(label)label.textContent="📖 今日一读";
       }
+      // 电脑端无需操作按钮，直接展示原文；手机端沿用三行预览与原生 details。
+      // 根据 Obsidian 客户端标记而非窗口宽度判断，桌面分栏变窄时也不会折叠。
+      const isMobile=document.body.classList.contains("is-mobile")||app.isMobile===true;
+      if(!isMobile){
+        card.classList.add("wb-explore-entry","wb-explore-"+kind,"wb-explore-expanded");
+        continue;
+      }
       const det=title.createEl("details",{cls:"wb-explore-native"});
       const summary=det.createEl("summary",{text:"阅读全文 ↓"});
       summary.setAttribute("aria-label","展开或收起正文");

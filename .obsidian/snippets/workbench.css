@@ -1486,8 +1486,8 @@
 /* 直接写入 hidden 的折叠状态是最终准绳，桌面主题不覆盖。 */
 .workbench .callout .callout-content > [hidden] { display: none !important; }
 .workbench .wb-feed-item-detail[hidden] { display: none !important; }
-/* 简讯采用克制的编辑式清单：仅细分隔线，没有整张新闻卡或网格等高问题。
-   原生 details 独立展开；标题、编号、原文和详情都保留，原始新闻 Markdown 不动。 */
+/* 简讯为无框清单：原生 details 每条独立展开；无单独「详情/收起」按钮，
+   仍可点标题查看全文，保留编号、原文与来源链接。 */
 .workbench .callout[data-callout="feed"].wb-feed-native-mode > .callout-content {
   counter-reset: wbnews;
   width: 100%;
@@ -1503,7 +1503,7 @@
 .workbench .wb-feed-native > summary {
   position: relative;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) max-content;
+  grid-template-columns: minmax(0, 1fr);
   align-items: center;
   gap: 14px;
   min-height: 56px;
@@ -1529,14 +1529,7 @@
   font-weight: 500;
   color: var(--wb-accent-text);
 }
-.workbench .wb-feed-native > summary::after {
-  content: "详情 ↓";
-  white-space: nowrap;
-  font-size: .8em;
-  font-weight: 400;
-  color: var(--text-muted);
-}
-.workbench .wb-feed-native[open] > summary::after { content: "收起 ↑"; }
+/* 新闻整行标题仍作为原生 details 的 summary，右侧不显示伪按钮。 */
 .workbench .wb-feed-native > summary > p {
   min-width: 0;
   margin: 0;
@@ -1698,7 +1691,7 @@
 .workbench .callout[data-callout="draw"] > .callout-content > ol > li:not(:first-child) {
   display: none !important;
 }
-/* 延伸与一读：标题及正文前三行常显，其余原文按需阅读全文。 */
+/* 手机端延伸/一读默认三行；桌面直接全文展开且不生成收起按钮。 */
 .workbench .callout.wb-explore-seed:not(.wb-explore-expanded) > .callout-content > :not(h4):not(p:first-of-type):not(.wb-seed-sources),
 .workbench .callout.wb-explore-read:not(.wb-explore-expanded) > .callout-content > :not(h4):not(p:first-of-type) {
   display: none !important;
@@ -1743,7 +1736,7 @@
 }
 .workbench .callout[data-callout="write"]:hover { box-shadow: none; }
 .workbench .callout[data-callout="write"] .callout-content { min-height: 0; }
-/* 今日探索：平常双列；展开长文时改成单列以免对列留下高达数百像素的空洞。
+/* 今日探索：手机端按原折叠状态决定双列/单列；桌面端默认全文、自动单列。
    每个条目仍是自己的 Dataview/Callout DOM，避免移动 Obsidian 节点。 */
 @container (min-width: 640px) {
   .workbench .markdown-preview-sizer > *:has(.wb-explore),
