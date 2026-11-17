@@ -324,6 +324,9 @@
 .workbench .wb-reunion-head {
   display: flex;
   align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 40px;
   margin-bottom: 5px;
 }
 
@@ -339,9 +342,10 @@
 }
 
 .workbench .wb-reunion-reroll {
-  position: absolute;
-  top: 10px;
-  right: 9px;
+  /* The button is a child of the title row: align it in flex flow rather than card coordinates. */
+  position: relative;
+  flex: 0 0 40px;
+  margin: 0;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1327,6 +1331,7 @@
   background: transparent;
   color: var(--text-muted);
   padding: 0;
+  min-width: 0;
 }
 .workbench .wb-explore .wb-reunion-title {
   margin: 5px 0 0;
