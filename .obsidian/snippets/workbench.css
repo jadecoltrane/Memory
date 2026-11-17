@@ -1049,12 +1049,6 @@
 }
 .workbench .wb-growth-note:focus-visible { outline: 2px solid var(--interactive-accent); outline-offset: 3px; }
 .workbench .wb-growth-echo-hint { color: var(--text-muted); font-size: .85em; line-height: 1.5; }
-.workbench .wb-growth-context {
-  line-height: 1.6;
-  font-size: 0.91em;
-  color: var(--text-muted);
-  margin-bottom: 12px;
-}
 .workbench .wb-growth-subtitle {
   color: var(--text-muted);
   font-size: 0.84em;
@@ -1068,12 +1062,16 @@
   overflow-wrap: anywhere;
 }
 .workbench .wb-growth-reflection .wb-growth-subtitle { margin-top: 0; }
-.workbench .wb-growth-notes { display: grid; }
+.workbench .wb-growth-notes { display: grid; min-width: 0; max-width: 100%; }
 .workbench .wb-growth-note {
-  display: flex;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) max-content;
   align-items: baseline;
-  gap: 14px;
-  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
   padding: 9px 0;
   border-bottom: 1px solid var(--wb-hairline);
   color: var(--text-normal);
@@ -1082,13 +1080,14 @@
   text-decoration: none;
 }
 .workbench .wb-growth-note-title {
+  display: block;
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 .workbench .wb-growth-note-date {
-  flex: none;
+  white-space: nowrap;
   color: var(--text-muted);
   font-size: 0.84em;
   font-variant-numeric: tabular-nums;

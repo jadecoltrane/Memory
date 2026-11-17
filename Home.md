@@ -693,7 +693,6 @@ async function render(){
       return link;
     };
     linkTo(selected);
-    growth.createEl("div",{cls:"wb-growth-context",text:"这篇笔记有本人问题或经历的来源线索；笔记中的 AI 分析并不自动代表你的观点。"});
     if(later){
       growth.createEl("div",{cls:"wb-growth-subtitle",text:"另一条可能相关的记录"});
       linkTo(later);
