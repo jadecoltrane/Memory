@@ -22,7 +22,7 @@
 简讯里每个链接都必须在清单里。清单不在时本地只警告;CI 里清单不在还写了链接,
 说明没走固定源,直接拦。
 
-位置也查:用户要它排在 ✅ 每日习惯卡正上方,夹在两个 dataviewjs 块中间,
+位置也查:用户要它排在生活节奏之后、随机重逢 dataviewjs 正上方,
 AI 重写页面时最容易把它挪到底下和其他 callout 待在一起。
 
 「影响:」讲这事会带来什么变化,每条必须有(用户靠它看懂国家大事)。落在国家、社会、
@@ -49,7 +49,7 @@ HOME = ROOT / "Home.md"
 CANDIDATES = ROOT / ".news-candidates.md"
 
 TITLE_RE = re.compile(r"^> \[!feed\][+-]? 📰 简讯")
-HABITS_RE = re.compile(r"^```dataviewjs\n// ✅ 每日习惯", re.M)
+REUNION_RE = re.compile(r"^```dataviewjs\n// 随机重逢", re.M)
 SOURCE_RE = re.compile(r"^.+ · \[[^\]]+\]\((https?://[^)\s]+)\)\s*$")
 URL_RE = re.compile(r"\]\((https?://[^)\s]+)\)")
 EMPTY_MARK = "今日未抓到"
@@ -144,8 +144,8 @@ def main() -> int:
     errs = []
 
     after = "\n".join(text.split("\n")[e:]).lstrip("\n")
-    if not HABITS_RE.match(after):
-        errs.append("简讯卡必须紧挨在 ✅ 每日习惯那个 dataviewjs 块正上方(中间只许空行)")
+    if not REUNION_RE.match(after):
+        errs.append("简讯卡必须位于生活节奏之后、随机重逢 dataviewjs 块正上方(中间只许空行)")
 
     items = split_items(body)
     joined = "\n".join(body)
