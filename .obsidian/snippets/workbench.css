@@ -1555,10 +1555,77 @@
   outline-offset: 2px;
 }
 /* 今日探索：只有文字和发丝线，原文随时可展开。 */
-/* 手机今日探索：与简讯保持相同的一级标题样式，仅缩进四个下属入口。 */
+/* 手机今日探索：杂志式阅读目录。一级标题仍与「简讯」一致，
+   四条入口以轻紫色竖线串联、发丝线分隔；不生成新卡片、不改变桌面排版。 */
 :is(body.is-mobile .workbench, .workbench.wb-editorial-mobile) .wb-explore .wb-reunion,
 :is(body.is-mobile .workbench, .workbench.wb-editorial-mobile) .callout:is([data-callout="draw"], [data-callout="seed"], [data-callout="read"]) {
+  box-sizing: border-box;
+  min-width: 0;
   margin-left: 12px;
+  padding: 4px 3px 12px 12px;
+  border: 0;
+  border-inline-start: 2px solid color-mix(in srgb, var(--wb-accent) 25%, var(--wb-hairline));
+  border-bottom: 1px solid var(--wb-hairline);
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+/* 模块名称保持低一层级，随机重逢的按钮和两篇长文的展开控件仍在原位置。 */
+:is(body.is-mobile .workbench, .workbench.wb-editorial-mobile) .wb-explore .wb-reunion-tag,
+:is(body.is-mobile .workbench, .workbench.wb-editorial-mobile) .callout:is([data-callout="draw"], [data-callout="seed"], [data-callout="read"]) > .callout-title {
+  color: var(--text-muted);
+  font-size: .95em;
+  font-weight: 520;
+  line-height: 1.5;
+  letter-spacing: normal;
+}
+:is(body.is-mobile .workbench, .workbench.wb-editorial-mobile) .wb-explore .wb-reunion-head,
+:is(body.is-mobile .workbench, .workbench.wb-editorial-mobile) .callout:is([data-callout="draw"], [data-callout="seed"], [data-callout="read"]) > .callout-title {
+  margin-bottom: 3px;
+}
+/* 主标题是视觉重心；抽卡的首题原本就是可读标题，不重复显示隐藏的 h4。 */
+:is(body.is-mobile .workbench, .workbench.wb-editorial-mobile) .wb-explore .wb-reunion-title,
+:is(body.is-mobile .workbench, .workbench.wb-editorial-mobile) .callout:is([data-callout="seed"], [data-callout="read"]) > .callout-content > h4 {
+  margin: 3px 0 7px;
+  font-size: 1em;
+  line-height: 1.5;
+  font-weight: 620;
+  color: var(--text-normal);
+}
+:is(body.is-mobile .workbench, .workbench.wb-editorial-mobile) .callout[data-callout="draw"] > .callout-content > ol {
+  margin-top: 3px;
+  margin-bottom: 0;
+}
+:is(body.is-mobile .workbench, .workbench.wb-editorial-mobile) .callout[data-callout="draw"] > .callout-content > ol > li:first-child {
+  font-size: 1em;
+  font-weight: 600;
+  line-height: 1.55;
+  color: var(--text-normal);
+}
+/* 四条内容预览统一为轻字号、最多两行；点开全文后恢复正常长度。 */
+:is(body.is-mobile .workbench, .workbench.wb-editorial-mobile) .wb-explore .wb-reunion-excerpt-text {
+  margin-top: 4px;
+  font-size: .88em;
+  line-height: 1.6;
+  -webkit-line-clamp: 2;
+  color: var(--text-muted);
+}
+:is(body.is-mobile .workbench, .workbench.wb-editorial-mobile) .callout:is(.wb-explore-seed, .wb-explore-read) > .callout-content > p:first-of-type {
+  margin-top: 4px;
+  font-size: .9em;
+  line-height: 1.6;
+  color: var(--text-muted);
+}
+:is(body.is-mobile .workbench, .workbench.wb-editorial-mobile) .callout:is([data-callout="seed"], [data-callout="read"]):not(.wb-explore-expanded) > .callout-content > p:first-of-type {
+  -webkit-line-clamp: 2 !important;
+  max-height: 3.2em !important;
+}
+/* 保留现有可点的来源链接：抽卡／延伸的来源在正文预览底部作为细注。 */
+:is(body.is-mobile .workbench, .workbench.wb-editorial-mobile) .callout:is(.wb-explore-draw, .wb-explore-seed) > .callout-content > :is(.wb-draw-sources, .wb-seed-sources) {
+  margin-top: 9px;
+  font-size: .82em;
+  line-height: 1.5;
+  color: var(--text-muted);
 }
 
 
