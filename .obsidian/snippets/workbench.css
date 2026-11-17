@@ -1555,20 +1555,7 @@
   outline-offset: 2px;
 }
 /* 今日探索：只有文字和发丝线，原文随时可展开。 */
-/* 手机今日探索：一级标题用短紫线区分，下属四个入口轻缩进；桌面布局不变。 */
-:is(body.is-mobile .workbench, .workbench.wb-editorial-mobile) .wb-explore-heading {
-  font-size: 1.14em;
-  margin-bottom: 12px;
-}
-:is(body.is-mobile .workbench, .workbench.wb-editorial-mobile) .wb-explore-heading::after {
-  content: "";
-  display: block;
-  width: 26px;
-  height: 2px;
-  margin-top: 9px;
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--wb-accent) 70%, transparent);
-}
+/* 手机今日探索：与简讯保持相同的一级标题样式，仅缩进四个下属入口。 */
 :is(body.is-mobile .workbench, .workbench.wb-editorial-mobile) .wb-explore .wb-reunion,
 :is(body.is-mobile .workbench, .workbench.wb-editorial-mobile) .callout:is([data-callout="draw"], [data-callout="seed"], [data-callout="read"]) {
   margin-left: 12px;
