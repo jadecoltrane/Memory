@@ -145,16 +145,6 @@
   overflow: visible !important;
 }
 
-.workbench .markdown-preview-sizer > *:has(.wb-reunion) *:has(.wb-reunion) {
-  display: flex;
-  flex-direction: column;
-  height: 100%;
-  box-sizing: border-box;
-}
-.workbench .markdown-preview-sizer > *:has(.wb-reunion) *:has(.wb-reunion) > * {
-  flex: 1 1 auto;
-  min-height: 0;
-}
 .workbench .el-pre .edit-block-button,
 .workbench .el-pre .copy-code-button {
   display: none !important;
@@ -235,22 +225,6 @@
 .workbench .markdown-preview-sizer > *:has(.callout[data-callout="note"]) {
   flex: 1 1 max(280px, 40%);
 }
-
-.workbench .markdown-preview-sizer > *:has(.wb-daily-painting) {
-  flex: 2 1 max(280px, 58%);
-}
-/* 两张卡等高:让画作那张单独决定行高,随机重逢绝对定位铺满同一行,
-   它再长也不会把行撑高。原来靠 JS 测量 + ResizeObserver 追,竞态多还容易失手 */
-.workbench .markdown-preview-sizer > *:has(.wb-reunion) {
-  flex: 1 1 max(280px, 26%);
-  position: relative;
-}
-/* 只在两张卡真的并排时才绝对定位。换行之后各占一行,绝对定位会让容器塌成 0 高、
-   压住下面的内容(2026-08-16 开 Git 侧栏时真实发生)。这里必须用容器查询而不是媒体
-   查询:决定换不换行的是笔记面板的宽度,开个侧栏窗口宽度根本不变。
-   706px 是算出来的换行临界点——画作基准 58%W、随机重逢基准 280px、间距 16px,
-   0.58W + 296 > W 时换行,解得 W < 705 */
-/* 随机重逢已移到下方探索区，删除旧并排等高的绝对定位。 */
 
 /* 原本是半透明白 + backdrop-filter 的毛玻璃,靠身后的彩色渐变才看得出来。
    渐变去掉之后白底上叠半透明白等于什么都没有,所以整套换成实心白 + 发丝边 + 双层投影 */
@@ -439,14 +413,6 @@
   max-height: none;
   overflow-wrap: anywhere;
 }
-/* 两卡上下排列时内容高度由标题自然撑开，不让长文件名被卡片裁掉。 */
-@container (max-width: 705px) {
-  .workbench .wb-reunion {
-    height: auto;
-    overflow: visible;
-  }
-}
-
 .workbench .wb-cards {
   display: flex;
   flex-wrap: wrap;
@@ -813,9 +779,6 @@
 /* 一读卡沿用碰撞卡留下的那套版式(碰撞是它的前身:同样是整行通宽、里面嵌引文、
    最后一段落点最重)。这里只留三条,别再往上加颜色:胶囊标题跟其他标签完全一致,
    卡片本身是普通白卡不单独染底——有色的东西越少,那一个颜色越有分量 */
-.workbench .markdown-preview-sizer > *:has(.callout[data-callout="read"]) {
-  flex: 1 1 100%;
-}
 /* 嵌入引文依靠内层卡片表达层级，文字不再缩小或压成 faint。 */
 .workbench .callout[data-callout="read"] .callout[data-callout="note"] {
   font-size: 1em;
@@ -1396,6 +1359,7 @@
   color: var(--text-normal);
   font-size: 0.94em;
   line-height: 1.55;
+  overflow-wrap: anywhere;
 }
 .workbench .callout[data-callout="feed"].wb-feed-compact .callout-content > p:has(> strong:first-child)::before {
   content: counter(wbnews, decimal-leading-zero);
@@ -1536,7 +1500,7 @@
   }
   /* 第一格自带「今日探索」栏标题，第二格下移与内容起点对齐。 */
   .workbench .markdown-preview-sizer > *:has(.callout[data-callout="draw"]) {
-    padding-top: 39px;
+    padding-top: calc(1.65em + 17px);
     box-sizing: border-box;
   }
 }
