@@ -346,7 +346,7 @@ const enhanceFeed = () => {
   // 加上此类名才会收起各新闻正文；出错时仍显示原始 Markdown，不能白屏。
   feed.classList.add("wb-feed-by-item");
 };
-// 今日抽卡首问常显，延伸观点/来源常显，一读按需阅读全文。
+// 三条探索各自增强：其中一条失败不能让另外两条长期显示整篇原文。
 const enhanceExplore = () => {
   for(const kind of ["draw","seed","read"]){
     const card=wbRoot.querySelector('.callout[data-callout="'+kind+'"]');
@@ -354,30 +354,42 @@ const enhanceExplore = () => {
     const title=card.querySelector(".callout-title");
     const content=card.querySelector(".callout-content");
     if(!title||!content)continue;
-    card.classList.add("wb-explore-entry","wb-explore-"+kind);
-    // 只隐藏视觉上的体裁尾缀；原 Markdown 仍保留「· <体裁>」供台账去重校验。
-    if(kind==="read"){
-      const label=title.querySelector(".callout-title-inner");
-      if(label)label.textContent="📖 今日一读";
-    }
-    if(kind==="draw")continue;
-    if(kind==="seed"){
-      const links=[...content.querySelectorAll("a[href]")].slice(0,2);
-      if(links.length){
-        const sources=content.createEl("div",{cls:"wb-seed-sources"});
-        sources.createEl("span",{text:"来源 · "});
-        links.forEach((a,i)=>{if(i)sources.appendText(" · ");sources.appendChild(a.cloneNode(true));});
+    try{
+      // 成功设置好交互后才打标记，避免半成功状态永久跳过。
+      if(kind==="draw"){
+        card.classList.add("wb-explore-entry","wb-explore-draw");
+        continue;
       }
+      if(kind==="seed"&&!content.querySelector(".wb-seed-sources")){
+        const links=[...content.querySelectorAll("a[href]")].slice(0,2);
+        if(links.length){
+          const sources=content.createEl("div",{cls:"wb-seed-sources"});
+          sources.createEl("span",{text:"来源 · "});
+          links.forEach((a,i)=>{
+            if(i)sources.appendChild(document.createTextNode(" · "));
+            sources.appendChild(a.cloneNode(true));
+          });
+        }
+      }
+      if(kind==="read"){
+        const label=title.querySelector(".callout-title-inner");
+        if(label)label.textContent="📖 今日一读";
+      }
+      let button=title.querySelector(".wb-explore-toggle");
+      if(!button)button=title.createEl("button",{cls:"wb-explore-toggle",text:"阅读全文 ↓"});
+      button.type="button";
+      button.setAttribute("aria-expanded","false");
+      button.addEventListener("click",e=>{
+        e.preventDefault();e.stopPropagation();
+        const expanded=card.classList.toggle("wb-explore-expanded");
+        button.setAttribute("aria-expanded",String(expanded));
+        button.setText(expanded?"收起 ↑":"阅读全文 ↓");
+      });
+      card.classList.add("wb-explore-entry","wb-explore-"+kind);
+    }catch(e){
+      // 保留原文，跳过这一条，而不是让其它探索项一同失效。
+      console.warn("Home explore "+kind+" enhancement failed",e);
     }
-    const button=title.createEl("button",{cls:"wb-explore-toggle",text:"阅读全文 ↓"});
-    button.type="button";
-    button.setAttribute("aria-expanded","false");
-    button.addEventListener("click",e=>{
-      e.preventDefault();e.stopPropagation();
-      const expanded=card.classList.toggle("wb-explore-expanded");
-      button.setAttribute("aria-expanded",String(expanded));
-      button.setText(expanded?"收起 ↑":"阅读全文 ↓");
-    });
   }
 };
 // 渐进增强不是首页加载的前置条件：任一按钮失败，也不得阻断六颗胶囊与画作。
