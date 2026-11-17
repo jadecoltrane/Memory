@@ -1412,6 +1412,13 @@
   box-shadow: none;
 }
 .workbench .wb-life-core { min-width: 0; }
+/* Dataview 首次异步挂载时显示状态提示，避免看起来像空白的今日安排卡。 */
+.workbench .wb-rhythm-loading {
+  padding: 6px 0;
+  color: var(--text-muted);
+  font-size: 0.9em;
+  line-height: 1.6;
+}
 .workbench .wb-habits > .wb-growth-side {
   min-width: 0;
   border-top: 0;

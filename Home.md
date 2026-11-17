@@ -463,16 +463,19 @@ const FITNESS_NOTE="Notes/个人/身体/公司健身房四周入门计划-每周
 const MONTH_GOAL_SOURCE="Profile/2027年度生活地图.md";
 // 所有日期使用 Asia/Shanghai 北京时间，周日17:00之后预览下周重点。
 const file=app.vault.getAbstractFileByPath(RHYTHM),weekFile=app.vault.getAbstractFileByPath(WEEK_PLAN),fitnessFile=app.vault.getAbstractFileByPath(FITNESS_NOTE),monthGoalFile=app.vault.getAbstractFileByPath(MONTH_GOAL_SOURCE);
-// 按 Obsidian 标签页保持生活卡唯一；阻止编辑/阅读模式交替时留下旧渲染。
-const rhythmHost=dv.container.closest(".workspace-leaf")||
-  dv.container.closest(".markdown-preview-view.workbench, .markdown-source-view.workbench")||dv.container;
+// 每个可见/编辑视图各自管理生活卡，避免共用 workspace-leaf 的隐藏视图抢走根节点。
+// Obsidian 可能先执行 DataviewJS、随后才把容器接入 DOM，不能用 isConnected 阻止首次渲染。
+const rhythmHost=dv.container.closest(".markdown-preview-view.workbench, .markdown-source-view.workbench")||
+  dv.container.closest(".workspace-leaf")||dv.container;
 const rhythmRegistry=window.__jadeWorkbenchRhythmRoots||
   (window.__jadeWorkbenchRhythmRoots=new WeakMap());
 for(const old of rhythmHost.querySelectorAll(".wb-habits"))old.remove();
 const root=dv.container.createEl("div",{cls:"wb-habits"});
+root.createEl("div",{cls:"wb-rhythm-loading",text:"正在加载今日安排…",attr:{"aria-live":"polite"}});
 const rhythmInstance={root};
 rhythmRegistry.set(rhythmHost,rhythmInstance);
-const rhythmActive=()=>rhythmRegistry.get(rhythmHost)===rhythmInstance&&root.isConnected;
+// 实例身份+Dataview 的 dispose 才是生命周期边界；root.isConnected 在首次挂载前可能为 false。
+const rhythmActive=()=>rhythmRegistry.get(rhythmHost)===rhythmInstance;
 // Dataview 有时先挂载新容器，之后才把旧预览插回页面；只在启动时查一次不够。
 const cleanupRhythmCopies=()=>{
   if(!rhythmActive())return;
@@ -610,8 +613,8 @@ function cleanGrowthText(value){
 async function render(){
   const thisRender=++renderSerial;
   if(!rhythmActive())return;
-  root.empty();
-  if(!file){label(root,"请先同步生活节奏文件。");return;}
+  // 异步读取时保留现有内容或加载提示，只有成功拿到最新数据才清屏重画。
+  if(!file){root.empty();label(root,"请先同步生活节奏文件。");return;}
   let echoReplies,growthMoments,noteThoughts,weekTasks,dayTasks,fitnessText="";
   try{
     if(!weekFile)throw Error("Missing weekly file");
@@ -619,9 +622,17 @@ async function render(){
     echoReplies=list(raw,"成长回声回应");growthMoments=list(raw,"成长瞬间");noteThoughts=list(raw,"成长笔记回望");
     weekTasks=list(weekly,"周重点");dayTasks=list(weekly,"确定日期");
     if(fitnessFile)try{fitnessText=await app.vault.read(fitnessFile);}catch(e){}
-  }catch(e){if(thisRender===renderSerial)label(root,"生活节奏暂时无法读取，请确认「每周计划」已同步。");return;}
+  }catch(e){
+    if(thisRender===renderSerial&&rhythmActive()){
+      root.empty();
+      label(root,"生活节奏暂时无法读取，请确认「每周计划」已同步。");
+    }
+    console.warn("Home 生活节奏读取失败",e);
+    return;
+  }
   // 旧一轮异步读取较晚完成时，不能再把「今日安排」叠加到新一轮界面。
   if(thisRender!==renderSerial||!rhythmActive())return;
+  root.empty();
   const cn=Object.fromEntries(new Intl.DateTimeFormat("en-US",{timeZone:"Asia/Shanghai",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",hourCycle:"h23"}).formatToParts(new Date()).filter(p=>p.type!=="literal").map(p=>[p.type,p.value]));
   const nowDate=[cn.year,cn.month,cn.day].join("-"),dateUTC=Date.parse(nowDate+"T00:00:00Z");
   if(lastRenderedDate!==nowDate)lastRenderedDate=nowDate;
@@ -1005,7 +1016,13 @@ async function render(){
     }
   });
 }
-void render();
+void render().catch(e=>{
+  if(rhythmActive()){
+    root.empty();
+    label(root,"今日安排暂时无法显示，请重新打开首页。");
+  }
+  console.warn("Home 生活节奏渲染失败",e);
+});
 if(dv.component?.registerInterval)dv.component.registerInterval(setInterval(()=>{
   const parts=Object.fromEntries(new Intl.DateTimeFormat("en-US",{timeZone:"Asia/Shanghai",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(new Date()).filter(p=>p.type!=="literal").map(p=>[p.type,p.value]));
   if(lastRenderedDate&&[parts.year,parts.month,parts.day].join("-")!==lastRenderedDate)void render();
