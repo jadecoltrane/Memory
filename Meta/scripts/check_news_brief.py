@@ -1,39 +1,11 @@
 #!/usr/bin/env python3
-"""工作台「📰 简讯」的机器体检:日更提交之前跑,不过退出码 1。
+"""简讯体检：Home 只显示新闻原文标题、中文标题和纯文本媒体名，严禁外链。
 
-简讯是工作台里唯一一块内容来自库外、而且每天都会过期的东西,最怕的是两种静默坏法:
-- **链接是编的**。模型凭记忆写一条"像新闻"的标题配一个像样的 URL,页面上看不出来。
-  机器验不了真假,但能逼格式:每条必须有来源链接,没链接的条直接拦。
-- **天天同一批**。生成是冷启动,搜不到新东西时最省事的是把昨天的几条换个说法再写一遍。
-  拿上一版 Home.md 的链接对一遍,撞了就拦。
+固定 RSS 候选清单仍在日更内部保存 URL，供阅读全文；
+用(原文标题, 媒体名)匹配候选行、核验中国组与跨日去重，
+同时校验新闻位置、版式、影响段和汽车内容上限。
 
-版面也一起查,因为 workbench.css 是按结构认的(第一段粗体=标题行,其余段=正文),
-结构一歪样式就跟着歪,而且不报错:
-  > [!feed] 简讯
-  > **原文标题**
-  > 中文标题 · [来源](https://...)
-  >
-  > 据报道……影响:……
-  >
-  > ---
-  > (下一条)
-
-链接还要和 `.news-candidates.md`(fetch_news.py 拉的固定源 RSS)对账:
-简讯里每个链接都必须在清单里。清单不在时本地只警告;CI 里清单不在还写了链接,
-说明没走固定源,直接拦。
-
-位置也查:手机上「今日安排」随生活节奏一体卡紧跟「今日画作」，简讯位于生活节奏之后、随机重逢之前；
-电脑端仍保持画作与生活卡左右并排，简讯在下一行。日更不能恢复画作→简讯→生活节奏的旧顺序。
-
-「影响:」讲这事会带来什么变化,每条必须有(用户靠它看懂国家大事)。落在国家、社会、
-国际格局还是普通人看情况——它的前身「对你:」先被写成每条都硬扯到车,改成"对普通人"
-之后又每条硬找一条传导到老百姓的路,所以标签改成中性的「影响」。
-车那条坑还在,另拦「影响」提到车的超过 1 条。
-
-用户要每期 4 条、其中固定 1 条中国的:清单「## 中国」那组有候选时,
-简讯里至少一个链接得来自那一组,一条都没有就拦。
-
-用法:check_news_brief.py   (读仓库根目录 Home.md)
+用法：python3 Meta/scripts/check_news_brief.py
 """
 
 from __future__ import annotations
@@ -50,17 +22,36 @@ CANDIDATES = ROOT / ".news-candidates.md"
 
 TITLE_RE = re.compile(r"^> \[!feed\][+-]? 简讯\s*$")
 REUNION_RE = re.compile(r"^```dataviewjs\n// 随机重逢", re.M)
-SOURCE_RE = re.compile(r"^.+ · \[[^\]]+\]\((https?://[^)\s]+)\)\s*$")
-URL_RE = re.compile(r"\]\((https?://[^)\s]+)\)")
+SOURCE_RE = re.compile(r"^(.+?) · 来源：([^·\[\]<>]+?)\s*$")
+LINK_RE = re.compile(r"https?://|www\.|\[[^\]]+\]\([^)]+\)")
 EMPTY_MARK = "今日未抓到"
 MAX_ITEMS = 4
 CAR_RE = re.compile(r"汽车|车企|车市|车机|车型|电动车|新能源车|中国车|买车|座舱|HMI|智驾|出海")  # 行业词;「打车」这类日常出行不算
 
 
-def group_links(pool: str, group: str) -> set[str]:
-    """候选清单里某一组(## 标题)下的全部链接。"""
-    m = re.search(rf"^## {group}\n(.*?)(?=^## |\Z)", pool, re.M | re.S)
-    return set(re.findall(r"\| (https?://\S+) \|", m.group(1))) if m else set()
+def candidate_entries(pool: str) -> tuple[set[tuple[str, str]], set[tuple[str, str]]]:
+    """读取固定 RSS 候选清单，返回 (全部候选, 中国组) 的标题与媒体名组合。"""
+    all_entries: set[tuple[str, str]] = set()
+    china_entries: set[tuple[str, str]] = set()
+    group = ""
+    for line in pool.splitlines():
+        heading = re.match(r"^##\s+(.+?)\s*$", line)
+        if heading:
+            group = heading.group(1)
+            continue
+        if not line.startswith("- "):
+            continue
+        fields = line[2:].split(" | ", 4)
+        if len(fields) < 5:
+            continue
+        source, title, url = (part.strip() for part in fields[1:4])
+        if not source or not title or not url.startswith(("https://", "http://")):
+            continue
+        entry = (title, source)
+        all_entries.add(entry)
+        if group == "中国":
+            china_entries.add(entry)
+    return all_entries, china_entries
 
 
 def feed_block(text: str) -> tuple[int, int, list[str]] | None:
@@ -95,11 +86,13 @@ def check_item(n: int, item: list[str]) -> list[str]:
     while lines and not lines[0].strip():
         lines.pop(0)
     if len(lines) < 2:
-        return [f"第 {n} 条太短:至少要有粗体标题行和「中文标题 · [来源](链接)」行"]
+        return [f"第 {n} 条太短:至少要有粗体原文标题行和「中文标题 · 来源：媒体名」行"]
     if not re.fullmatch(r"\*\*[^*].*\*\*\s*", lines[0]):
         errs.append(f"第 {n} 条第一行不是 **粗体标题**:{lines[0][:40]}")
-    if not SOURCE_RE.match(lines[1]):
-        errs.append(f"第 {n} 条第二行不是「中文标题 · [来源](https://…)」:{lines[1][:60]}")
+    if not SOURCE_RE.fullmatch(lines[1]):
+        errs.append(f"第 {n} 条第二行不是「中文标题 · 来源：媒体名」:{lines[1][:60]}")
+    if LINK_RE.search("\n".join(lines)):
+        errs.append(f"第 {n} 条含外链或网址（简讯不显示外链）")
     paras = "\n".join(lines[2:]).split("\n\n")
     paras = [p.strip() for p in paras if p.strip()]
     if not paras:
@@ -118,19 +111,36 @@ def links_to_car(item: list[str]) -> bool:
     return bool(m and CAR_RE.search(m.group(1)))
 
 
-def previous_urls(text: str) -> set[str]:
-    """上一版(HEAD)Home.md 简讯里的链接;同一天重跑时 HEAD 就是今天自己,不比。"""
+def original_title(item: list[str]) -> str:
+    lines = [line.strip() for line in item if line.strip()]
+    if not lines:
+        return ""
+    match = re.fullmatch(r"\*\*(.+)\*\*", lines[0])
+    return match.group(1).strip() if match else ""
+
+
+def item_source(item: list[str]) -> str:
+    lines = [line.strip() for line in item if line.strip()]
+    if len(lines) < 2:
+        return ""
+    match = SOURCE_RE.fullmatch(lines[1])
+    return match.group(2).strip() if match else ""
+
+
+def previous_titles(text: str) -> set[str]:
+    """跨日以原文标题去重；当天同日期反复生成不与自己比较。"""
     try:
         old = subprocess.run(
-            ["git", "-c", "core.quotepath=false", "show", "HEAD:Home.md"], cwd=ROOT, capture_output=True, text=True, check=True
+            ["git", "-c", "core.quotepath=false", "show", "HEAD:Home.md"],
+            cwd=ROOT, capture_output=True, text=True, check=True
         ).stdout
     except (subprocess.CalledProcessError, FileNotFoundError):
         return set()
-    gen = lambda t: (re.search(r"^generated:\s*(\S+)", t, re.M) or [None, None])[1]
-    if gen(old) == gen(text):
+    generated = lambda t: (re.search(r"^generated:\s*(\S+)", t, re.M) or [None, None])[1]
+    if generated(old) == generated(text):
         return set()
-    blk = feed_block(old)
-    return set(URL_RE.findall("\n".join(blk[2]))) if blk else set()
+    old_block = feed_block(old)
+    return {original_title(it) for it in split_items(old_block[2]) if original_title(it)} if old_block else set()
 
 
 def main() -> int:
@@ -155,7 +165,7 @@ def main() -> int:
 
     items = split_items(body)
     joined = "\n".join(body)
-    if EMPTY_MARK in joined and not URL_RE.search(joined):
+    if EMPTY_MARK in joined and len(items) == 1 and not LINK_RE.search(joined):
         print(f"⚠ 简讯今天是空的(写了「{EMPTY_MARK}」),放行")
     else:
         if not 1 <= len(items) <= MAX_ITEMS:
@@ -168,25 +178,25 @@ def main() -> int:
         if len(items) < MAX_ITEMS:
             print(f"⚠ 简讯只有 {len(items)} 条(平时 4 条);搜不到就少写是对的,别硬凑")
 
-        urls = URL_RE.findall(joined)
-        dup = [u for u in set(urls) if urls.count(u) > 1]
-        if dup:
-            errs.append(f"同一个链接出现了不止一次:{dup}")
+        titles = [original_title(it) for it in items]
+        entries = {(original_title(it), item_source(it)) for it in items}
+        duplicates = sorted({title for title in titles if title and titles.count(title) > 1})
+        if duplicates:
+            errs.append(f"重复的新闻原文标题:{duplicates}")
         if CANDIDATES.exists():
-            pool = CANDIDATES.read_text(encoding="utf-8")
-            outside = [u for u in urls if u not in pool]
+            all_candidates, china = candidate_entries(CANDIDATES.read_text(encoding="utf-8"))
+            outside = sorted(entry for entry in entries if entry not in all_candidates)
             if outside:
-                errs.append(f"这些链接不在今天的候选清单 .news-candidates.md 里(只许从清单挑):{outside}")
-            china = group_links(pool, "中国")
-            if china and not china & set(urls):
-                errs.append("没有中国的新闻:候选清单「## 中国」那组有候选,简讯里至少要有 1 条来自那组")
+                errs.append(f"新闻原文标题或媒体名不在候选清单中:{outside}")
+            if china and not (china & entries):
+                errs.append("没有中国的新闻:候选清单「## 中国」有候选,须选至少一条")
         elif os.environ.get("GITHUB_ACTIONS") == "true":
-            errs.append("CI 里找不到 .news-candidates.md,简讯却写了链接——没走固定源")
+            errs.append("CI 找不到 .news-candidates.md，无法核对新闻出处")
         else:
-            print("⚠ 本地没有 .news-candidates.md,跳过链接对账(先跑 fetch_news.py 才能对)")
-        stale = set(urls) & previous_urls(text)
+            print("⚠ 本地没有 .news-candidates.md，跳过候选对账(先跑 fetch_news.py)")
+        stale = set(titles) & previous_titles(text)
         if stale:
-            errs.append(f"和上一期简讯撞了链接(天天同一批):{sorted(stale)}")
+            errs.append(f"和上一期简讯撞了原文标题:{sorted(stale)}")
 
     if errs:
         for x in errs:

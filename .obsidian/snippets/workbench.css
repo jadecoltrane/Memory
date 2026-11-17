@@ -1539,24 +1539,8 @@
 }
 .workbench .wb-feed-native > summary > p > strong:first-child,
 .workbench .wb-feed-native > summary > p > br { display: none; }
-.workbench .wb-feed-native > summary > p > a {
-  font-size: .88em;
-  font-weight: 400;
-  white-space: nowrap;
-}
-/* 桌面新闻目录：标题占左列，原文入口在行尾；详情段落宽度随首页容器变化。
-   原始 Markdown 中标题和链接不重新包装，避免影响日更和新闻格式校验。 */
-@media (hover: hover) and (pointer: fine) {
-  body:not(.is-mobile) .workbench:not(.wb-editorial-mobile) .wb-feed-native > summary > p {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    column-gap: 16px;
-    align-items: baseline;
-  }
-  body:not(.is-mobile) .workbench:not(.wb-editorial-mobile) .wb-feed-native > summary > p > a {
-    justify-self: end;
-  }
-}
+/* 简讯只显示中文标题与纯文字媒体来源；无「原文」外链列。
+   点击整行标题仍由原生 details 展开正文。 */
 .workbench .wb-feed-native > p {
   /* 不按字数封顶：宽窗充分利用空间，窄窗按容器自然换行。 */
   min-width: 0;
