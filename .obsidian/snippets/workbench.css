@@ -8,8 +8,9 @@
   --wb-accent-soft: color-mix(in srgb, var(--wb-accent) 9%, white);
   --wb-accent-line: color-mix(in srgb, var(--wb-accent) 38%, transparent);
   --wb-accent-text: var(--wb-accent);
-  --wb-link-blue: #2563eb;
-  --wb-link-blue-hover: #1d4ed8;
+  /* 与 border-reading.css 中普通笔记的外部网页链接保持完全相同。 */
+  --wb-link-blue: #1775d9;
+  --wb-link-blue-hover: #1775d9;
   /* 兜底值(不支持 relative oklch 时用):比下面 oklch 那套略糙,但同样是低彩度 */
   --wb-page: color-mix(in srgb, var(--wb-tint) 4%, #f7f7f9);
   --wb-surface: #ffffff;
@@ -27,8 +28,8 @@
 }
 
 .theme-dark .workbench {
-  --wb-link-blue: #93c5fd;
-  --wb-link-blue-hover: #bfdbfe;
+  --wb-link-blue: #89bdf4;
+  --wb-link-blue-hover: #89bdf4;
   --wb-sunken: rgba(0, 0, 0, 0.22);
   --wb-hairline: rgba(255, 255, 255, 0.09);
   /* 深色底翻的是 --wb-surface 本身,不是每个用到它的块各写一条 .theme-dark 覆盖——
