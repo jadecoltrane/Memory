@@ -49,37 +49,6 @@ dv.component.registerInterval(setInterval(tick, 15000));
 // dv.pages() 读内存索引不重新扫盘;面板一律走 renderRows 默认 8 条上限,笔记再多也不会一次性铺出几百个 DOM 节点
 const open = (path) => app.workspace.openLinkText(path, "/", false);
 const openGraph = () => app.commands.executeCommandById("graph:open");
-// 日记按 Diary/<年>/<年>-<月>.md 一月一个文件、每天一个 ## 段(见 Diary/README.md),
-// 所以这个按钮不新建文件,只保证当月文件和今天那段存在,然后把光标放到段末
-const newDiary = async () => {
-  const now = new Date();
-  const y = String(now.getFullYear()), m = String(now.getMonth() + 1).padStart(2, "0");
-  const today = `${y}-${m}-${String(now.getDate()).padStart(2, "0")}`;
-  const heading = `## ${today}`;
-  if (!app.vault.getAbstractFileByPath(`Diary/${y}`)) await app.vault.createFolder(`Diary/${y}`);
-  const path = `Diary/${y}/${y}-${m}.md`;
-  let file = app.vault.getAbstractFileByPath(path);
-  if (!file) {
-    file = await app.vault.create(path, `${heading}\n\n`);
-  } else {
-    const text = await app.vault.read(file);
-    if (!new RegExp(`^${heading}\\s*$`, "m").test(text)) {
-      await app.vault.append(file, `${text.endsWith("\n\n") ? "" : text.endsWith("\n") ? "\n" : "\n\n"}${heading}\n\n`);
-    }
-  }
-  const leaf = app.workspace.getLeaf(true);
-  await leaf.openFile(file);
-  const ed = leaf.view?.editor;
-  if (!ed) return;
-  const lines = ed.getValue().split("\n");
-  const start = lines.findIndex((l) => l.trim() === heading);
-  if (start < 0) return;
-  let end = lines.length - 1;
-  for (let i = start + 1; i < lines.length; i++) if (/^## /.test(lines[i])) { end = i - 1; break; }
-  ed.setCursor({ line: end, ch: lines[end].length });
-  ed.scrollIntoView({ from: { line: end, ch: 0 }, to: { line: end, ch: 0 } }, true);
-};
-
 // 同上:文件夹源对大小写敏感,靠不住,统一用小写前缀比
 const pagesIn = (top) => {
   const prefix = top.toLowerCase() + "/";
@@ -338,31 +307,6 @@ addTab("🕘", editedToday.length, "今日编辑", recentPanel);
 addTab("🌱", "", "最新笔记", latestPanel);
 addTab("👀", "", "最近浏览", viewedPanel);
 
-// 「写日记」挂进页面最后那个 📔 日记井,而不是写进 markdown——日更每天会重写这个井,
-// 写进去的按钮会被当成用户手写的日记正文原文归档掉(见 Meta/WORKBENCH.md 归档流程第 2 条)
-const wbRoot = dv.container.closest(".workbench") ?? document;
-const mountDiaryBtn = () => {
-  const well = [...wbRoot.querySelectorAll('.callout[data-callout="write"]')].find((el) =>
-    // 认 📔 而不是认标题文字:标题措辞改过一轮,认死文字的话按钮会静默不出现
-    // (不报错、就是不出来)。write 类 callout 里只有日记井带这个 emoji
-    el.querySelector(".callout-title-inner")?.textContent.includes("📔")
-  );
-  if (!well) return false;
-  const host = well.querySelector(".callout-content") ?? well;
-  if (host.querySelector(".wb-diary-btn")) return true;
-  // 不写"写日记":井本身就是写日记的地方,这条是另一条路(直接进当月文件),
-  // 两个入口叠在一起容易让人以为点了才能在上面的井里写
-  const btn = host.createEl("button", { cls: "wb-diary-btn" });
-  btn.createEl("span", { text: "有什么新鲜事呀" });
-  btn.createEl("span", { cls: "wb-diary-btn-arrow", text: "→" });
-  btn.onclick = (e) => { e.stopPropagation(); newDiary(); };
-  return true;
-};
-
-// 原来是轮询 34 次(约 5 秒)找不到就放弃,结果按钮经常不出现:阅读视图对屏幕外的内容是
-// 懒渲染的,而这个井在整页最底下——不滚到那儿它根本不在 DOM 里,5 秒当然等不到。
-// 改成 MutationObserver 一直盯着,井什么时候进 DOM 就什么时候挂;而且不 disconnect,
-// 滚走再滚回来井被重新渲染时还能再挂一次(mountDiaryBtn 自身幂等,不会挂重复)
 // 新闻保留原始 Markdown 与来源，只做逐条展开的渲染增强。
 const enhanceFeed = () => {
   const feed=wbRoot.querySelector('.callout[data-callout="feed"]');
@@ -425,7 +369,7 @@ const enhanceExplore = () => {
     });
   }
 };
-const mountEditorial = () => { mountDiaryBtn(); enhanceFeed(); enhanceExplore(); };
+const mountEditorial = () => { enhanceFeed(); enhanceExplore(); };
 mountEditorial();
 if (window.MutationObserver) {
   const mo = new MutationObserver(mountEditorial);
@@ -643,6 +587,75 @@ async function render(){
   const tools=root.createEl("div",{cls:"wb-rhythm-links"});
   if(todayFitness&&fitnessFile)openNote(tools,"训练详情 ↗",FITNESS_NOTE);
   openNote(tools,"编辑周计划 ↗",WEEK_PLAN);
+  // 在生活节奏中写日记；只向 Diary/ 当天追加原文，旧 Home 日记井留给历史归档。
+  const diaryForm=tools.createEl("details",{cls:"wb-diary-compose"});
+  diaryForm.createEl("summary",{text:"＋ 写日记"});
+  const diaryEditor=diaryForm.createEl("div",{cls:"wb-diary-editor"});
+  const diaryInput=diaryEditor.createEl("textarea",{attr:{
+    rows:"3",placeholder:"今天发生了什么？想写什么都可以。","aria-label":"今日日记"
+  }});
+  const diaryActions=diaryEditor.createEl("div",{cls:"wb-diary-actions"});
+  const diarySave=diaryActions.createEl("button",{text:"保存日记"});
+  diarySave.type="button";
+  const diaryStatus=diaryEditor.createEl("div",{cls:"wb-diary-status",attr:{"aria-live":"polite"}});
+  const beijingDay=()=>{
+    const parts=Object.fromEntries(new Intl.DateTimeFormat("en-US",{
+      timeZone:"Asia/Shanghai",year:"numeric",month:"2-digit",day:"2-digit"
+    }).formatToParts(new Date()).filter(p=>p.type!=="literal").map(p=>[p.type,p.value]));
+    return [parts.year,parts.month,parts.day].join("-");
+  };
+  // 有日期段就追加到段末；没有则按日期插入，旧日记不覆盖、不重写。
+  const insertDiary=(raw,date,entry)=>{
+    const heading="## "+date;
+    const found=new RegExp("^## "+date+"[ \\t]*$","m").exec(raw);
+    const dates=/^## (\d{4}-\d{2}-\d{2})[ \t]*$/gm;
+    if(found){
+      const start=found.index+found[0].length; dates.lastIndex=start;
+      const next=dates.exec(raw),end=next?next.index:raw.length;
+      const existing=raw.slice(start,end).replace(/\n*$/,"");
+      return raw.slice(0,start)+existing+"\n\n"+entry+"\n\n"+raw.slice(end);
+    }
+    let match;
+    while((match=dates.exec(raw))!==null){
+      if(match[1]>date){
+        const before=raw.slice(0,match.index).replace(/\n*$/,"");
+        return before+(before?"\n\n":"")+heading+"\n\n"+entry+"\n\n"+raw.slice(match.index);
+      }
+    }
+    const before=raw.replace(/\n*$/,"");
+    return before+(before?"\n\n":"")+heading+"\n\n"+entry+"\n";
+  };
+  diarySave.addEventListener("click",async()=>{
+    const entry=diaryInput.value;
+    if(!entry.trim())return;
+    diarySave.disabled=true;diaryStatus.setText("");
+    try{
+      if(typeof app.vault.process!=="function")throw Error("Vault.process unavailable");
+      const date=beijingDay(),year=date.slice(0,4),month=date.slice(0,7);
+      const folder="Diary/"+year,path=folder+"/"+month+".md";
+      if(!app.vault.getAbstractFileByPath(folder)){
+        try{await app.vault.createFolder(folder);}
+        catch(e){if(!app.vault.getAbstractFileByPath(folder))throw e;}
+      }
+      let file=app.vault.getAbstractFileByPath(path);
+      if(!file){
+        try{file=await app.vault.create(path,insertDiary("",date,entry));}
+        catch(e){
+          file=app.vault.getAbstractFileByPath(path);
+          if(!file)throw e;
+          await app.vault.process(file,raw=>insertDiary(raw,date,entry));
+        }
+      }else await app.vault.process(file,raw=>insertDiary(raw,date,entry));
+      diaryInput.value="";
+      diaryStatus.setText("已保存至 "+date+"，可继续写。");
+      const old=diaryActions.querySelector(".wb-diary-open");
+      if(old)old.remove();
+      const view=diaryActions.createEl("a",{cls:"wb-rhythm-link wb-diary-open",text:"查看当日日记 ↗",attr:{href:"#"}});
+      view.addEventListener("click",e=>{e.preventDefault();app.workspace.openLinkText(path,"/",false);});
+    }catch(e){
+      diaryStatus.setText("保存失败，文字仍在输入框。请检查同步后重试。");
+    }finally{diarySave.disabled=false;}
+  });
 
   // 月度主线由本人决定，最多两条补充；只在这里编辑年度地图的数据。
   const monthKey=nowDate.slice(0,7);
