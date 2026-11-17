@@ -564,12 +564,10 @@ async function render(){
   const nowDate=[cn.year,cn.month,cn.day].join("-"),dateUTC=Date.parse(nowDate+"T00:00:00Z");
   if(lastRenderedDate!==nowDate)lastRenderedDate=nowDate;
   const day=new Date(dateUTC).getUTCDay();
-  const title=root.createEl("div",{cls:"wb-reunion-head"});
-  title.createEl("span",{cls:"wb-reunion-tag",text:"🌿 生活节奏"});
   const weekMonday=new Date(dateUTC-((day+6)%7)*86400000).toISOString().slice(0,10);
   const previewNext=day===0&&Number(cn.hour)>=17;
   const visibleMonday=previewNext?new Date(Date.parse(weekMonday+"T00:00:00Z")+7*86400000).toISOString().slice(0,10):weekMonday;
-  const todayLabel=root.createEl("div",{text:"今日安排"});todayLabel.style.cssText="font-weight:650;margin:10px 0 7px;";
+  const todayLabel=root.createEl("div",{text:"今日安排"});todayLabel.style.cssText="font-weight:650;margin:0 0 7px;";
   const todayEvents=dayTasks.filter(r=>r[0]===nowDate).map(r=>r.slice(1).join("｜"));
   if(todayEvents.length)todayEvents.forEach(x=>row(root,"",x));
   const todayWeekEnd=new Date(Date.parse(weekMonday+"T00:00:00Z")+6*86400000).toISOString().slice(0,10);
