@@ -113,7 +113,7 @@
   display: block;
   margin-top: 0.5em;
 }
-.workbench :is(.callout-title, .wb-infobar, .wb-cards, .wb-habits, .wb-panel, .wb-reunion-tag, .wb-painting-tag) {
+.workbench :is(.callout-title, .wb-infobar, .wb-cards, .wb-habits, .wb-panel, .wb-reunion-tag) {
   font-family: var(--font-interface, -apple-system, BlinkMacSystemFont, sans-serif);
 }
 .workbench .callout-content strong {
@@ -321,15 +321,13 @@
   }
 }
 
-.workbench .wb-reunion-head,
-.workbench .wb-painting-head {
+.workbench .wb-reunion-head {
   display: flex;
   align-items: center;
   margin-bottom: 5px;
 }
 
-.workbench .wb-reunion-tag,
-.workbench .wb-painting-tag {
+.workbench .wb-reunion-tag {
   font-size: var(--wb-pill-font-size);
   font-weight: 400;
   letter-spacing: 0.02em;

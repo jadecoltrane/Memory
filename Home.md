@@ -406,8 +406,6 @@ if (p["painting-url"]) bimg.src = p["painting-url"];
 bimg.style.cssText = "display:block;width:100%;max-height:290px;aspect-ratio:16/9;object-fit:contain;object-position:center;border-radius:12px;background:var(--wb-sunken);";
 const caption = banner.createEl("div", { cls: "wb-daily-painting-side" });
 caption.style.cssText = "min-width:0;";
-const paintingHead = caption.createEl("div", { cls: "wb-painting-head" });
-paintingHead.createEl("span", { cls: "wb-reunion-tag wb-painting-tag", text: "🖼 今日画作" });
 const titleEl = caption.createEl("div", { cls: "wb-daily-painting-name", text: p["painting-title"] ?? "" });
 titleEl.style.cssText = "font-weight:600; font-size:1.05em; line-height:1.4; margin-bottom:8px; position:static; background:none; text-shadow:none;";
 const introEl = caption.createEl("div", { cls: "wb-daily-painting-desc", text: p["painting-intro"] ?? "" });
