@@ -1320,10 +1320,21 @@
   flex: 1 1 100%;
   min-width: 0;
 }
-@container (max-width: 790px) {
+/* Obsidian 可读行宽常在 700–800px：不要以 790px 判定成手机单列。
+   用实际正文容器宽度判定，620px 以下才转单列。 */
+@container (max-width: 619px) {
   .workbench .markdown-preview-sizer > *:has(.wb-daily-painting),
   .workbench .markdown-preview-sizer > *:has(.wb-habits) { flex: 1 1 100%; }
 }
+@container (min-width: 620px) {
+  .workbench .markdown-preview-sizer > *:has(.wb-daily-painting) {
+    flex: 0 0 calc(58% - 8px);
+  }
+  .workbench .markdown-preview-sizer > *:has(.wb-habits) {
+    flex: 0 0 calc(42% - 8px);
+  }
+}
+
 .workbench .wb-habits {
   padding: 4px 4px 6px;
   background: transparent;
@@ -1395,6 +1406,7 @@
   font-variant-numeric: tabular-nums;
 }
 .workbench .callout[data-callout="feed"].wb-feed-compact:not(.wb-feed-expanded) .callout-content > p > strong:first-child,
+.workbench .callout[data-callout="feed"].wb-feed-compact:not(.wb-feed-expanded) .callout-content > p:has(> strong:first-child) > br,
 .workbench .callout[data-callout="feed"].wb-feed-compact:not(.wb-feed-expanded) .callout-content > p:not(:has(> strong:first-child)),
 .workbench .callout[data-callout="feed"].wb-feed-compact:not(.wb-feed-expanded) .callout-content > hr {
   display: none;
@@ -1512,6 +1524,30 @@
 }
 .workbench .callout[data-callout="write"]:hover { box-shadow: none; }
 .workbench .callout[data-callout="write"] .callout-content { min-height: 0; }
+/* 今日探索：宽屏排成两列轻量目录。内容展开时仍完整可读。
+   每个条目仍是自己的 Dataview/Callout DOM，避免移动 Obsidian 节点。 */
+@container (min-width: 640px) {
+  .workbench .markdown-preview-sizer > *:has(.wb-explore),
+  .workbench .markdown-preview-sizer > *:has(.callout[data-callout="draw"]),
+  .workbench .markdown-preview-sizer > *:has(.callout[data-callout="seed"]),
+  .workbench .markdown-preview-sizer > *:has(.callout[data-callout="read"]) {
+    flex: 0 0 calc(50% - 8px);
+    min-width: 0;
+  }
+  /* 第一格自带「今日探索」栏标题，第二格下移与内容起点对齐。 */
+  .workbench .markdown-preview-sizer > *:has(.callout[data-callout="draw"]) {
+    padding-top: 39px;
+    box-sizing: border-box;
+  }
+}
+@container (max-width: 639px) {
+  .workbench .markdown-preview-sizer > *:has(.wb-explore),
+  .workbench .markdown-preview-sizer > *:has(.callout[data-callout="draw"]),
+  .workbench .markdown-preview-sizer > *:has(.callout[data-callout="seed"]),
+  .workbench .markdown-preview-sizer > *:has(.callout[data-callout="read"]) {
+    flex: 1 1 100%;
+  }
+}
 @media (max-width: 520px) {
   .workbench .wb-explore .wb-reunion { padding-inline: 2px; }
   .workbench .callout[data-callout="feed"] { padding-top: 12px; }
