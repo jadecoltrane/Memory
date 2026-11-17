@@ -341,13 +341,12 @@ const enhanceFeed=()=>{
 };
 // 原生 details 提供展开/收起状态；JS 只同步内容可见性。
 const enhanceExplore=()=>{
-  const isMobile=editorialMobile();
   for(const kind of ["draw","seed","read"]){
     for(const card of editorialRoot().querySelectorAll('.callout[data-callout="'+kind+'"]')){
       if(kind==="draw"&&card.classList.contains("wb-explore-entry"))continue;
-      // 仅有桌面版 expanded 标记、却没有移动版按钮的旧节点，需重新初始化为手机预览。
-      const hasMobileToggle=Boolean(card.querySelector(".wb-explore-native"));
-      if(isMobile&&hasMobileToggle&&card.classList.contains("wb-explore-entry"))continue;
+      // 旧版桌面节点没有折叠按钮时补挂；已经增强的节点不重复创建。
+      const hasToggle=Boolean(card.querySelector(".wb-explore-native"));
+      if(hasToggle&&card.classList.contains("wb-explore-entry"))continue;
       const title=card.querySelector(".callout-title"),content=card.querySelector(".callout-content");
       if(!title||!content)continue;
       try{
@@ -376,14 +375,8 @@ const enhanceExplore=()=>{
         const label=title.querySelector(".callout-title-inner");
         if(label)label.textContent="📖 今日一读";
       }
-      // 桌面恢复全部正文；遗留在 DOM 中的手机端折叠状态也需清除。
-      if(!isMobile){
-        title.querySelector(".wb-explore-native")?.remove();
-        for(const el of content.children){if(el.hidden)el.hidden=false;}
-        card.classList.add("wb-explore-entry","wb-explore-"+kind,"wb-explore-expanded");
-        continue;
-      }
-      // 若由桌面完整模式返回手机，先删除旧的 expanded 状态，避免首次就铺开全文。
+      // 两端均默认收起；从旧版桌面完整模式切换时也重建原生按钮。
+      title.querySelector(".wb-explore-native")?.remove();
       card.classList.remove("wb-explore-expanded");
       const det=title.createEl("details",{cls:"wb-explore-native"});
       const summary=det.createEl("summary",{text:"阅读全文 ↓"});
@@ -405,17 +398,18 @@ const enhanceExplore=()=>{
     }
   }
 };
-// 手机端下方 Callout 可能在 450ms 后才渲染到 DOM：首次初始化照旧，
-// 若延伸／一读的折叠入口尚未挂载，仅监听当前 leaf 的新增节点直到两者就绪。
+// 下方 Callout 可能在 450ms 后才渲染到 DOM：首次初始化照旧，
+// 两端均等待延伸／一读的折叠入口挂载，监听当前 leaf 的新增节点直到两者就绪。
 // 监听最多持续 15 秒，并在 Dataview 卸载时清理；不做常驻轮询或全局扫描。
 let editorialDisposed=false;
 let editorialObserver=null,editorialWatchdog=null;
-const mobileExploreReady=()=>{
-  if(!editorialMobile())return true;
+const exploreReady=()=>{
   const root=editorialRoot();
   return ["seed","read"].every(kind=>{
-    const card=root.querySelector('.callout[data-callout="'+kind+'"]');
-    return card?.classList.contains("wb-explore-entry")&&Boolean(card.querySelector(".wb-explore-native"));
+    const cards=Array.from(root.querySelectorAll('.callout[data-callout="'+kind+'"]'));
+    return cards.length>0 && cards.every(card=>
+      card.classList.contains("wb-explore-entry")&&Boolean(card.querySelector(".wb-explore-native"))
+    );
   });
 };
 const stopEditorialWatch=()=>{
@@ -430,11 +424,11 @@ const mountEditorialOnce=()=>{
   for(const [name,fn] of [["feed",enhanceFeed],["explore",enhanceExplore]]){
     try{fn();}catch(e){console.warn("Home "+name+" 初始化失败",e);}
   }
-  if(mobileExploreReady())stopEditorialWatch();
+  if(exploreReady())stopEditorialWatch();
 };
 const startEditorialMount=()=>{
   mountEditorialOnce();
-  if(editorialDisposed||mobileExploreReady()||typeof MutationObserver!=="function")return;
+  if(editorialDisposed||exploreReady()||typeof MutationObserver!=="function")return;
   editorialObserver=new MutationObserver(()=>mountEditorialOnce());
   editorialObserver.observe(editorialRoot(),{childList:true,subtree:true});
   editorialWatchdog=setTimeout(stopEditorialWatch,15000);
