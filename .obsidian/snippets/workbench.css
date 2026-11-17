@@ -1074,8 +1074,19 @@
   font-size: 0.84em;
   font-variant-numeric: tabular-nums;
 }
+/* 成长轨迹是阅读列表，不使用主题默认的整行灰底选中/悬停块。
+   保留 focus-visible 的键盘轮廓；鼠标悬停只强调标题，摘要仍是灰色。 */
+.workbench .wb-growth-notes > .wb-growth-note:is(:hover, :focus, :active) {
+  background: transparent !important;
+  box-shadow: none !important;
+}
 @media (hover: hover) and (pointer: fine) {
-  .workbench .wb-growth-note:hover { color: var(--wb-accent-text); }
+  .workbench .wb-growth-notes > .wb-growth-note:hover .wb-growth-note-title {
+    color: var(--wb-accent-text);
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 3px;
+  }
 }
 .workbench .wb-growth-empty {
   color: var(--text-muted);
