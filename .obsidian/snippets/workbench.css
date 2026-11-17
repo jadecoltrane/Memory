@@ -1563,7 +1563,7 @@
   font-weight: 400;
   white-space: nowrap;
 }
-/* 桌面新闻目录：标题占左列，原文入口在行尾；正文的 78ch 行宽不变。
+/* 桌面新闻目录：标题占左列，原文入口在行尾；详情段落宽度随首页容器变化。
    原始 Markdown 中标题和链接不重新包装，避免影响日更和新闻格式校验。 */
 @media (hover: hover) and (pointer: fine) {
   body:not(.is-mobile) .workbench:not(.wb-editorial-mobile) .wb-feed-native > summary > p {
@@ -1577,7 +1577,10 @@
   }
 }
 .workbench .wb-feed-native > p {
-  max-width: 78ch;
+  /* 不按字数封顶：宽窗充分利用空间，窄窗按容器自然换行。 */
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
   margin: 0 12px 18px 48px;
   padding: 4px 0 4px 14px;
   border-left: 2px solid var(--wb-hairline);
@@ -1822,9 +1825,12 @@ body:not(.is-mobile) .workbench:not(.wb-editorial-mobile) .callout[data-callout=
     flex: 0 0 100%;
     min-width: 0;
   }
-  /* 长文内容维持适合阅读的行宽，版面可宽但文字行不无限拉长。 */
+  /* 长文跟随 Home 的实际宽度伸缩；绝不再用 88ch 把正文锁在左边。
+     仅约束元素不溢出父容器，让小窗口的长链接及嵌套引文自然折行。 */
   body:not(.is-mobile) .workbench:not(.wb-editorial-mobile) .callout:is([data-callout="seed"], [data-callout="read"]) > .callout-content > :is(p, blockquote, .callout) {
-    max-width: 88ch;
+    min-width: 0;
+    max-width: 100%;
+    overflow-wrap: anywhere;
   }
   body:not(.is-mobile) .workbench:not(.wb-editorial-mobile) .callout.wb-explore-entry:is(.wb-explore-seed, .wb-explore-read) > .callout-content > h4 {
     font-size: 1.05em;
