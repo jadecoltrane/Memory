@@ -1639,10 +1639,20 @@
   background: transparent;
   box-shadow: none;
 }
-/* 上排短入口不各自画两根短横线；由下方通栏的「今日延伸」绘制一条整行分隔线。
-   宽屏双列和窄屏单列共用，纯 CSS，无 DOM 监听或定时扫描。 */
+/* 桌面短入口不画两条短横线，「今日延伸」上方保留整行分隔线。
+   手机端只在「随机重逢」下方加一条分隔线，区分后面的「今日抽卡」。
+   不调整 DOM，不引入 DataviewJS 监听/循环扫描。 */
 .workbench .callout[data-callout="draw"] { border-bottom: 0; }
 .workbench .callout[data-callout="seed"] { border-top: 1px solid var(--wb-hairline); }
+:is(body.is-mobile .workbench, .workbench.wb-editorial-mobile) .wb-explore .wb-reunion {
+  border-bottom: 1px solid var(--wb-hairline);
+}
+/* Obsidian 手机端若暂时没有 is-mobile 类，也按触摸设备兜底。 */
+@media (hover: none) and (pointer: coarse) {
+  .workbench .wb-explore .wb-reunion {
+    border-bottom: 1px solid var(--wb-hairline);
+  }
+}
 .workbench .callout:is([data-callout="draw"], [data-callout="seed"], [data-callout="read"]):hover {
   box-shadow: none;
 }
