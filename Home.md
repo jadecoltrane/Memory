@@ -531,6 +531,8 @@ function openNote(parent,text,path){
   link.addEventListener("click",e=>{e.preventDefault();app.workspace.openLinkText(path,"",false);});
 }
 async function render(){
+  // 选择一个方向后保留已展开的选择面板，方便连续选择或取消其他方向。
+  const keepPickerOpen=Boolean(root.querySelector(".wb-growth-picker[open]"));
   root.empty();
   if(!file){label(root,"请先同步生活节奏文件。");return;}
   let allDirections,selectedDirections,weekFeedback,weekTasks,dayTasks,fitnessText="";
@@ -660,6 +662,7 @@ async function render(){
     growth.createEl("div",{cls:"wb-growth-empty",text:"还没有选择成长方向；可以从下面挑选最多3个。"});
   }
   const picker=growth.createEl("details",{cls:"wb-growth-picker"});
+  picker.open=keepPickerOpen;
   picker.createEl("summary",{text:"选择成长方向 · "+active.length+"/3"});
   for(const group of ["能力与创造","气质与关系","生活与内在"]){
     const topics=allDirections.filter(r=>r[1]===group&&r.length>=3);
