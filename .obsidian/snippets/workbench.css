@@ -420,13 +420,17 @@
   max-height: none;
   overflow-wrap: anywhere;
 }
-/* 四格核心入口 + 两条轻阅读入口，保证手机第一行始终四列。 */
-.workbench .wb-quicknav { width: 100%; max-width: 670px; box-sizing: border-box; margin: 0 auto 20px; }
+/* 宽正文：左边四个胶囊，右边纵向两条阅读入口。 */
+.workbench .wb-quicknav {
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(156px, 208px);
+  align-items: center; column-gap: 18px;
+  width: 100%; max-width: 980px; box-sizing: border-box; margin: 0 auto 20px;
+}
 .workbench .wb-cards {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 9px;
-  margin: 0 0 8px;
+  margin: 0;
   padding: 0;
 }
 .workbench .wb-card {
@@ -464,9 +468,8 @@
   text-align: center;
 }
 .workbench .wb-recent-tools {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
+  display: grid; grid-template-columns: minmax(0, 1fr);
+  gap: 4px; align-self: center;
 }
 .workbench .wb-recent-link {
   display: flex;
@@ -502,6 +505,14 @@
   .workbench .wb-recent-link:hover { color: var(--text-normal); border-bottom-color: var(--wb-accent-line); }
 }
 .workbench .wb-card:active { box-shadow: var(--wb-shadow-flat); transform: scale(.97); }
+@container (max-width: 760px) {
+  .workbench .wb-quicknav { display: block; }
+  .workbench .wb-cards { margin-bottom: 8px; }
+  .workbench .wb-recent-tools { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+}
+@container (min-width: 761px) {
+  .workbench .wb-card { min-height: 82px; }
+}
 @container (max-width: 520px) {
   .workbench .wb-quicknav { margin-bottom: 14px; }
   .workbench .wb-cards { gap: 5px; margin-bottom: 5px; }
@@ -531,7 +542,7 @@
 .workbench .wb-panel[hidden] { display: none !important; }
 .workbench .wb-panel {
   width: 100%;
-  max-width: 670px;
+  max-width: 980px;
   box-sizing: border-box;
   margin: -6px auto 4px;
   padding: 12px 14px;
@@ -1369,6 +1380,7 @@
   }
 }
 
+/* 同一标签页只能存在一份生活节奏根组件。 */
 /* 一张浅底、轻边线、无明显阴影的生活整合卡。 */
 .workbench .wb-habits {
   box-sizing: border-box;
@@ -1416,40 +1428,41 @@
   line-height: 1.4;
   letter-spacing: normal;
 }
-.workbench .wb-explore-toggle {
-  flex: none; margin-left: auto; border: 0; background: none; box-shadow: none;
-  color: var(--text-muted); font: inherit; font-size: 0.78em;
-  cursor: pointer; white-space: nowrap; padding: 4px 2px 4px 12px;
-  text-align: right;
+.workbench .wb-explore-native { flex: none; margin-left: auto; }
+.workbench .wb-explore-native > summary {
+  cursor: pointer; list-style: none; color: var(--text-muted);
+  font: inherit; font-size: .78em; line-height: 1.55;
+  padding: 4px 2px 4px 12px; white-space: nowrap; text-align: right;
 }
+.workbench .wb-explore-native > summary::-webkit-details-marker { display: none; }
 /* 直接写入 hidden 的折叠状态是最终准绳，桌面主题不覆盖。 */
 .workbench .callout .callout-content > [hidden] { display: none !important; }
 .workbench .wb-feed-item-detail[hidden] { display: none !important; }
-/* 四条新闻标题常显，各自独立展开；原始 Markdown 保留不变。 */
-.workbench .callout[data-callout="feed"].wb-feed-by-item .callout-content { counter-reset: wbnews; }
-.workbench .callout[data-callout="feed"].wb-feed-by-item .wb-feed-item-head {
-  position: relative; counter-increment: wbnews;
-  margin: 0; padding: 10px 0 10px 37px; border-bottom: 1px solid var(--wb-hairline);
-  color: var(--text-normal); font-size: 0.94em; line-height: 1.55;
-  overflow-wrap: anywhere; cursor: pointer;
+/* 使用原生 details，四条新闻各自独立展开，原 Markdown 链接不变。 */
+.workbench .callout[data-callout="feed"].wb-feed-native-mode > .callout-content { counter-reset: wbnews; }
+.workbench .wb-feed-native { counter-increment: wbnews; border-bottom: 1px solid var(--wb-hairline); margin: 0; }
+.workbench .wb-feed-native > summary {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline;
+  gap: 9px; position: relative; padding: 10px 0 10px 37px;
+  list-style: none; cursor: pointer; color: var(--text-normal); line-height: 1.55;
 }
-.workbench .callout[data-callout="feed"].wb-feed-by-item .wb-feed-item-head::before {
+.workbench .wb-feed-native > summary::-webkit-details-marker { display: none; }
+.workbench .wb-feed-native > summary::before {
   content: counter(wbnews, decimal-leading-zero); position: absolute; left: 0;
-  color: var(--wb-accent-text); font-size: 0.85em; font-variant-numeric: tabular-nums;
+  color: var(--wb-accent-text); font-variant-numeric: tabular-nums;
 }
-.workbench .callout[data-callout="feed"].wb-feed-by-item .wb-feed-item-head > strong:first-child,
-.workbench .callout[data-callout="feed"].wb-feed-by-item .wb-feed-item-head > br,
-.workbench .callout[data-callout="feed"].wb-feed-by-item .wb-feed-item-divider { display: none; }
-.workbench .callout[data-callout="feed"].wb-feed-by-item .wb-feed-item-detail:not(.is-open) { display: none !important; }
-.workbench .callout[data-callout="feed"].wb-feed-by-item .wb-feed-item-detail.is-open {
-  display: block; margin: 7px 0 14px 37px; font-size: 0.89em;
+.workbench .wb-feed-native > summary::after {
+  content: "详情 ↓"; color: var(--text-muted); font-size: .81em; white-space: nowrap;
 }
-.workbench .wb-feed-item-toggle {
-  border: 0; background: none; box-shadow: none; color: var(--text-muted);
-  cursor: pointer; font-size: 0.84em; padding: 2px 4px; margin-left: 9px; white-space: nowrap;
+.workbench .wb-feed-native[open] > summary::after { content: "收起 ↑"; }
+.workbench .wb-feed-native > summary > p {
+  min-width: 0; margin: 0; font-size: .94em; line-height: 1.55; overflow-wrap: anywhere;
 }
-.workbench .wb-feed-item-toggle:focus-visible,
-.workbench .wb-explore-toggle:focus-visible {
+.workbench .wb-feed-native > summary > p > strong:first-child,
+.workbench .wb-feed-native > summary > p > br { display: none; }
+.workbench .wb-feed-native > :not(summary) { margin: 7px 0 14px 37px; font-size: .89em; line-height: 1.7; }
+.workbench .wb-feed-native > summary:focus-visible,
+.workbench .wb-explore-native > summary:focus-visible {
   outline: 2px solid var(--interactive-accent); outline-offset: 2px;
 }
 /* 今日探索：只有文字和发丝线，原文随时可展开。 */
