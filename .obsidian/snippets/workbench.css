@@ -1647,6 +1647,10 @@
   line-height: 1.5;
   color: var(--text-normal);
 }
+/* 抽卡的正文标题紧接 40px 标题行，与随机重逢首行共用同一垂直起点，避免内容块额外叠加 5px。 */
+.workbench .callout[data-callout="draw"] > .callout-content > h4 {
+  margin-top: 0;
+}
 /* 抽卡直接显示第一题；延伸直接显示核心观点和来源；一读按需展开。 */
 .workbench .callout.wb-explore-draw > .callout-content > h4 { display: none; }
 .workbench .callout.wb-explore-draw > .callout-content > p {
@@ -1747,9 +1751,9 @@ body:not(.is-mobile) .workbench:not(.wb-editorial-mobile) .callout[data-callout=
     flex: 0 0 calc(50% - 8px);
     min-width: 0;
   }
-  /* 第二格的顶端与第一格的「随机重逢」入口对齐，预留「今日探索」标题高度。 */
+  /* 右栏只补左栏「今日探索」的行高（1.06em × 1.4）与上下间距（7px + 10px），随字号同步对齐。 */
   body:not(.is-mobile) .workbench:not(.wb-editorial-mobile) .markdown-preview-sizer > *:has(.callout[data-callout="draw"]) {
-    padding-top: calc(1.65em + 17px);
+    padding-top: calc(1.484em + 17px);
     box-sizing: border-box;
   }
   body:not(.is-mobile) .workbench:not(.wb-editorial-mobile) .markdown-preview-sizer > *:has(.callout[data-callout="seed"]),
