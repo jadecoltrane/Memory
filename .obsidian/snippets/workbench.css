@@ -1074,38 +1074,107 @@
 }
 /* 成长瞬间在 Home 只留最近30天，历史从数据页按月查看。 */
 .workbench .wb-growth-archive-link { margin: 8px 0 5px; font-size: .85em; line-height: 1.6; }
-/* 成长瞬间：只写真实本人观察，记录默认精简，可展开修改与两次点击删除。 */
-.workbench .wb-growth-moment-compose { margin-top: 13px; }
-.workbench .wb-growth-moment-editor { margin: 9px 0 5px; }
-.workbench .wb-growth-moment-editor textarea {
-  display: block; width: min(100%, 560px); box-sizing: border-box; min-height: 82px;
-  background: var(--background-primary); color: var(--text-normal);
-  border: 1px solid var(--wb-hairline); border-radius: 9px;
-  padding: 10px 11px; font: inherit; font-size: .9em; line-height: 1.6; resize: vertical;
-}
-.workbench .wb-growth-moment-editor button { margin-top: 8px; padding: 6px 11px; font-size: .84em; cursor: pointer; }
-.workbench .wb-growth-moments { display: grid; gap: 0; }
-.workbench .wb-growth-moment {
-  padding: 11px 0; border-bottom: 1px solid var(--wb-hairline); min-width: 0;
-}
-.workbench .wb-growth-moment-date { color: var(--text-muted); font-size: .8em; margin-bottom: 5px; }
-.workbench .wb-growth-moment-text { font-size: .92em; line-height: 1.65; overflow-wrap: anywhere; white-space: pre-wrap; }
-.workbench .wb-growth-moment-controls {
-  display: flex; align-items: flex-start; gap: 14px; flex-wrap: wrap; margin-top: 5px;
-}
-.workbench .wb-growth-moment-edit { min-width: 0; }
-.workbench .wb-growth-moment-edit[open] { flex: 1 1 100%; order: 2; }
-.workbench .wb-growth-moment-edit > summary, .workbench .wb-growth-moment-remove,
-.workbench .wb-growth-moment-more > summary {
-  cursor: pointer; font: inherit; font-size: .79em; line-height: 1.6;
+/* 成长瞬间和上面的笔记列表使用相同密度；低频操作折入 ···，手机不再纵向散落。 */
+.workbench .wb-growth-moment-label {
   color: var(--text-muted);
+  font-size: .79em;
+  line-height: 1.45;
+  margin: 12px 0 3px;
 }
-.workbench .wb-growth-moment-edit > summary, .workbench .wb-growth-moment-more > summary { list-style: none; }
-.workbench .wb-growth-moment-edit > summary::-webkit-details-marker,
+.workbench .wb-growth-moment-compose { margin-top: 12px; }
+.workbench .wb-growth-moments { display: grid; gap: 0; min-width: 0; }
+.workbench .wb-growth-moment {
+  padding: 7px 0 9px;
+  border-bottom: 1px solid var(--wb-hairline);
+  min-width: 0;
+}
+.workbench .wb-growth-moment-line {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) max-content 27px;
+  align-items: start;
+  gap: 7px;
+  min-width: 0;
+}
+.workbench .wb-growth-moment-text {
+  font-size: .93em;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+  min-width: 0;
+}
+.workbench .wb-growth-moment-date {
+  color: var(--text-muted);
+  font-size: .8em;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.65;
+  white-space: nowrap;
+  margin: 0;
+  padding-top: 1px;
+}
+.workbench .wb-growth-moment-action {
+  display: flex; align-items: center; justify-content: center;
+  width: 27px; height: 29px;
+  padding: 0; margin: -3px 0 0;
+  border: 0; border-radius: 7px;
+  box-shadow: none; background: transparent;
+  color: var(--text-muted);
+  font: inherit; font-size: 1.12em; line-height: 1;
+  cursor: pointer;
+}
+.workbench .wb-growth-moment-action[aria-expanded="true"] {
+  background: var(--background-modifier-hover); color: var(--text-normal);
+}
+.workbench .wb-growth-moment-action:focus-visible {
+  outline: 2px solid var(--interactive-accent); outline-offset: 2px;
+}
+.workbench .wb-growth-moment-editor-inline[hidden] { display: none !important; }
+.workbench .wb-growth-moment-editor-inline {
+  display: block;
+  margin: 9px 0 0;
+  padding: 9px 0 2px;
+  border-top: 1px solid var(--wb-hairline);
+}
+.workbench .wb-growth-moment-editor textarea {
+  display: block;
+  width: 100%; min-height: 76px;
+  box-sizing: border-box; resize: vertical;
+  background: var(--background-primary);
+  color: var(--text-normal);
+  border: 1px solid var(--wb-hairline);
+  border-radius: 9px;
+  padding: 9px 10px;
+  font: inherit; font-size: .91em; line-height: 1.55;
+}
+.workbench .wb-growth-moment-editor-actions {
+  display: flex; align-items: center; flex-wrap: wrap;
+  gap: 6px 13px; margin-top: 8px;
+}
+.workbench .wb-growth-moment-editor-actions button {
+  margin: 0;
+  font: inherit; font-size: .82em;
+  line-height: 1.4; cursor: pointer;
+  box-shadow: none;
+}
+.workbench .wb-growth-moment-editor-actions .wb-growth-moment-save {
+  padding: 6px 13px;
+  border-radius: 8px;
+}
+.workbench .wb-growth-moment-editor-actions .wb-growth-moment-cancel,
+.workbench .wb-growth-moment-editor-actions .wb-growth-moment-remove {
+  border: 0; background: transparent;
+  color: var(--text-muted);
+  padding: 5px 3px;
+}
+.workbench .wb-growth-moment-editor-actions .wb-growth-moment-remove {
+  margin-left: auto;
+}
+.workbench .wb-growth-moment-more { margin-top: 9px; }
+.workbench .wb-growth-moment-more > summary {
+  cursor: pointer; list-style: none;
+  color: var(--text-muted);
+  font-size: .82em; line-height: 1.6; padding: 4px 0;
+}
 .workbench .wb-growth-moment-more > summary::-webkit-details-marker { display: none; }
-.workbench .wb-growth-moment-remove { border: 0; background: transparent; padding: 0; box-shadow: none; }
-.workbench .wb-growth-moment-more { margin-top: 10px; }
-.workbench .wb-growth-moment-more > summary { padding: 4px 0; }
 .workbench .wb-growth-compose { min-width: 0; }
 .workbench .wb-growth-compose[open] { flex: 1 1 100%; order: 2; }
 .workbench .wb-growth-compose > summary {
