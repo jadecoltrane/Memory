@@ -22,8 +22,8 @@
 简讯里每个链接都必须在清单里。清单不在时本地只警告;CI 里清单不在还写了链接,
 说明没走固定源,直接拦。
 
-位置也查:用户要它排在生活节奏之后、随机重逢 dataviewjs 正上方,
-AI 重写页面时最容易把它挪到底下和其他 callout 待在一起。
+位置也查:手机上简讯紧挨「今日画作」DataviewJS 下方、生活节奏 DataviewJS 上方；
+电脑端保留画作/生活节奏左右并排，简讯在下一行。日更不能挪回旧位置。
 
 「影响:」讲这事会带来什么变化,每条必须有(用户靠它看懂国家大事)。落在国家、社会、
 国际格局还是普通人看情况——它的前身「对你:」先被写成每条都硬扯到车,改成"对普通人"
@@ -143,9 +143,15 @@ def main() -> int:
     s, e, body = blk
     errs = []
 
+    before = "\n".join(text.split("\n")[:s]).rstrip("\n")
     after = "\n".join(text.split("\n")[e:]).lstrip("\n")
-    if not REUNION_RE.match(after):
-        errs.append("简讯卡必须位于生活节奏之后、随机重逢 dataviewjs 块正上方(中间只许空行)")
+    painting_start = before.rfind("```dataviewjs\nconst p = dv.current();")
+    if painting_start < 0 or before.rfind("```dataviewjs\n") != painting_start or not before.endswith("\n```"):
+        errs.append("简讯必须紧接今日画作 DataviewJS 块(只许空行)")
+    if not after.startswith("```dataviewjs\n// 🌿 生活节奏"):
+        errs.append("简讯后必须紧接生活节奏 DataviewJS 块(只许空行)")
+    if not REUNION_RE.search(after):
+        errs.append("缺少后续随机重逢 DataviewJS 块")
 
     items = split_items(body)
     joined = "\n".join(body)

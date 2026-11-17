@@ -439,6 +439,30 @@ if (ageH > 48) dv.container.createEl("div", {
 });
 ```
 
+> [!feed] 📰 简讯
+> **First 300-MW artificial cavern compressed air energy storage station operational**
+> 甘肃300兆瓦人工洞穴压缩空气储能电站并网 · [原文](https://news.cgtn.com/news/2026-11-16/First-300-MW-artificial-cavern-CAES-station-operational-1S7JZ9OQo24/p.html)
+>
+> 据CGTN 11月16日报道,甘肃酒泉的「元储一号」人工洞穴压缩空气储能电站首次并网发电。「储能」就是在电力有富余时先存起来,需要时再放出来;这座电站把空气压进地下洞穴,发电时让高压空气推动机器。报道所说的300兆瓦是同时能输出多大功率,1800兆瓦时是一次能储存多少电,设计上可连续放电六小时。影响:(推论)这类设施有望在无风或无阳光时补充供电,帮助电网接纳更多风电和光伏,但实际效益仍取决于长期运行成本与稳定性。
+>
+> ---
+> **China steps up supplier payment oversight covering 17 automakers including BYD, Nio and Xiaomi**
+> 中国将核查17家车企是否按承诺及时向供应商付款 · [原文](https://cnevpost.com/2026/11/16/china-steps-up-supplier-payment-oversight/)
+>
+> 据CnEVPost北京时间11月16日报道,中国汽车工业协会受工信部委托,将检查比亚迪、蔚来、小米等17家车企是否兑现向零部件供应商60天内付款的承诺。「供应商」是给整车厂提供电池、座椅等零件的企业;车厂拖着货款不付,小企业就可能没钱支付工资和采购材料。协会计划每家随机抽查至少15家供应商,车企须在2027年1月31日前提交首批报告。影响:(推论)从口头承诺转为报告和抽查,可能减轻供应链被大企业占款的压力;但是否真缩短付款时间,要看公开的核查结果。
+>
+> ---
+> **Five EU states announce plans for immigration ‘return hubs’ in Rwanda**
+> 欧盟五国拟在卢旺达设立移民遣返中转中心 · [原文](https://www.theguardian.com/world/2026/nov/16/eu-states-immigration-return-hubs-rwanda)
+>
+> 据《卫报》11月16日报道,德国、奥地利、荷兰、丹麦和希腊宣布,拟在非洲国家卢旺达设立「遣返中转中心」,并将启动谈判。欧盟是欧洲多国共同制定部分法律和政策的组织;「遣返」是把没有合法居留资格的人送离所在国,这项计划针对庇护申请已被拒绝或没有居留权的成年人,不是还在等待庇护审查的人。参与国希望明年先以约100人试行,支持者称可减少非法移民,批评者担忧被送往第三国的人权保障。影响:(推论)它将考验欧盟新遣返规则能否合法落地,并可能引发跨国法律争议;宣布计划不等于中心已经投入使用。
+>
+> ---
+> **Ukraine hits Kerch bridge between Russia and occupied Crimea**
+> 乌克兰无人机袭击连接俄罗斯与克里米亚的刻赤大桥 · [原文](https://www.theguardian.com/world/2026/nov/16/ukraine-drone-kerch-bridge-russia-occupied-crimea)
+>
+> 据《卫报》11月16日报道,乌克兰无人机袭击刻赤大桥后,桥上道路交通一度受限,损坏程度仍不清楚。克里米亚原属乌克兰,目前由俄罗斯控制;刻赤大桥把它和俄罗斯本土连起来,既是普通人通行的道路,也是重要运输通道。俄方承认遭到袭击,但称损坏较轻;关于桥梁结构受损的更严重说法尚无独立确认。影响:(推论)这次袭击显示双方仍在争夺关键交通设施,即使损坏有限,短暂封桥也会扰乱当地运输,并增加局势进一步升级的风险。
+
 ```dataviewjs
 // 🌿 生活节奏：今日事项与真实记录分层；成长区自动呈现已有笔记，不推断进步结论。
 const RHYTHM="Profile/习惯打卡.md";
@@ -838,30 +862,6 @@ if(dv.component?.registerInterval)dv.component.registerInterval(setInterval(()=>
   if(lastRenderedDate&&[parts.year,parts.month,parts.day].join("-")!==lastRenderedDate)void render();
 },60000));
 ```
-
-> [!feed] 📰 简讯
-> **First 300-MW artificial cavern compressed air energy storage station operational**
-> 甘肃300兆瓦人工洞穴压缩空气储能电站并网 · [原文](https://news.cgtn.com/news/2026-11-16/First-300-MW-artificial-cavern-CAES-station-operational-1S7JZ9OQo24/p.html)
->
-> 据CGTN 11月16日报道,甘肃酒泉的「元储一号」人工洞穴压缩空气储能电站首次并网发电。「储能」就是在电力有富余时先存起来,需要时再放出来;这座电站把空气压进地下洞穴,发电时让高压空气推动机器。报道所说的300兆瓦是同时能输出多大功率,1800兆瓦时是一次能储存多少电,设计上可连续放电六小时。影响:(推论)这类设施有望在无风或无阳光时补充供电,帮助电网接纳更多风电和光伏,但实际效益仍取决于长期运行成本与稳定性。
->
-> ---
-> **China steps up supplier payment oversight covering 17 automakers including BYD, Nio and Xiaomi**
-> 中国将核查17家车企是否按承诺及时向供应商付款 · [原文](https://cnevpost.com/2026/11/16/china-steps-up-supplier-payment-oversight/)
->
-> 据CnEVPost北京时间11月16日报道,中国汽车工业协会受工信部委托,将检查比亚迪、蔚来、小米等17家车企是否兑现向零部件供应商60天内付款的承诺。「供应商」是给整车厂提供电池、座椅等零件的企业;车厂拖着货款不付,小企业就可能没钱支付工资和采购材料。协会计划每家随机抽查至少15家供应商,车企须在2027年1月31日前提交首批报告。影响:(推论)从口头承诺转为报告和抽查,可能减轻供应链被大企业占款的压力;但是否真缩短付款时间,要看公开的核查结果。
->
-> ---
-> **Five EU states announce plans for immigration ‘return hubs’ in Rwanda**
-> 欧盟五国拟在卢旺达设立移民遣返中转中心 · [原文](https://www.theguardian.com/world/2026/nov/16/eu-states-immigration-return-hubs-rwanda)
->
-> 据《卫报》11月16日报道,德国、奥地利、荷兰、丹麦和希腊宣布,拟在非洲国家卢旺达设立「遣返中转中心」,并将启动谈判。欧盟是欧洲多国共同制定部分法律和政策的组织;「遣返」是把没有合法居留资格的人送离所在国,这项计划针对庇护申请已被拒绝或没有居留权的成年人,不是还在等待庇护审查的人。参与国希望明年先以约100人试行,支持者称可减少非法移民,批评者担忧被送往第三国的人权保障。影响:(推论)它将考验欧盟新遣返规则能否合法落地,并可能引发跨国法律争议;宣布计划不等于中心已经投入使用。
->
-> ---
-> **Ukraine hits Kerch bridge between Russia and occupied Crimea**
-> 乌克兰无人机袭击连接俄罗斯与克里米亚的刻赤大桥 · [原文](https://www.theguardian.com/world/2026/nov/16/ukraine-drone-kerch-bridge-russia-occupied-crimea)
->
-> 据《卫报》11月16日报道,乌克兰无人机袭击刻赤大桥后,桥上道路交通一度受限,损坏程度仍不清楚。克里米亚原属乌克兰,目前由俄罗斯控制;刻赤大桥把它和俄罗斯本土连起来,既是普通人通行的道路,也是重要运输通道。俄方承认遭到袭击,但称损坏较轻;关于桥梁结构受损的更严重说法尚无独立确认。影响:(推论)这次袭击显示双方仍在争夺关键交通设施,即使损坏有限,短暂封桥也会扰乱当地运输,并增加局势进一步升级的风险。
 
 ```dataviewjs
 // 随机重逢:选中的笔记存 localStorage,重开页面保持不变,只有点↻才换一篇(存的那篇被删/改名则退回随机一篇)

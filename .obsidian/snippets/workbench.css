@@ -1231,6 +1231,9 @@
   .workbench .markdown-preview-sizer > *:has(.wb-habits) { flex: 1 1 100%; }
 }
 @container (min-width: 620px) {
+  /* 宽正文仍把画作与生活节奏并排，简讯独占下一行；窄屏按源码顺序。 */
+  .workbench .markdown-preview-sizer > *:has(.wb-daily-painting) ~ * { order: 2; }
+  .workbench .markdown-preview-sizer > *:has(.wb-habits) { order: 1; }
   .workbench .markdown-preview-sizer > *:has(.wb-daily-painting) {
     flex: 0 0 calc(58% - 8px);
   }
