@@ -641,78 +641,57 @@ async function render(){
   const editLink=root.createEl("a",{text:"编辑周计划 ↗"});
   editLink.href="#";editLink.style.cssText="display:inline-block;padding:6px 0;font-size:.85em;color:var(--text-muted);text-decoration:none;";
   editLink.addEventListener("click",e=>{e.preventDefault();app.workspace.openLinkText(WEEK_PLAN,"",false);});
+  // 成长轨迹只显示本人明确选择的方向和本人留下的真实观察，不自动制造任务或进步结论。
+  const chosen=growthFocus.filter(r=>r[6]==="本人选择").sort((a,b)=>b[0].localeCompare(a[0]));
+  const feedback=weekFeedback.filter(r=>r.length>=4&&r.slice(3).some(x=>x)).sort((a,b)=>b[2].localeCompare(a[2]));
   const growth=root.createEl("section");
   growth.style.cssText="border-top:1px solid var(--background-modifier-border);padding-top:14px;margin-top:15px;";
-  const header=growth.createEl("div");
-  header.style.cssText="display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:10px;";
-  const heading=header.createEl("div",{text:"✦ 本周成长焦点"});
-  heading.style.cssText="font-weight:680;font-size:1.06em;line-height:1.4;";
-  const current=growthFocus.find(r=>r[0]===weekMonday);
-  const muted=(p,text)=>{
-    const x=p.createEl("div",{text});x.style.cssText="font-size:.9em;color:var(--text-muted);line-height:1.55;";return x;
-  };
-  const smallButton=(p,text)=>{
-    const x=p.createEl("button",{text});x.type="button";
-    x.style.cssText="border:0;background:transparent;box-shadow:none;padding:4px 2px;color:var(--text-muted);font-size:.87em;cursor:pointer;";
-    return x;
-  };
-  if(current){
-    const [week,id,topic,reason,action,source]=current;
-    const title=growth.createEl("div",{text:topic||"成长焦点"});
-    title.style.cssText="font-weight:650;font-size:1.16em;line-height:1.45;margin:2px 0 8px;";
-    muted(growth,"为什么关注 · "+(reason||"根据近期可靠资料整理"));
-    const practice=growth.createEl("div",{text:"可以试一次 · "+(action||"按自己的生活节奏选择尝试")});
-    practice.style.cssText="line-height:1.6;font-size:.94em;margin-top:8px;overflow-wrap:anywhere;";
-    const actions=growth.createEl("div");
-    actions.style.cssText="display:flex;align-items:center;flex-wrap:wrap;gap:7px 16px;margin-top:12px;";
-    const checkRow=actions.createEl("label");
-    checkRow.style.cssText="display:inline-flex;gap:8px;align-items:center;cursor:pointer;white-space:nowrap;";
-    const check=checkRow.createEl("input");check.type="checkbox";
-    check.checked=weekPractices.some(r=>r[0]===week&&r[1]===id&&r[3]==="已尝试");
-    checkRow.createEl("span",{text:"这周尝试过"});
-    check.addEventListener("change",async()=>{
-      check.disabled=true;
-      const desired=check.checked;
-      try{
-        const fresh=await app.vault.read(file);
-        const focus=list(fresh,"本周成长焦点").find(r=>r[0]===week);
-        if(!focus||focus[1]!==id)throw Error("Weekly focus changed");
-        const next=changeSectionRow(fresh,"成长周实践",r=>r[0]===week&&r[1]===id,
-          desired?rowFor([week,id,nowDate,"已尝试"]):null);
-        if(next!==fresh)await app.vault.modify(file,next);
-        await render();
-      }catch(e){
-        check.checked=!desired;check.disabled=false;
-        muted(growth,"暂时无法保存，请同步笔记后重试。");
-      }
-    });
-    const feedback=growth.createEl("details");
-    feedback.style.cssText="margin:9px 0 0;";
-    const feedbackSummary=feedback.createEl("summary",{text:"记一句实践反馈（可选）"});
-    feedbackSummary.style.cssText="cursor:pointer;font-size:.86em;color:var(--text-muted);padding:4px 0;";
-    const previous=weekFeedback.find(r=>r[0]===week&&r[1]===id);
-    const input=feedback.createEl("textarea");
-    input.value=previous?previous.slice(3).join("／"):"";
-    input.placeholder="这次尝试后，你观察到了什么？";
-    input.rows=2;input.maxLength=200;
-    input.style.cssText="display:block;width:100%;box-sizing:border-box;min-height:65px;margin-top:8px;padding:9px 10px;resize:vertical;border-radius:9px;font:inherit;font-size:.92em;";
-    const feedbackSave=smallButton(feedback,"保存反馈");
-    feedbackSave.addEventListener("click",async()=>{
-      feedbackSave.disabled=true;
-      try{
-        const words=input.value.trim().replace(/[|\r\n]+/g,"；").slice(0,200);
-        const fresh=await app.vault.read(file);
-        const focus=list(fresh,"本周成长焦点").find(r=>r[0]===week);
-        if(!focus||focus[1]!==id)throw Error("Weekly focus changed");
-        const next=changeSectionRow(fresh,"成长实践反馈",r=>r[0]===week&&r[1]===id,
-          words?rowFor([week,id,nowDate,words]):null);
-        if(next!==fresh)await app.vault.modify(file,next);
-        await render();
-      }catch(e){feedbackSave.disabled=false;muted(feedback,"反馈未保存，请重试。");}
-    });
-    openNote(actions,"依据资料 ↗",source);
-    if(previous)muted(growth,"已留下一条本周反馈，可展开修改。");
+  const heading=growth.createEl("div",{text:"✦ 我的成长轨迹"});
+  heading.style.cssText="font-weight:680;font-size:1.06em;line-height:1.4;margin-bottom:10px;";
+  if(chosen.length){
+    const topic=chosen[0][2];
+    const active=growth.createEl("div",{text:"正在关注 · "+topic});
+    active.style.cssText="line-height:1.6;font-size:.94em;";
   }
+  if(feedback.length){
+    const latest=feedback[0];
+    const note=growth.createEl("div",{text:"最近的发现 · "+latest.slice(3).join("／")});
+    note.style.cssText="line-height:1.6;font-size:.94em;margin-top:8px;overflow-wrap:anywhere;";
+    const when=growth.createEl("div",{text:latest[2]});
+    when.style.cssText="font-size:.82em;color:var(--text-muted);margin-top:3px;";
+  }else{
+    const empty=growth.createEl("div",{text:"还没有记录新的发现。"});
+    empty.style.cssText="font-size:.9em;color:var(--text-muted);padding:8px 0;";
+  }
+  const actions=growth.createEl("div");
+  actions.style.cssText="display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:10px;";
+  const record=actions.createEl("a",{text:"记录一次变化 ＋"});
+  record.href="#";record.style.cssText="font-size:.86em;color:var(--text-muted);text-decoration:none;";
+  const form=growth.createEl("details");form.style.cssText="margin-top:8px;";
+  const summary=form.createEl("summary",{text:"记录新的发现"});
+  summary.style.cssText="cursor:pointer;font-size:.86em;color:var(--text-muted);";
+  const input=form.createEl("textarea");input.rows=2;input.maxLength=200;
+  input.placeholder="最近你注意到自己有什么变化？只记录真实发生的事。";
+  input.style.cssText="display:block;width:100%;box-sizing:border-box;margin-top:8px;padding:9px;resize:vertical;border-radius:9px;font:inherit;font-size:.92em;";
+  const save=form.createEl("button",{text:"保存发现"});save.type="button";
+  save.style.cssText="margin-top:8px;padding:5px 10px;cursor:pointer;";
+  record.addEventListener("click",e=>{e.preventDefault();form.open=true;input.focus();});
+  save.addEventListener("click",async()=>{
+    const words=input.value.trim().replace(/[|\\r\\n]+/g,"；").slice(0,200);
+    if(!words)return;
+    save.disabled=true;
+    try{
+      const fresh=await app.vault.read(file);
+      const rows=list(fresh,"成长实践反馈");
+      const id="reflection-"+nowDate;
+      const newRow=rowFor([weekMonday,id,nowDate,words]);
+      const next=changeSectionRow(fresh,"成长实践反馈",r=>r[1]===id,newRow);
+      if(next!==fresh)await app.vault.modify(file,next);
+      await render();
+    }catch(e){save.disabled=false;form.createEl("div",{text:"暂时无法保存，请重试。"});}
+  });
+  openNote(actions,"查看成长记录 ↗",RHYTHM);
+  form.open=false;
 }
 void render();
 if(dv.component?.registerInterval)dv.component.registerInterval(setInterval(()=>{
