@@ -1862,6 +1862,33 @@ body:not(.is-mobile) .workbench:not(.wb-editorial-mobile) .callout[data-callout=
     font-size: 1.05em;
     font-weight: 630;
   }
+  /* 桌面今日探索：保留上排双栏／下排通栏和完整阅读内容，
+     只统一入口层级并轻收紧内边距；不影响手机端的竖线目录。 */
+  body:not(.is-mobile) .workbench:not(.wb-editorial-mobile) .wb-explore .wb-reunion,
+  body:not(.is-mobile) .workbench:not(.wb-editorial-mobile) .callout:is([data-callout="draw"], [data-callout="seed"], [data-callout="read"]) {
+    padding-top: 10px;
+    padding-bottom: 12px;
+  }
+  body:not(.is-mobile) .workbench:not(.wb-editorial-mobile) .wb-explore .wb-reunion-tag,
+  body:not(.is-mobile) .workbench:not(.wb-editorial-mobile) .callout:is([data-callout="draw"], [data-callout="seed"], [data-callout="read"]) > .callout-title {
+    font-size: .95em;
+    font-weight: 520;
+  }
+  body:not(.is-mobile) .workbench:not(.wb-editorial-mobile) .wb-explore .wb-reunion-title,
+  body:not(.is-mobile) .workbench:not(.wb-editorial-mobile) .callout.wb-explore-entry > .callout-content > h4 {
+    font-size: 1em;
+    line-height: 1.5;
+    font-weight: 620;
+  }
+  body:not(.is-mobile) .workbench:not(.wb-editorial-mobile) .callout.wb-explore-draw > .callout-content > ol > li:first-child {
+    font-size: 1em;
+    font-weight: 620;
+    line-height: 1.55;
+  }
+  body:not(.is-mobile) .workbench:not(.wb-editorial-mobile) .wb-explore .wb-reunion-excerpt-text {
+    font-size: .9em;
+    line-height: 1.6;
+  }
 }
 @container (max-width: 639px) {
   .workbench .markdown-preview-sizer > *:has(.wb-explore),
