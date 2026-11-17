@@ -890,13 +890,7 @@
 
 /* ---------- ✅ 每日习惯 ---------- */
 
-.workbench .wb-habits {
-  padding: 16px 20px;
-  background: var(--wb-surface);
-  border: 1px solid var(--wb-hairline);
-  border-radius: var(--wb-radius);
-  box-shadow: var(--wb-shadow-flat);
-}
+/* 生活容器实际视觉样式在下方杂志布局处统一定义。 */
 /* 生活节奏只呈现真实安排与记录，操作区、笔记区使用统一的文字节奏。 */
 .workbench .wb-habits .wb-rhythm-row {
   display: flex;
@@ -1277,11 +1271,15 @@
   }
 }
 
+/* 一张浅底、轻边线、无明显阴影的生活整合卡。 */
 .workbench .wb-habits {
-  padding: 4px 4px 6px;
-  background: transparent;
-  border: 0;
-  border-radius: 0;
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  padding: 18px;
+  background: color-mix(in srgb, var(--wb-surface) 48%, transparent);
+  border: 1px solid var(--wb-hairline);
+  border-radius: 20px;
   box-shadow: none;
 }
 .workbench .wb-habits .wb-reunion-tag {
@@ -1290,6 +1288,9 @@
   color: var(--text-muted);
 }
 .workbench .wb-habits .wb-growth { margin-top: 18px; }
+@media (max-width: 520px) {
+  .workbench .wb-habits { padding: 16px; }
+}
 .workbench .wb-daily-painting { overflow: hidden; }
 .workbench .wb-painting-guide { border-top: 1px solid var(--wb-hairline); padding-top: 4px; }
 .workbench .callout[data-callout="feed"] {
@@ -1317,6 +1318,7 @@
   flex: none; margin-left: auto; border: 0; background: none; box-shadow: none;
   color: var(--text-muted); font: inherit; font-size: 0.78em;
   cursor: pointer; white-space: nowrap; padding: 4px 2px 4px 12px;
+  text-align: right;
 }
 /* 四条新闻标题常显，各自独立展开；原始 Markdown 保留不变。 */
 .workbench .callout[data-callout="feed"].wb-feed-by-item .callout-content { counter-reset: wbnews; }
@@ -1376,6 +1378,11 @@
   color: var(--text-muted);
   padding: 0;
   min-width: 0;
+  border-radius: 0;
+  font-size: 0.96em;
+  font-weight: 500;
+  line-height: 1.5;
+  letter-spacing: normal;
 }
 .workbench .wb-explore .wb-reunion-title {
   margin: 5px 0 0;
@@ -1398,7 +1405,7 @@
   color: var(--text-muted);
   font-size: 0.87em;
 }
-.workbench .callout.wb-explore-entry:is([data-callout="draw"], [data-callout="seed"], [data-callout="read"]) {
+.workbench .callout:is([data-callout="draw"], [data-callout="seed"], [data-callout="read"]) {
   margin: 0;
   padding: 12px 4px 14px;
   border: 0;
@@ -1407,10 +1414,10 @@
   background: transparent;
   box-shadow: none;
 }
-.workbench .callout.wb-explore-entry:is([data-callout="draw"], [data-callout="seed"], [data-callout="read"]):hover {
+.workbench .callout:is([data-callout="draw"], [data-callout="seed"], [data-callout="read"]):hover {
   box-shadow: none;
 }
-.workbench .callout.wb-explore-entry:is([data-callout="draw"], [data-callout="seed"], [data-callout="read"]) > .callout-title {
+.workbench .callout:is([data-callout="draw"], [data-callout="seed"], [data-callout="read"]) > .callout-title {
   display: flex;
   width: 100%;
   justify-content: space-between;
@@ -1418,7 +1425,12 @@
   padding: 0;
   margin: 0;
   background: transparent;
+  border-radius: 0;
+  --callout-title-weight: 500;
+  font-size: 0.96em;
   font-weight: 500;
+  line-height: 1.5;
+  letter-spacing: normal;
   color: var(--text-muted);
 }
 .workbench .callout.wb-explore-entry > .callout-content > h4 {
