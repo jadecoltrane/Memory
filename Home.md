@@ -14,25 +14,12 @@ painting-guide: "背景:美国画家弗雷德里克·埃德温·丘奇1859年完
 ​
 
 ```dataviewjs
-// 一个信息区负责问候、日期、时间以及年/月生活导航。
+// 顶部只保留问候、日期与时间；年度/月度入口统一放在「本月主线」底部。
 const bar = dv.container.createEl("div", { cls: "wb-infobar" });
 const left = bar.createEl("div", { cls: "wb-info-left" });
 const greetEl = left.createEl("div", { cls: "wb-greet" });
 const dateEl = left.createEl("div", { cls: "wb-date" });
 const clockEl = bar.createEl("div", { cls: "wb-clock" });
-const lifeNav = bar.createEl("nav", { cls: "wb-life-nav" });
-lifeNav.setAttribute("aria-label", "生活地图导航");
-for (const [label, path] of [
-  ["年度生活地图", "Profile/2027年度生活地图.md"],
-  ["月度生活看板", "Profile/月度生活看板.md"],
-]) {
-  const link = lifeNav.createEl("a", { cls: "wb-life-nav-link", text: label });
-  link.href = "#";
-  link.addEventListener("click", (event) => {
-    event.preventDefault();
-    app.workspace.openLinkText(path, "/", false);
-  });
-}
 const wd = ["周日", "周一", "周二", "周三", "周四", "周五", "周六"];
 const tick = () => {
   const d = new Date(), h = d.getHours();
@@ -315,8 +302,9 @@ const enhanceFeed = () => {
   if(!feed||feed.classList.contains("wb-feed-by-item"))return;
   const content=feed.querySelector(".callout-content");
   if(!content)return;
-  const nodes=[...content.children];
-  const titles=nodes.filter(el=>el.tagName==="P"&&el.querySelector(":scope > strong:first-child"));
+  const nodes=Array.from(content.children);
+  // iOS Obsidian 的 WebView 与桌面渲染细节可能不同，避免复杂 :scope 选择器。
+  const titles=nodes.filter(el=>el.tagName==="P"&&el.firstElementChild?.tagName==="STRONG");
   if(!titles.length)return;
   const details=titles.map(()=>[]);
   let i=-1;
@@ -325,7 +313,6 @@ const enhanceFeed = () => {
     else if(el.tagName==="HR")el.classList.add("wb-feed-item-divider");
     else if(i>=0){el.classList.add("wb-feed-item-detail");details[i].push(el);}
   }
-  feed.classList.add("wb-feed-by-item");
   titles.forEach((headline,index)=>{
     headline.classList.add("wb-feed-item-head");
     const button=headline.createEl("button",{cls:"wb-feed-item-toggle",text:"详情 ↓"});
@@ -339,8 +326,13 @@ const enhanceFeed = () => {
       button.setText(expanded?"收起 ↑":"详情 ↓");
     };
     button.addEventListener("click",e=>{e.preventDefault();e.stopPropagation();toggle();});
-    headline.addEventListener("click",e=>{if(!e.target.closest("a, button"))toggle();});
+    headline.addEventListener("click",e=>{
+      if(e.target?.closest?.("a, button"))return;
+      toggle();
+    });
   });
+  // 加上此类名才会收起各新闻正文；出错时仍显示原始 Markdown，不能白屏。
+  feed.classList.add("wb-feed-by-item");
 };
 // 今日抽卡首问常显，延伸观点/来源常显，一读按需阅读全文。
 const enhanceExplore = () => {
@@ -371,7 +363,19 @@ const enhanceExplore = () => {
     });
   }
 };
-const mountEditorial = () => { enhanceFeed(); enhanceExplore(); };
+// 渐进增强不是首页加载的前置条件：任一按钮失败，也不得阻断六颗胶囊与画作。
+const enhancementFailed=new Set();
+const mountEditorial = () => {
+  for(const [name,render] of [["feed",enhanceFeed],["explore",enhanceExplore]]){
+    if(enhancementFailed.has(name))continue;
+    try{render();}
+    catch(e){
+      enhancementFailed.add(name);
+      if(name==="feed")wbRoot.querySelector('.callout[data-callout="feed"]')?.classList.remove("wb-feed-by-item");
+      console.warn("Home "+name+" progressive enhancement failed; showing original content",e);
+    }
+  }
+};
 mountEditorial();
 if (window.MutationObserver) {
   const mo = new MutationObserver(mountEditorial);
@@ -768,7 +772,9 @@ async function render(){
         {cls:"wb-month-goal-disclaimer",text:"仅按关键词提供线索：计划不是完成，记录也不能直接证明目标达成。"});
     }
   }
-  openNote(goalArea,"打开月度生活看板 ↗","Profile/月度生活看板.md");
+  const mapLinks=goalArea.createEl("div",{cls:"wb-month-map-links"});
+  openNote(mapLinks,"年度生活地图 ↗",MONTH_GOAL_SOURCE);
+  openNote(mapLinks,"月度生活看板 ↗","Profile/月度生活看板.md");
 
   // 成长轨迹：只取近三个月内有本人来源的核心记录，按日期新到旧显示最多两条。
   const noteDate=pg=>{

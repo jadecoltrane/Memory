@@ -158,14 +158,14 @@
   display: none !important;
 }
 
-/* 顶部信息区：问候/日期在左，时间在右；年/月导航同属于下方一行。 */
+/* 顶部信息区只有问候、日期和时间；长导航已归位至本月主线。 */
 .workbench .wb-infobar {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
-  grid-template-areas: "intro clock" "nav clock";
-  align-items: start;
+  grid-template-areas: "intro clock";
+  align-items: center;
   column-gap: 16px;
-  row-gap: 11px;
+  row-gap: 0;
   padding: 4px 4px 17px;
   margin: 0;
   border-bottom: 1px solid var(--wb-hairline);
@@ -473,62 +473,8 @@
 }
 
 
-/* 年/月是标题区里的文字导航，而不是第三套卡片/胶囊。 */
-.workbench .wb-life-nav {
-  grid-area: nav;
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 0;
-  margin: 0;
-  padding: 0;
-  background: transparent;
-  border: 0;
-  box-shadow: none;
-  font-family: var(--font-interface, -apple-system, BlinkMacSystemFont, sans-serif);
-}
-.workbench .wb-life-nav-link {
-  display: inline-flex;
-  align-items: center;
-  flex: none;
-  padding: 2px 0;
-  color: var(--text-muted);
-  font-size: 0.89em;
-  font-weight: 500;
-  line-height: 1.5;
-  text-decoration: none;
-  white-space: nowrap;
-  transition: color 0.2s ease;
-}
-.workbench .wb-life-nav-link + .wb-life-nav-link::before {
-  content: "/";
-  display: inline-block;
-  margin: 0 14px;
-  color: var(--text-faint, var(--text-muted));
-  font-weight: 400;
-  pointer-events: none;
-}
-@media (hover: hover) and (pointer: fine) {
-  .workbench .wb-life-nav-link:hover {
-    color: var(--wb-accent-text);
-  }
-}
-.workbench .wb-life-nav-link:focus-visible {
-  outline: 2px solid var(--interactive-accent);
-  outline-offset: 4px;
-  border-radius: 2px;
-}
 @media (max-width: 520px) {
-  .workbench .wb-infobar {
-    row-gap: 10px;
-    padding-bottom: 14px;
-  }
-  .workbench .wb-life-nav-link {
-    font-size: 0.85em;
-  }
-  .workbench .wb-life-nav-link + .wb-life-nav-link::before {
-    margin: 0 10px;
-  }
+  .workbench .wb-infobar { padding-bottom: 14px; }
 }
 
 /* 手机端六颗胶囊保持三列两排，保留适度留白，随内容自然撑高。 */
@@ -999,6 +945,15 @@
 /* 旧日记井保留在 Home 源码供旧内容次日归档，阅读界面不重复展示。 */
 .workbench .markdown-preview-sizer > *:has(.callout[data-callout="write"]) { display: none; }
 
+.workbench .wb-month-map-links {
+  display: flex;
+  gap: 8px 20px;
+  flex-wrap: wrap;
+  align-items: center;
+  margin-top: 13px;
+  min-width: 0;
+}
+.workbench .wb-month-map-links .wb-rhythm-link { white-space: normal; }
 .workbench .wb-rhythm-link {
   color: var(--text-muted);
   font-size: 0.85em;
