@@ -1257,3 +1257,9 @@
 .workbench .cm-content > .cm-line:has(.cm-hashtag) + .cm-line + .cm-line + .cm-line + .cm-line {
   display: none;
 }
+
+/* 习惯打卡是数据源：仅在这页隐藏机器属性，不改其他笔记宽度与属性显示。 */
+.markdown-preview-view.growth-data .metadata-container,
+.markdown-source-view.growth-data .metadata-container {
+  display: none;
+}
