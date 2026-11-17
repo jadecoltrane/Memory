@@ -320,7 +320,7 @@
   overflow: hidden;
   min-height: 0;
 }
-@media (max-width: 520px) {
+@container (max-width: 520px) {
   .workbench .wb-reunion-excerpt-text {
     -webkit-line-clamp: 8;
   }
@@ -502,7 +502,7 @@
   .workbench .wb-recent-link:hover { color: var(--text-normal); border-bottom-color: var(--wb-accent-line); }
 }
 .workbench .wb-card:active { box-shadow: var(--wb-shadow-flat); transform: scale(.97); }
-@media (max-width: 520px) {
+@container (max-width: 520px) {
   .workbench .wb-quicknav { margin-bottom: 14px; }
   .workbench .wb-cards { gap: 5px; margin-bottom: 5px; }
   .workbench .wb-card { min-height: 60px; border-radius: 13px; padding: 9px 2px; gap: 4px; }
@@ -510,7 +510,7 @@
     font-size: calc(var(--wb-pill-font-size) * .92);
   }
 }
-@media (max-width: 355px) {
+@container (max-width: 355px) {
   .workbench .wb-cards { gap: 4px; }
   .workbench .wb-card { padding-inline: 1px; }
   .workbench .wb-card .wb-num, .workbench .wb-card .wb-lbl {
@@ -1051,6 +1051,12 @@
   font-weight: 400;
   white-space: normal;
   overflow-wrap: anywhere;
+  /* Desktop rhythm card is 42% wide: keep each note's summary to two lines. */
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  max-height: 3.1em;
+  overflow: hidden;
 }
 .workbench .wb-growth-note-title {
   display: block;
@@ -1214,7 +1220,7 @@
   font-size: 0.84em;
   margin-top: 6px;
 }
-@media (max-width: 520px) {
+@container (max-width: 520px) {
   .workbench .wb-habits .wb-rhythm-row { flex-wrap: wrap; gap: 4px 10px; }
   .workbench .wb-growth-note { gap: 10px; }
 }
@@ -1343,11 +1349,11 @@
 }
 /* Obsidian 可读行宽常在 700–800px：不要以 790px 判定成手机单列。
    用实际正文容器宽度判定，620px 以下才转单列。 */
-@container (max-width: 619px) {
+@container (max-width: 859px) {
   .workbench .markdown-preview-sizer > *:has(.wb-daily-painting),
   .workbench .markdown-preview-sizer > *:has(.wb-habits) { flex: 1 1 100%; }
 }
-@container (min-width: 620px) {
+@container (min-width: 860px) {
   /* 宽正文仍把画作与生活节奏并排，简讯独占下一行；窄屏按源码顺序。 */
   .workbench .markdown-preview-sizer > *:has(.wb-daily-painting) ~ * { order: 2; }
   .workbench .markdown-preview-sizer > *:has(.wb-habits) { order: 1; }
@@ -1376,7 +1382,7 @@
   color: var(--text-muted);
 }
 .workbench .wb-habits .wb-growth { margin-top: 18px; }
-@media (max-width: 520px) {
+@container (max-width: 520px) {
   .workbench .wb-habits { padding: 16px; }
 }
 .workbench .wb-daily-painting { overflow: hidden; }
@@ -1537,7 +1543,10 @@
 .workbench .callout.wb-explore-draw > .callout-content > ol {
   margin: 5px 0 0; padding-left: 1.5em;
 }
-.workbench .callout.wb-explore-draw > .callout-content > ol > li:not(:first-child) { display: none; }
+.workbench .callout.wb-explore-draw > .callout-content > ol > li:not(:first-child),
+.workbench .callout[data-callout="draw"] > .callout-content > ol > li:not(:first-child) {
+  display: none !important;
+}
 /* 延伸与一读：标题及正文前三行常显，其余原文按需阅读全文。 */
 .workbench .callout.wb-explore-seed:not(.wb-explore-expanded) > .callout-content > :not(h4):not(p:first-of-type):not(.wb-seed-sources),
 .workbench .callout.wb-explore-read:not(.wb-explore-expanded) > .callout-content > :not(h4):not(p:first-of-type) {
@@ -1553,6 +1562,13 @@
   display: -webkit-box;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 3;
+  /* Some desktop WebView/CSS combinations don't apply line-clamp reliably. */
+  max-height: 4.95em;
+  overflow: hidden;
+}
+/* Hard cap the collapsed read card even if Markdown yields extra wrappers. */
+.workbench .callout.wb-explore-read:not(.wb-explore-expanded) > .callout-content {
+  max-height: 9.5em;
   overflow: hidden;
 }
 .workbench .wb-seed-sources {
@@ -1576,7 +1592,7 @@
 }
 .workbench .callout[data-callout="write"]:hover { box-shadow: none; }
 .workbench .callout[data-callout="write"] .callout-content { min-height: 0; }
-/* 今日探索：宽屏排成两列轻量目录。内容展开时仍完整可读。
+/* 今日探索：平常双列；展开长文时改成单列以免对列留下高达数百像素的空洞。
    每个条目仍是自己的 Dataview/Callout DOM，避免移动 Obsidian 节点。 */
 @container (min-width: 640px) {
   .workbench .markdown-preview-sizer > *:has(.wb-explore),
@@ -1591,6 +1607,23 @@
     padding-top: calc(1.65em + 17px);
     box-sizing: border-box;
   }
+  /* A long expanded article must not stretch the other column's row into a blank canyon.
+     Stack all four editorial entries while anything is expanded, then restore the grid. */
+  .workbench .markdown-preview-sizer:has(.wb-explore-expanded) >
+    *:has(.wb-explore),
+  .workbench .markdown-preview-sizer:has(.wb-explore-expanded) >
+    *:has(.callout[data-callout="draw"]),
+  .workbench .markdown-preview-sizer:has(.wb-explore-expanded) >
+    *:has(.callout[data-callout="seed"]),
+  .workbench .markdown-preview-sizer:has(.wb-explore-expanded) >
+    *:has(.callout[data-callout="read"]) {
+    flex: 0 0 100%;
+    min-width: 0;
+  }
+  .workbench .markdown-preview-sizer:has(.wb-explore-expanded) >
+    *:has(.callout[data-callout="draw"]) {
+    padding-top: 0;
+  }
 }
 @container (max-width: 639px) {
   .workbench .markdown-preview-sizer > *:has(.wb-explore),
@@ -1600,7 +1633,7 @@
     flex: 1 1 100%;
   }
 }
-@media (max-width: 520px) {
+@container (max-width: 520px) {
   .workbench .wb-explore .wb-reunion { padding-inline: 2px; }
   .workbench .callout[data-callout="feed"] { padding-top: 12px; }
 }
