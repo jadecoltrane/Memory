@@ -1896,3 +1896,149 @@ body:not(.is-mobile) .workbench:not(.wb-editorial-mobile) .callout[data-callout=
   .workbench .callout[data-callout="feed"] { padding-top: 12px; }
   .workbench .callout[data-callout="feed"] > .callout-content { padding: 8px 10px 10px; }
 }
+
+/* 每周计划编辑器：与 Home 生活卡分离，只处理该页面的轻量表单布局。 */
+.wb-week-plan {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  color: var(--text-normal);
+  font-size: .96em;
+}
+.wb-week-plan .wb-week-plan-period {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 7px 12px;
+  margin: 2px 0 4px;
+  color: var(--text-muted);
+  font-size: .91em;
+}
+.wb-week-plan .wb-week-plan-period strong {
+  color: var(--text-normal);
+  font-weight: 650;
+}
+.wb-week-plan .wb-week-plan-section {
+  border-bottom: 1px solid var(--background-modifier-border);
+  padding: 18px 0 20px;
+  margin: 0;
+}
+.wb-week-plan .wb-week-plan-section-title {
+  margin: 0 0 9px;
+  color: var(--text-normal);
+  font-weight: 660;
+  font-size: 1.04em;
+  line-height: 1.5;
+}
+.wb-week-plan .wb-week-plan-hint {
+  color: var(--text-faint);
+  font-size: .9em;
+  margin: 6px 0 10px;
+  line-height: 1.5;
+}
+.wb-week-plan .wb-week-plan-item {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--background-modifier-border-hover);
+}
+.wb-week-plan .wb-week-plan-tag {
+  flex: 0 0 auto;
+  font-size: .85em;
+  color: var(--text-muted);
+  min-width: 3em;
+}
+.wb-week-plan .wb-week-plan-item-text {
+  flex: 1 1 150px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  line-height: 1.5;
+}
+.wb-week-plan .wb-week-plan-actions {
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+  margin-left: auto;
+}
+.wb-week-plan .wb-week-plan-text-button {
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  padding: 5px 3px;
+  color: var(--text-muted);
+  font-size: .84em;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.wb-week-plan .wb-week-plan-text-button:hover {
+  color: var(--text-normal);
+}
+.wb-week-plan .wb-week-plan-form {
+  display: grid;
+  grid-template-columns: minmax(92px, 120px) minmax(0, 1fr) auto;
+  gap: 8px;
+  align-items: center;
+  margin-top: 12px;
+}
+.wb-week-plan .wb-week-plan-date-form {
+  grid-template-columns: minmax(132px, 160px) minmax(0, 1fr) auto;
+}
+.wb-week-plan .wb-week-plan-input {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  height: 42px;
+  margin: 0;
+  padding: 7px 10px;
+  border: 1px solid var(--background-modifier-border);
+  border-radius: 9px;
+  background: var(--background-secondary);
+  font-size: max(16px, 1em);
+}
+.wb-week-plan .wb-week-plan-add {
+  height: 42px;
+  min-width: 70px;
+  margin: 0;
+  padding: 0 11px;
+  border: 1px solid var(--background-modifier-border);
+  border-radius: 9px;
+  background: var(--background-secondary);
+  color: var(--text-normal);
+  font-size: .91em;
+  font-weight: 600;
+  box-shadow: none;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.wb-week-plan .wb-week-plan-add:hover,
+.wb-week-plan .wb-week-plan-add:focus-visible {
+  background: var(--background-modifier-hover);
+}
+.wb-week-plan .wb-week-plan-add:disabled,
+.wb-week-plan .wb-week-plan-text-button:disabled {
+  opacity: .55;
+  cursor: wait;
+}
+.wb-week-plan .wb-week-plan-error {
+  color: var(--text-error);
+  font-size: .9em;
+  margin-top: 8px;
+}
+.wb-week-plan .wb-week-plan-footer {
+  margin-top: 17px;
+  font-size: .9em;
+}
+@media (max-width: 520px) {
+  .wb-week-plan .wb-week-plan-form {
+    grid-template-columns: minmax(92px, 108px) minmax(0, 1fr);
+  }
+  .wb-week-plan .wb-week-plan-date-form {
+    grid-template-columns: minmax(126px, 43%) minmax(0, 1fr);
+  }
+  .wb-week-plan .wb-week-plan-add {
+    grid-column: 2;
+    justify-self: end;
+  }
+}
