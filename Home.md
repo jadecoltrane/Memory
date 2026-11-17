@@ -609,8 +609,6 @@ async function render(){
   const weekMonday=new Date(dateUTC-((day+6)%7)*86400000).toISOString().slice(0,10);
   const previewNext=day===0&&Number(cn.hour)>=17;
   const visibleMonday=previewNext?new Date(Date.parse(weekMonday+"T00:00:00Z")+7*86400000).toISOString().slice(0,10):weekMonday;
-  const weekEnd=new Date(Date.parse(visibleMonday+"T00:00:00Z")+6*86400000).toISOString().slice(0,10);
-  const weekDates=dayTasks.filter(r=>r[0]>=visibleMonday&&r[0]<=weekEnd);
   const todayLabel=root.createEl("div",{text:"今日安排"});todayLabel.style.cssText="font-weight:650;margin:10px 0 7px;";
   const todayEvents=dayTasks.filter(r=>r[0]===nowDate).map(r=>r.slice(1).join("｜"));
   if(todayEvents.length)todayEvents.forEach(x=>row(root,"",x));
@@ -629,17 +627,14 @@ async function render(){
     link.href="#";link.style.cssText="display:inline-block;margin:4px 0 9px;font-size:.85em;color:var(--text-muted);text-decoration:none;";
     link.addEventListener("click",e=>{e.preventDefault();app.workspace.openLinkText(FITNESS_NOTE,"",false);});
   }
-  const focus=weekTasks.filter(r=>r[0]===visibleMonday);
-  const weeklyHead=root.createEl("div",{text:previewNext?"下周计划":"本周计划"});
-  weeklyHead.style.cssText="border-top:1px solid var(--background-modifier-border);padding-top:13px;margin:6px 0 7px;font-weight:650;";
-  if(focus.length)focus.slice(0,4).forEach(r=>row(root,r[1]||"",r.slice(2).join("｜")));
-  if(focus.length>4)label(root,"还有 "+(focus.length-4)+" 件在每周计划中。");
-  if(weekDates.length){
-    label(root,"已确定日期");
-    weekDates.slice(0,4).forEach(r=>row(root,r[0].slice(5),r.slice(1).join("｜")));
-    if(weekDates.length>4)label(root,"其余确定日期在每周计划中。");
+  // 仅未分配具体日期的「周重点」进入本周待定；已定日期只在当天出现在今日安排。
+  const focus=weekTasks.filter(r=>r[0]===visibleMonday&&r.length>=3&&r.slice(2).some(x=>x));
+  if(focus.length){
+    const weeklyHead=root.createEl("div",{text:previewNext?"下周待定":"本周待定"});
+    weeklyHead.style.cssText="border-top:1px solid var(--background-modifier-border);padding-top:13px;margin:6px 0 7px;font-weight:650;";
+    focus.slice(0,4).forEach(r=>row(root,r[1]||"",r.slice(2).join("｜")));
+    if(focus.length>4)label(root,"还有 "+(focus.length-4)+" 件待定，详见每周计划。");
   }
-  if(!focus.length&&!weekDates.length){const empty=root.createEl("div",{text:"暂无安排"});empty.style.cssText="color:var(--text-muted);font-size:.9em;";}
   const editLink=root.createEl("a",{text:"编辑周计划 ↗"});
   editLink.href="#";editLink.style.cssText="display:inline-block;padding:6px 0;font-size:.85em;color:var(--text-muted);text-decoration:none;";
   editLink.addEventListener("click",e=>{e.preventDefault();app.workspace.openLinkText(WEEK_PLAN,"",false);});
