@@ -457,7 +457,7 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 6px;
-  margin: 16px 0 18px;
+  margin: 16px 0 12px;
 }
 /* 桌面仍然按文字自然定宽;手机端另用固定三列网格,不让六颗胶囊挤在左侧。 */
 .workbench .wb-card {
@@ -481,7 +481,7 @@
 @media (min-width: 521px) {
   .workbench .wb-cards {
     gap: 10px;
-    margin: 20px 0 24px;
+    margin: 20px 0 14px;
   }
   .workbench .wb-card {
     padding: 9px 16px;
@@ -510,6 +510,38 @@
   white-space: nowrap;
 }
 
+
+/* 年/月生活地图入口：独立一行轻量导航，不混进统计胶囊。 */
+.workbench .wb-life-nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 22px;
+  margin: 0 0 20px;
+  padding: 0 2px;
+}
+.workbench .wb-life-nav-link {
+  display: inline-flex;
+  align-items: center;
+  font-size: 0.89em;
+  line-height: 1.5;
+  padding: 4px 0;
+  color: var(--text-muted);
+  text-decoration: none;
+  white-space: nowrap;
+}
+@media (hover: hover) and (pointer: fine) {
+  .workbench .wb-life-nav-link:hover {
+    color: var(--text-normal);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+}
+.workbench .wb-life-nav-link:focus-visible {
+  outline: 2px solid var(--interactive-accent);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
 
 /* 手机端六颗胶囊保持三列两排，保留适度留白，随内容自然撑高。 */
 @media (max-width: 520px) {
