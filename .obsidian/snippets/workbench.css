@@ -511,36 +511,74 @@
 }
 
 
-/* 年/月生活地图入口：独立一行轻量导航，不混进统计胶囊。 */
+/* 年/月生活入口：轻量分段导航，和下方统计胶囊分层。 */
 .workbench .wb-life-nav {
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px 22px;
-  margin: 0 0 6px;
-  padding: 0 2px;
+  width: max-content;
+  max-width: 100%;
+  box-sizing: border-box;
+  align-items: stretch;
+  gap: 0;
+  margin: 0 0 8px;
+  padding: 4px;
+  border: 1px solid color-mix(in srgb, var(--wb-accent) 18%, var(--wb-hairline));
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--wb-accent) 5%, var(--wb-surface));
+  font-family: var(--font-interface, -apple-system, BlinkMacSystemFont, sans-serif);
 }
 .workbench .wb-life-nav-link {
+  position: relative;
   display: inline-flex;
   align-items: center;
-  font-size: 0.89em;
-  line-height: 1.5;
-  padding: 4px 0;
+  justify-content: center;
+  gap: 8px;
+  min-width: 0;
+  padding: 9px 17px;
+  border-radius: 10px;
   color: var(--text-muted);
+  font-size: 0.89em;
+  font-weight: 500;
+  line-height: 1.45;
   text-decoration: none;
   white-space: nowrap;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+.workbench .wb-life-nav-link + .wb-life-nav-link::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 9px;
+  bottom: 9px;
+  width: 1px;
+  background: var(--wb-hairline);
+}
+.workbench .wb-life-nav-icon {
+  flex: none;
+  color: var(--wb-accent-text);
+  font-size: 1.15em;
+  line-height: 1;
 }
 @media (hover: hover) and (pointer: fine) {
   .workbench .wb-life-nav-link:hover {
     color: var(--text-normal);
-    text-decoration: underline;
-    text-underline-offset: 3px;
+    background: var(--wb-accent-soft);
   }
 }
 .workbench .wb-life-nav-link:focus-visible {
   outline: 2px solid var(--interactive-accent);
-  outline-offset: 3px;
-  border-radius: 4px;
+  outline-offset: -2px;
+}
+@media (max-width: 520px) {
+  .workbench .wb-life-nav {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    width: 100%;
+  }
+  .workbench .wb-life-nav-link {
+    gap: 6px;
+    padding: 10px 6px;
+    font-size: 0.84em;
+  }
 }
 
 /* 手机端六颗胶囊保持三列两排，保留适度留白，随内容自然撑高。 */
