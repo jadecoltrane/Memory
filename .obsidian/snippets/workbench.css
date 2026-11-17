@@ -1072,6 +1072,8 @@
   color: var(--text-muted);
   font-size: 0.89em;
 }
+/* 成长瞬间在 Home 只留最近30天，历史从数据页按月查看。 */
+.workbench .wb-growth-archive-link { margin: 8px 0 5px; font-size: .85em; line-height: 1.6; }
 /* 成长瞬间：只写真实本人观察，记录默认精简，可展开修改与两次点击删除。 */
 .workbench .wb-growth-moment-compose { margin-top: 13px; }
 .workbench .wb-growth-moment-editor { margin: 9px 0 5px; }
