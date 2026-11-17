@@ -410,26 +410,19 @@ root?.style.removeProperty("--wb-accent");
 root?.style.removeProperty("--wb-page-gradient");
 
 const banner = dv.container.createEl("div", { cls: "wb-daily-painting" });
-// 画作是首页唯一保留的视觉主卡；完整画面用 contain，不裁切作品。
-banner.style.cssText = "display:flex;flex-direction:column;gap:12px;height:auto;box-sizing:border-box;min-height:0;max-height:none;overflow:visible;padding:14px;";
+// 画作独占整行：画布在左、介绍与可展开导览在右；全部由 CSS 处理响应式。
 const imgWrap = banner.createEl("div", { cls: "wb-daily-painting-imgwrap" });
-imgWrap.style.cssText = "width:100%;text-align:center;";
 const bimg = imgWrap.createEl("img", { cls: "wb-daily-painting-img" });
 if (p["painting-url"]) bimg.src = p["painting-url"];
-bimg.style.cssText = "display:block;width:100%;max-height:290px;aspect-ratio:16/9;object-fit:contain;object-position:center;border-radius:12px;background:var(--wb-sunken);";
+// 画作保持原始比例，不裁切、不绘制灰底。
 const caption = banner.createEl("div", { cls: "wb-daily-painting-side" });
-caption.style.cssText = "min-width:0;";
-const titleEl = caption.createEl("div", { cls: "wb-daily-painting-name", text: p["painting-title"] ?? "" });
-titleEl.style.cssText = "font-weight:600; font-size:1.05em; line-height:1.4; margin-bottom:8px; position:static; background:none; text-shadow:none;";
-const introEl = caption.createEl("div", { cls: "wb-daily-painting-desc", text: p["painting-intro"] ?? "" });
-introEl.style.cssText = "font-size:0.92em;line-height:1.65;opacity:0.75;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;";
+caption.createEl("div", { cls: "wb-daily-painting-name", text: p["painting-title"] ?? "" });
+caption.createEl("div", { cls: "wb-daily-painting-desc", text: p["painting-intro"] ?? "" });
 // 导览默认收起:手机上卡片本来就占满一屏,展开与否由用户决定。每行「标签:正文」,标签加粗
 const guide = String(p["painting-guide"] ?? "").trim();
 if (guide) {
   const det = caption.createEl("details", { cls: "wb-painting-guide" });
-  det.style.cssText = "margin-top:10px; font-size:0.9em; line-height:1.65; position:static;";
-  const sum = det.createEl("summary", { text: "📖 看懂这幅画" });
-  sum.style.cssText = "cursor:pointer; font-weight:600; color:var(--wb-accent-text); padding:4px 0;";
+  det.createEl("summary", { text: "📖 看懂这幅画" });
   for (const row of guide.split("\n")) {
     const m = row.match(/^([^::]+)[::](.*)$/);
     const para = det.createEl("p");
@@ -626,9 +619,11 @@ async function render(){
   const weekMonday=new Date(dateUTC-((day+6)%7)*86400000).toISOString().slice(0,10);
   const previewNext=day===0&&Number(cn.hour)>=17;
   const visibleMonday=previewNext?new Date(Date.parse(weekMonday+"T00:00:00Z")+7*86400000).toISOString().slice(0,10):weekMonday;
-  root.createEl("div",{cls:"wb-growth-heading wb-today-heading",text:"今日安排"});
+  // 第一列：今日安排与本月主线；第二列：成长轨迹。
+  const lifeCore=root.createEl("div",{cls:"wb-life-core"});
+  lifeCore.createEl("div",{cls:"wb-growth-heading wb-today-heading",text:"今日安排"});
   const todayEvents=dayTasks.filter(r=>r[0]===nowDate).map(r=>r.slice(1).join("｜"));
-  if(todayEvents.length)todayEvents.forEach(x=>row(root,"",x));
+  if(todayEvents.length)todayEvents.forEach(x=>row(lifeCore,"",x));
   const todayWeekEnd=new Date(Date.parse(weekMonday+"T00:00:00Z")+6*86400000).toISOString().slice(0,10);
   const thisWeekFitness=weekTasks.filter(r=>r[0]===weekMonday).concat(dayTasks.filter(r=>r[0]>=weekMonday&&r[0]<=todayWeekEnd));
   const ownFitness=personalFitness(thisWeekFitness);
@@ -636,18 +631,18 @@ async function render(){
   const todayFitness=!ownFitness&&fitnessText?dailyFitness(fitnessText,weekday):null;
   if(todayFitness){
     const schedule=todayFitness.duration==="无需训练"?todayFitness.task:todayFitness.task+" · "+todayFitness.duration;
-    row(root,"运动参考",schedule);
+    row(lifeCore,"运动参考",schedule);
   }
-  if(!todayEvents.length&&!todayFitness)label(root,"今天自由安排");
+  if(!todayEvents.length&&!todayFitness)label(lifeCore,"今天自由安排");
   // 仅未分配具体日期的「周重点」进入本周待定；已定日期只在当天出现在今日安排。
   const focus=weekTasks.filter(r=>r[0]===visibleMonday&&r.length>=3&&r.slice(2).some(x=>x));
   if(focus.length){
-    const weeklyHead=root.createEl("div",{text:previewNext?"下周待定":"本周待定"});
+    const weeklyHead=lifeCore.createEl("div",{text:previewNext?"下周待定":"本周待定"});
     weeklyHead.style.cssText="border-top:1px solid var(--background-modifier-border);padding-top:13px;margin:6px 0 7px;font-weight:650;";
-    focus.slice(0,4).forEach(r=>row(root,r[1]||"",r.slice(2).join("｜")));
+    focus.slice(0,4).forEach(r=>row(lifeCore,r[1]||"",r.slice(2).join("｜")));
     if(focus.length>4)label(root,"还有 "+(focus.length-4)+" 件待定，详见每周计划。");
   }
-  const tools=root.createEl("div",{cls:"wb-rhythm-links"});
+  const tools=lifeCore.createEl("div",{cls:"wb-rhythm-links"});
   if(todayFitness&&fitnessFile)openNote(tools,"训练详情 ↗",FITNESS_NOTE);
   openNote(tools,"编辑周计划 ↗",WEEK_PLAN);
   // 在生活节奏中写日记；只向 Diary/ 当天追加原文，旧 Home 日记井留给历史归档。
@@ -736,7 +731,7 @@ async function render(){
     }catch(e){}
   }
   if(thisRender!==renderSerial||!rhythmActive())return;
-  const goalArea=root.createEl("section",{cls:"wb-growth wb-month-goals"});
+  const goalArea=lifeCore.createEl("section",{cls:"wb-growth wb-month-goals"});
   goalArea.createEl("div",{cls:"wb-growth-heading",text:"本月主线 · "+Number(cn.month)+"月"});
   if(goals.main)goalArea.createEl("div",{cls:"wb-month-main",text:goals.main});
   else goalArea.createEl("div",{cls:"wb-growth-empty",text:readable?"本月还没有设定主线，可以留白。":"月度目标数据暂时无法读取。"});
@@ -854,7 +849,7 @@ async function render(){
       fromMe(String(pg.source||""));
   }).sort((a,b)=>noteDate(b).localeCompare(noteDate(a))||a.file.path.localeCompare(b.file.path)).slice(0,2);
   // 成长轨迹始终可记录，不以是否有新笔记为前提。
-  const growth=root.createEl("section",{cls:"wb-growth"});
+  const growth=root.createEl("section",{cls:"wb-growth wb-growth-side"});
   growth.createEl("div",{cls:"wb-growth-heading",text:"成长轨迹"});
   if(recent.length){
     // 手工核对过的 AI 回望优先；其他笔记仅从正文摘一句，不假定属于本人原话。
