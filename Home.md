@@ -854,9 +854,8 @@ async function render(){
       link.createEl("span",{cls:"wb-growth-note-title",text:pg.file.name});
       link.createEl("span",{cls:"wb-growth-note-date",text:noteDate(pg).slice(5)});
       const reviewed=summaries.get(pg.file.path);
-      let brief=reviewed||"",kind="当时的思考 · AI整理：";
+      let brief=reviewed||"";
       if(!brief){
-        kind="笔记摘录：";
         try{
           const source=app.vault.getAbstractFileByPath(pg.file.path);
           const text=source?await app.vault.read(source):"";
@@ -869,7 +868,7 @@ async function render(){
           if(clean.length>brief.length)brief+="…";
         }catch(e){}
       }
-      if(brief)link.createEl("span",{cls:"wb-growth-note-summary",text:kind+brief});
+      if(brief)link.createEl("span",{cls:"wb-growth-note-summary",text:brief});
       link.addEventListener("click",e=>{e.preventDefault();app.workspace.openLinkText(pg.file.path,"/",false);});
       const previous=echoReplies.filter(r=>r[0]===pg.file.path&&r.length>=3&&r.slice(2).some(Boolean))
         .sort((a,b)=>b[1].localeCompare(a[1]))[0];
