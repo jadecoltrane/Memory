@@ -533,11 +533,11 @@ function openNote(parent,text,path){
 async function render(){
   root.empty();
   if(!file){label(root,"请先同步生活节奏文件。");return;}
-  let growthFocus,weekPractices,weekFeedback,weekTasks,dayTasks,fitnessText="";
+  let allDirections,selectedDirections,weekFeedback,weekTasks,dayTasks,fitnessText="";
   try{
     if(!weekFile)throw Error("Missing weekly file");
     const [raw,weekly]=await Promise.all([app.vault.read(file),app.vault.read(weekFile)]);
-    growthFocus=list(raw,"本周成长焦点");weekPractices=list(raw,"成长周实践");weekFeedback=list(raw,"成长实践反馈");
+    allDirections=list(raw,"成长模块");selectedDirections=list(raw,"当前成长方向");weekFeedback=list(raw,"成长实践反馈");
     weekTasks=list(weekly,"周重点");dayTasks=list(weekly,"确定日期");
     if(fitnessFile)try{fitnessText=await app.vault.read(fitnessFile);}catch(e){}
   }catch(e){label(root,"生活节奏暂时无法读取，请确认「每周计划」已同步。");return;}
@@ -575,24 +575,118 @@ async function render(){
   if(todayFitness&&fitnessFile)openNote(tools,"训练详情 ↗",FITNESS_NOTE);
   openNote(tools,"编辑周计划 ↗",WEEK_PLAN);
 
-  // 只自动展示可核对的笔记标题和创建日期；本人观察仍保留为自愿输入。
-  const chosen=growthFocus.filter(r=>r[6]==="本人选择").sort((a,b)=>b[0].localeCompare(a[0]));
-  const feedback=weekFeedback.filter(r=>r.length>=4&&r.slice(3).some(x=>x)).sort((a,b)=>b[2].localeCompare(a[2]));
+  // 成长方向由本人在 Home 选定（最多3个），绝不从 AI 每周建议推定。
+  const topicById=new Map(allDirections.filter(r=>r.length>=3).map(r=>[r[0],r]));
+  const active=selectedDirections.filter(r=>topicById.has(r[0])).slice(0,3);
+  const feedback=weekFeedback.filter(r=>r.length>=4&&r.slice(3).some(Boolean))
+    .sort((a,b)=>b[2].localeCompare(a[2]));
   const noteDate=pg=>{
     if(!pg.created)return "";
     if(typeof pg.created.toISODate==="function")return pg.created.toISODate()||"";
     const match=String(pg.created).match(/\d{4}-\d{2}-\d{2}/);
     return match?match[0]:"";
   };
+  // 仅「核心」且 source 明确包含本人自述/原话的个人笔记；来自AI的理论摘录不算成长。
+  const hasPersonalOrigin=src=>/(用户自述|本人自述|用户原话|本人原话|亲身经历|用户亲历|本人亲历|起点是自述|起点是.{0,12}自述|用户.{0,16}(明确表达|回忆|观察|选择|亲口说|提出)|来自用户.{0,12}(经历|观点|表达))/.test(src);
+  // 主题匹配只根据已有方向ID与笔记名称、标签做关键词比对，不假装AI读懂了整篇内容。
+  const terms={
+    portfolio:["作品集","职业","工作","求职","设计判断","专业表达","方案沟通"],
+    design:["设计","审美","视觉","界面","交互","美感"],
+    creative:["创作","输出","写作","表达","内容","作品"],
+    english:["英语","英文","口语","语言表达"],
+    posture:["仪态","姿态","优雅","穿搭","气质"],
+    emotion:["情绪","表达","愤怒","反应","沟通"],
+    boundary:["边界","拒绝","自主","主体性","关系"],
+    etiquette:["礼仪","倾听","关系","交流"],
+    fitness:["健身","锻炼","运动","力量训练","身体"],
+    reading:["阅读","思考","认知","读书","学习"],
+    routine:["秩序","习惯","日常","生活方式"],
+    culture:["文化","展览","艺术","建筑","旅行","城市"]
+  };
+  const minDate=new Date(dateUTC-120*86400000).toISOString().slice(0,10);
   const recentNotes=dv.pages('"Notes"').array()
-    .filter(pg=>pg.file?.path&&noteDate(pg)&&pg.file.name.toLowerCase()!=="readme")
-    .sort((a,b)=>noteDate(b).localeCompare(noteDate(a)))
-    .slice(0,2);
+    .filter(pg=>{
+      const path=String(pg.file?.path||"");
+      const date=noteDate(pg);
+      return path.startsWith("Notes/")&&
+        (path.startsWith("Notes/个人/")||path.startsWith("Notes/思考/")||
+         path.startsWith("Notes/练习/"))&&
+        pg.file.name.toLowerCase()!=="readme"&&date&&date>=minDate&&date<=nowDate&&
+        String(pg.tier||"").trim()==="核心"&&
+        hasPersonalOrigin(String(pg.source||""));
+    })
+    .map(pg=>{
+      const tagText=Array.isArray(pg.tags)?pg.tags.join(" "):String(pg.tags||"");
+      const hay=[pg.file.name,pg.file.path,tagText].join(" ").toLowerCase();
+      const related=active.some(r=>(terms[r[0]]||[]).some(term=>hay.includes(term.toLowerCase())));
+      return {pg,related};
+    })
+    .sort((a,b)=>{
+      if(active.length&&a.related!==b.related)return Number(b.related)-Number(a.related);
+      return noteDate(b.pg).localeCompare(noteDate(a.pg))||
+        a.pg.file.path.localeCompare(b.pg.file.path);
+    }).slice(0,2);
   const growth=root.createEl("section",{cls:"wb-growth"});
   growth.createEl("div",{cls:"wb-growth-heading",text:"✦ 我的成长轨迹"});
-  if(chosen.length){
-    const isCurrent=chosen[0][0]===weekMonday;
-    growth.createEl("div",{cls:"wb-growth-context",text:(isCurrent?"本周主动关注 · ":"曾经主动关注 · ")+(chosen[0][2]||"未命名方向")});
+  growth.createEl("div",{cls:"wb-growth-subtitle",text:"正在培养"});
+  if(active.length){
+    const items=growth.createEl("div",{cls:"wb-growth-axes"});
+    for(const [id,focusText] of active){
+      const t=topicById.get(id);
+      const item=items.createEl("div",{cls:"wb-growth-axis"});
+      item.createEl("div",{cls:"wb-growth-axis-title",text:t[2]});
+      if(focusText)item.createEl("div",{cls:"wb-growth-axis-focus",text:focusText});
+      const edit=item.createEl("details",{cls:"wb-growth-axis-edit"});
+      edit.createEl("summary",{text:focusText?"修改关注点":"写一句当前关注点"});
+      const field=edit.createEl("input",{attr:{type:"text",placeholder:"例如：让判断更有说服力",maxlength:"100","aria-label":t[2]+"的当前关注点"}});
+      field.value=focusText||"";
+      const save=edit.createEl("button",{text:"保存"});save.type="button";
+      save.addEventListener("click",async()=>{
+        save.disabled=true;
+        try{
+          const fresh=await app.vault.read(file);
+          if(!list(fresh,"当前成长方向").some(r=>r[0]===id))throw Error("Direction changed");
+          const value=field.value.trim().replace(/[|\r\n]+/g,"；").slice(0,100);
+          const next=changeSectionRow(fresh,"当前成长方向",r=>r[0]===id,rowFor([id,value]));
+          if(next!==fresh)await app.vault.modify(file,next);
+          await render();
+        }catch(e){
+          save.disabled=false;
+          edit.createEl("span",{cls:"wb-growth-error",text:"未保存，请重试。"});
+        }
+      });
+    }
+  }else{
+    growth.createEl("div",{cls:"wb-growth-empty",text:"还没有选择成长方向；可以从下面挑选最多3个。"});
+  }
+  const picker=growth.createEl("details",{cls:"wb-growth-picker"});
+  picker.createEl("summary",{text:"选择成长方向 · "+active.length+"/3"});
+  for(const group of ["能力与创造","气质与关系","生活与内在"]){
+    const topics=allDirections.filter(r=>r[1]===group&&r.length>=3);
+    if(!topics.length)continue;
+    picker.createEl("div",{cls:"wb-growth-picker-group",text:group});
+    const buttons=picker.createEl("div",{cls:"wb-growth-choices"});
+    for(const t of topics){
+      const id=t[0],chosen=active.some(r=>r[0]===id);
+      const btn=buttons.createEl("button",{cls:"wb-growth-choice",text:(chosen?"✓ ":"＋ ")+t[2]});
+      btn.type="button";btn.setAttribute("aria-pressed",String(chosen));
+      if(!chosen&&active.length>=3)btn.disabled=true;
+      btn.addEventListener("click",async()=>{
+        btn.disabled=true;
+        try{
+          const fresh=await app.vault.read(file);
+          if(!list(fresh,"成长模块").some(r=>r[0]===id))throw Error("Direction no longer exists");
+          const rows=list(fresh,"当前成长方向"),on=rows.some(r=>r[0]===id);
+          if(!on&&rows.length>=3)throw Error("Limit three");
+          const next=changeSectionRow(fresh,"当前成长方向",r=>r[0]===id,on?null:rowFor([id,""]));
+          if(next!==fresh)await app.vault.modify(file,next);
+          await render();
+        }catch(e){
+          btn.disabled=false;
+          picker.createEl("div",{cls:"wb-growth-error",text:"无法修改，请确认最多选择3个方向。"});
+        }
+      });
+    }
   }
   if(feedback.length){
     const latest=feedback[0];
@@ -600,19 +694,20 @@ async function render(){
     reflection.createEl("div",{cls:"wb-growth-subtitle",text:"自己写下的发现 · "+latest[2]});
     reflection.createEl("div",{text:latest.slice(3).join("／")});
   }
+  growth.createEl("div",{cls:"wb-growth-subtitle",text:"近期值得回看的个人沉淀"});
   if(recentNotes.length){
-    growth.createEl("div",{cls:"wb-growth-subtitle",text:"近期沉淀的笔记"});
     const listEl=growth.createEl("div",{cls:"wb-growth-notes"});
-    for(const pg of recentNotes){
+    for(const {pg,related} of recentNotes){
       const link=listEl.createEl("a",{cls:"wb-growth-note",attr:{href:"#",title:pg.file.name}});
       link.createEl("span",{cls:"wb-growth-note-title",text:pg.file.name});
-      link.createEl("span",{cls:"wb-growth-note-date",text:noteDate(pg).slice(5)});
+      const meta=link.createEl("span",{cls:"wb-growth-note-date"});
+      meta.setText((related?"相关 · ":"")+noteDate(pg).slice(5));
       link.addEventListener("click",e=>{e.preventDefault();app.workspace.openLinkText(pg.file.path,"/",false);});
     }
+  }else{
+    growth.createEl("div",{cls:"wb-growth-empty",text:"近期还没有符合个人来源条件的核心笔记。"});
   }
-  if(!chosen.length&&!feedback.length&&!recentNotes.length){
-    growth.createEl("div",{cls:"wb-growth-empty",text:"暂时没有可展示的近期记录。"});
-  }
+  growth.createEl("div",{cls:"wb-growth-filter-hint",text:"从近120天核心笔记中筛选：来源须明确包含本人自述；优先与你选择的方向相关的记录。AI讨论整理不等于已实践。"});
   const actions=growth.createEl("div",{cls:"wb-growth-actions"});
   const form=actions.createEl("details",{cls:"wb-growth-compose"});
   form.createEl("summary",{text:"＋ 记下一次真实发现"});
