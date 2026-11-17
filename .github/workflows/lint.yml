@@ -26,17 +26,27 @@ jobs:
         with:
           python-version: "3.x"
 
+      - name: 体检器回归测试（防误报和漏报）
+        run: |
+          set -o pipefail
+          python3 -m unittest discover -s Meta/scripts -p 'test_lint_memory.py' -v 2>&1 | tee /tmp/lint-tests.txt
+
       - name: 体检(错误阻断,警告进摘要)
         run: |
           set -o pipefail
           python3 Meta/scripts/lint_memory.py 2>&1 | tee /tmp/lint.txt
 
-      - name: 警告写进 job summary
+      - name: 警告和测试结果写进 job summary
         if: always()
         run: |
           {
             echo "## 记忆库体检"
+            echo "### 体检器回归测试"
             echo '```'
-            cat /tmp/lint.txt 2>/dev/null || echo "(无输出)"
+            cat /tmp/lint-tests.txt 2>/dev/null || echo "(未运行)"
+            echo '```'
+            echo "### 全库体检"
+            echo '```'
+            cat /tmp/lint.txt 2>/dev/null || echo "(因上一步失败而未运行)"
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
