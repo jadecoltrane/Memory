@@ -470,8 +470,31 @@ const root=dv.container.createEl("div",{cls:"wb-habits"});
 const rhythmInstance={root};
 rhythmRegistry.set(rhythmHost,rhythmInstance);
 const rhythmActive=()=>rhythmRegistry.get(rhythmHost)===rhythmInstance&&root.isConnected;
+// Dataview 有时先挂载新容器，之后才把旧预览插回页面；只在启动时查一次不够。
+const cleanupRhythmCopies=()=>{
+  if(!rhythmActive())return;
+  for(const copy of rhythmHost.querySelectorAll(".wb-habits")){
+    if(copy!==root)copy.remove();
+  }
+};
+let rhythmObserver=null;
+if(window.MutationObserver&&rhythmHost!==dv.container){
+  rhythmObserver=new MutationObserver(mutations=>{
+    if(!rhythmActive()){rhythmObserver.disconnect();return;}
+    // 只有真正插入了生活卡节点时才扫描，避免日常输入引起全页检查。
+    if(mutations.some(m=>Array.from(m.addedNodes).some(node=>
+      node.nodeType===1&&(node.matches?.(".wb-habits")||node.querySelector?.(".wb-habits"))))){
+      cleanupRhythmCopies();
+    }
+  });
+  rhythmObserver.observe(rhythmHost,{childList:true,subtree:true});
+}
 if(dv.component?.register)dv.component.register(()=>{
-  if(rhythmRegistry.get(rhythmHost)===rhythmInstance)rhythmRegistry.delete(rhythmHost);
+  rhythmObserver?.disconnect();
+  if(rhythmRegistry.get(rhythmHost)===rhythmInstance){
+    rhythmRegistry.delete(rhythmHost);
+    root.remove();
+  }
 });
 function list(text,section){
   const lines=text.split(/\r?\n/),start=lines.findIndex(s=>s.trim()==="## "+section);
