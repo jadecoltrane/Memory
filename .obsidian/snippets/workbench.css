@@ -420,103 +420,102 @@
   max-height: none;
   overflow-wrap: anywhere;
 }
+/* 四格核心入口 + 两条轻阅读入口，保证手机第一行始终四列。 */
+.workbench .wb-quicknav { width: 100%; max-width: 670px; box-sizing: border-box; margin: 0 0 20px; }
 .workbench .wb-cards {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px;
-  margin: 0 0 18px;
-  padding: 0 4px;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 9px;
+  margin: 0 0 8px;
+  padding: 0;
 }
-/* 六颗按钮均按文字自然定宽；窄屏空间不足时自动换行。 */
 .workbench .wb-card {
   display: flex;
+  flex-direction: column;
   align-items: center;
-  gap: 5px;
-  flex: none;
+  justify-content: center;
+  gap: 4px;
+  width: 100%;
+  min-width: 0;
+  min-height: 65px;
   box-sizing: border-box;
-  min-height: 0;
-  font-size: var(--font-text-size, 16px);
+  margin: 0;
+  padding: 9px 4px;
   background: var(--wb-surface);
   border: 1px solid var(--wb-hairline);
-  border-radius: 999px;
-  padding: 6px 12px;
-  line-height: 1.4;
+  border-radius: 15px;
   box-shadow: var(--wb-shadow);
+  line-height: 1.3;
   cursor: pointer;
-  transition: box-shadow 0.3s var(--wb-ease), transform 0.3s var(--wb-ease);
-}
-/* 桌面端保留既有内边距。 */
-@media (min-width: 521px) {
-  .workbench .wb-cards {
-    gap: 10px;
-    margin: 0 0 28px;
-  }
-  .workbench .wb-card {
-    padding: 9px 16px;
-  }
-}
-@media (hover: hover) and (pointer: fine) {
-  .workbench .wb-card:hover {
-    box-shadow: var(--wb-shadow-hover);
-    transform: translateY(-2px);
-  }
-}
-.workbench .wb-card:active {
-  box-shadow: var(--wb-shadow-flat);
-  transform: translateY(0) scale(0.96);
+  transition: box-shadow .25s var(--wb-ease), transform .25s var(--wb-ease);
 }
 .workbench .wb-card .wb-num {
   font-size: var(--wb-pill-font-size);
   font-weight: 700;
   color: var(--wb-accent);
+  white-space: nowrap;
+  text-align: center;
 }
-/* nowrap:胶囊是按内容定宽的,标签折行就意味着这一颗比同排的高,整排跟着参差 */
 .workbench .wb-card .wb-lbl {
   font-size: var(--wb-pill-font-size);
   font-weight: 400;
   color: var(--text-muted);
   white-space: nowrap;
+  text-align: center;
 }
-
-
-@media (max-width: 520px) {
-  .workbench .wb-infobar { padding-bottom: 14px; }
+.workbench .wb-recent-tools {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
 }
-
-/* 手机端按钮宽度仅由图标和文本决定，不再占固定三列。 */
+.workbench .wb-recent-link {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  min-height: 44px;
+  box-sizing: border-box;
+  padding: 7px 3px;
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid var(--wb-hairline);
+  border-radius: 0;
+  box-shadow: none;
+  color: var(--text-muted);
+  cursor: pointer;
+  line-height: 1.5;
+}
+.workbench .wb-recent-link .wb-num { flex: none; font-size: 1em; }
+.workbench .wb-recent-link .wb-lbl { font-size: .88em; white-space: nowrap; min-width: 0; }
+.workbench .wb-recent-arrow { margin-left: auto; font-size: 1.2em; line-height: 1; color: var(--text-faint); }
+.workbench .wb-recent-link.is-active {
+  color: var(--wb-accent-text);
+  border-bottom-color: var(--wb-accent-line);
+}
+.workbench .wb-recent-link.is-active .wb-recent-arrow { color: var(--wb-accent-text); }
+.workbench .wb-card:focus-visible, .workbench .wb-recent-link:focus-visible {
+  outline: 2px solid var(--interactive-accent);
+  outline-offset: 2px;
+}
+@media (hover:hover) and (pointer:fine) {
+  .workbench .wb-card:hover { box-shadow: var(--wb-shadow-hover); transform: translateY(-2px); }
+  .workbench .wb-recent-link:hover { color: var(--text-normal); border-bottom-color: var(--wb-accent-line); }
+}
+.workbench .wb-card:active { box-shadow: var(--wb-shadow-flat); transform: scale(.97); }
 @media (max-width: 520px) {
-  .workbench .wb-cards {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: flex-start;
-    align-items: center;
-    width: 100%;
-    box-sizing: border-box;
-    gap: 5px 4px;
-    margin-bottom: 16px;
-  }
-  .workbench .wb-card {
-    flex: 0 0 auto;
-    width: auto;
-    min-width: 0;
-    max-width: 100%;
-    min-height: 44px;
-    align-items: center;
-    justify-content: center;
-    flex-wrap: nowrap;
-    gap: 3px;
-    padding: 4px 8px;
-    white-space: nowrap;
-  }
-  .workbench .wb-card .wb-num,
-  .workbench .wb-card .wb-lbl {
-    font-size: calc(var(--wb-pill-font-size) * 0.92);
+  .workbench .wb-quicknav { margin-bottom: 14px; }
+  .workbench .wb-cards { gap: 5px; margin-bottom: 5px; }
+  .workbench .wb-card { min-height: 60px; border-radius: 13px; padding: 9px 2px; gap: 4px; }
+  .workbench .wb-card .wb-num, .workbench .wb-card .wb-lbl {
+    font-size: calc(var(--wb-pill-font-size) * .92);
   }
 }
 @media (max-width: 355px) {
-  .workbench .wb-cards { gap: 4px 3px; }
-  .workbench .wb-card { padding-inline: 6px; }
+  .workbench .wb-cards { gap: 4px; }
+  .workbench .wb-card { padding-inline: 1px; }
+  .workbench .wb-card .wb-num, .workbench .wb-card .wb-lbl {
+    font-size: calc(var(--wb-pill-font-size) * .87);
+  }
 }
 
 .workbench .wb-card.is-active {
