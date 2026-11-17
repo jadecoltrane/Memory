@@ -888,15 +888,33 @@ async function render(){
   const createMoment=(parent,r)=>{
     const [id,date]=r,words=r.slice(2).join("／");
     const item=parent.createEl("div",{cls:"wb-growth-moment"});
-    item.createEl("div",{cls:"wb-growth-moment-date",text:date.slice(5)});
-    item.createEl("div",{cls:"wb-growth-moment-text",text:words});
-    const controls=item.createEl("div",{cls:"wb-growth-moment-controls"});
-    const edit=controls.createEl("details",{cls:"wb-growth-moment-edit"});
-    edit.createEl("summary",{text:"修改"});
-    const editBox=edit.createEl("div",{cls:"wb-growth-moment-editor"});
+    const line=item.createEl("div",{cls:"wb-growth-moment-line"});
+    line.createEl("div",{cls:"wb-growth-moment-text",text:words});
+    line.createEl("time",{cls:"wb-growth-moment-date",text:date.slice(5),attr:{datetime:date}});
+    const menu=line.createEl("button",{cls:"wb-growth-moment-action",text:"···",
+      attr:{type:"button","aria-label":"管理这条成长瞬间","aria-expanded":"false"}});
+    // 平时只显示正文和日期；点击更多后才展开修改与删除。
+    const editBox=item.createEl("div",{cls:"wb-growth-moment-editor wb-growth-moment-editor-inline"});
+    editBox.hidden=true;
     const input=editBox.createEl("textarea",{attr:{"aria-label":"修改成长瞬间",maxlength:"500"}});
     input.rows=3;input.value=words;
-    const save=editBox.createEl("button",{text:"保存修改"});save.type="button";
+    const controls=editBox.createEl("div",{cls:"wb-growth-moment-editor-actions"});
+    const save=controls.createEl("button",{cls:"wb-growth-moment-save",text:"保存"});save.type="button";
+    const cancel=controls.createEl("button",{cls:"wb-growth-moment-cancel",text:"取消"});cancel.type="button";
+    const remove=controls.createEl("button",{cls:"wb-growth-moment-remove",text:"删除"});remove.type="button";
+    remove.setAttribute("aria-label","删除 "+date+" 的成长瞬间");
+    let deletionConfirmed=false;
+    const close=()=>{
+      editBox.hidden=true;menu.setAttribute("aria-expanded","false");
+      input.value=words;deletionConfirmed=false;remove.setText("删除");
+    };
+    menu.addEventListener("click",()=>{
+      if(editBox.hidden){
+        editBox.hidden=false;menu.setAttribute("aria-expanded","true");
+        input.focus();
+      }else close();
+    });
+    cancel.addEventListener("click",close);
     save.addEventListener("click",async()=>{
       const value=cleanGrowthText(input.value);
       if(!value)return;
@@ -910,14 +928,11 @@ async function render(){
         editBox.createEl("div",{cls:"wb-growth-error",text:"未能修改，请重试。"});
       }
     });
-    const remove=controls.createEl("button",{cls:"wb-growth-moment-remove",text:"删除"});
-    remove.type="button";remove.setAttribute("aria-label","删除 "+date+" 的成长瞬间");
-    let deletionConfirmed=false;
     remove.addEventListener("click",async()=>{
       if(!deletionConfirmed){
         deletionConfirmed=true;
         remove.setText("确认删除");
-        remove.setAttribute("aria-label","确认永久删除这条成长瞬间");
+        remove.setAttribute("aria-label","确认删除这条成长瞬间");
         return;
       }
       remove.disabled=true;
@@ -927,12 +942,12 @@ async function render(){
         await render();
       }catch(e){
         remove.disabled=false;
-        item.createEl("div",{cls:"wb-growth-error",text:"未能删除，请重试。"});
+        editBox.createEl("div",{cls:"wb-growth-error",text:"未能删除，请重试。"});
       }
     });
   };
   if(moments.length){
-    growth.createEl("div",{cls:"wb-growth-subtitle",text:"我留下的成长瞬间 · 近30天"});
+    growth.createEl("div",{cls:"wb-growth-moment-label",text:"我的记录 · 近30天"});
     const listEl=growth.createEl("div",{cls:"wb-growth-moments"});
     moments.slice(0,3).forEach(r=>createMoment(listEl,r));
     if(moments.length>3){
