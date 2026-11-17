@@ -507,21 +507,6 @@ function personalFitness(rows){
   return rows.some(r=>r[1]==="运动"||words.test(r.slice(1).join("｜")));
 }
 let lastRenderedDate=null;
-function changeSectionRow(text,section,test,newRow){
-  const lines=text.split(/\r?\n/),heading="## "+section;
-  const start=lines.findIndex(line=>line.trim()===heading);
-  if(start<0)throw Error("Missing section: "+section);
-  let end=start+1;while(end<lines.length&&!/^##\s/.test(lines[end]))end++;
-  const kept=lines.slice(start+1,end).filter(line=>{
-    if(!/^\s*-\s+/.test(line))return true;
-    const parts=line.replace(/^\s*-\s+/,"").split("|").map(s=>s.trim());
-    return !test(parts);
-  });
-  while(kept.length&&!kept[kept.length-1].trim())kept.pop();
-  if(newRow)kept.push("",newRow);
-  kept.push("");
-  return lines.slice(0,start+1).concat(kept,lines.slice(end)).join("\n");
-}
 function rowFor(parts){
   if(parts.some(x=>String(x).includes("|")))throw Error("Unescaped field separator");
   return "- "+parts.join(" | ");
@@ -837,28 +822,6 @@ async function render(){
         reflection.createEl("div",{text:previous.slice(2).join("／")});
       }
     }
-    const selected=recent[0];
-    const actions=growth.createEl("div",{cls:"wb-growth-actions"});
-    const form=actions.createEl("details",{cls:"wb-growth-compose"});
-    form.createEl("summary",{text:"＋ 回访最近一条（可选）"});
-    const editor=form.createEl("div",{cls:"wb-growth-editor"});
-    const input=editor.createEl("textarea");input.rows=2;input.maxLength=280;
-    input.placeholder="重新看这条记录，现在你还认同什么、想调整什么？";
-    input.setAttribute("aria-label","回访后的想法");
-    const save=editor.createEl("button",{text:"保存想法"});save.type="button";
-    save.addEventListener("click",async()=>{
-      const words=input.value.trim().replace(/[|\r\n]+/g,"；").slice(0,280);
-      if(!words)return;save.disabled=true;
-      try{
-        const fresh=await app.vault.read(file);
-        const next=changeSectionRow(fresh,"成长回声回应",
-          r=>r[0]===selected.file.path&&r[1]===nowDate,
-          rowFor([selected.file.path,nowDate,words]));
-        if(next!==fresh)await app.vault.modify(file,next);
-        await render();
-      }catch(e){save.disabled=false;editor.createEl("div",{cls:"wb-growth-error",text:"暂时无法保存，请重试。"});}
-    });
-    openNote(actions,"打开最近这条记录 ↗",selected.file.path);
   }
 }
 void render();
