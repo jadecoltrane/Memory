@@ -511,7 +511,7 @@ if (window.MutationObserver) {
 > 据《卫报》11月16日报道,乌克兰无人机袭击刻赤大桥后,桥上道路交通一度受限,损坏程度仍不清楚。克里米亚原属乌克兰,目前由俄罗斯控制;刻赤大桥把它和俄罗斯本土连起来,既是普通人通行的道路,也是重要运输通道。俄方承认遭到袭击,但称损坏较轻;关于桥梁结构受损的更严重说法尚无独立确认。影响:(推论)这次袭击显示双方仍在争夺关键交通设施,即使损坏有限,短暂封桥也会扰乱当地运输,并增加局势进一步升级的风险。
 
 ```dataviewjs
-// 🌿 生活安排：今日直接读取原健身笔记的当日训练建议；如有本人本周其它健身安排则不叠加。
+// 🌿 生活安排：今日参考运动、个人周计划和可勾选的12模块成长练习互不混用。
 const RHYTHM="Profile/习惯打卡.md";
 const WEEK_PLAN="Profile/每周计划.md";
 const FITNESS_NOTE="Notes/个人/身体/公司健身房四周入门计划-每周两次力量两次爬坡.md";
@@ -546,14 +546,38 @@ function personalFitness(rows){
   const words=/(健身|锻炼|训练|力量[ABＡＢ]?|爬坡|快走|慢跑|跑步|游泳|骑行|瑜伽|普拉提|拉伸|有氧|体能|跳操|跳舞|舞蹈|攀岩|深蹲|俯卧撑|划船|运动课)/;
   return rows.some(r=>r[1]==="运动"||words.test(r.slice(1).join("｜")));
 }
+let selectedModuleId=null;
+function togglePracticeRecord(text,date,id,checked){
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(date)||!/^[a-z0-9-]+$/.test(id))throw Error("Invalid date or module id");
+  const lines=text.split(/\r?\n/);
+  const start=lines.findIndex(line=>line.trim()==="## 成长练习记录");
+  if(start<0)throw Error("Missing growth practice records");
+  let end=start+1;while(end<lines.length&&!/^##\s/.test(lines[end]))end++;
+  const old=lines.slice(start+1,end),kept=[];
+  for(const line of old){
+    const match=line.match(/^\s*-\s*(\d{4}-\d{2}-\d{2})\s*\|\s*([a-z0-9-]+)\s*\|\s*有实践\s*$/);
+    if(match&&match[1]===date&&match[2]===id)continue;
+    if(line.trim().startsWith("- ")&&!match)throw Error("Unexpected practice record");
+    kept.push(line);
+  }
+  while(kept.length&&!kept[kept.length-1].trim())kept.pop();
+  if(checked)kept.push("","- "+date+" | "+id+" | 有实践");
+  return lines.slice(0,start+1).concat(kept,[""],lines.slice(end)).join("\n");
+}
+function openNote(parent,text,path){
+  if(!path||!app.vault.getAbstractFileByPath(path))return;
+  const link=parent.createEl("a",{text});
+  link.href="#";link.style.cssText="display:inline-block;margin:6px 11px 0 0;font-size:.9em;";
+  link.addEventListener("click",e=>{e.preventDefault();app.workspace.openLinkText(path,"",false);});
+}
 async function render(){
   root.empty();
   if(!file){label(root,"请先同步生活节奏文件。");return;}
-  let routine,practices,weekTasks,dayTasks,fitnessText="";
+  let routine,modules,coreProjects,practiced,weekTasks,dayTasks,fitnessText="";
   try{
     if(!weekFile)throw Error("Missing weekly file");
     const [raw,weekly]=await Promise.all([app.vault.read(file),app.vault.read(weekFile)]);
-    routine=list(raw,"生活常规");practices=list(raw,"气质练习");
+    routine=list(raw,"生活常规");modules=list(raw,"成长模块");coreProjects=list(raw,"核心项目");practiced=list(raw,"成长练习记录");
     weekTasks=list(weekly,"周重点");dayTasks=list(weekly,"确定日期");
     if(fitnessFile)try{fitnessText=await app.vault.read(fitnessFile);}catch(e){}
   }catch(e){label(root,"生活节奏暂时无法读取，请确认「每周计划」已同步。");return;}
@@ -598,17 +622,78 @@ async function render(){
   const editLink=root.createEl("a",{text:"编辑每周计划"});
   editLink.href="#";editLink.style.cssText="display:inline-block;padding:5px 0;";
   editLink.addEventListener("click",e=>{e.preventDefault();app.workspace.openLinkText(WEEK_PLAN,"",false);});
-  const fold=root.createEl("details");
-  fold.style.cssText="margin-top:10px;border-top:1px solid var(--background-modifier-border);padding-top:8px;";
-  const summary=fold.createEl("summary",{text:"🌱 生活底盘"});
-  summary.style.cssText="cursor:pointer;padding:5px 0;opacity:.86;";
-  label(fold,"气质与表达");
-  if(practices.length){
-    const index=((Math.floor((dateUTC-Date.UTC(2026,10,16))/86400000)%practices.length)+practices.length)%practices.length;
-    row(fold,"气质",practices[index].slice(1).join("｜"));
+  const card=root.createEl("div");
+  card.style.cssText="border:1px solid var(--background-modifier-border);border-radius:15px;padding:15px;margin-top:14px;background:var(--background-secondary);";
+  const header=card.createEl("div",{text:"✦ 个人成长盘"});
+  header.style.cssText="font-weight:700;font-size:1.08em;margin:0 0 8px;";
+  const main=coreProjects[0];
+  if(main){
+    const project=card.createEl("div",{text:"核心项目 · "+main[0]});
+    project.style.cssText="font-weight:600;margin-top:4px;";
+    if(main[1])label(card,main[1]);
+    openNote(card,"查看项目资料",main[2]);
   }
-  label(fold,"日常生活");
-  routine.forEach(r=>row(fold,r[0]||"",r.slice(1).join("｜")));
+  if(modules.length){
+    const count=modules.length;
+    const anchorDays=Math.floor((dateUTC-Date.UTC(2026,10,16))/86400000);
+    const dailyIndex=((anchorDays%count)+count)%count;
+    let idx=selectedModuleId?modules.findIndex(r=>r[0]===selectedModuleId):-1;
+    if(idx<0)idx=dailyIndex;
+    const current=modules[idx];
+    const area=card.createEl("div");
+    area.style.cssText="border-top:1px solid var(--background-modifier-border);margin-top:12px;padding-top:11px;";
+    const counter=area.createEl("div",{text:"今日成长练习 · "+String(idx+1).padStart(2,"0")+" / "+String(count).padStart(2,"0")+" · "+(current[1]||"")});
+    counter.style.cssText="font-size:.88em;opacity:.7;margin-bottom:5px;";
+    const title=area.createEl("div",{text:current[2]||"成长练习"});
+    title.style.cssText="font-size:1.11em;font-weight:650;margin:4px 0;";
+    label(area,current[3]||"今天按自己的节奏实践一点。");
+    const checkRow=area.createEl("label");
+    checkRow.style.cssText="display:flex;gap:9px;align-items:center;padding:10px 0;cursor:pointer;";
+    const check=checkRow.createEl("input");check.type="checkbox";
+    check.checked=practiced.some(r=>r[0]===nowDate&&r[1]===current[0]&&r[2]==="有实践");
+    const text=checkRow.createEl("span",{text:"今天有实践"});
+    text.style.cssText="font-size:.94em;";
+    check.addEventListener("change",async()=>{
+      check.disabled=true;
+      const desired=check.checked;
+      try{
+        const fresh=await app.vault.read(file);
+        const latestModules=list(fresh,"成长模块");
+        if(!latestModules.some(r=>r[0]===current[0]))throw Error("Module no longer exists");
+        const next=togglePracticeRecord(fresh,nowDate,current[0],desired);
+        if(next!==fresh)await app.vault.modify(file,next);
+        await render();
+      }catch(e){
+        check.checked=!desired;check.disabled=false;
+        label(area,"记录未保存，请同步后重试。");
+      }
+    });
+    const controls=area.createEl("div");
+    const next=controls.createEl("button",{text:"换一个主题"});
+    next.type="button";
+    next.style.cssText="padding:7px 11px;border-radius:8px;cursor:pointer;margin-right:10px;";
+    next.addEventListener("click",()=>{selectedModuleId=modules[(idx+1)%count][0];void render();});
+    openNote(controls,"查看练习资料",current[4]);
+    const options=area.createEl("details");
+    options.style.cssText="margin:10px 0 0;";
+    const sum=options.createEl("summary",{text:"查看全部 "+count+" 个模块"});
+    sum.style.cssText="cursor:pointer;font-size:.91em;opacity:.8;";
+    const wrap=options.createEl("div");
+    wrap.style.cssText="display:flex;flex-wrap:wrap;gap:6px;padding-top:9px;";
+    modules.forEach(m=>{
+      const button=wrap.createEl("button",{text:m[2]||m[0]});
+      button.type="button";
+      button.style.cssText="border-radius:8px;padding:6px 9px;cursor:pointer;font-size:.9em;";
+      button.addEventListener("click",()=>{selectedModuleId=m[0];void render();});
+    });
+  }else label(card,"成长模块尚未配置。");
+  if(routine.length){
+    const habits=card.createEl("details");
+    habits.style.cssText="border-top:1px solid var(--background-modifier-border);margin-top:12px;padding-top:10px;";
+    const summary=habits.createEl("summary",{text:"日常生活"});
+    summary.style.cssText="cursor:pointer;font-size:.91em;opacity:.78;";
+    routine.forEach(r=>row(habits,r[0]||"",r.slice(1).join("｜")));
+  }
   const annual=root.createEl("a",{text:"年度生活地图"});
   annual.href="#";annual.style.cssText="display:inline-block;margin-top:12px;";
   annual.addEventListener("click",e=>{e.preventDefault();app.workspace.openLinkText("Profile/2027年度生活地图.md","",false);});
