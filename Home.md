@@ -546,7 +546,7 @@ function personalFitness(rows){
   const words=/(健身|锻炼|训练|力量[ABＡＢ]?|爬坡|快走|慢跑|跑步|游泳|骑行|瑜伽|普拉提|拉伸|有氧|体能|跳操|跳舞|舞蹈|攀岩|深蹲|俯卧撑|划船|运动课)/;
   return rows.some(r=>r[1]==="运动"||words.test(r.slice(1).join("｜")));
 }
-let selectedModuleId=null;
+let selectedModuleId=null,lastRenderedDate=null;
 function togglePracticeRecord(text,date,id,checked){
   if(!/^\d{4}-\d{2}-\d{2}$/.test(date)||!/^[a-z0-9-]+$/.test(id))throw Error("Invalid date or module id");
   const lines=text.split(/\r?\n/);
@@ -567,7 +567,7 @@ function togglePracticeRecord(text,date,id,checked){
 function openNote(parent,text,path){
   if(!path||!app.vault.getAbstractFileByPath(path))return;
   const link=parent.createEl("a",{text});
-  link.href="#";link.style.cssText="display:inline-block;margin:6px 11px 0 0;font-size:.9em;";
+  link.href="#";link.style.cssText="display:inline-block;margin:4px 10px 0 0;font-size:.85em;color:var(--text-muted);text-decoration:none;";
   link.addEventListener("click",e=>{e.preventDefault();app.workspace.openLinkText(path,"",false);});
 }
 async function render(){
@@ -583,6 +583,7 @@ async function render(){
   }catch(e){label(root,"生活节奏暂时无法读取，请确认「每周计划」已同步。");return;}
   const cn=Object.fromEntries(new Intl.DateTimeFormat("en-US",{timeZone:"Asia/Shanghai",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",hourCycle:"h23"}).formatToParts(new Date()).filter(p=>p.type!=="literal").map(p=>[p.type,p.value]));
   const nowDate=[cn.year,cn.month,cn.day].join("-"),dateUTC=Date.parse(nowDate+"T00:00:00Z");
+  if(lastRenderedDate!==nowDate){selectedModuleId=null;lastRenderedDate=nowDate;}
   const day=new Date(dateUTC).getUTCDay();
   const title=root.createEl("div",{cls:"wb-reunion-head"});
   title.createEl("span",{cls:"wb-reunion-tag",text:"🌿 生活节奏"});
@@ -591,7 +592,7 @@ async function render(){
   const visibleMonday=previewNext?new Date(Date.parse(weekMonday+"T00:00:00Z")+7*86400000).toISOString().slice(0,10):weekMonday;
   const weekEnd=new Date(Date.parse(visibleMonday+"T00:00:00Z")+6*86400000).toISOString().slice(0,10);
   const weekDates=dayTasks.filter(r=>r[0]>=visibleMonday&&r[0]<=weekEnd);
-  label(root,"今日安排");
+  const todayLabel=root.createEl("div",{text:"今日安排"});todayLabel.style.cssText="font-weight:650;margin:10px 0 7px;";
   const todayEvents=dayTasks.filter(r=>r[0]===nowDate).map(r=>r.slice(1).join("｜"));
   if(todayEvents.length)todayEvents.forEach(x=>row(root,"",x));
   const todayWeekEnd=new Date(Date.parse(weekMonday+"T00:00:00Z")+6*86400000).toISOString().slice(0,10);
@@ -605,12 +606,13 @@ async function render(){
   }
   if(!todayEvents.length&&!todayFitness)label(root,"今天自由安排");
   if(fitnessFile){
-    const link=root.createEl("a",{text:"查看完整健身计划"});
-    link.href="#";link.style.cssText="display:inline-block;margin:3px 0 9px;font-size:.9em;";
+    const link=root.createEl("a",{text:"训练详情 ↗"});
+    link.href="#";link.style.cssText="display:inline-block;margin:4px 0 9px;font-size:.85em;color:var(--text-muted);text-decoration:none;";
     link.addEventListener("click",e=>{e.preventDefault();app.workspace.openLinkText(FITNESS_NOTE,"",false);});
   }
   const focus=weekTasks.filter(r=>r[0]===visibleMonday);
-  label(root,previewNext?"下周想做的事":"本周想做的事");
+  const weeklyHead=root.createEl("div",{text:previewNext?"下周计划":"本周计划"});
+  weeklyHead.style.cssText="border-top:1px solid var(--background-modifier-border);padding-top:13px;margin:6px 0 7px;font-weight:650;";
   if(focus.length)focus.slice(0,4).forEach(r=>row(root,r[1]||"",r.slice(2).join("｜")));
   if(focus.length>4)label(root,"还有 "+(focus.length-4)+" 件在每周计划中。");
   if(weekDates.length){
@@ -618,21 +620,16 @@ async function render(){
     weekDates.slice(0,4).forEach(r=>row(root,r[0].slice(5),r.slice(1).join("｜")));
     if(weekDates.length>4)label(root,"其余确定日期在每周计划中。");
   }
-  if(!focus.length&&!weekDates.length)label(root,"这周还没有安排。");
-  const editLink=root.createEl("a",{text:"编辑每周计划"});
-  editLink.href="#";editLink.style.cssText="display:inline-block;padding:5px 0;";
+  if(!focus.length&&!weekDates.length){const empty=root.createEl("div",{text:"暂无安排"});empty.style.cssText="color:var(--text-muted);font-size:.9em;";}
+  const editLink=root.createEl("a",{text:"编辑周计划 ↗"});
+  editLink.href="#";editLink.style.cssText="display:inline-block;padding:6px 0;font-size:.85em;color:var(--text-muted);text-decoration:none;";
   editLink.addEventListener("click",e=>{e.preventDefault();app.workspace.openLinkText(WEEK_PLAN,"",false);});
-  const card=root.createEl("div");
-  card.style.cssText="border:1px solid var(--background-modifier-border);border-radius:15px;padding:15px;margin-top:14px;background:var(--background-secondary);";
-  const header=card.createEl("div",{text:"✦ 个人成长盘"});
-  header.style.cssText="font-weight:700;font-size:1.08em;margin:0 0 8px;";
-  const main=coreProjects[0];
-  if(main){
-    const project=card.createEl("div",{text:"核心项目 · "+main[0]});
-    project.style.cssText="font-weight:600;margin-top:4px;";
-    if(main[1])label(card,main[1]);
-    openNote(card,"查看项目资料",main[2]);
-  }
+  const growth=root.createEl("section");
+  growth.style.cssText="border-top:1px solid var(--background-modifier-border);padding-top:14px;margin-top:15px;";
+  const header=growth.createEl("div");
+  header.style.cssText="display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:9px;";
+  const heading=header.createEl("div",{text:"✦ 个人成长盘"});
+  heading.style.cssText="font-weight:680;font-size:1.06em;line-height:1.4;";
   if(modules.length){
     const count=modules.length;
     const anchorDays=Math.floor((dateUTC-Date.UTC(2026,10,16))/86400000);
@@ -640,68 +637,79 @@ async function render(){
     let idx=selectedModuleId?modules.findIndex(r=>r[0]===selectedModuleId):-1;
     if(idx<0)idx=dailyIndex;
     const current=modules[idx];
-    const area=card.createEl("div");
-    area.style.cssText="border-top:1px solid var(--background-modifier-border);margin-top:12px;padding-top:11px;";
-    const counter=area.createEl("div",{text:"今日成长练习 · "+String(idx+1).padStart(2,"0")+" / "+String(count).padStart(2,"0")+" · "+(current[1]||"")});
-    counter.style.cssText="font-size:.88em;opacity:.7;margin-bottom:5px;";
-    const title=area.createEl("div",{text:current[2]||"成长练习"});
-    title.style.cssText="font-size:1.11em;font-weight:650;margin:4px 0;";
-    label(area,current[3]||"今天按自己的节奏实践一点。");
-    const checkRow=area.createEl("label");
-    checkRow.style.cssText="display:flex;gap:9px;align-items:center;padding:10px 0;cursor:pointer;";
+    const counter=header.createEl("span",{text:String(idx+1).padStart(2,"0")+" / "+String(count).padStart(2,"0")});
+    counter.style.cssText="font-size:.82em;color:var(--text-muted);font-variant-numeric:tabular-nums;";
+    const domain=growth.createEl("div",{text:current[1]||""});
+    domain.style.cssText="color:var(--text-muted);font-size:.82em;line-height:1.5;";
+    const topic=growth.createEl("div",{text:current[2]||"成长练习"});
+    topic.style.cssText="font-weight:650;font-size:1.16em;line-height:1.4;margin:4px 0 5px;";
+    const guidance=growth.createEl("div",{text:current[3]||"按自己的节奏实践一点。"});
+    guidance.style.cssText="font-size:.94em;line-height:1.58;overflow-wrap:anywhere;";
+    const actions=growth.createEl("div");
+    actions.style.cssText="display:flex;align-items:center;gap:9px 17px;flex-wrap:wrap;margin:11px 0 6px;";
+    const checkRow=actions.createEl("label");
+    checkRow.style.cssText="display:inline-flex;gap:8px;align-items:center;cursor:pointer;white-space:nowrap;";
     const check=checkRow.createEl("input");check.type="checkbox";
     check.checked=practiced.some(r=>r[0]===nowDate&&r[1]===current[0]&&r[2]==="有实践");
     const text=checkRow.createEl("span",{text:"今天有实践"});
-    text.style.cssText="font-size:.94em;";
+    text.style.cssText="font-size:.92em;";
     check.addEventListener("change",async()=>{
       check.disabled=true;
       const desired=check.checked;
       try{
         const fresh=await app.vault.read(file);
-        const latestModules=list(fresh,"成长模块");
-        if(!latestModules.some(r=>r[0]===current[0]))throw Error("Module no longer exists");
+        if(!list(fresh,"成长模块").some(r=>r[0]===current[0]))throw Error("Module missing");
         const next=togglePracticeRecord(fresh,nowDate,current[0],desired);
         if(next!==fresh)await app.vault.modify(file,next);
         await render();
       }catch(e){
         check.checked=!desired;check.disabled=false;
-        label(area,"记录未保存，请同步后重试。");
+        label(growth,"记录未保存，请同步后重试。");
       }
     });
-    const controls=area.createEl("div");
-    const next=controls.createEl("button",{text:"换一个主题"});
+    const next=actions.createEl("button",{text:"换一个 ↻"});
     next.type="button";
-    next.style.cssText="padding:7px 11px;border-radius:8px;cursor:pointer;margin-right:10px;";
+    next.style.cssText="border:0;background:transparent;box-shadow:none;padding:4px 2px;color:var(--text-muted);font-size:.87em;cursor:pointer;";
     next.addEventListener("click",()=>{selectedModuleId=modules[(idx+1)%count][0];void render();});
-    openNote(controls,"查看练习资料",current[4]);
-    const options=area.createEl("details");
-    options.style.cssText="margin:10px 0 0;";
-    const sum=options.createEl("summary",{text:"查看全部 "+count+" 个模块"});
-    sum.style.cssText="cursor:pointer;font-size:.91em;opacity:.8;";
+    openNote(actions,"练习资料 ↗",current[4]);
+    const options=growth.createEl("details");
+    options.style.cssText="margin:5px 0 0;";
+    const sum=options.createEl("summary",{text:"全部 "+count+" 个主题"});
+    sum.style.cssText="font-size:.85em;color:var(--text-muted);padding:4px 0;cursor:pointer;";
     const wrap=options.createEl("div");
-    wrap.style.cssText="display:flex;flex-wrap:wrap;gap:6px;padding-top:9px;";
+    wrap.style.cssText="display:flex;flex-wrap:wrap;gap:6px;padding-top:8px;";
     modules.forEach(m=>{
       const button=wrap.createEl("button",{text:m[2]||m[0]});
       button.type="button";
-      button.style.cssText="border-radius:8px;padding:6px 9px;cursor:pointer;font-size:.9em;";
+      button.style.cssText="border-radius:8px;padding:5px 9px;font-size:.83em;cursor:pointer;background:var(--background-secondary);box-shadow:none;";
       button.addEventListener("click",()=>{selectedModuleId=m[0];void render();});
     });
-  }else label(card,"成长模块尚未配置。");
+  }else label(growth,"成长模块尚未配置。");
+  const extra=growth.createEl("div");
+  extra.style.cssText="display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;border-top:1px solid var(--background-modifier-border);margin-top:11px;padding-top:9px;";
+  const main=coreProjects[0];
+  if(main){
+    const project=extra.createEl("span",{text:"核心项目 · "+main[0]});
+    project.style.cssText="font-size:.86em;color:var(--text-muted);";
+    openNote(extra,"项目资料 ↗",main[2]);
+  }
   if(routine.length){
-    const habits=card.createEl("details");
-    habits.style.cssText="border-top:1px solid var(--background-modifier-border);margin-top:12px;padding-top:10px;";
+    const habits=extra.createEl("details");
+    habits.style.cssText="flex-basis:100%;";
     const summary=habits.createEl("summary",{text:"日常生活"});
-    summary.style.cssText="cursor:pointer;font-size:.91em;opacity:.78;";
+    summary.style.cssText="cursor:pointer;font-size:.85em;color:var(--text-muted);padding:5px 0;";
     routine.forEach(r=>row(habits,r[0]||"",r.slice(1).join("｜")));
   }
-  const annual=root.createEl("a",{text:"年度生活地图"});
-  annual.href="#";annual.style.cssText="display:inline-block;margin-top:12px;";
-  annual.addEventListener("click",e=>{e.preventDefault();app.workspace.openLinkText("Profile/2027年度生活地图.md","",false);});
-  const months=root.createEl("a",{text:"月度生活看板"});
-  months.href="#";months.style.cssText="display:inline-block;margin:12px 0 0 16px;";
-  months.addEventListener("click",e=>{e.preventDefault();app.workspace.openLinkText("Profile/月度生活看板.md","",false);});
+  const links=root.createEl("div");
+  links.style.cssText="display:flex;flex-wrap:wrap;gap:8px 17px;margin-top:13px;padding-top:11px;border-top:1px solid var(--background-modifier-border);";
+  openNote(links,"年度生活地图 ↗","Profile/2027年度生活地图.md");
+  openNote(links,"月度生活看板 ↗","Profile/月度生活看板.md");
 }
 void render();
+if(dv.component?.registerInterval)dv.component.registerInterval(setInterval(()=>{
+  const parts=Object.fromEntries(new Intl.DateTimeFormat("en-US",{timeZone:"Asia/Shanghai",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(new Date()).filter(p=>p.type!=="literal").map(p=>[p.type,p.value]));
+  if(lastRenderedDate&&[parts.year,parts.month,parts.day].join("-")!==lastRenderedDate)void render();
+},60000));
 ```
 
 > [!draw] 🎴 今日抽卡
