@@ -678,9 +678,6 @@ async function render(){
     focus.slice(0,4).forEach(r=>row(lifeCore,r[1]||"",r.slice(2).join("｜")));
     if(focus.length>4)label(root,"还有 "+(focus.length-4)+" 件待定，详见每周计划。");
   }
-  const tools=lifeCore.createEl("div",{cls:"wb-rhythm-links wb-section-nav"});
-  if(todayFitness&&fitnessFile)openNote(tools,"训练详情 ↗",FITNESS_NOTE);
-  openNote(tools,"编辑周计划 ↗",WEEK_PLAN);
   // 写日记独立一行，不和训练详情、周计划导航混排；只写当天 Diary 原文。
   const diaryRow=lifeCore.createEl("div",{cls:"wb-diary-row wb-action-row"});
   const diaryForm=diaryRow.createEl("details",{cls:"wb-diary-compose"});
@@ -751,6 +748,9 @@ async function render(){
       diaryStatus.setText("保存失败，文字仍在输入框。请检查同步后重试。");
     }finally{diarySave.disabled=false;}
   });
+  const tools=lifeCore.createEl("div",{cls:"wb-rhythm-links wb-section-nav"});
+  if(todayFitness&&fitnessFile)openNote(tools,"训练详情 ↗",FITNESS_NOTE);
+  openNote(tools,"编辑周计划 ↗",WEEK_PLAN);
 
   // 月度主线由本人决定，最多两条补充；只在这里编辑年度地图的数据。
   const monthKey=nowDate.slice(0,7);
@@ -793,9 +793,6 @@ async function render(){
       });
     }
   }
-  const mapLinks=goalArea.createEl("div",{cls:"wb-month-map-links wb-section-nav"});
-  openNote(mapLinks,"年度生活地图 ↗",MONTH_GOAL_SOURCE);
-  openNote(mapLinks,"月度生活看板 ↗","Profile/月度生活看板.md");
   if(readable){
     const goalActions=goalArea.createEl("div",{cls:"wb-month-goal-actions wb-action-row"});
     const editor=goalActions.createEl("details",{cls:"wb-growth-compose wb-month-goal-compose"});
@@ -866,6 +863,9 @@ async function render(){
         {cls:"wb-month-goal-disclaimer",text:"仅按关键词提供线索：计划不是完成，记录也不能直接证明目标达成。"});
     }
   }
+  const mapLinks=goalArea.createEl("div",{cls:"wb-month-map-links wb-section-nav"});
+  openNote(mapLinks,"年度生活地图 ↗",MONTH_GOAL_SOURCE);
+  openNote(mapLinks,"月度生活看板 ↗","Profile/月度生活看板.md");
 
   // 成长轨迹：只取近三个月内有本人来源的核心记录，按日期新到旧显示最多两条。
   const noteDate=pg=>{
@@ -1001,9 +1001,6 @@ async function render(){
       moments.slice(3).forEach(r=>createMoment(rest,r));
     }
   }
-  // 完整成长记录由一份数据维护，不依赖首页30天筛选。
-  const archive=growth.createEl("div",{cls:"wb-growth-archive-link wb-section-nav"});
-  openNote(archive,"完整成长记录 ↗",RHYTHM);
   const growthActions=growth.createEl("div",{cls:"wb-growth-actions wb-action-row"});
   const compose=growthActions.createEl("details",{cls:"wb-growth-compose wb-growth-moment-compose"});
   compose.createEl("summary",{text:"＋ 留下一个成长瞬间"});
@@ -1031,6 +1028,9 @@ async function render(){
       editor.createEl("div",{cls:"wb-growth-error",text:"保存失败，请重试。"});
     }
   });
+  // 完整成长记录由一份数据维护，不依赖首页30天筛选。
+  const archive=growth.createEl("div",{cls:"wb-growth-archive-link wb-section-nav"});
+  openNote(archive,"完整成长记录 ↗",RHYTHM);
 }
 void render().catch(e=>{
   if(rhythmActive()){
