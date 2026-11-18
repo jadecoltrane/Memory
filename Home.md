@@ -642,12 +642,11 @@ async function render(){
   const thisRender=++renderSerial;
   if(!rhythmActive())return;
   // 异步读取时保留现有内容或加载提示，只有成功拿到最新数据才清屏重画。
-  if(!file){root.empty();label(root,"请先同步生活节奏文件。");return;}
-  let echoReplies,growthMoments,noteThoughts,weekTasks,dayTasks,fitnessText="";
+  if(!weekFile){root.empty();label(root,"请先同步每周计划文件。");return;}
+  let weekTasks,dayTasks,fitnessText="";
   try{
     if(!weekFile)throw Error("Missing weekly file");
-    const [raw,weekly]=await Promise.all([app.vault.read(file),app.vault.read(weekFile)]);
-    echoReplies=list(raw,"成长回声回应");growthMoments=list(raw,"成长瞬间");noteThoughts=list(raw,"成长笔记回望");
+    const weekly=await app.vault.read(weekFile);
     weekTasks=list(weekly,"周重点");dayTasks=list(weekly,"确定日期");
     if(fitnessFile)try{fitnessText=await app.vault.read(fitnessFile);}catch(e){}
   }catch(e){
@@ -711,7 +710,7 @@ async function render(){
   }
   almanac.createEl("div",{cls:"wb-almanac-foot",text:"按北京时间每日更换 · 生活灵感，不作吉凶预测"});
 
-  // 第一列：近期安排与本月主线；第二列：成长轨迹。
+  // 生活节奏单栏：近期安排、本月主线、三餐备选与成长轻入口。
   const lifeCore=root.createEl("div",{cls:"wb-life-core"});
   lifeCore.createEl("div",{cls:"wb-growth-heading wb-today-heading",text:"近期安排"});
   const todayEvents=dayTasks.filter(r=>r[0]===nowDate).map(r=>r.slice(1).join("｜"));
@@ -965,143 +964,10 @@ async function render(){
   mealMore.createEl("div",{cls:"wb-month-goal-disclaimer",
     text:"只是吃饭灵感：想吃什么就换什么。尽量有主食、蛋白质和蔬菜；含铁餐配水果，吃够不刻意节食。反复怕冷仍需按情况检查血常规、铁蛋白和甲功。"});
 
-  // 成长轨迹：只取近三个月内有本人来源的核心记录，按日期新到旧显示最多两条。
-  const noteDate=pg=>{
-    if(!pg.created)return "";
-    if(typeof pg.created.toISODate==="function")return pg.created.toISODate()||"";
-    const m=String(pg.created).match(/\d{4}-\d{2}-\d{2}/);return m?m[0]:"";
-  };
-  const fromMe=src=>/(用户自述|本人自述|用户原话|本人原话|用户亲历|本人亲历|亲身经历|用户提问|本人提问|起点是自述|起点是.{0,12}自述|用户.{0,16}(明确表达|回忆|观察|选择|亲口说|提出|追问)|来自用户.{0,12}(经历|观点|表达))/.test(src);
-  const startOfWindow=new Date(dateUTC),monthDay=startOfWindow.getUTCDate();
-  startOfWindow.setUTCDate(1);startOfWindow.setUTCMonth(startOfWindow.getUTCMonth()-3);
-  const lastOfMonth=new Date(Date.UTC(startOfWindow.getUTCFullYear(),startOfWindow.getUTCMonth()+1,0)).getUTCDate();
-  startOfWindow.setUTCDate(Math.min(monthDay,lastOfMonth));
-  const cutoff=startOfWindow.toISOString().slice(0,10);
-  const recent=dv.pages('"Notes"').array().filter(pg=>{
-    const path=String(pg.file?.path||""),date=noteDate(pg);
-    return (path.startsWith("Notes/个人/")||path.startsWith("Notes/思考/")||
-      path.startsWith("Notes/练习/"))&&pg.file.name.toLowerCase()!=="readme"&&
-      date&&date>=cutoff&&date<=nowDate&&String(pg.tier||"").trim()==="核心"&&
-      fromMe(String(pg.source||""));
-  }).sort((a,b)=>noteDate(b).localeCompare(noteDate(a))||a.file.path.localeCompare(b.file.path)).slice(0,2);
-  // 成长轨迹始终可记录，不以是否有新笔记为前提。
-  const growth=root.createEl("section",{cls:"wb-growth wb-growth-side"});
-  growth.createEl("div",{cls:"wb-growth-heading",text:"成长轨迹"});
-  if(recent.length){
-    // 手工核对过的 AI 回望优先；其他笔记仅从正文摘一句，不假定属于本人原话。
-    // 数据列：原 Notes 路径 | 完整 AI 回望 | 当时本人思考的首页短句（可选）。
-    const summaries=new Map(noteThoughts.filter(r=>r.length>=2&&r[0]&&r[1])
-      .map(r=>[r[0],{full:r[1],short:r[2]||""}]));
-    const notes=growth.createEl("div",{cls:"wb-growth-notes"});
-    for(const pg of recent){
-      const reviewed=summaries.get(pg.file.path);
-      let thought=reviewed?.short||"";
-      if(!thought&&reviewed?.full){
-        // 旧数据没有短句时，去掉 AI 推演，优先保留本人当时的关注点。
-        const own=reviewed.full.split(/；\s*AI(?:进一步)?(?:提出|认为|推断|建议)/)[0]
-          .replace(/^那时你(?:发现|在困惑|注意到|想知道)[，,:：]?/,"").trim();
-        thought=own.length>48?own.slice(0,48)+"…":own;
-      }
-      if(!thought){
-        try{
-          const source=app.vault.getAbstractFileByPath(pg.file.path);
-          const text=source?await app.vault.read(source):"";
-          const body=text.replace(/^---\s*\n[\s\S]*?\n---\s*\n/,"")
-            .replace(/^#\s+[^\n]*\n/,"").trim();
-          const intro=body.split(/\n\s*\n/).map(t=>t.trim())
-            .find(t=>t&&!/^(?:#|>|-|[*]\s|[|])/.test(t))||"";
-          const clean=intro.replace(/[*_#]/g,"").replace(/\s+/g," ").trim();
-          thought=clean.slice(0,46)+(clean.length>46?"…":"");
-        }catch(e){}
-      }
-      // 首页只放两条短想法；点击直接阅读 Notes，完整 AI 回望留在档案页。
-      const link=notes.createEl("a",{cls:"wb-growth-note",attr:{href:"#",title:"查看原笔记："+pg.file.name}});
-      link.createEl("span",{cls:"wb-growth-note-title",text:thought||pg.file.name});
-      link.createEl("span",{cls:"wb-growth-note-date",text:noteDate(pg).slice(5)});
-      link.addEventListener("click",e=>{e.preventDefault();app.workspace.openLinkText(pg.file.path,"/",false);});
-    }
-  }
-  // 最近30个自然日的本人记录才出现在 Home；其余原文仍在 Profile/成长轨迹.md。
-  const allMoments=growthMoments.filter(r=>r.length>=3&&/^m-[a-z0-9-]+$/.test(r[0])&&
-    /^\d{4}-\d{2}-\d{2}$/.test(r[1])&&r.slice(2).some(Boolean))
-    .sort((a,b)=>b[1].localeCompare(a[1])||b[0].localeCompare(a[0]));
-  const momentCutoff=new Date(dateUTC-29*86400000).toISOString().slice(0,10);
-  const moments=allMoments.filter(r=>r[1]>=momentCutoff&&r[1]<=nowDate);
-  const createMoment=(parent,r)=>{
-    const [id,date]=r,words=r.slice(2).join("／");
-    const item=parent.createEl("div",{cls:"wb-growth-moment"});
-    const line=item.createEl("div",{cls:"wb-growth-moment-line"});
-    line.createEl("div",{cls:"wb-growth-moment-text",text:words});
-    line.createEl("time",{cls:"wb-growth-moment-date",text:date.slice(5),attr:{datetime:date}});
-    const menu=line.createEl("button",{cls:"wb-growth-moment-action",text:"⋯",
-      attr:{type:"button","aria-label":"管理这条成长瞬间","aria-expanded":"false"}});
-    // 平时只显示正文和日期；点击更多后才展开修改与删除。
-    const editBox=item.createEl("div",{cls:"wb-growth-moment-editor wb-growth-moment-editor-inline"});
-    editBox.hidden=true;
-    const input=editBox.createEl("textarea",{attr:{"aria-label":"修改成长瞬间",maxlength:"500"}});
-    input.rows=3;input.value=words;
-    const controls=editBox.createEl("div",{cls:"wb-growth-moment-editor-actions"});
-    const save=controls.createEl("button",{cls:"wb-growth-moment-save",text:"保存"});save.type="button";
-    const cancel=controls.createEl("button",{cls:"wb-growth-moment-cancel",text:"取消"});cancel.type="button";
-    const remove=controls.createEl("button",{cls:"wb-growth-moment-remove",text:"删除"});remove.type="button";
-    remove.setAttribute("aria-label","删除 "+date+" 的成长瞬间");
-    let deletionConfirmed=false;
-    const close=()=>{
-      editBox.hidden=true;menu.setAttribute("aria-expanded","false");
-      input.value=words;deletionConfirmed=false;remove.setText("删除");
-    };
-    menu.addEventListener("click",()=>{
-      if(editBox.hidden){
-        editBox.hidden=false;menu.setAttribute("aria-expanded","true");
-        input.focus();
-      }else close();
-    });
-    cancel.addEventListener("click",close);
-    save.addEventListener("click",async()=>{
-      const value=cleanGrowthText(input.value);
-      if(!value)return;
-      save.disabled=true;
-      try{
-        const fresh=await app.vault.read(file),next=changeGrowthMoment(fresh,"edit",id,value);
-        if(next!==fresh)await app.vault.modify(file,next);
-        await render();
-      }catch(e){
-        save.disabled=false;
-        editBox.createEl("div",{cls:"wb-growth-error",text:"未能修改，请重试。"});
-      }
-    });
-    remove.addEventListener("click",async()=>{
-      if(!deletionConfirmed){
-        deletionConfirmed=true;
-        remove.setText("确认删除");
-        remove.setAttribute("aria-label","确认删除这条成长瞬间");
-        return;
-      }
-      remove.disabled=true;
-      try{
-        const fresh=await app.vault.read(file),next=changeGrowthMoment(fresh,"delete",id);
-        if(next!==fresh)await app.vault.modify(file,next);
-        await render();
-      }catch(e){
-        remove.disabled=false;
-        editBox.createEl("div",{cls:"wb-growth-error",text:"未能删除，请重试。"});
-      }
-    });
-  };
-  if(moments.length){
-    growth.createEl("div",{cls:"wb-growth-moment-label",text:"我的记录 · 近30天"});
-    const listEl=growth.createEl("div",{cls:"wb-growth-moments"});
-    moments.slice(0,3).forEach(r=>createMoment(listEl,r));
-    if(moments.length>3){
-      const more=growth.createEl("details",{cls:"wb-growth-moment-more"});
-      more.createEl("summary",{text:"查看近30天另外 "+(moments.length-3)+" 条"});
-      const rest=more.createEl("div",{cls:"wb-growth-moments"});
-      moments.slice(3).forEach(r=>createMoment(rest,r));
-    }
-  }
-  const growthActions=growth.createEl("div",{cls:"wb-growth-actions wb-action-row"});
-  const compose=growthActions.createEl("details",{cls:"wb-growth-compose wb-growth-moment-compose"});
-  compose.createEl("summary",{text:"＋ 留下一个成长瞬间"});
+  // 首页只保留记录与档案入口，历史数据由独立成长轨迹页展示。
+  const growthShortcuts=lifeCore.createEl("div",{cls:"wb-growth-shortcuts wb-action-row"});
+  const compose=growthShortcuts.createEl("details",{cls:"wb-growth-compose wb-growth-moment-compose"});
+  compose.createEl("summary",{text:"＋ 记录成长瞬间"});
   const editor=compose.createEl("div",{cls:"wb-growth-moment-editor"});
   const textarea=editor.createEl("textarea",{attr:{"aria-label":"记录成长瞬间",maxlength:"500",
     placeholder:"今天尝试了什么？发现了什么？或者哪种想法发生了变化？"}});
@@ -1112,6 +978,7 @@ async function render(){
     if(!words)return;
     save.disabled=true;
     try{
+      if(!file)throw Error("Missing growth file");
       const timestamp="m-"+Date.now().toString(36)+"-"+Math.floor(Math.random()*1000000).toString(36);
       const today=Object.fromEntries(new Intl.DateTimeFormat("en-US",
         {timeZone:"Asia/Shanghai",year:"numeric",month:"2-digit",day:"2-digit"})
@@ -1123,12 +990,11 @@ async function render(){
       await render();
     }catch(e){
       save.disabled=false;
-      editor.createEl("div",{cls:"wb-growth-error",text:"保存失败，请重试。"});
+      editor.createEl("div",{cls:"wb-growth-error",text:"保存失败，请检查同步后重试。"});
     }
   });
-  // 完整成长记录由一份数据维护，不依赖首页30天筛选。
-  const archive=growth.createEl("div",{cls:"wb-growth-archive-link wb-section-nav"});
-  openNote(archive,"完整成长记录 ↗",RHYTHM);
+  const archive=growthShortcuts.createEl("div",{cls:"wb-growth-archive-link wb-section-nav"});
+  openNote(archive,"成长轨迹 ↗",RHYTHM);
 }
 void render().catch(e=>{
   if(rhythmActive()){

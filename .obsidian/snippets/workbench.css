@@ -1120,7 +1120,7 @@
   color: var(--text-muted);
   font-size: 0.89em;
 }
-/* 成长瞬间在 Home 只留最近30天，历史从数据页按月查看。 */
+/* 首页不显示历史成长瞬间，独立档案按月查看。 */
 .workbench .wb-growth-archive-link { margin: 8px 0 5px; line-height: 1.6; }
 /* 成长瞬间和上面的笔记列表使用相同密度；低频操作折入 ···，手机不再纵向散落。 */
 .workbench .wb-growth-moment-label {
@@ -1387,7 +1387,7 @@
 }
 
 
-/* ── Home 两条独立整行：画作｜介绍，以及 今日／本月｜成长轨迹 ── */
+/* ── Home 两条独立整行：画作｜介绍，以及单栏生活节奏 ── */
 .workbench .markdown-preview-sizer > *:has(.wb-daily-painting),
 .workbench .markdown-preview-sizer > *:has(.wb-habits) {
   flex: 1 1 100%;
@@ -1415,11 +1415,11 @@
   display: none !important;
 }
 
-/* 生活卡一整行，内部两栏。今日＋本月在左，成长轨迹独立在右。 */
+/* 生活卡一整行，顶部宜忌横跨全宽，下方单栏展示内容。 */
 .workbench .wb-habits {
   display: grid;
-  grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
-  gap: 28px;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0;
   align-items: start;
   box-sizing: border-box;
   width: 100%;
@@ -1508,31 +1508,21 @@
   font-size: 0.9em;
   line-height: 1.6;
 }
-.workbench .wb-habits > .wb-growth-side {
-  min-width: 0;
-  border-top: 0;
-  border-left: 1px solid var(--wb-hairline);
-  margin: 0;
-  padding: 0 0 0 26px;
-}
 .workbench .wb-habits .wb-reunion-tag {
   padding: 0;
   background: none;
   color: var(--text-muted);
 }
 .workbench .wb-life-core > .wb-growth { margin-top: 18px; }
-@container (max-width: 859px) {
-  .workbench .wb-habits {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 0;
-  }
-  .workbench .wb-habits > .wb-growth-side {
-    padding: 19px 0 0;
-    margin-top: 20px;
-    border-left: 0;
-    border-top: 1px solid var(--wb-hairline);
-  }
+.workbench .wb-growth-shortcuts {
+  border-top: 1px solid var(--wb-hairline);
+  padding-top: 13px;
+  margin-top: 18px;
+  align-items: center;
+  gap: 8px 18px;
 }
+.workbench .wb-growth-shortcuts .wb-growth-archive-link { margin: 0; }
+.workbench .wb-growth-shortcuts .wb-growth-moment-compose[open] { width: 100%; }
 @container (max-width: 520px) {
   .workbench .wb-habits { padding: 16px; }
 }
