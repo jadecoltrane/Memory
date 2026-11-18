@@ -491,7 +491,7 @@ if (ageH > 48) dv.container.createEl("div", {
 
 ```dataviewjs
 // 🌿 生活节奏：今日事项与真实记录分层；成长区自动呈现已有笔记，不推断进步结论。
-const RHYTHM="Profile/习惯打卡.md";
+const RHYTHM="Profile/成长轨迹.md";
 const WEEK_PLAN="Profile/每周计划.md";
 const FITNESS_NOTE="Notes/个人/身体/公司健身房四周入门计划-每周两次力量两次爬坡.md";
 const MONTH_GOAL_SOURCE="Profile/2027年度生活地图.md";
@@ -889,17 +889,20 @@ async function render(){
   growth.createEl("div",{cls:"wb-growth-heading",text:"成长轨迹"});
   if(recent.length){
     // 手工核对过的 AI 回望优先；其他笔记仅从正文摘一句，不假定属于本人原话。
+    // 数据列：原 Notes 路径 | 完整 AI 回望 | 当时本人思考的首页短句（可选）。
     const summaries=new Map(noteThoughts.filter(r=>r.length>=2&&r[0]&&r[1])
-      .map(r=>[r[0],r.slice(1).join("／")]));
+      .map(r=>[r[0],{full:r[1],short:r[2]||""}]));
     const notes=growth.createEl("div",{cls:"wb-growth-notes"});
     for(const pg of recent){
-      const item=notes.createEl("div",{cls:"wb-growth-note-item"});
-      const link=item.createEl("a",{cls:"wb-growth-note",attr:{href:"#",title:"打开原笔记："+pg.file.name}});
-      link.createEl("span",{cls:"wb-growth-note-title",text:pg.file.name});
-      link.createEl("span",{cls:"wb-growth-note-date",text:noteDate(pg).slice(5)});
       const reviewed=summaries.get(pg.file.path);
-      let brief=reviewed||"";
-      if(!brief){
+      let thought=reviewed?.short||"";
+      if(!thought&&reviewed?.full){
+        // 旧数据没有短句时，去掉 AI 推演，优先保留本人当时的关注点。
+        const own=reviewed.full.split(/；\s*AI(?:进一步)?(?:提出|认为|推断|建议)/)[0]
+          .replace(/^那时你(?:发现|在困惑|注意到|想知道)[，,:：]?/,"").trim();
+        thought=own.length>48?own.slice(0,48)+"…":own;
+      }
+      if(!thought){
         try{
           const source=app.vault.getAbstractFileByPath(pg.file.path);
           const text=source?await app.vault.read(source):"";
@@ -908,26 +911,17 @@ async function render(){
           const intro=body.split(/\n\s*\n/).map(t=>t.trim())
             .find(t=>t&&!/^(?:#|>|-|[*]\s|[|])/.test(t))||"";
           const clean=intro.replace(/[*_#]/g,"").replace(/\s+/g," ").trim();
-          brief=(clean.match(/^.{1,105}?[。！？!?]/u)?.[0]||clean.slice(0,105));
-          if(clean.length>brief.length)brief+="…";
+          thought=clean.slice(0,46)+(clean.length>46?"…":"");
         }catch(e){}
       }
+      // 首页只放两条短想法；点击直接阅读 Notes，完整 AI 回望留在档案页。
+      const link=notes.createEl("a",{cls:"wb-growth-note",attr:{href:"#",title:"查看原笔记："+pg.file.name}});
+      link.createEl("span",{cls:"wb-growth-note-title",text:thought||pg.file.name});
+      link.createEl("span",{cls:"wb-growth-note-date",text:noteDate(pg).slice(5)});
       link.addEventListener("click",e=>{e.preventDefault();app.workspace.openLinkText(pg.file.path,"/",false);});
-      if(brief){
-        const insight=item.createEl("details",{cls:"wb-growth-note-reflection"});
-        insight.createEl("summary",{text:reviewed?"查看 AI 笔记回望":"查看笔记摘录"});
-        insight.createEl("div",{cls:"wb-growth-note-summary",text:brief});
-      }
-      const previous=echoReplies.filter(r=>r[0]===pg.file.path&&r.length>=3&&r.slice(2).some(Boolean))
-        .sort((a,b)=>b[1].localeCompare(a[1]))[0];
-      if(previous){
-        const reflection=item.createEl("div",{cls:"wb-growth-reflection"});
-        reflection.createEl("div",{cls:"wb-growth-subtitle",text:"你在 "+previous[1]+" 的回访"});
-        reflection.createEl("div",{text:previous.slice(2).join("／")});
-      }
     }
   }
-  // 最近30个自然日的本人记录才出现在 Home；其余原文仍在 Profile/习惯打卡.md。
+  // 最近30个自然日的本人记录才出现在 Home；其余原文仍在 Profile/成长轨迹.md。
   const allMoments=growthMoments.filter(r=>r.length>=3&&/^m-[a-z0-9-]+$/.test(r[0])&&
     /^\d{4}-\d{2}-\d{2}$/.test(r[1])&&r.slice(2).some(Boolean))
     .sort((a,b)=>b[1].localeCompare(a[1])||b[0].localeCompare(a[0]));

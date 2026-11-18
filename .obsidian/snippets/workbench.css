@@ -1014,17 +1014,10 @@
 /* 今日安排沿用本月主线/成长轨迹的字体系统，只单独收紧正文前留白。 */
 .workbench .wb-growth-heading.wb-today-heading { margin: 0 0 7px; }
 .workbench .wb-growth-note:focus-visible { outline: 2px solid var(--interactive-accent); outline-offset: 3px; }
-.workbench .wb-growth-note-item { min-width:0; padding:9px 0; border-bottom:1px solid var(--wb-hairline); }
-.workbench .wb-growth-note-reflection { margin-top:4px; min-width:0; }
-.workbench .wb-growth-note-reflection > summary {
-  color:var(--text-muted);
-  cursor:pointer;
-  font-size:.82em;
-  line-height:1.55;
-  padding:3px 0;
-  overflow-wrap:anywhere;
+.workbench .wb-growth-notes > .wb-growth-note {
+  padding: 9px 0;
+  border-bottom: 1px solid var(--wb-hairline);
 }
-.workbench .wb-growth-note-reflection[open] { padding-bottom:7px; }
 .workbench .wb-growth-echo-hint { color: var(--text-muted); font-size: .85em; line-height: 1.5; }
 .workbench .wb-growth-subtitle {
   color: var(--text-muted);
@@ -1085,12 +1078,12 @@
 }
 /* 成长轨迹是阅读列表，不使用主题默认的整行灰底选中/悬停块。
    保留 focus-visible 的键盘轮廓；鼠标悬停只强调标题，摘要仍是灰色。 */
-.workbench .wb-growth-note-item > .wb-growth-note:is(:hover, :focus, :active) {
+.workbench .wb-growth-notes > .wb-growth-note:is(:hover, :focus, :active) {
   background: transparent !important;
   box-shadow: none !important;
 }
 @media (hover: hover) and (pointer: fine) {
-  .workbench .wb-growth-note-item > .wb-growth-note:hover .wb-growth-note-title {
+  .workbench .wb-growth-notes > .wb-growth-note:hover .wb-growth-note-title {
     color: var(--wb-accent-text);
     text-decoration: underline;
     text-decoration-thickness: 1px;
