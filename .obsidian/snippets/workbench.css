@@ -1969,6 +1969,11 @@ body:not(.is-mobile) .workbench:not(.wb-editorial-mobile)
     line-height: 1.5;
     font-weight: 620;
   }
+  /* 左侧笔记标题需要与右侧抽卡的第一道问题首行齐平。
+     上排栏标题本身已预留 40px + 5px，左侧不能再额外加 5px。 */
+  body:not(.is-mobile) .workbench:not(.wb-editorial-mobile) .wb-explore .wb-reunion-title {
+    margin-top: 0;
+  }
   body:not(.is-mobile) .workbench:not(.wb-editorial-mobile) .callout.wb-explore-draw > .callout-content > ol > li:first-child {
     font-size: 1em;
     font-weight: 620;
