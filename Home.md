@@ -880,6 +880,48 @@ async function render(){
   openNote(mapLinks,"年度生活地图 ↗",MONTH_GOAL_SOURCE);
   openNote(mapLinks,"月度生活看板 ↗","Profile/月度生活看板.md");
 
+
+  // 三餐是每天可交换的参考选项，不是打卡或限定星期；只在打开工作台时按北京时间轮换灵感。
+  const mealChoices=[
+    ["早餐 · 5分钟",[
+      "茶叶蛋2个＋无糖豆浆＋全麦面包＋橙子（便利店）",
+      "鸡蛋＋蒸红薯＋无糖豆浆＋猕猴桃",
+      "即食燕麦＋牛奶/豆浆＋鸡蛋＋香蕉",
+      "全麦鸡蛋三明治＋豆浆＋水果"
+    ]],
+    ["午餐 · 外卖",[
+      "青椒牛肉饭＋青菜",
+      "青椒肉丝饭＋青菜",
+      "鸡腿饭＋西兰花",
+      "鸭血豆腐麻辣烫＋米饭/粉＋青菜",
+      "烤鱼定食＋米饭＋蔬菜"
+    ]],
+    ["晚餐 · 外卖/10分钟",[
+      "花蛤豆腐汤＋米饭＋青菜（外卖）",
+      "番茄虾仁滑蛋＋米饭＋青菜（10分钟）",
+      "鸡腿饭＋蔬菜（外卖）",
+      "豆腐鸡蛋汤＋米饭＋青菜（10分钟）",
+      "牛肉粉＋青菜＋卤蛋（外卖）",
+      "清蒸鱼套餐＋米饭＋蔬菜（外卖）"
+    ]]
+  ];
+  const mealArea=lifeCore.createEl("section",{cls:"wb-growth wb-meal-options"});
+  mealArea.createEl("div",{cls:"wb-growth-heading",text:"今天吃什么 · 随时换"});
+  for(let i=0;i<mealChoices.length;i++){
+    const [mealName,choices]=mealChoices[i];
+    row(mealArea,mealName,choices[(day+i*2)%choices.length]);
+  }
+  const mealMore=mealArea.createEl("details",{cls:"wb-meal-more"});
+  mealMore.createEl("summary",{text:"全部备选 · 不按星期固定"});
+  for(const [mealName,choices] of mealChoices){
+    mealMore.createEl("div",{cls:"wb-growth-subtitle",text:mealName});
+    for(const choice of choices){
+      mealMore.createEl("div",{cls:"wb-month-goal-trace",text:"· "+choice});
+    }
+  }
+  mealMore.createEl("div",{cls:"wb-month-goal-disclaimer",
+    text:"只是吃饭灵感：想吃什么就换什么。尽量有主食、蛋白质和蔬菜；含铁餐配水果，吃够不刻意节食。反复怕冷仍需按情况检查血常规、铁蛋白和甲功。"});
+
   // 成长轨迹：只取近三个月内有本人来源的核心记录，按日期新到旧显示最多两条。
   const noteDate=pg=>{
     if(!pg.created)return "";
