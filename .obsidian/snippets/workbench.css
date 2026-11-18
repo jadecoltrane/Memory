@@ -1037,7 +1037,7 @@
   line-height: 1.4;
   margin-bottom: 15px;
 }
-/* 今日安排沿用本月主线/成长轨迹的字体系统，只单独收紧正文前留白。 */
+/* 近期安排沿用本月主线/成长轨迹的字体系统，只单独收紧正文前留白。 */
 .workbench .wb-growth-heading.wb-today-heading { margin: 0 0 7px; }
 .workbench .wb-growth-note:focus-visible { outline: 2px solid var(--interactive-accent); outline-offset: 3px; }
 .workbench .wb-growth-notes > .wb-growth-note {
@@ -1431,7 +1431,7 @@
   box-shadow: none;
 }
 .workbench .wb-life-core { min-width: 0; }
-/* Dataview 首次异步挂载时显示状态提示，避免看起来像空白的今日安排卡。 */
+/* Dataview 首次异步挂载时显示状态提示，避免看起来像空白的近期安排卡。 */
 .workbench .wb-rhythm-loading {
   padding: 6px 0;
   color: var(--text-muted);
@@ -1506,7 +1506,7 @@
   padding: 0;
   color: var(--text-normal);
   margin: 0 0 10px;
-  /* 与今日安排、本月主线和成长轨迹统一字体规格。 */
+  /* 与近期安排、本月主线和成长轨迹统一字体规格。 */
   --callout-title-weight: 680;
   font-weight: 680;
   font-size: 1.06em;

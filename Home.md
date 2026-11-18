@@ -505,7 +505,7 @@ const rhythmRegistry=window.__jadeWorkbenchRhythmRoots||
   (window.__jadeWorkbenchRhythmRoots=new WeakMap());
 for(const old of rhythmHost.querySelectorAll(".wb-habits"))old.remove();
 const root=dv.container.createEl("div",{cls:"wb-habits"});
-root.createEl("div",{cls:"wb-rhythm-loading",text:"正在加载今日安排…",attr:{"aria-live":"polite"}});
+root.createEl("div",{cls:"wb-rhythm-loading",text:"正在加载近期安排…",attr:{"aria-live":"polite"}});
 const rhythmInstance={root};
 rhythmRegistry.set(rhythmHost,rhythmInstance);
 // 实例身份+Dataview 的 dispose 才是生命周期边界；root.isConnected 在首次挂载前可能为 false。
@@ -645,7 +645,7 @@ async function render(){
     console.warn("Home 生活节奏读取失败",e);
     return;
   }
-  // 旧一轮异步读取较晚完成时，不能再把「今日安排」叠加到新一轮界面。
+  // 旧一轮异步读取较晚完成时，不能再把「近期安排」叠加到新一轮界面。
   if(thisRender!==renderSerial||!rhythmActive())return;
   root.empty();
   const cn=Object.fromEntries(new Intl.DateTimeFormat("en-US",{timeZone:"Asia/Shanghai",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",hourCycle:"h23"}).formatToParts(new Date()).filter(p=>p.type!=="literal").map(p=>[p.type,p.value]));
@@ -655,9 +655,9 @@ async function render(){
   const weekMonday=new Date(dateUTC-((day+6)%7)*86400000).toISOString().slice(0,10);
   const previewNext=day===0&&Number(cn.hour)>=17;
   const visibleMonday=previewNext?new Date(Date.parse(weekMonday+"T00:00:00Z")+7*86400000).toISOString().slice(0,10):weekMonday;
-  // 第一列：今日安排与本月主线；第二列：成长轨迹。
+  // 第一列：近期安排与本月主线；第二列：成长轨迹。
   const lifeCore=root.createEl("div",{cls:"wb-life-core"});
-  lifeCore.createEl("div",{cls:"wb-growth-heading wb-today-heading",text:"今日安排"});
+  lifeCore.createEl("div",{cls:"wb-growth-heading wb-today-heading",text:"近期安排"});
   const todayEvents=dayTasks.filter(r=>r[0]===nowDate).map(r=>r.slice(1).join("｜"));
   if(todayEvents.length)todayEvents.forEach(x=>row(lifeCore,"",x));
   const todayWeekEnd=new Date(Date.parse(weekMonday+"T00:00:00Z")+6*86400000).toISOString().slice(0,10);
@@ -670,7 +670,7 @@ async function render(){
     row(lifeCore,"运动参考",schedule);
   }
   if(!todayEvents.length&&!todayFitness)label(lifeCore,"今天自由安排");
-  // 仅未分配具体日期的「周重点」进入本周待定；已定日期只在当天出现在今日安排。
+  // 仅未分配具体日期的「周重点」进入本周待定；已定日期只在当天出现在近期安排。
   const focus=weekTasks.filter(r=>r[0]===visibleMonday&&r.length>=3&&r.slice(2).some(x=>x));
   if(focus.length){
     const weeklyHead=lifeCore.createEl("div",{text:previewNext?"下周待定":"本周待定"});
@@ -1035,7 +1035,7 @@ async function render(){
 void render().catch(e=>{
   if(rhythmActive()){
     root.empty();
-    label(root,"今日安排暂时无法显示，请重新打开首页。");
+    label(root,"近期安排暂时无法显示，请重新打开首页。");
   }
   console.warn("Home 生活节奏渲染失败",e);
 });
