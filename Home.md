@@ -381,6 +381,8 @@ const enhanceExplore=()=>{
       const det=title.createEl("details",{cls:"wb-explore-native"});
       const summary=det.createEl("summary",{text:"阅读全文 ↓"});
       summary.setAttribute("aria-label","展开或收起正文");
+      // 桌面端直接阅读长文全文；手机端仍是默认收起的渐进预览。
+      det.open=!editorialMobile();
       const children=Array.from(content.children),first=children.find(x=>x.tagName==="P");
       const sync=()=>{
         const open=det.open;

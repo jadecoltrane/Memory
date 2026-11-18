@@ -1757,9 +1757,7 @@
   background: transparent;
   box-shadow: none;
 }
-/* 桌面短入口不画两条短横线，「今日延伸」上方保留整行分隔线。
-   手机端只在「随机重逢」下方加一条分隔线，区分后面的「今日抽卡」。
-   不调整 DOM，不引入 DataviewJS 监听/循环扫描。 */
+/* 手机维持单列目录边线；桌面由完整行的统一分隔线控制。 */
 .workbench .callout[data-callout="draw"] { border-bottom: 0; }
 .workbench .callout[data-callout="seed"] { border-top: 1px solid var(--wb-hairline); }
 :is(body.is-mobile .workbench, .workbench.wb-editorial-mobile) .wb-explore .wb-reunion {
@@ -1858,20 +1856,10 @@
 }
 /* 标题到正文的间距无论展开与否都一致，避免阅读时上下跳动。 */
 .workbench .callout.wb-explore-entry:is(.wb-explore-seed, .wb-explore-read) > .callout-content { padding-top: 8px; }
-/* 桌面延伸／一读与手机相同：只露出标题、两行预览与来源；
-   原生「阅读全文」控制显示完整内容，避免截断后无入口。 */
-body:not(.is-mobile) .workbench:not(.wb-editorial-mobile) .callout:is(.wb-explore-seed, .wb-explore-read):not(.wb-explore-expanded) > .callout-content > :not(h4):not(p:first-of-type):not(.wb-seed-sources) {
-  display: none !important;
-}
-body:not(.is-mobile) .workbench:not(.wb-editorial-mobile) .callout:is(.wb-explore-seed, .wb-explore-read):not(.wb-explore-expanded) > .callout-content > p:first-of-type {
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-  max-height: 3.2em;
-  overflow: hidden;
-}
-body:not(.is-mobile) .workbench:not(.wb-editorial-mobile) .callout[data-callout="seed"] {
-  border-top: 0;
+/* 桌面默认阅读全文（脚本将 details 设为 open）；保留手机端原生折叠。
+   如果桌面增强失败，Markdown 原文仍直接展示。 */
+body:not(.is-mobile) .workbench:not(.wb-editorial-mobile) .wb-explore-native {
+  display: none;
 }
 /* 移动触控环境的 CSS 兜底：DataviewJS 尚未挂接时也不能铺开四条新闻和长文。
    脚本完成挂接后，详情交给原生 details，文章交给 expanded 类控制。 */
@@ -1891,17 +1879,43 @@ body:not(.is-mobile) .workbench:not(.wb-editorial-mobile) .callout[data-callout=
     overflow: hidden !important;
   }
 }
-/* 桌面今日探索：两排双列（随机重逢＋抽卡；延伸＋一读）。
-   保留原有顶部对齐补偿；窄窗口继续使用下方单列规则。 */
+/* 桌面今日探索：上排双列短内容，下排两篇长文各自通栏。
+   排间分隔线贯穿正文宽度，而不是分别在四个条目下面画短横线。 */
 @container (min-width: 640px) {
   body:not(.is-mobile) .workbench:not(.wb-editorial-mobile) .markdown-preview-sizer > *:has(.wb-explore),
-  body:not(.is-mobile) .workbench:not(.wb-editorial-mobile) .markdown-preview-sizer > *:has(.callout[data-callout="draw"]),
-  body:not(.is-mobile) .workbench:not(.wb-editorial-mobile) .markdown-preview-sizer > *:has(.callout[data-callout="seed"]),
-  body:not(.is-mobile) .workbench:not(.wb-editorial-mobile) .markdown-preview-sizer > *:has(.callout[data-callout="read"]) {
+  body:not(.is-mobile) .workbench:not(.wb-editorial-mobile) .markdown-preview-sizer > *:has(.callout[data-callout="draw"]) {
     flex: 0 0 calc(50% - 8px);
     min-width: 0;
   }
-  /* 右栏只补左栏「今日探索」的行高（1.06em × 1.4）与上下间距（7px + 10px），随字号同步对齐。 */
+  body:not(.is-mobile) .workbench:not(.wb-editorial-mobile) .markdown-preview-sizer > *:has(.callout[data-callout="seed"]),
+  body:not(.is-mobile) .workbench:not(.wb-editorial-mobile) .markdown-preview-sizer > *:has(.callout[data-callout="read"]) {
+    flex: 0 0 100%;
+    min-width: 0;
+  }
+  /* 第一行外壳由 flex 拉齐高度，所以用左侧外壳铺一条真正的整行线。 */
+  body:not(.is-mobile) .workbench:not(.wb-editorial-mobile) .markdown-preview-sizer > *:has(.wb-explore) {
+    position: relative;
+  }
+  body:not(.is-mobile) .workbench:not(.wb-editorial-mobile) .markdown-preview-sizer > *:has(.wb-explore)::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    bottom: -10px;
+    width: calc(200% + 16px);
+    border-bottom: 1px solid var(--wb-hairline);
+    pointer-events: none;
+  }
+  /* 第二条只分隔两篇长文；最后一篇底部不留尾线。 */
+  body:not(.is-mobile) .workbench:not(.wb-editorial-mobile) .markdown-preview-sizer > *:has(.callout[data-callout="seed"]) {
+    border-bottom: 1px solid var(--wb-hairline);
+    padding-bottom: 12px;
+    box-sizing: border-box;
+  }
+  body:not(.is-mobile) .workbench:not(.wb-editorial-mobile) .callout:is([data-callout="draw"], [data-callout="seed"], [data-callout="read"]) {
+    border-top: 0;
+    border-bottom: 0;
+  }
+  /* 抽卡与左栏「今日探索」标题下方的短入口在同一起点。 */
   body:not(.is-mobile) .workbench:not(.wb-editorial-mobile) .markdown-preview-sizer > *:has(.callout[data-callout="draw"]) {
     padding-top: calc(1.484em + 17px);
     box-sizing: border-box;
@@ -1917,8 +1931,7 @@ body:not(.is-mobile) .workbench:not(.wb-editorial-mobile) .callout[data-callout=
     font-size: 1.05em;
     font-weight: 630;
   }
-  /* 桌面今日探索：保留上排双栏／下排通栏和完整阅读内容，
-     只统一入口层级并轻收紧内边距；不影响手机端的竖线目录。 */
+  /* 上排两项轻入口与下排长文统一标题排版，不影响手机竖线目录。 */
   body:not(.is-mobile) .workbench:not(.wb-editorial-mobile) .wb-explore .wb-reunion,
   body:not(.is-mobile) .workbench:not(.wb-editorial-mobile) .callout:is([data-callout="draw"], [data-callout="seed"], [data-callout="read"]) {
     padding-top: 10px;
