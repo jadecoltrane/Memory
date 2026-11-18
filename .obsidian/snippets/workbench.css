@@ -1807,9 +1807,19 @@
 .workbench .callout.wb-explore-draw > .callout-content > p {
   font-size: 0.82em; color: var(--text-muted); margin: 4px 0;
 }
-.workbench .callout.wb-explore-draw > .callout-content > ol {
-  margin: 5px 0 0; padding-left: 1.5em;
+/* 抽卡原文允许 1–3 道问题，但首页是「单题提示」，不展示列表编号和左侧缩进。
+   同时覆盖增强前后的原生 Callout，避免初次载入时短暂出现 1. 。 */
+.workbench .callout[data-callout="draw"] > .callout-content > ol {
+  margin: 5px 0 0;
+  padding: 0;
+  list-style: none;
 }
+.workbench .callout[data-callout="draw"] > .callout-content > ol > li {
+  margin-left: 0;
+  padding-left: 0;
+  list-style: none;
+}
+.workbench .callout[data-callout="draw"] > .callout-content > ol > li::marker { content: ""; }
 /* 今日抽卡与今日延伸共用来源行样式：问题在前、笔记来源在后。 */
 .workbench .callout.wb-explore-draw > .callout-content > .wb-draw-original-source {
   display: none !important;
@@ -1897,6 +1907,12 @@ body:not(.is-mobile) .workbench:not(.wb-editorial-mobile)
     flex: 0 0 100%;
     min-width: 0;
   }
+  /* 左侧「今日探索」是第一个子元素，原本 top margin 会穿透父元素，
+     让右侧虽然按标题高度补偿却比「随机重逢」低约一截。新格式化上下文
+     把 7px 标题上边距留在左栏内部，两个 40px 栏目标题自然对齐。 */
+  body:not(.is-mobile) .workbench:not(.wb-editorial-mobile) .wb-explore {
+    display: flow-root;
+  }
   /* 第一行外壳由 flex 拉齐高度，所以用左侧外壳铺一条真正的整行线。 */
   body:not(.is-mobile) .workbench:not(.wb-editorial-mobile) .markdown-preview-sizer > *:has(.wb-explore) {
     position: relative;
@@ -1920,7 +1936,7 @@ body:not(.is-mobile) .workbench:not(.wb-editorial-mobile)
     border-top: 0;
     border-bottom: 0;
   }
-  /* 抽卡与左栏「今日探索」标题下方的短入口在同一起点。 */
+  /* 左栏先绘制「今日探索」标题，右栏通过同一行高与外边距补齐。 */
   body:not(.is-mobile) .workbench:not(.wb-editorial-mobile) .markdown-preview-sizer > *:has(.callout[data-callout="draw"]) {
     padding-top: calc(1.484em + 17px);
     box-sizing: border-box;
