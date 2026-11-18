@@ -668,6 +668,49 @@ async function render(){
   const weekMonday=new Date(dateUTC-((day+6)%7)*86400000).toISOString().slice(0,10);
   const previewNext=day===0&&Number(cn.hour)>=17;
   const visibleMonday=previewNext?new Date(Date.parse(weekMonday+"T00:00:00Z")+7*86400000).toISOString().slice(0,10):weekMonday;
+  // 养火小黄历：北京时间按日轮换生活灵感，不是传统择日/吉凶预测；跨日重开 Home 时刷新。
+  const firePairs=[
+    ["白天出门见光十五分钟","把一整天都留给屏幕和暗屋"],
+    ["快走一小段，或跳一首歌","久坐到忘了起身"],
+    ["把一个想法说出来","在脑海里排练却迟迟不开口"],
+    ["用一抹暖色点亮穿搭","为了「补火」冲动购物"],
+    ["认真吃一顿热乎的正餐","靠猛吃辣椒硬补"],
+    ["主动约人聊聊天","把想见的人一直留在待办里"],
+    ["动手推进一件事十分钟","只修改计划，不迈第一步"],
+    ["整理一处明亮舒服的角落","靠熬夜换取独处时间"],
+    ["写一小段喜欢的文字","把创作也变成绩考核"],
+    ["体验一件新鲜的小事","等万事俱备才肯开始"],
+    ["走出门，换一个街区看看","一整天无意识地刷短视频"],
+    ["主动表达一次感谢","把想说的好话全收回去"],
+    ["做一组轻松的身体活动","拿出汗多少衡量运动成效"],
+    ["晚饭后慢慢散个步","临睡前又给自己加任务"]
+  ];
+  const fireTip=firePairs[Math.floor(dateUTC/86400000)%firePairs.length];
+  let lunarLabel="";
+  try{
+    const parts=new Intl.DateTimeFormat("zh-CN-u-ca-chinese",{
+      timeZone:"Asia/Shanghai",month:"long",day:"numeric"
+    }).formatToParts(new Date());
+    const m=parts.find(x=>x.type==="month")?.value||"";
+    const n=Number(parts.find(x=>x.type==="day")?.value||0);
+    const digits=["","一","二","三","四","五","六","七","八","九"];
+    const name=n===10?"初十":n<10?"初"+digits[n]:
+      n===20?"二十":n<20?"十"+digits[n-10]:
+      n===30?"三十":"廿"+digits[n-20];
+    if(m&&n>=1&&n<=30)lunarLabel="农历 "+m+name;
+  }catch(e){/* 不支持农历日历时只隐藏农历副标题，宜忌仍可用。 */}
+  const almanac=root.createEl("section",{cls:"wb-almanac",attr:{"aria-label":"今日养火宜忌"}});
+  const almanacHead=almanac.createEl("div",{cls:"wb-almanac-head"});
+  almanacHead.createEl("span",{cls:"wb-almanac-title",text:"今日宜忌 · 养火版"});
+  if(lunarLabel)almanacHead.createEl("span",{cls:"wb-almanac-date",text:lunarLabel});
+  const almanacPair=almanac.createEl("div",{cls:"wb-almanac-pair"});
+  for(const [mark,copy] of [["宜",fireTip[0]],["忌",fireTip[1]]]){
+    const item=almanacPair.createEl("div",{cls:"wb-almanac-item"});
+    item.createEl("span",{cls:"wb-almanac-mark"+(mark==="忌"?" wb-almanac-avoid":""),text:mark});
+    item.createEl("span",{cls:"wb-almanac-text",text:copy});
+  }
+  almanac.createEl("div",{cls:"wb-almanac-foot",text:"按北京时间每日更换 · 生活灵感，不作吉凶预测"});
+
   // 第一列：近期安排与本月主线；第二列：成长轨迹。
   const lifeCore=root.createEl("div",{cls:"wb-life-core"});
   lifeCore.createEl("div",{cls:"wb-growth-heading wb-today-heading",text:"近期安排"});
@@ -697,7 +740,7 @@ async function render(){
   diaryForm.createEl("summary",{text:"＋ 写日记"});
   const diaryEditor=diaryForm.createEl("div",{cls:"wb-diary-editor"});
   const diaryInput=diaryEditor.createEl("textarea",{attr:{
-    rows:"3",placeholder:"今天发生了什么？想写什么都可以。","aria-label":"今日日记"
+    rows:"3",placeholder:"今天发生了什么？也可以记下今天的一点「火苗」。","aria-label":"今日日记"
   }});
   const diaryActions=diaryEditor.createEl("div",{cls:"wb-diary-actions"});
   const diarySave=diaryActions.createEl("button",{text:"保存日记"});
