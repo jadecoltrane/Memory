@@ -344,9 +344,13 @@ const enhanceExplore=()=>{
   for(const kind of ["draw","seed","read"]){
     for(const card of editorialRoot().querySelectorAll('.callout[data-callout="'+kind+'"]')){
       if(kind==="draw"&&card.classList.contains("wb-explore-entry"))continue;
-      // 旧版桌面节点没有折叠按钮时补挂；已经增强的节点不重复创建。
+      // 手机用原生折叠；桌面直接展示全文，不能继承手机的旧隐藏状态。
       const hasToggle=Boolean(card.querySelector(".wb-explore-native"));
-      if(hasToggle&&card.classList.contains("wb-explore-entry"))continue;
+      const mobile=editorialMobile();
+      const hiddenBody=Array.from(card.querySelector(".callout-content")?.children||[])
+        .some(node=>node.hidden&&!node.classList.contains("wb-seed-sources"));
+      if(kind!=="draw"&&card.classList.contains("wb-explore-entry")
+        &&(mobile?hasToggle:(!hasToggle&&card.classList.contains("wb-explore-expanded")&&!hiddenBody)))continue;
       const title=card.querySelector(".callout-title"),content=card.querySelector(".callout-content");
       if(!title||!content)continue;
       try{
@@ -375,14 +379,18 @@ const enhanceExplore=()=>{
         const label=title.querySelector(".callout-title-inner");
         if(label)label.textContent="📖 今日一读";
       }
-      // 两端均默认收起；从旧版桌面完整模式切换时也重建原生按钮。
       title.querySelector(".wb-explore-native")?.remove();
+      if(!mobile){
+        // 桌面不创建折叠控件；清理缓存中所有旧版 hidden，显示补注、推论与落点。
+        for(const node of Array.from(content.children))node.hidden=false;
+        card.classList.add("wb-explore-entry","wb-explore-"+kind,"wb-explore-expanded");
+        continue;
+      }
+      // 仅手机保留原生折叠和逐段显隐。
       card.classList.remove("wb-explore-expanded");
       const det=title.createEl("details",{cls:"wb-explore-native"});
       const summary=det.createEl("summary",{text:"阅读全文 ↓"});
       summary.setAttribute("aria-label","展开或收起正文");
-      // 桌面端直接阅读长文全文；手机端仍是默认收起的渐进预览。
-      det.open=!editorialMobile();
       const children=Array.from(content.children),first=children.find(x=>x.tagName==="P");
       const sync=()=>{
         const open=det.open;
@@ -406,11 +414,14 @@ const enhanceExplore=()=>{
 let editorialDisposed=false;
 let editorialObserver=null,editorialWatchdog=null;
 const exploreReady=()=>{
-  const root=editorialRoot();
+  const root=editorialRoot(),mobile=editorialMobile();
   return ["seed","read"].every(kind=>{
     const cards=Array.from(root.querySelectorAll('.callout[data-callout="'+kind+'"]'));
     return cards.length>0 && cards.every(card=>
-      card.classList.contains("wb-explore-entry")&&Boolean(card.querySelector(".wb-explore-native"))
+      card.classList.contains("wb-explore-entry")&&
+        (mobile?Boolean(card.querySelector(".wb-explore-native"))
+          :card.classList.contains("wb-explore-expanded")
+            &&!card.querySelector(".wb-explore-native"))
     );
   });
 };
