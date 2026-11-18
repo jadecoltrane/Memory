@@ -1430,6 +1430,76 @@
   border-radius: 20px;
   box-shadow: none;
 }
+/* 生活卡中的今日宜忌：不加第二张卡片，低对比度排版。 */
+.workbench .wb-almanac {
+  grid-column: 1 / -1;
+  min-width: 0;
+  padding-bottom: 16px;
+  margin-bottom: -9px;
+  border-bottom: 1px solid var(--wb-hairline);
+}
+.workbench .wb-almanac-head {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 7px 13px;
+  margin-bottom: 10px;
+}
+.workbench .wb-almanac-title {
+  font-size: 1.06em;
+  font-weight: 680;
+  line-height: 1.4;
+  color: var(--text-normal);
+}
+.workbench .wb-almanac-date {
+  font-size: .82em;
+  color: var(--text-muted);
+}
+.workbench .wb-almanac-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px 20px;
+}
+.workbench .wb-almanac-item {
+  display: flex;
+  align-items: baseline;
+  gap: 9px;
+  min-width: 0;
+}
+.workbench .wb-almanac-mark {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 6px;
+  font-size: .82em;
+  font-weight: 680;
+  line-height: 1;
+  color: color-mix(in srgb, var(--text-normal) 78%, #b65e4d);
+  background: color-mix(in srgb, #b65e4d 10%, var(--background-primary));
+}
+.workbench .wb-almanac-avoid {
+  color: var(--text-muted);
+  background: color-mix(in srgb, var(--text-muted) 8%, var(--background-primary));
+}
+.workbench .wb-almanac-text {
+  min-width: 0;
+  font-size: .95em;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+.workbench .wb-almanac-foot {
+  margin-top: 9px;
+  font-size: .76em;
+  color: var(--text-muted);
+}
+@container (max-width: 520px) {
+  .workbench .wb-almanac-pair { grid-template-columns: minmax(0, 1fr); gap: 7px; }
+  .workbench .wb-almanac { margin-bottom: 14px; }
+}
+
 .workbench .wb-life-core { min-width: 0; }
 /* Dataview 首次异步挂载时显示状态提示，避免看起来像空白的近期安排卡。 */
 .workbench .wb-rhythm-loading {
