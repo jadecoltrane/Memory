@@ -681,8 +681,9 @@ async function render(){
   const tools=lifeCore.createEl("div",{cls:"wb-rhythm-links"});
   if(todayFitness&&fitnessFile)openNote(tools,"训练详情 ↗",FITNESS_NOTE);
   openNote(tools,"编辑周计划 ↗",WEEK_PLAN);
-  // 在生活节奏中写日记；只向 Diary/ 当天追加原文，旧 Home 日记井留给历史归档。
-  const diaryForm=tools.createEl("details",{cls:"wb-diary-compose"});
+  // 写日记独立一行，不和训练详情、周计划导航混排；只写当天 Diary 原文。
+  const diaryRow=lifeCore.createEl("div",{cls:"wb-diary-row"});
+  const diaryForm=diaryRow.createEl("details",{cls:"wb-diary-compose"});
   diaryForm.createEl("summary",{text:"＋ 写日记"});
   const diaryEditor=diaryForm.createEl("div",{cls:"wb-diary-editor"});
   const diaryInput=diaryEditor.createEl("textarea",{attr:{
@@ -793,8 +794,9 @@ async function render(){
     }
   }
   if(readable){
-    const editor=goalArea.createEl("details",{cls:"wb-growth-compose wb-month-goal-compose"});
-    editor.createEl("summary",{text:goals.main?"调整本月主线":"＋ 写下本月主线"});
+    const goalActions=goalArea.createEl("div",{cls:"wb-month-goal-actions"});
+    const editor=goalActions.createEl("details",{cls:"wb-growth-compose wb-month-goal-compose"});
+    editor.createEl("summary",{text:goals.main?"调整主线":"＋ 写下主线"});
     const form=editor.createEl("div",{cls:"wb-growth-editor"});
     const mainInput=form.createEl("input",{attr:{type:"text",maxlength:"100",
       placeholder:"这个月最想推进的一件事","aria-label":"本月主线"}});
@@ -814,8 +816,8 @@ async function render(){
       }catch(e){save.disabled=false;form.createEl("div",{cls:"wb-growth-error",text:"保存失败，请重试。"});}
     });
     if(goals.main&&goals.extras.length<2){
-      const extra=goalArea.createEl("details",{cls:"wb-growth-compose wb-month-goal-compose"});
-      extra.createEl("summary",{text:"＋ 添加可选方向（最多两条）"});
+      const extra=goalActions.createEl("details",{cls:"wb-growth-compose wb-month-goal-compose"});
+      extra.createEl("summary",{text:"＋ 添加方向"});
       const inner=extra.createEl("div",{cls:"wb-growth-editor"});
       const input=inner.createEl("input",{attr:{type:"text",maxlength:"100",
         placeholder:"另一个想保留空间的方向","aria-label":"可选月度方向"}});
