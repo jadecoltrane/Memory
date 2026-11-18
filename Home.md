@@ -893,7 +893,8 @@ async function render(){
       .map(r=>[r[0],r.slice(1).join("／")]));
     const notes=growth.createEl("div",{cls:"wb-growth-notes"});
     for(const pg of recent){
-      const link=notes.createEl("a",{cls:"wb-growth-note",attr:{href:"#",title:pg.file.name}});
+      const item=notes.createEl("div",{cls:"wb-growth-note-item"});
+      const link=item.createEl("a",{cls:"wb-growth-note",attr:{href:"#",title:"打开原笔记："+pg.file.name}});
       link.createEl("span",{cls:"wb-growth-note-title",text:pg.file.name});
       link.createEl("span",{cls:"wb-growth-note-date",text:noteDate(pg).slice(5)});
       const reviewed=summaries.get(pg.file.path);
@@ -911,12 +912,16 @@ async function render(){
           if(clean.length>brief.length)brief+="…";
         }catch(e){}
       }
-      if(brief)link.createEl("span",{cls:"wb-growth-note-summary",text:brief});
       link.addEventListener("click",e=>{e.preventDefault();app.workspace.openLinkText(pg.file.path,"/",false);});
+      if(brief){
+        const insight=item.createEl("details",{cls:"wb-growth-note-reflection"});
+        insight.createEl("summary",{text:reviewed?"查看 AI 笔记回望":"查看笔记摘录"});
+        insight.createEl("div",{cls:"wb-growth-note-summary",text:brief});
+      }
       const previous=echoReplies.filter(r=>r[0]===pg.file.path&&r.length>=3&&r.slice(2).some(Boolean))
         .sort((a,b)=>b[1].localeCompare(a[1]))[0];
       if(previous){
-        const reflection=growth.createEl("div",{cls:"wb-growth-reflection"});
+        const reflection=item.createEl("div",{cls:"wb-growth-reflection"});
         reflection.createEl("div",{cls:"wb-growth-subtitle",text:"你在 "+previous[1]+" 的回访"});
         reflection.createEl("div",{text:previous.slice(2).join("／")});
       }
@@ -1000,10 +1005,9 @@ async function render(){
       moments.slice(3).forEach(r=>createMoment(rest,r));
     }
   }
-  if(allMoments.length>moments.length){
-    const archive=growth.createEl("div",{cls:"wb-growth-archive-link"});
-    openNote(archive,"往期成长瞬间 ↗",RHYTHM);
-  }
+  // 完整成长记录由一份数据维护，不依赖首页30天筛选。
+  const archive=growth.createEl("div",{cls:"wb-growth-archive-link"});
+  openNote(archive,"完整成长记录 ↗",RHYTHM);
   const compose=growth.createEl("details",{cls:"wb-growth-compose wb-growth-moment-compose"});
   compose.createEl("summary",{text:"＋ 留下一个成长瞬间"});
   const editor=compose.createEl("div",{cls:"wb-growth-moment-editor"});
