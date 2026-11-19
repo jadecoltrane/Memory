@@ -351,7 +351,7 @@ const enhanceFeed=()=>{
   for(const feed of editorialRoot().querySelectorAll('.callout[data-callout="feed"]')){
     // 可见栏目名用英文；原始 Markdown 仍保留「简讯」供日更与机器校验识别。
     const title=feed.querySelector(".callout-title-inner");
-    if(title)title.textContent="NEWS";
+    if(title&&title.textContent!=="NEWS")title.textContent="NEWS";
     if(feed.classList.contains("wb-feed-native-mode"))continue;
     const content=feed.querySelector(".callout-content");if(!content)continue;
     const nodes=Array.from(content.children),groups=[];
