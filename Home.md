@@ -724,9 +724,11 @@ async function render(){
     if(focus.length>4)label(weekArea,"还有 "+(focus.length-4)+" 项计划，详见每周计划。");
   }
   // 保留当日日记写入逻辑，完成布局后移动到底部快捷操作行。
-  const diaryForm=lifeCore.createEl("details",{cls:"wb-diary-compose"});
-  diaryForm.createEl("summary",{text:"＋ 写日记"});
-  const diaryEditor=diaryForm.createEl("div",{cls:"wb-diary-editor"});
+  const diaryForm=lifeCore.createEl("div",{cls:"wb-diary-compose"});
+  const diaryToggle=diaryForm.createEl("button",{cls:"wb-life-quick-trigger",text:"＋ 写日记"});
+  diaryToggle.type="button";diaryToggle.setAttribute("aria-expanded","false");
+  const diaryEditor=diaryForm.createEl("div",{cls:"wb-diary-editor wb-life-quick-panel"});
+  diaryEditor.hidden=true;
   const diaryInput=diaryEditor.createEl("textarea",{attr:{
     rows:"3",placeholder:"今天发生了什么？也可以记下今天的一点「火苗」。","aria-label":"今日日记"
   }});
@@ -994,12 +996,35 @@ async function render(){
 
   }
 
-  // 记录入口轻量平铺，不再用第三张卡；保留两套原有保存流程。
+  // 两个触发按钮永远独立成同一行；输入面板是下方网格单独一行。
+  // 不再用 details[open] 的 flex-basis:100% 挤走同行另一入口。
   const growthShortcuts=lifeCore.createEl("div",{cls:"wb-life-quick wb-growth-shortcuts wb-action-row"});
   growthShortcuts.appendChild(diaryForm);
-  const compose=growthShortcuts.createEl("details",{cls:"wb-growth-compose wb-growth-moment-compose"});
-  compose.createEl("summary",{text:"＋ 记录成长瞬间"});
-  const editor=compose.createEl("div",{cls:"wb-growth-moment-editor"});
+  const compose=growthShortcuts.createEl("div",{cls:"wb-growth-compose wb-growth-moment-compose"});
+  const growthToggle=compose.createEl("button",{cls:"wb-life-quick-trigger",text:"＋ 记录成长瞬间"});
+  growthToggle.type="button";growthToggle.setAttribute("aria-expanded","false");
+  growthShortcuts.appendChild(diaryEditor);
+  const editor=growthShortcuts.createEl("div",{cls:"wb-growth-moment-editor wb-life-quick-panel"});
+  editor.hidden=true;
+  const setQuickOpen=(toggle,panel,open)=>{
+    panel.hidden=!open;
+    toggle.setAttribute("aria-expanded",String(open));
+  };
+  diaryToggle.addEventListener("click",()=>{
+    const open=diaryEditor.hidden;
+    setQuickOpen(growthToggle,editor,false);
+    setQuickOpen(diaryToggle,diaryEditor,open);
+  });
+  growthToggle.addEventListener("click",()=>{
+    const open=editor.hidden;
+    setQuickOpen(diaryToggle,diaryEditor,false);
+    setQuickOpen(growthToggle,editor,open);
+  });
+  for(const [toggle,panel] of [[diaryToggle,diaryEditor],[growthToggle,editor]]){
+    panel.addEventListener("keydown",e=>{
+      if(e.key==="Escape"){setQuickOpen(toggle,panel,false);toggle.focus();}
+    });
+  }
   const textarea=editor.createEl("textarea",{attr:{"aria-label":"记录成长瞬间",maxlength:"500",
     placeholder:"今天尝试了什么？发现了什么？或者哪种想法发生了变化？"}});
   textarea.rows=3;
