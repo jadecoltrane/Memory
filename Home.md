@@ -940,7 +940,6 @@ async function render(){
       text:"今日菜单尚未更新，暂不沿用旧菜单；稍后同步并重新打开首页。"});
   }else{
     const mealRows=mealArea.createEl("div",{cls:"wb-meal-rows"});
-    const mealSetters=[];
     for(let i=0;i<mealGroups.length;i++){
       const group=mealGroups[i];
       const line=mealRows.createEl("div",{cls:"wb-meal-row"});
@@ -957,35 +956,9 @@ async function render(){
         method.setText(group.options[index][1]);
       };
       choose(0);
-      mealSetters.push(choose);
       swap.addEventListener("click",()=>choose(index+1));
     }
-    const more=mealArea.createEl("details",{cls:"wb-meal-more"});
-    more.createEl("summary",{text:"查看今日其他方案"});
-    const tabsEl=more.createEl("div",{cls:"wb-meal-tabs"});
-    const listEl=more.createEl("div",{cls:"wb-meal-list"});
-    const tabs=[];
-    function showTab(active){
-      tabs.forEach((tab,i)=>{
-        tab.classList.toggle("is-active",i===active);
-        tab.setAttribute("aria-pressed",String(i===active));
-      });
-      listEl.empty();
-      mealGroups[active].options.forEach(([name,method],i)=>{
-        const pick=listEl.createEl("button",{cls:"wb-meal-pick",
-          attr:{type:"button","aria-label":"选择"+mealGroups[active].title+"："+name}});
-        pick.createEl("span",{text:name});
-        pick.createEl("span",{cls:"wb-meal-pick-method",text:method});
-        pick.addEventListener("click",()=>{mealSetters[active](i);more.open=false;});
-      });
-    }
-    mealGroups.forEach((group,i)=>{
-      const tab=tabsEl.createEl("button",{cls:"wb-meal-tab",text:group.title,
-        attr:{type:"button","aria-pressed":"false"}});
-      tabs.push(tab);tab.addEventListener("click",()=>showTab(i));
-    });
-    showTab(1);
-    more.createEl("div",{cls:"wb-meal-tip",text:"仅供点餐参考，可随意替换；优先兼顾主食、蛋白质与蔬菜，不当作补铁治疗或饮食打卡。"});
+
   }
 
   // 首页只保留记录与档案入口，历史数据由独立成长轨迹页展示。
