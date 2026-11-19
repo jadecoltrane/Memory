@@ -706,7 +706,9 @@ async function render(){
   const todayFitness=!ownFitness&&fitnessText?dailyFitness(fitnessText,weekday):null;
   if(todayFitness){
     const schedule=todayFitness.duration==="无需训练"?todayFitness.task:todayFitness.task+" · "+todayFitness.duration;
-    row(todayArea,"运动参考",schedule);
+    const fitnessRow=row(todayArea,"运动参考",schedule);
+    fitnessRow.classList.add("wb-fitness-row");
+    if(fitnessFile)openNote(fitnessRow,"训练详情 ↗",FITNESS_NOTE);
   }
   if(!todayEvents.length&&!todayFitness)label(todayArea,"今天自由安排");
   // 在今日概览中预留三餐位置，异步数据填充沿用原来的校验与换一道逻辑。
@@ -790,11 +792,6 @@ async function render(){
       diaryStatus.setText("保存失败，文字仍在输入框。请检查同步后重试。");
     }finally{diarySave.disabled=false;}
   });
-  if(todayFitness&&fitnessFile){
-    const tools=todayArea.createEl("div",{cls:"wb-rhythm-links wb-section-nav"});
-    openNote(tools,"训练详情 ↗",FITNESS_NOTE);
-  }
-
   // 月度主线由本人决定，最多两条补充；只在这里编辑年度地图的数据。
   const monthKey=nowDate.slice(0,7);
   let goals={main:"",extras:[]},facts=[],readable=false;
@@ -820,8 +817,6 @@ async function render(){
   if(planWasOpen)planTools.open=true;
   planTools.createEl("summary",{text:"查看与编辑计划"});
   const planPanel=planTools.createEl("div",{cls:"wb-plan-panel"});
-  const weeklyNav=planPanel.createEl("div",{cls:"wb-plan-week-nav wb-section-nav"});
-  openNote(weeklyNav,"编辑周计划 ↗",WEEK_PLAN);
   if(goals.extras.length){
     planPanel.createEl("div",{cls:"wb-growth-subtitle",text:"可选的其他方向"});
     const extras=planPanel.createEl("div",{cls:"wb-month-goal-list"});
@@ -914,6 +909,7 @@ async function render(){
     }
   }
   const mapLinks=planPanel.createEl("div",{cls:"wb-month-map-links wb-section-nav"});
+  openNote(mapLinks,"编辑周计划 ↗",WEEK_PLAN);
   openNote(mapLinks,"年度生活地图 ↗",MONTH_GOAL_SOURCE);
   openNote(mapLinks,"月度生活看板 ↗","Profile/月度生活看板.md");
   openNote(mapLinks,"成长轨迹 ↗",RHYTHM);
