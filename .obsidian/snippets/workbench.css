@@ -2802,7 +2802,7 @@ body:not(.is-mobile) .workbench:not(.wb-editorial-mobile)
   }
   /* 左栏先绘制「今日探索」标题，右栏通过同一行高与外边距补齐。 */
   body:not(.is-mobile) .workbench:not(.wb-editorial-mobile) .markdown-preview-sizer > *:has(.callout[data-callout="draw"]) {
-    padding-top: calc(1.484em + 17px);
+    padding-top: calc(1.185em + 19px);
     box-sizing: border-box;
   }
   /* 长文跟随 Home 的实际宽度伸缩；绝不再用 88ch 把正文锁在左边。
@@ -3113,26 +3113,52 @@ body:not(.is-mobile) .workbench:not(.wb-editorial-mobile)
   font-weight: 400;
 }
 
-/* 本月主线：编辑式标题 + 上下细线，作为侧栏顶部的独立焦点区。 */
+/* 本月主线：柔和纸条与半透明胶带，像贴在侧栏上的一张小便签。 */
 .workbench .wb-life-plan > .wb-month-goals {
+  position: relative;
+  isolation: isolate;
   box-sizing: border-box;
   min-width: 0;
-  margin: 0 0 18px;
-  padding: 13px 0 15px;
-  background: transparent;
-  border: 0;
-  border-top: 1px solid color-mix(in srgb, var(--wb-accent) 42%, var(--wb-hairline));
-  border-bottom: 1px solid var(--wb-hairline);
-  border-radius: 0;
+  margin: 8px 0 20px;
+  padding: 17px 16px 15px;
+  background: linear-gradient(
+    112deg,
+    color-mix(in srgb, var(--wb-accent) 10%, var(--wb-surface) 90%),
+    color-mix(in srgb, var(--wb-accent) 5%, var(--background-primary) 95%)
+  );
+  border: 1px solid color-mix(in srgb, var(--wb-accent) 20%, var(--wb-hairline));
+  border-left: 3px solid color-mix(in srgb, var(--wb-accent) 54%, var(--wb-hairline));
+  border-radius: 5px 12px 12px 12px;
+  box-shadow: 0 4px 14px color-mix(in srgb, var(--text-normal) 5%, transparent);
+}
+.workbench .wb-life-plan > .wb-month-goals::before {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  top: -7px;
+  left: 22px;
+  width: 58px;
+  height: 14px;
+  border: 1px solid color-mix(in srgb, var(--wb-accent) 17%, var(--wb-hairline));
+  border-radius: 2px;
+  background: linear-gradient(
+    110deg,
+    color-mix(in srgb, var(--wb-accent) 24%, var(--wb-surface)),
+    color-mix(in srgb, var(--wb-accent) 15%, var(--wb-surface))
+  );
+  box-shadow: 0 1px 2px color-mix(in srgb, var(--text-normal) 5%, transparent);
+  opacity: .9;
+  transform: rotate(-3deg);
+  pointer-events: none;
 }
 .workbench .wb-life-plan > .wb-month-goals .wb-month-inline-head {
   min-height: 24px;
   margin: 0 0 7px;
 }
 .workbench .wb-life-plan > .wb-month-goals .wb-month-inline-head > .wb-life-subheading {
-  font-size: .83em;
-  font-weight: 550;
-  letter-spacing: .045em;
+  font-size: .84em;
+  font-weight: 600;
+  letter-spacing: .035em;
   color: var(--wb-accent-text);
   line-height: 1.45;
 }
@@ -3150,9 +3176,9 @@ body:not(.is-mobile) .workbench:not(.wb-editorial-mobile)
   padding: 0;
   color: var(--text-normal);
   font-family: var(--font-text);
-  font-size: 1em;
+  font-size: .97em;
   font-weight: 400;
-  line-height: 1.7;
+  line-height: 1.65;
 }
 .workbench .wb-life-plan > .wb-month-goals .wb-growth-empty {
   color: var(--text-muted);
@@ -3168,7 +3194,126 @@ body:not(.is-mobile) .workbench:not(.wb-editorial-mobile)
 }
 @container (max-width: 520px) {
   .workbench .wb-life-plan > .wb-month-goals {
-    margin-bottom: 15px;
-    padding: 12px 0 13px;
+    margin: 8px 0 15px;
+    padding: 16px 13px 13px;
+  }
+  .workbench .wb-life-plan > .wb-month-goals::before {
+    left: 18px;
+    width: 52px;
+  }
+}
+
+/* 简讯与今日探索的栏目标题，统一借用 EVERYDAY 的轻量眉题样式。 */
+.workbench .wb-life-editorial-heading,
+.workbench .callout[data-callout="feed"] > .callout-title,
+.workbench .wb-explore-heading {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 11px;
+  width: 100%;
+  padding: 0 2px;
+  color: var(--text-muted);
+  font-family: var(--font-interface, -apple-system, BlinkMacSystemFont, sans-serif);
+  font-size: .79em;
+  font-weight: 580;
+  line-height: 1.5;
+  letter-spacing: .15em;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+.workbench .wb-life-editorial-heading,
+.workbench .callout[data-callout="feed"] > .callout-title {
+  margin: 0 0 12px;
+}
+.workbench .wb-explore-heading {
+  margin: 7px 0 12px;
+}
+.workbench .callout[data-callout="feed"] > .callout-title {
+  --callout-title-weight: 580;
+}
+.workbench .wb-life-editorial-heading::after,
+.workbench .callout[data-callout="feed"] > .callout-title::after,
+.workbench .wb-explore-heading::after {
+  content: "";
+  display: block;
+  flex: 0 0 48px;
+  width: 48px;
+  height: 1px;
+  background: var(--wb-hairline);
+}
+
+/* 每日画作整体收窄、降低画面高度；保留原图比例和无框展墙。 */
+.workbench .wb-daily-painting {
+  max-width: 1120px;
+  margin-inline: auto;
+  grid-template-columns: minmax(0, 1.08fr) minmax(0, .92fr);
+  gap: clamp(18px, 2.4vw, 30px);
+  padding: clamp(14px, 1.8vw, 22px);
+}
+.workbench .wb-daily-painting-imgwrap {
+  padding: clamp(8px, 1.6vw, 18px);
+}
+.workbench .wb-daily-painting-img {
+  max-height: min(52vh, 500px);
+}
+.workbench .wb-daily-painting-side {
+  padding: 12px 0 12px clamp(18px, 2.2vw, 30px);
+}
+.workbench .wb-daily-painting-kicker {
+  margin-bottom: 12px;
+}
+.workbench .wb-daily-painting-name {
+  margin-bottom: 6px;
+  font-size: 1.14em;
+}
+.workbench .wb-daily-painting-artist {
+  font-size: .88em;
+}
+.workbench .wb-daily-painting-meta {
+  font-size: .76em;
+}
+.workbench .wb-daily-painting-desc {
+  max-width: 40ch;
+  margin-top: 16px;
+  padding-top: 14px;
+  font-size: .94em;
+  line-height: 1.65;
+}
+.workbench .wb-painting-guide > p {
+  font-size: .85em;
+}
+@container (max-width: 859px) {
+  .workbench .wb-daily-painting {
+    max-width: 760px;
+    padding: 14px;
+    gap: 16px;
+  }
+  .workbench .wb-daily-painting-imgwrap {
+    padding: 10px;
+  }
+  .workbench .wb-daily-painting-img {
+    max-height: min(52vh, 440px);
+  }
+  .workbench .wb-daily-painting-side {
+    padding: 2px 2px 0;
+    border-left: 0;
+  }
+}
+@container (max-width: 520px) {
+  .workbench .wb-daily-painting {
+    padding: 12px;
+    gap: 14px;
+  }
+  .workbench .wb-daily-painting-imgwrap {
+    padding: 8px;
+  }
+  .workbench .wb-daily-painting-img {
+    max-height: min(46vh, 380px);
+  }
+  .workbench .wb-daily-painting-name {
+    font-size: 1.08em;
   }
 }
