@@ -1534,6 +1534,13 @@ body.is-mobile .markdown-source-view.workbench .cm-editor > .cm-scroller {
 }
 .workbench .wb-life-section > .wb-growth-heading { margin: 0 0 9px; }
 .workbench .wb-life-today > .wb-growth-heading { margin-bottom: 7px; }
+/* 运动与饮食同级：分别有小标题，参考标签仍说明训练非本人已确定安排。 */
+.workbench .wb-life-today > .wb-fitness-heading {
+  margin: 9px 0 7px;
+  font-size: .96em;
+  font-weight: 650;
+  line-height: 1.4;
+}
 .workbench .wb-life-today > .wb-rhythm-row .wb-rhythm-row-value {
   font-size: 1em;
   font-weight: 600;
