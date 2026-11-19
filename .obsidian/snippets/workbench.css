@@ -3781,12 +3781,7 @@ body.is-mobile .workbench .wb-life-core.wb-life-mockup-layout {
   background: var(--wb-surface);
 }
 .theme-dark .workbench .wb-life-primary-card > .wb-today-plan {
-  background:
-    radial-gradient(circle at 82% 16%, color-mix(in srgb, var(--wb-accent) 13%, transparent) 0, transparent 34%),
-    linear-gradient(160deg,
-      color-mix(in srgb, var(--wb-accent) 8%, var(--background-secondary)) 0%,
-      color-mix(in srgb, var(--wb-accent) 5%, var(--wb-surface)) 54%,
-      color-mix(in srgb, var(--wb-accent) 3%, var(--wb-surface)) 100%);
+  background: var(--wb-surface);
 }
 
 /* NEWS 暗色模式只改背景，保留原有左线和其他边框。 */
