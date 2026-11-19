@@ -13,6 +13,9 @@
   --wb-link-blue-hover: #1775d9;
   /* 兜底值(不支持 relative oklch 时用):比下面 oklch 那套略糙,但同样是低彩度 */
   --wb-page: color-mix(in srgb, var(--wb-tint) 4%, #f7f7f9);
+  --wb-gallery-wall: color-mix(in srgb, var(--wb-page) 72%, #e9e2d6 28%);
+  --wb-gallery-mat: #fbf9f4;
+  --wb-gallery-frame: #b9aa8f;
   --wb-surface: #ffffff;
   --wb-sunken: rgba(0, 0, 0, 0.045);
   --wb-hairline: rgba(0, 0, 0, 0.07);
@@ -36,6 +39,9 @@
      漏一个就是一张白卡贴在深色页上(今日日记那张就这么白了一阵)。
      原来还有个 --wb-card-bg 是它的别名、只有别名翻了色,已合并 */
   --wb-surface: rgba(255, 255, 255, 0.07);
+  --wb-gallery-wall: color-mix(in srgb, var(--background-secondary) 92%, #9a8d78 8%);
+  --wb-gallery-mat: #eee8dc;
+  --wb-gallery-frame: #81745f;
   --wb-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.09), 0 8px 24px rgba(0, 0, 0, 0.35);
   --wb-shadow-hover: inset 0 1px 0 rgba(255, 255, 255, 0.13), 0 14px 34px rgba(0, 0, 0, 0.45);
   --wb-shadow-flat: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 4px 14px rgba(0, 0, 0, 0.25);
@@ -324,55 +330,102 @@ body.is-mobile .markdown-source-view.workbench .cm-editor > .cm-scroller {
   flex: 1 1 max(280px, 40%);
 }
 
-/* 每日画作恢复白色画框卡片：仅去掉画布下的灰色填充，不取消边框。
-   宽屏画作在左、文字在右；窄屏内部顺序不变但纵向堆叠。 */
+/* Home 每日画作采用美术馆陈列：浅暖展墙、独立衬纸与画框，右侧是克制的作品墙签。 */
 .workbench .wb-daily-painting {
   display: grid;
-  grid-template-columns: minmax(0, 1.13fr) minmax(0, 0.87fr);
-  gap: 24px;
+  grid-template-columns: minmax(0, 1.18fr) minmax(300px, 0.82fr);
+  gap: clamp(24px, 3.2vw, 46px);
   align-items: center;
   width: 100%;
   min-width: 0;
-  padding: 18px;
+  padding: clamp(18px, 2.4vw, 32px);
   margin: 0;
-  background: var(--wb-surface);
-  border: 1px solid var(--wb-hairline);
-  border-radius: var(--wb-radius);
-  box-shadow: var(--wb-shadow-flat);
+  background: var(--wb-gallery-wall);
+  border: 1px solid color-mix(in srgb, var(--wb-hairline) 82%, transparent);
+  border-radius: 12px;
+  box-shadow: none;
   box-sizing: border-box;
   overflow: visible;
 }
-.workbench .wb-daily-painting-imgwrap { min-width: 0; background: transparent; }
+.workbench .wb-daily-painting-imgwrap {
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  min-height: 420px;
+  padding: clamp(18px, 2.4vw, 32px);
+  box-sizing: border-box;
+  border-radius: 6px;
+  background: radial-gradient(ellipse at 50% 20%, rgba(255,255,255,.48) 0%, rgba(255,255,255,0) 70%);
+}
 .workbench .wb-daily-painting-img {
   display: block;
   width: 100%;
+  max-width: 100%;
   height: auto;
-  max-height: 410px;
+  max-height: min(64vh, 620px);
   object-fit: contain;
   object-position: center;
-  background: transparent;
-  border: 0;
-  border-radius: 3px;
+  box-sizing: border-box;
+  padding: clamp(9px, 1vw, 14px);
+  background: var(--wb-gallery-mat);
+  border: 4px solid var(--wb-gallery-frame);
+  border-radius: 0;
+  box-shadow: 0 2px 4px rgba(35,29,21,.14), 0 16px 32px rgba(35,29,21,.10);
 }
 .workbench .wb-daily-painting-side {
   min-width: 0;
   display: flex;
   flex-direction: column;
   justify-content: center;
+  padding: 18px 0 18px clamp(24px, 3vw, 42px);
+  border-left: 1px solid color-mix(in srgb, var(--wb-hairline) 78%, transparent);
+}
+.workbench .wb-daily-painting-kicker {
+  margin: 0 0 17px;
+  color: var(--text-faint);
+  font-size: .72em;
+  font-weight: 500;
+  letter-spacing: .13em;
+  line-height: 1.5;
 }
 .workbench .wb-daily-painting-name {
-  font-weight: 600;
-  font-size: 1.06em;
-  line-height: 1.45;
-  margin: 0 0 12px;
+  margin: 0 0 8px;
+  color: var(--text-normal);
+  font-size: 1.24em;
+  font-weight: 500;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+.workbench .wb-daily-painting-artist {
+  color: var(--text-muted);
+  font-size: .92em;
+  font-weight: 400;
+  line-height: 1.55;
+}
+.workbench .wb-daily-painting-meta {
+  margin-top: 6px;
+  color: var(--text-faint);
+  font-size: .8em;
+  font-weight: 400;
+  letter-spacing: .02em;
+  line-height: 1.5;
 }
 .workbench .wb-daily-painting-desc {
-  overflow: visible;
-  max-height: none;
   display: block;
+  max-width: 44ch;
+  max-height: none;
+  overflow: visible;
+  margin: 22px 0 0;
+  padding-top: 18px;
+  border-top: 1px solid color-mix(in srgb, var(--wb-hairline) 78%, transparent);
+  color: var(--text-normal);
+  font-family: var(--font-text);
+  font-size: 1em;
+  font-weight: 400;
+  line-height: 1.85;
+  opacity: 1;
 }
-.workbench :is(.wb-daily-painting-desc, .wb-reunion-excerpt) {
-  /* 画作介绍覆盖 Home.md 的内联字号、行距与透明度，与简讯和摘要正文保持一致。 */
+.workbench .wb-reunion-excerpt {
   font-family: var(--font-text);
   font-size: 1em !important;
   line-height: 1.75 !important;
@@ -853,7 +906,7 @@ body.is-mobile .markdown-source-view.workbench .cm-editor > .cm-scroller {
 }
 .workbench .wb-painting-guide > summary,
 .workbench .wb-painting-guide > summary::marker {
-  color: var(--text-normal) !important;
+  color: var(--text-muted) !important;
 }
 
 /* Home 的正文内外链跟随 Obsidian 当前主题强调色，保留点线和外链图标。
@@ -1526,8 +1579,24 @@ body.is-mobile .markdown-source-view.workbench .cm-editor > .cm-scroller {
 @container (max-width: 859px) {
   .workbench .wb-daily-painting {
     grid-template-columns: minmax(0, 1fr);
-    gap: 17px;
+    gap: 20px;
+    padding: 18px;
   }
+  .workbench .wb-daily-painting-imgwrap {
+    min-height: 0;
+    padding: 16px;
+  }
+  .workbench .wb-daily-painting-img { max-height: min(64vh, 560px); }
+  .workbench .wb-daily-painting-side {
+    padding: 4px 4px 2px;
+    border-left: 0;
+  }
+}
+@container (max-width: 520px) {
+  .workbench .wb-daily-painting { gap: 18px; padding: 14px; }
+  .workbench .wb-daily-painting-imgwrap { padding: 12px; }
+  .workbench .wb-daily-painting-img { padding: 8px; }
+  .workbench .wb-daily-painting-name { font-size: 1.16em; }
 }
 /* Dataview 旧容器复活时的 CSS 兜底：第二张生活卡及跑到新闻后面的孤儿卡不展示。
    不影响原来在简讯之前的唯一生活卡，不隐藏真实计划数据。 */
@@ -1729,9 +1798,9 @@ body.is-mobile .workbench .wb-life-core > .wb-life-quick { grid-column: 1; }
 }
 .workbench .wb-life-plan-month { min-width: 0; }
 .workbench .wb-life-plan-week + .wb-life-plan-month {
-  margin-top: 29px;
-  padding-top: 0;
-  border-top: 0;
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px solid color-mix(in srgb, var(--wb-hairline) 72%, transparent);
 }
 .workbench .wb-life-plan-month .wb-month-main {
   font-size: .97em;
@@ -2094,16 +2163,42 @@ body.is-mobile .workbench .wb-life-core > .wb-life-quick { grid-column: 1; }
   .workbench .wb-life-core > .wb-life-quick { padding-inline: 1px; gap: 7px 9px; }
 }
 .workbench .wb-painting-guide {
-  margin-top: 15px;
+  margin-top: 22px;
   padding-top: 0;
   border: 0;
-  font-size: .9em;
-  line-height: 1.65;
+  color: var(--text-muted);
+  font-size: .86em;
+  line-height: 1.7;
 }
 .workbench .wb-painting-guide > summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
   cursor: pointer;
-  padding: 5px 0;
+  padding: 6px 0;
+  color: var(--text-muted);
+  font-weight: 400;
+  list-style: none;
 }
+.workbench .wb-painting-guide > summary::-webkit-details-marker { display: none; }
+.workbench .wb-painting-guide > summary::after {
+  content: "";
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  margin-top: -3px;
+  border-right: 1px solid currentColor;
+  border-bottom: 1px solid currentColor;
+  transform: rotate(45deg);
+  transition: transform .15s ease;
+}
+.workbench .wb-painting-guide[open] > summary::after { transform: translateY(3px) rotate(225deg); }
+.workbench .wb-painting-guide > p {
+  margin: 10px 0 0;
+  font-size: .9em;
+  line-height: 1.75;
+}
+.workbench .wb-painting-guide > p > strong { font-weight: 550; }
 /* 简讯：标题保持独立，四条新闻共用浅紫灰底色与细紫左线，像轻量日报。
    今日探索仍是透明的无框阅读目录。 */
 .workbench .callout[data-callout="feed"] {

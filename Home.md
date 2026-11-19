@@ -495,19 +495,31 @@ root?.style.removeProperty("--wb-accent");
 root?.style.removeProperty("--wb-page-gradient");
 
 const banner = dv.container.createEl("div", { cls: "wb-daily-painting" });
-// 画作独占整行：画布在左、介绍与可展开导览在右；全部由 CSS 处理响应式。
+// 美术馆式陈列：左侧原作装裱在展墙上，右侧以作品墙签呈现信息；布局由 CSS 响应式控制。
 const imgWrap = banner.createEl("div", { cls: "wb-daily-painting-imgwrap" });
 const bimg = imgWrap.createEl("img", { cls: "wb-daily-painting-img" });
 if (p["painting-url"]) bimg.src = p["painting-url"];
-// 画作保持原始比例，不裁切、不绘制灰底。
+bimg.alt = String(p["painting-title"] ?? "每日画作");
+// 原作保持完整比例、不裁切；衬纸与画框只由 CSS 呈现，不改动作品图像。
 const caption = banner.createEl("div", { cls: "wb-daily-painting-side" });
-caption.createEl("div", { cls: "wb-daily-painting-name", text: p["painting-title"] ?? "" });
+const artworkTitleText = String(p["painting-title"] ?? "").trim();
+const artworkTitleMatch = artworkTitleText.match(/^(.+?)《(.+?)》(?:\((.*?)\))?$/);
+caption.createEl("div", { cls: "wb-daily-painting-kicker", text: "今日展出" });
+if (artworkTitleMatch) {
+  caption.createEl("div", { cls: "wb-daily-painting-name", text: artworkTitleMatch[2] });
+  caption.createEl("div", { cls: "wb-daily-painting-artist", text: artworkTitleMatch[1] });
+  if (artworkTitleMatch[3]) {
+    caption.createEl("div", { cls: "wb-daily-painting-meta", text: artworkTitleMatch[3].replace(/、/g, " · ") });
+  }
+} else if (artworkTitleText) {
+  caption.createEl("div", { cls: "wb-daily-painting-name", text: artworkTitleText });
+}
 caption.createEl("div", { cls: "wb-daily-painting-desc", text: p["painting-intro"] ?? "" });
 // 导览默认收起:手机上卡片本来就占满一屏,展开与否由用户决定。每行「标签:正文」,标签加粗
 const guide = String(p["painting-guide"] ?? "").trim();
 if (guide) {
   const det = caption.createEl("details", { cls: "wb-painting-guide" });
-  det.createEl("summary", { text: "📖 看懂这幅画" });
+  det.createEl("summary", { text: "看懂这幅画" });
   for (const row of guide.split("\n")) {
     const m = row.match(/^([^::]+)[::](.*)$/);
     const para = det.createEl("p");
