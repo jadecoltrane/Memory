@@ -3113,93 +3113,135 @@ body:not(.is-mobile) .workbench:not(.wb-editorial-mobile)
   font-weight: 400;
 }
 
-/* 本月主线：柔和纸条与半透明胶带，像贴在侧栏上的一张小便签。 */
+/* 本月主线：轻薄手账便签，胶带居中，文字像被荧光笔轻轻划过。 */
 .workbench .wb-life-plan > .wb-month-goals {
   position: relative;
   isolation: isolate;
   box-sizing: border-box;
   min-width: 0;
-  margin: 8px 0 20px;
-  padding: 17px 16px 15px;
+  margin: 5px 0 17px;
+  padding: 14px 16px 13px;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+.workbench .wb-life-plan > .wb-month-goals::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 3px 0 1px;
+  border: 1px solid color-mix(in srgb, var(--wb-accent) 17%, var(--wb-hairline));
+  border-radius: 4px 9px 5px 8px;
   background: linear-gradient(
-    112deg,
-    color-mix(in srgb, var(--wb-accent) 10%, var(--wb-surface) 90%),
-    color-mix(in srgb, var(--wb-accent) 5%, var(--background-primary) 95%)
+    118deg,
+    color-mix(in srgb, var(--wb-accent) 9%, var(--wb-surface)),
+    color-mix(in srgb, var(--wb-accent) 4%, var(--background-primary))
   );
-  border: 1px solid color-mix(in srgb, var(--wb-accent) 20%, var(--wb-hairline));
-  border-left: 3px solid color-mix(in srgb, var(--wb-accent) 54%, var(--wb-hairline));
-  border-radius: 5px 12px 12px 12px;
-  box-shadow: 0 4px 14px color-mix(in srgb, var(--text-normal) 5%, transparent);
+  box-shadow: 0 3px 8px color-mix(in srgb, var(--text-normal) 4%, transparent);
+  transform: rotate(-.22deg);
+  pointer-events: none;
 }
 .workbench .wb-life-plan > .wb-month-goals::before {
   content: "";
   position: absolute;
-  z-index: 1;
-  top: -7px;
-  left: 22px;
-  width: 58px;
-  height: 14px;
-  border: 1px solid color-mix(in srgb, var(--wb-accent) 17%, var(--wb-hairline));
+  z-index: 2;
+  top: -2px;
+  left: 50%;
+  width: 68px;
+  height: 10px;
+  border: 1px solid color-mix(in srgb, var(--wb-accent) 15%, var(--wb-hairline));
   border-radius: 2px;
-  background: linear-gradient(
-    110deg,
-    color-mix(in srgb, var(--wb-accent) 24%, var(--wb-surface)),
-    color-mix(in srgb, var(--wb-accent) 15%, var(--wb-surface))
-  );
-  box-shadow: 0 1px 2px color-mix(in srgb, var(--text-normal) 5%, transparent);
-  opacity: .9;
-  transform: rotate(-3deg);
+  background:
+    repeating-linear-gradient(
+      135deg,
+      color-mix(in srgb, var(--wb-accent) 19%, var(--wb-surface)) 0 5px,
+      color-mix(in srgb, var(--wb-accent) 13%, var(--wb-surface)) 5px 10px
+    );
+  box-shadow: 0 1px 2px color-mix(in srgb, var(--text-normal) 4%, transparent);
+  opacity: .76;
+  transform: translateX(-50%) rotate(-1.5deg);
   pointer-events: none;
 }
 .workbench .wb-life-plan > .wb-month-goals .wb-month-inline-head {
-  min-height: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 22px;
   margin: 0 0 7px;
 }
 .workbench .wb-life-plan > .wb-month-goals .wb-month-inline-head > .wb-life-subheading {
-  font-size: .84em;
-  font-weight: 600;
-  letter-spacing: .035em;
+  display: inline-flex;
+  align-items: center;
+  width: fit-content;
+  max-width: 100%;
+  padding: 3px 8px 3px 7px;
+  border: 1px solid color-mix(in srgb, var(--wb-accent) 13%, transparent);
+  border-radius: 4px 7px 4px 7px;
+  background: color-mix(in srgb, var(--wb-accent) 9%, transparent);
   color: var(--wb-accent-text);
-  line-height: 1.45;
+  font-size: .77em;
+  font-weight: 580;
+  letter-spacing: .035em;
+  line-height: 1.35;
 }
 .workbench .wb-life-plan > .wb-month-goals .wb-month-inline-head > .wb-life-subheading::before {
   content: "";
   display: inline-block;
-  width: 6px;
-  height: 6px;
-  margin: 0 8px 1px 1px;
+  flex: 0 0 5px;
+  width: 5px;
+  height: 5px;
+  margin: 0 7px 0 0;
   border-radius: 50%;
   background: var(--wb-accent);
-  vertical-align: middle;
 }
 .workbench .wb-life-plan > .wb-month-goals .wb-month-main {
-  padding: 0;
+  display: table;
+  width: fit-content;
+  max-width: 100%;
+  margin: 0 0 0 2px;
+  padding: 0 2px 2px;
   color: var(--text-normal);
   font-family: var(--font-text);
-  font-size: .97em;
+  font-size: .96em;
   font-weight: 400;
-  line-height: 1.65;
+  line-height: 1.5;
+  background: linear-gradient(
+    to bottom,
+    transparent 65%,
+    color-mix(in srgb, var(--wb-accent) 17%, transparent) 65%
+  );
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
 }
 .workbench .wb-life-plan > .wb-month-goals .wb-growth-empty {
+  margin-left: 2px;
   color: var(--text-muted);
-  font-size: .86em;
+  font-size: .84em;
   font-weight: 400;
-  line-height: 1.55;
+  line-height: 1.5;
 }
 .workbench .wb-life-plan > .wb-month-goals .wb-month-inline-head > .wb-month-edit-toggle {
-  min-height: 26px;
-  padding: 2px 5px;
+  min-height: 25px;
+  padding: 2px 4px;
   margin: 0;
-  font-size: .76em;
+  font-size: .74em;
+  font-weight: 400;
+  opacity: .76;
+}
+.workbench .wb-life-plan > .wb-life-related-links {
+  margin-top: auto;
+  padding-top: 14px;
+  border-top: 1px solid color-mix(in srgb, var(--wb-hairline) 75%, transparent);
 }
 @container (max-width: 520px) {
   .workbench .wb-life-plan > .wb-month-goals {
-    margin: 8px 0 15px;
-    padding: 16px 13px 13px;
+    margin: 5px 0 15px;
+    padding: 13px 13px 12px;
   }
   .workbench .wb-life-plan > .wb-month-goals::before {
-    left: 18px;
-    width: 52px;
+    width: 60px;
   }
 }
 
