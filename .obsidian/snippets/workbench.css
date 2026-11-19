@@ -231,9 +231,10 @@ body.is-mobile .markdown-source-view.workbench .cm-editor > .cm-scroller {
   margin-top: 9px;
 }
 .workbench .wb-infobar .wb-clock {
-  /* 时钟始终在首行右侧，不再居中于整张 Home。 */
-  align-self: flex-end;
-  padding-top: 0;
+  /* 时钟在首行左右内容组内垂直居中，而非贴底对齐。 */
+  align-self: center;
+  margin: 0;
+  padding: 0;
   white-space: nowrap;
   font-size: clamp(2.05em, 6.6vw, 2.7em);
   line-height: 1.15;
@@ -244,11 +245,13 @@ body.is-mobile .markdown-source-view.workbench .cm-editor > .cm-scroller {
 
 .workbench .wb-infobar .wb-clock-stack {
   grid-area: clock;
-  align-self: center;
+  align-self: stretch;
   justify-self: end;
   display: flex;
   align-items: center;
   justify-content: flex-end;
+  box-sizing: border-box;
+  height: 100%;
   min-width: 0;
   text-align: right;
 }
@@ -1589,12 +1592,11 @@ body.is-mobile .workbench .wb-life-core > .wb-life-quick { grid-column: 1; }
   border-radius: 18px;
   box-shadow: none;
 }
-.workbench .wb-life-section > .wb-growth-heading { margin: 0 0 9px; }
-.workbench .wb-life-today > .wb-growth-heading { margin-bottom: 7px; }
-/* 今日概览的卡标题已说明日期范围；直接呈现日程，不叠加「今日计划」标题。 */
+/* 双栏内不再显示「今日概览」「生活计划」两层大标题。
+   左「今日计划」与右「本周计划」从卡片顶部同高起排。 */
 .workbench .wb-life-today > .wb-today-plan {
   min-width: 0;
-  margin: 8px 0 4px;
+  margin: 0 0 4px;
 }
 .workbench .wb-life-today .wb-today-plan .wb-rhythm-row { padding: 4px 0; }
 .workbench .wb-life-today .wb-today-plan .wb-rhythm-row-value {
@@ -1707,9 +1709,9 @@ body.is-mobile .workbench .wb-life-core > .wb-life-quick { grid-column: 1; }
   line-height: 1.45;
 }
 .workbench .wb-life-today > .wb-rhythm-links { margin-top: 9px; }
-/* 本周与本月用轻标题分层，不各占一张外框卡。 */
-.workbench .wb-life-plan .wb-growth-heading { margin-bottom: 11px; }
-.workbench .wb-life-plan .wb-life-subheading {
+/* 左侧「今日计划」与右侧「本周计划／本月主线」是同一级小标题。 */
+.workbench .wb-life-plan .wb-life-subheading,
+.workbench .wb-life-today .wb-today-plan-heading {
   font-size: .94em;
   font-weight: 600;
   color: var(--text-normal);
