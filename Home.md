@@ -11,7 +11,7 @@ painting-guide: "背景:出生于波士顿的约翰·辛格尔顿·科普利移�
 ---
 
 ```dataviewjs
-// 信息条：左侧问候／日期，右侧时钟；每日提示固定显示在时钟下方。
+// 信息条：左侧问候／日期，右侧时钟；YES / NO 只显示北京时间今天的数据。
 const bar = dv.container.createEl("div", { cls: "wb-infobar" });
 const left = bar.createEl("div", { cls: "wb-info-left" });
 const greetEl = left.createEl("div", { cls: "wb-greet" });
@@ -19,24 +19,29 @@ const dateEl = left.createEl("div", { cls: "wb-date" });
 const clockStack = bar.createEl("div", { cls: "wb-clock-stack" });
 const clockEl = clockStack.createEl("div", { cls: "wb-clock" });
 const topData=dv.current()||{};
+const postedDay=String(topData["almanac-day"]??"").slice(0,10);
 const yi=String(topData["almanac-yi"]??"").trim();
 const ji=String(topData["almanac-ji"]??"").trim();
-const topAlmanac=clockStack.createEl("div",{cls:"wb-mini-almanac wb-top-almanac",attr:{"aria-label":"每日提示"}});
-for(const [kind,words] of [["适合",yi],["少一点",ji]]){
+const topAlmanac=clockStack.createEl("div",{cls:"wb-mini-almanac wb-top-almanac",attr:{"aria-label":"今日 YES / NO"}});
+for(const [kind,words] of [["YES",yi],["NO",ji]]){
   const item=topAlmanac.createEl("div",{cls:"wb-almanac-item"});
   item.createEl("span",{cls:"wb-almanac-label",text:kind});
   item.createEl("span",{cls:"wb-almanac-text",text:words});
 }
-topAlmanac.hidden=!(yi&&ji);
 const wd = ["周日", "周一", "周二", "周三", "周四", "周五", "周六"];
 const tick = () => {
   const d = new Date(), h = d.getHours();
   greetEl.setText(h < 5 ? "夜深了,Jade" : h < 11 ? "早安,Jade" : h < 13 ? "午安,Jade" : h < 18 ? "下午好,Jade" : "晚上好,Jade");
   dateEl.setText(`${d.getFullYear()} 年 ${d.getMonth() + 1} 月 ${d.getDate()} 日 · ${wd[d.getDay()]}`);
   clockEl.setText(`${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`);
+  const p=Object.fromEntries(new Intl.DateTimeFormat("en-US",{
+    timeZone:"Asia/Shanghai",year:"numeric",month:"2-digit",day:"2-digit"
+  }).formatToParts(d).filter(x=>x.type!=="literal").map(x=>[x.type,x.value]));
+  const todayCN=[p.year,p.month,p.day].join("-");
+  topAlmanac.hidden=!(postedDay===todayCN&&yi&&ji);
 };
 tick();
-// 15 秒只更新顶部时间和日期；每日提示沿用最近一次有效内容，直到日更写入新值。
+// 15 秒更新顶部时间、日期与 YES / NO 的当日有效性。
 dv.component.registerInterval(setInterval(tick, 15000));
 ```
 
@@ -891,9 +896,14 @@ async function render(){
   }
   // 相关页面改为右侧底部的平铺文字链接，不再使用折叠层级。
 
-  // 只展示当前北京时间时段的一餐灵感；仍校验当天全部九条及本周推荐去重。
-  const mealOrder=["早餐","午餐","晚餐"],mealGroups=[];
-  let mealReadError="";
+  // 当前北京时间时段的餐次标题始终显示；只使用今天已经完整写入的该餐3条推荐。
+  // 今天尚未生成时不沿用昨天，正文显示「暂无建议」，并隐藏「换一换」。
+  const mealOrder=["早餐","午餐","晚餐"];
+  const hour=Number(cn.hour),kind=hour<10?"早餐":hour<16?"午餐":"晚餐";
+  const mealHead=mealArea.createEl("div",{cls:"wb-meta-head"});
+  mealHead.createEl("span",{cls:"wb-meta-title",text:kind+"灵感"});
+  const dish=mealArea.createEl("div",{cls:"wb-meta-value"});
+  let currentChoices=[];
   try{
     const mealFile=app.vault.getAbstractFileByPath("Meta/每日三餐灵感.md");
     if(!mealFile)throw Error("菜单数据尚未同步");
@@ -908,45 +918,24 @@ async function render(){
       if(names.has(key))throw Error("本周推荐菜式出现重复");
       names.add(key);
     }
-    // 首页沿用最近一份完整菜单，直到当天的新9条推荐真正写入。
-    const candidateDates=[...new Set(records.filter(r=>r.date<=nowDate).map(r=>r.date))].sort().reverse();
-    const menuDate=candidateDates.find(date=>{
-      const dayRows=records.filter(r=>r.date===date);
-      return dayRows.length===9&&mealOrder.every(kind=>dayRows.filter(r=>r.kind===kind).length===3);
-    });
-    if(!menuDate)throw Error("暂无完整菜单");
-    const activeRecords=records.filter(r=>r.date===menuDate);
-    for(const kind of mealOrder){
-      const choices=activeRecords.filter(r=>r.kind===kind).map(r=>[r.name,r.method]);
-      mealGroups.push({title:kind,options:choices});
-    }
+    const todayKindRows=records.filter(r=>r.date===nowDate&&r.kind===kind);
+    if(todayKindRows.length===3)currentChoices=todayKindRows.map(r=>[r.name,r.method]);
   }catch(e){
-    mealReadError=String(e?.message||"今日菜单暂不可读");
-    console.warn("今日三餐推荐未就绪",e);
+    console.warn("今日"+kind+"灵感未就绪",e);
   }
-  if(mealReadError){
-    mealArea.createEl("div",{cls:"wb-meal-unavailable",
-      text:"暂时没有可用的完整菜单。"});
+  if(currentChoices.length!==3){
+    dish.setText("暂无建议");
   }else{
-    // 当前时段：10 点前早餐，10–16 点午餐，16 点后晚餐。其他两餐不在首页铺开。
-    const hour=Number(cn.hour),kind=hour<10?"早餐":hour<16?"午餐":"晚餐";
-    const group=mealGroups.find(x=>x.title===kind);
-    const mealHead=mealArea.createEl("div",{cls:"wb-meta-head"});
-    mealHead.createEl("span",{cls:"wb-meta-title",text:kind+"灵感"});
     const swap=mealHead.createEl("button",{cls:"wb-meta-action",text:"换一换 ↻",
       attr:{type:"button","aria-label":"换一道"+kind+"灵感"}});
-    const dish=mealArea.createEl("div",{cls:"wb-meta-value"});
-    const method=mealArea.createEl("div",{cls:"wb-meal-method"});
     let index=0;
     const choose=n=>{
-      index=((n%group.options.length)+group.options.length)%group.options.length;
-      dish.setText(group.options[index][0]);
-      method.setText(group.options[index][1]);
+      index=((n%currentChoices.length)+currentChoices.length)%currentChoices.length;
+      dish.setText(currentChoices[index][0]);
     };
     choose(0);
     swap.addEventListener("click",()=>choose(index+1));
   }
-
   // 两个记录入口保留在右侧月份信息下方；每日提示已移到顶部时钟下方。
   const growthShortcuts=plansArea.createEl("div",{cls:"wb-life-actions wb-life-quick wb-growth-shortcuts wb-action-row"});
   growthShortcuts.appendChild(diaryForm);

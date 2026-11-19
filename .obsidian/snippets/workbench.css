@@ -311,8 +311,18 @@ body.is-mobile .markdown-source-view.workbench .cm-editor > .cm-scroller {
     column-gap: 8px;
   }
   .workbench .wb-infobar .wb-greet { font-size: clamp(1.6em, 5.4vw, 2em); }
-  .workbench .wb-infobar .wb-date { font-size: .86em; overflow-wrap: anywhere; }
-  .workbench .wb-infobar .wb-clock { font-size: clamp(1.55em, 5.4vw, 2em); }
+  .workbench .wb-infobar .wb-date {
+    font-size: .76em;
+    white-space: nowrap;
+    overflow-wrap: normal;
+    word-break: keep-all;
+  }
+  .workbench .wb-infobar .wb-clock {
+    width: 100%;
+    align-self: flex-end;
+    text-align: right;
+    font-size: clamp(1.55em, 5.4vw, 2em);
+  }
   .workbench .wb-infobar .wb-clock-stack {
     width: min(52vw, 230px);
     min-width: 0;
@@ -332,6 +342,17 @@ body.is-mobile .markdown-source-view.workbench .cm-editor > .cm-scroller {
   }
 }
 /* 手机端不把时钟整块换行居中，但固定提示区宽度，避免「适合 / 少一点」被挤掉。 */
+body.is-mobile .workbench .wb-infobar .wb-date {
+  font-size: .76em;
+  white-space: nowrap;
+  overflow-wrap: normal;
+  word-break: keep-all;
+}
+body.is-mobile .workbench .wb-infobar .wb-clock {
+  width: 100%;
+  align-self: flex-end;
+  text-align: right;
+}
 body.is-mobile .workbench .wb-infobar .wb-clock-stack {
   width: min(52vw, 230px);
   min-width: 0;
@@ -3780,12 +3801,14 @@ body.is-mobile .workbench .wb-life-core.wb-life-mockup-layout {
   grid-template-rows: auto auto;
   align-items: baseline;
   column-gap: 28px;
-  row-gap: 8px;
+  row-gap: 2px;
 }
 .workbench .wb-life-primary-card .wb-today-meta > .wb-meta-group {
   display: contents;
 }
 .workbench .wb-life-primary-card .wb-meta-head {
+  position: relative;
+  top: 4px;
   display: flex;
   align-items: baseline;
   justify-content: space-between;
@@ -3863,27 +3886,50 @@ body.is-mobile .workbench .wb-life-core.wb-life-mockup-layout {
 .workbench .wb-life-primary-card .wb-today-meta:not(:has(.wb-training-group)) .wb-meal-group > .wb-meta-value {
   grid-column: 1 / -1;
 }
-@container (max-width: 390px) {
+@container (max-width: 520px) {
   .workbench .wb-life-primary-card .wb-today-plan > .wb-today-meta {
+    display: grid;
     grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: auto auto auto auto;
-    row-gap: 7px;
+    grid-template-rows: none;
+    row-gap: 14px;
   }
-  .workbench .wb-life-primary-card .wb-training-group > .wb-meta-head {
-    grid-column: 1;
-    grid-row: 1;
+  .workbench .wb-life-primary-card .wb-today-meta > .wb-meta-group {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto;
+    row-gap: 2px;
   }
-  .workbench .wb-life-primary-card .wb-training-group > .wb-meta-value {
-    grid-column: 1;
-    grid-row: 2;
-  }
-  .workbench .wb-life-primary-card .wb-meal-group > .wb-meta-head {
-    grid-column: 1;
-    grid-row: 3;
-    margin-top: 10px;
-  }
+  .workbench .wb-life-primary-card .wb-training-group > .wb-meta-head,
+  .workbench .wb-life-primary-card .wb-meal-group > .wb-meta-head,
+  .workbench .wb-life-primary-card .wb-training-group > .wb-meta-value,
   .workbench .wb-life-primary-card .wb-meal-group > .wb-meta-value {
     grid-column: 1;
-    grid-row: 4;
+    grid-row: auto;
   }
+  .workbench .wb-life-primary-card .wb-meta-head {
+    top: 0;
+  }
+}
+
+body.is-mobile .workbench .wb-life-primary-card .wb-today-plan > .wb-today-meta {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: none;
+  row-gap: 14px;
+}
+body.is-mobile .workbench .wb-life-primary-card .wb-today-meta > .wb-meta-group {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto auto;
+  row-gap: 2px;
+}
+body.is-mobile .workbench .wb-life-primary-card .wb-training-group > .wb-meta-head,
+body.is-mobile .workbench .wb-life-primary-card .wb-meal-group > .wb-meta-head,
+body.is-mobile .workbench .wb-life-primary-card .wb-training-group > .wb-meta-value,
+body.is-mobile .workbench .wb-life-primary-card .wb-meal-group > .wb-meta-value {
+  grid-column: 1;
+  grid-row: auto;
+}
+body.is-mobile .workbench .wb-life-primary-card .wb-meta-head {
+  top: 0;
 }
