@@ -3172,29 +3172,23 @@ body:not(.is-mobile) .workbench:not(.wb-editorial-mobile)
   margin: 0 0 7px;
 }
 .workbench .wb-life-plan > .wb-month-goals .wb-month-inline-head > .wb-life-subheading {
-  display: inline-flex;
-  align-items: center;
+  display: block;
   width: fit-content;
   max-width: 100%;
-  padding: 3px 8px 3px 7px;
-  border: 1px solid color-mix(in srgb, var(--wb-accent) 13%, transparent);
-  border-radius: 4px 7px 4px 7px;
-  background: color-mix(in srgb, var(--wb-accent) 9%, transparent);
-  color: var(--wb-accent-text);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--text-muted);
   font-size: .77em;
-  font-weight: 580;
+  font-weight: 500;
   letter-spacing: .035em;
   line-height: 1.35;
 }
 .workbench .wb-life-plan > .wb-month-goals .wb-month-inline-head > .wb-life-subheading::before {
-  content: "";
-  display: inline-block;
-  flex: 0 0 5px;
-  width: 5px;
-  height: 5px;
-  margin: 0 7px 0 0;
-  border-radius: 50%;
-  background: var(--wb-accent);
+  content: none;
+  display: none;
 }
 .workbench .wb-life-plan > .wb-month-goals .wb-month-main {
   display: table;
