@@ -708,7 +708,7 @@ async function render(){
   const weekMonday=new Date(dateUTC-((day+6)%7)*86400000).toISOString().slice(0,10);
   const previewNext=day===0&&Number(cn.hour)>=17;
   const visibleMonday=previewNext?new Date(Date.parse(weekMonday+"T00:00:00Z")+7*86400000).toISOString().slice(0,10):weekMonday;
-  // 左侧保留今日计划白色主卡，右侧使用透明轻侧栏，不再强制两栏等高。
+  // 左侧保留今日计划白色主卡，右侧使用透明轻侧栏；宽屏两栏顶端对齐并自然等高。
   const lifeCore=root.createEl("div",{cls:"wb-life-core"});
   const todayArea=lifeCore.createEl("section",{cls:"wb-life-section wb-life-today"});
   const todayPlan=todayArea.createEl("section",{cls:"wb-today-plan"});
