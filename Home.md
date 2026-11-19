@@ -965,6 +965,8 @@ async function render(){
     // 当前时段：10 点前早餐，10–16 点午餐，16 点后晚餐。其他两餐不在首页铺开。
     const hour=Number(cn.hour),kind=hour<10?"早餐":hour<16?"午餐":"晚餐";
     const group=mealGroups.find(x=>x.title===kind);
+    // 手机端用当前餐次作为紧凑行标签；电脑端仍使用「今天吃什么」标题。
+    mealHeading.createEl("span",{cls:"wb-meal-mobile-label",text:kind+"灵感"});
     const swap=mealHeading.createEl("button",{cls:"wb-meal-heading-swap",text:"换一换 ↻",
       attr:{type:"button","aria-label":"换一道"+kind+"灵感"}});
     const current=mealArea.createEl("div",{cls:"wb-meal-current"});
