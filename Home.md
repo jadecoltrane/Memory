@@ -408,7 +408,7 @@ const enhanceExplore=()=>{
       }
       if(kind==="read"){
         const label=title.querySelector(".callout-title-inner");
-        if(label)label.textContent="📖 今日一读";
+        if(label&&label.textContent!=="📖 今日一读")label.textContent="📖 今日一读";
       }
       title.querySelector(".wb-explore-native")?.remove();
       if(!mobile){
@@ -439,49 +439,20 @@ const enhanceExplore=()=>{
     }
   }
 };
-// 下方 Callout 可能在 450ms 后才渲染到 DOM：首次初始化照旧，
-// 两端均等待延伸／一读的折叠入口挂载，监听当前 leaf 的新增节点直到两者就绪。
-// 监听最多持续 15 秒，并在 Dataview 卸载时清理；不做常驻轮询或全局扫描。
+// 仅做两次有上限的延迟初始化。绝不监听整个 workspace leaf，
+// 避免其他 Dataview 区块、标题文本或页面重排引发重复全页扫描。
 let editorialDisposed=false;
-let editorialObserver=null,editorialWatchdog=null;
-const exploreReady=()=>{
-  const root=editorialRoot(),mobile=editorialMobile();
-  return ["seed","read"].every(kind=>{
-    const cards=Array.from(root.querySelectorAll('.callout[data-callout="'+kind+'"]'));
-    return cards.length>0 && cards.every(card=>
-      card.classList.contains("wb-explore-entry")&&
-        (mobile?Boolean(card.querySelector(".wb-explore-native"))
-          :card.classList.contains("wb-explore-expanded")
-            &&!card.querySelector(".wb-explore-native"))
-    );
-  });
-};
-const stopEditorialWatch=()=>{
-  editorialObserver?.disconnect();
-  editorialObserver=null;
-  if(editorialWatchdog!==null)clearTimeout(editorialWatchdog);
-  editorialWatchdog=null;
-};
 const mountEditorialOnce=()=>{
   if(editorialDisposed)return;
   try{setEditorialPlatform();}catch(e){console.warn("Home 平台样式初始化失败",e);}
   for(const [name,fn] of [["feed",enhanceFeed],["explore",enhanceExplore]]){
     try{fn();}catch(e){console.warn("Home "+name+" 初始化失败",e);}
   }
-  if(exploreReady())stopEditorialWatch();
 };
-const startEditorialMount=()=>{
-  mountEditorialOnce();
-  if(editorialDisposed||exploreReady()||typeof MutationObserver!=="function")return;
-  editorialObserver=new MutationObserver(()=>mountEditorialOnce());
-  editorialObserver.observe(editorialRoot(),{childList:true,subtree:true});
-  editorialWatchdog=setTimeout(stopEditorialWatch,15000);
-};
-const editorialTimer=setTimeout(startEditorialMount,450);
+const editorialTimers=[450,1200].map(delay=>window.setTimeout(mountEditorialOnce,delay));
 dv.component?.register?.(()=>{
   editorialDisposed=true;
-  clearTimeout(editorialTimer);
-  stopEditorialWatch();
+  editorialTimers.forEach(timer=>window.clearTimeout(timer));
 });
 ```
 
