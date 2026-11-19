@@ -697,12 +697,11 @@ async function render(){
   const weekMonday=new Date(dateUTC-((day+6)%7)*86400000).toISOString().slice(0,10);
   const previewNext=day===0&&Number(cn.hour)>=17;
   const visibleMonday=previewNext?new Date(Date.parse(weekMonday+"T00:00:00Z")+7*86400000).toISOString().slice(0,10):weekMonday;
-  // 生活区域精简为「今日概览」与「生活计划」两张卡，加底部记录快捷操作行。
+  // 生活两张卡保持；不再重复顶部总标题，左侧以「今日计划」与右侧「本周计划」平级展示。
   const lifeCore=root.createEl("div",{cls:"wb-life-core"});
   const todayArea=lifeCore.createEl("section",{cls:"wb-life-section wb-life-today"});
-  todayArea.createEl("div",{cls:"wb-growth-heading wb-today-heading",text:"今日概览"});
-  // 卡标题已经是「今日概览」；直接展示今天确定日期的安排，不重复一层「今日计划」标题。
   const todayPlan=todayArea.createEl("section",{cls:"wb-today-plan"});
+  todayPlan.createEl("div",{cls:"wb-life-subheading wb-today-plan-heading",text:"今日计划"});
   const todayEvents=dayTasks.filter(r=>r[0]===nowDate).map(r=>r.slice(1).join("｜")).filter(Boolean);
   if(todayEvents.length){
     todayEvents.forEach(x=>row(todayPlan,"",x));
@@ -724,7 +723,6 @@ async function render(){
   const mealArea=todayArea.createEl("section",{cls:"wb-meal-options"});
   // 周重点保留原始文本、不做打卡；周与月计划合并到同一张卡。
   const plansArea=lifeCore.createEl("section",{cls:"wb-life-section wb-life-plan"});
-  plansArea.createEl("div",{cls:"wb-growth-heading",text:"生活计划"});
   const focus=weekTasks.filter(r=>r[0]===visibleMonday&&r.length>=3&&r.slice(2).some(x=>x));
   if(focus.length){
     const weekArea=plansArea.createEl("div",{cls:"wb-life-plan-week"});
