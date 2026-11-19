@@ -735,7 +735,7 @@ async function render(){
   const mealArea=todayArea.createEl("section",{cls:"wb-meal-options"});
   // 右侧继续是轻量信息区，仅增加「接下来」小标题，周计划仍保留编辑入口。
   const plansArea=lifeCore.createEl("section",{cls:"wb-life-section wb-life-plan"});
-  plansArea.createEl("div",{cls:"wb-life-side-masthead",text:"接下来"});
+  // 右侧计划区不再显示额外的「接下来」栏目标题。
   const focus=weekTasks.filter(r=>r[0]===visibleMonday&&r.length>=3&&r.slice(2).some(x=>x));
   const weekArea=plansArea.createEl("div",{cls:"wb-life-plan-week"});
   const weekHead=weekArea.createEl("div",{cls:"wb-plan-week-head"});
@@ -747,6 +747,7 @@ async function render(){
   }else{
     weekArea.createEl("div",{cls:"wb-plan-empty",text:"暂未安排本周重点"});
   }
+  plansArea.prepend(goalArea);
   // 保留当日日记写入逻辑，完成布局后移动到底部快捷操作行。
   const diaryForm=lifeCore.createEl("div",{cls:"wb-diary-compose"});
   const diaryToggle=diaryForm.createEl("button",{cls:"wb-life-quick-trigger",text:"＋ 写日记"});
@@ -835,6 +836,7 @@ async function render(){
   }
   if(thisRender!==renderSerial||!rhythmActive())return;
   const goalArea=plansArea.createEl("section",{cls:"wb-life-plan-month wb-month-goals"});
+  // 本月主线独立成块，固定置于周计划上方。
   const monthHead=goalArea.createEl("div",{cls:"wb-month-inline-head"});
   monthHead.createEl("div",{cls:"wb-life-subheading",text:"本月主线 · "+Number(cn.month)+"月"});
   const monthPreview=goalArea.createEl("div",{cls:goals.main?"wb-month-main":"wb-growth-empty",
