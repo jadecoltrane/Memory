@@ -3172,7 +3172,10 @@ body:not(.is-mobile) .workbench:not(.wb-editorial-mobile)
   margin: 0 0 7px;
 }
 .workbench .wb-life-plan > .wb-month-goals .wb-month-inline-head > .wb-life-subheading {
-  display: block;
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0;
+  position: relative;
   width: fit-content;
   max-width: 100%;
   margin: 0;
@@ -3185,6 +3188,43 @@ body:not(.is-mobile) .workbench:not(.wb-editorial-mobile)
   font-weight: 500;
   letter-spacing: .035em;
   line-height: 1.35;
+}
+.workbench .wb-life-plan > .wb-month-goals .wb-month-label-number {
+  display: inline-block;
+  color: var(--wb-accent-text);
+  font-family: var(--font-serif, Georgia, "Noto Serif SC", serif);
+  font-size: 1.72em;
+  font-weight: 600;
+  font-variant-numeric: lining-nums;
+  letter-spacing: -.09em;
+  line-height: .9;
+  transform: translateY(1px);
+}
+.workbench .wb-life-plan > .wb-month-goals .wb-month-label-unit {
+  display: inline-block;
+  margin-left: 5px;
+  color: var(--text-muted);
+  font-family: var(--font-interface, sans-serif);
+  font-size: .72em;
+  font-weight: 500;
+  letter-spacing: .08em;
+  line-height: 1;
+}
+.workbench .wb-life-plan > .wb-month-goals .wb-month-inline-head > .wb-life-subheading::after {
+  content: "";
+  display: block;
+  flex: 0 0 22px;
+  width: 22px;
+  height: 2px;
+  margin: 0 0 3px 9px;
+  border-radius: 99px;
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--wb-accent) 76%, transparent),
+    color-mix(in srgb, var(--wb-accent) 18%, transparent)
+  );
+  opacity: .72;
+  transform: rotate(-5deg);
 }
 .workbench .wb-life-plan > .wb-month-goals .wb-month-inline-head > .wb-life-subheading::before {
   content: none;
