@@ -163,7 +163,7 @@
   display: none !important;
 }
 
-/* 顶部信息区只有问候、日期和时间；长导航已归位至本月主线。 */
+/* 顶部信息区：左侧问候/日期，右侧时间/两行私人小黄历。 */
 .workbench .wb-infobar {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
@@ -192,7 +192,7 @@
   margin-top: 5px;
 }
 .workbench .wb-infobar .wb-clock {
-  grid-area: clock;
+  /* 网格定位由 clock-stack 承担，时间下留一两行小字 */
   align-self: center;
   padding-top: 0;
   white-space: nowrap;
@@ -200,6 +200,29 @@
   font-weight: 200;
   font-variant-numeric: tabular-nums;
   color: var(--text-muted);
+}
+
+.workbench .wb-infobar .wb-clock-stack {
+  grid-area: clock;
+  align-self: center;
+  min-width: 0;
+  text-align: right;
+}
+.workbench .wb-infobar .wb-mini-almanac {
+  margin-top: 3px;
+  font-size: 0.73em;
+  font-weight: 400;
+  line-height: 1.5;
+  color: var(--text-muted);
+  letter-spacing: 0;
+}
+.workbench .wb-infobar .wb-mini-almanac > div {
+  white-space: nowrap;
+}
+@container (max-width: 440px) {
+  .workbench .wb-infobar { column-gap: 9px; }
+  .workbench .wb-infobar .wb-clock { font-size: clamp(1.45em, 6vw, 2.1em); }
+  .workbench .wb-infobar .wb-mini-almanac { font-size: 0.65em; }
 }
 
 .workbench .wb-heartbeat {
@@ -1415,7 +1438,7 @@
   display: none !important;
 }
 
-/* 生活卡一整行，顶部宜忌横跨全宽，下方单栏展示内容。 */
+/* 生活卡保持独立整行，内部单栏展示今日事项、月度主线和三餐。 */
 .workbench .wb-habits {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -1430,76 +1453,6 @@
   border-radius: 20px;
   box-shadow: none;
 }
-/* 生活卡中的今日宜忌：不加第二张卡片，低对比度排版。 */
-.workbench .wb-almanac {
-  grid-column: 1 / -1;
-  min-width: 0;
-  padding-bottom: 16px;
-  margin-bottom: -9px;
-  border-bottom: 1px solid var(--wb-hairline);
-}
-.workbench .wb-almanac-head {
-  display: flex;
-  align-items: baseline;
-  flex-wrap: wrap;
-  gap: 7px 13px;
-  margin-bottom: 10px;
-}
-.workbench .wb-almanac-title {
-  font-size: 1.06em;
-  font-weight: 680;
-  line-height: 1.4;
-  color: var(--text-normal);
-}
-.workbench .wb-almanac-date {
-  font-size: .82em;
-  color: var(--text-muted);
-}
-.workbench .wb-almanac-pair {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 8px 20px;
-}
-.workbench .wb-almanac-item {
-  display: flex;
-  align-items: baseline;
-  gap: 9px;
-  min-width: 0;
-}
-.workbench .wb-almanac-mark {
-  display: inline-flex;
-  flex: none;
-  align-items: center;
-  justify-content: center;
-  width: 24px;
-  height: 24px;
-  border-radius: 6px;
-  font-size: .82em;
-  font-weight: 680;
-  line-height: 1;
-  color: color-mix(in srgb, var(--text-normal) 78%, #b65e4d);
-  background: color-mix(in srgb, #b65e4d 10%, var(--background-primary));
-}
-.workbench .wb-almanac-avoid {
-  color: var(--text-muted);
-  background: color-mix(in srgb, var(--text-muted) 8%, var(--background-primary));
-}
-.workbench .wb-almanac-text {
-  min-width: 0;
-  font-size: .95em;
-  line-height: 1.6;
-  overflow-wrap: anywhere;
-}
-.workbench .wb-almanac-foot {
-  margin-top: 9px;
-  font-size: .76em;
-  color: var(--text-muted);
-}
-@container (max-width: 520px) {
-  .workbench .wb-almanac-pair { grid-template-columns: minmax(0, 1fr); gap: 7px; }
-  .workbench .wb-almanac { margin-bottom: 14px; }
-}
-
 .workbench .wb-life-core { min-width: 0; }
 /* Dataview 首次异步挂载时显示状态提示，避免看起来像空白的近期安排卡。 */
 .workbench .wb-rhythm-loading {
