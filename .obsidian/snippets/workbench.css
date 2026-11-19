@@ -192,8 +192,8 @@
   margin-top: 5px;
 }
 .workbench .wb-infobar .wb-clock {
-  /* 网格定位由 clock-stack 承担，时间下留一两行小字 */
-  align-self: center;
+  /* 时钟与小字右对齐，不让两行建议扩大信息条的宽度 */
+  align-self: flex-end;
   padding-top: 0;
   white-space: nowrap;
   font-size: clamp(1.8em, 6vw, 2.4em);
@@ -205,16 +205,27 @@
 .workbench .wb-infobar .wb-clock-stack {
   grid-area: clock;
   align-self: center;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
   min-width: 0;
   text-align: right;
 }
 .workbench .wb-infobar .wb-mini-almanac {
-  margin-top: 3px;
-  font-size: 0.73em;
+  display: grid;
+  gap: 1px;
+  width: max-content;
+  max-width: 100%;
+  margin-top: 4px;
+  font-size: 0.72em;
   font-weight: 400;
-  line-height: 1.5;
+  line-height: 1.35;
   color: var(--text-muted);
   letter-spacing: 0;
+  text-align: left;
+}
+.workbench .wb-infobar .wb-mini-almanac[hidden] {
+  display: none;
 }
 .workbench .wb-infobar .wb-mini-almanac > div {
   white-space: nowrap;
@@ -222,7 +233,7 @@
 @container (max-width: 440px) {
   .workbench .wb-infobar { column-gap: 9px; }
   .workbench .wb-infobar .wb-clock { font-size: clamp(1.45em, 6vw, 2.1em); }
-  .workbench .wb-infobar .wb-mini-almanac { font-size: 0.65em; }
+  .workbench .wb-infobar .wb-mini-almanac { font-size: 0.68em; }
 }
 
 .workbench .wb-heartbeat {
