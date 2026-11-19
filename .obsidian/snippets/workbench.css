@@ -1534,13 +1534,30 @@ body.is-mobile .markdown-source-view.workbench .cm-editor > .cm-scroller {
 }
 .workbench .wb-life-section > .wb-growth-heading { margin: 0 0 9px; }
 .workbench .wb-life-today > .wb-growth-heading { margin-bottom: 7px; }
-/* 运动与饮食同级：分别有小标题，参考标签仍说明训练非本人已确定安排。 */
-.workbench .wb-life-today > .wb-fitness-heading {
-  margin: 9px 0 7px;
+/* 今日计划优先展示确定日期的真实安排；默认运动参考只是下方补充信息。 */
+.workbench .wb-life-today > .wb-today-plan {
+  min-width: 0;
+  margin: 7px 0 4px;
+}
+.workbench .wb-life-today .wb-today-plan-heading {
+  margin: 0 0 6px;
   font-size: .96em;
   font-weight: 650;
   line-height: 1.4;
 }
+.workbench .wb-life-today .wb-today-plan .wb-rhythm-row { padding: 4px 0; }
+.workbench .wb-life-today .wb-today-plan .wb-rhythm-row-value {
+  font-size: .94em;
+  font-weight: 500;
+  line-height: 1.5;
+}
+.workbench .wb-life-today .wb-today-plan-empty {
+  padding: 2px 0;
+  color: var(--text-muted);
+  font-size: .84em;
+  line-height: 1.5;
+}
+.workbench .wb-life-today > .wb-fitness-row { margin-top: 10px; }
 .workbench .wb-life-today > .wb-rhythm-row .wb-rhythm-row-value {
   font-size: 1em;
   font-weight: 600;
