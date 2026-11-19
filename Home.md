@@ -940,7 +940,7 @@ async function render(){
       {cls:"wb-month-goal-disclaimer",text:"仅按关键词提供线索：计划不是完成，记录也不能直接证明目标达成。"});
   }
 
-  // 每日新菜单从 Meta 数据源读取，不再用固定菜库轮换；同周推荐由日更任务校验去重。
+  // 只展示当前北京时间时段的一餐灵感；仍校验当天全部九条及本周推荐去重。
   const mealHeading=mealArea.createEl("div",{cls:"wb-meal-heading"});
   mealHeading.createEl("div",{cls:"wb-growth-heading",text:"今天吃什么"});
   const mealOrder=["早餐","午餐","晚餐"],mealGroups=[];
@@ -974,26 +974,23 @@ async function render(){
     mealArea.createEl("div",{cls:"wb-meal-unavailable",
       text:"今日菜单尚未更新，暂不沿用旧菜单；稍后同步并重新打开首页。"});
   }else{
-    const mealRows=mealArea.createEl("div",{cls:"wb-meal-rows"});
-    for(let i=0;i<mealGroups.length;i++){
-      const group=mealGroups[i];
-      const line=mealRows.createEl("div",{cls:"wb-meal-row"});
-      line.createEl("span",{cls:"wb-meal-label",text:group.title});
-      const desc=line.createEl("div",{cls:"wb-meal-desc"});
-      const dish=desc.createEl("div",{cls:"wb-meal-dish"});
-      const method=desc.createEl("div",{cls:"wb-meal-method"});
-      const swap=line.createEl("button",{cls:"wb-meal-swap",text:"↻",
-        attr:{type:"button","aria-label":"换一道"+group.title+"建议"}});
-      let index=0;
-      const choose=n=>{
-        index=((n%group.options.length)+group.options.length)%group.options.length;
-        dish.setText(group.options[index][0]);
-        method.setText(group.options[index][1]);
-      };
-      choose(0);
-      swap.addEventListener("click",()=>choose(index+1));
-    }
-
+    // 当前时段：10 点前早餐，10–16 点午餐，16 点后晚餐。其他两餐不在首页铺开。
+    const hour=Number(cn.hour),kind=hour<10?"早餐":hour<16?"午餐":"晚餐";
+    const group=mealGroups.find(x=>x.title===kind);
+    const swap=mealHeading.createEl("button",{cls:"wb-meal-heading-swap",text:"换一换 ↻",
+      attr:{type:"button","aria-label":"换一道"+kind+"灵感"}});
+    const current=mealArea.createEl("div",{cls:"wb-meal-current"});
+    current.createEl("div",{cls:"wb-meal-current-label",text:kind+"灵感"});
+    const dish=current.createEl("div",{cls:"wb-meal-dish"});
+    const method=current.createEl("div",{cls:"wb-meal-method"});
+    let index=0;
+    const choose=n=>{
+      index=((n%group.options.length)+group.options.length)%group.options.length;
+      dish.setText(group.options[index][0]);
+      method.setText(group.options[index][1]);
+    };
+    choose(0);
+    swap.addEventListener("click",()=>choose(index+1));
   }
 
   // 两个触发按钮永远独立成同一行；输入面板是下方网格单独一行。
