@@ -3306,31 +3306,36 @@ body.is-mobile .workbench .wb-daily-painting-img {
 }
 
 
-/* 2026-11-19 EVERYDAY：参考「主视觉卡 + 辅助信息栏」的结构语言。
-   参考图只提供层级和自适应思路，不复制图片、路线或具体视觉资产。 */
+/* 2026-11-19 EVERYDAY：一张白色总卡，左主视觉、右辅助信息。
+   参考图只用于理解层级，不复制图片或具体 UI。 */
 .workbench .wb-life-core.wb-life-mockup-layout {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   align-items: start;
-  gap: clamp(15px, 2.2vw, 26px);
+  gap: clamp(18px, 2.5vw, 32px);
+  box-sizing: border-box;
   width: 100%;
   min-width: 0;
+  padding: 10px;
+  border: 1px solid color-mix(in srgb, var(--wb-hairline) 76%, transparent);
+  border-radius: 28px;
+  background: var(--wb-surface);
+  box-shadow: var(--wb-shadow-flat);
 }
 
-/* ── 左：今日计划主视觉卡 ─────────────────────────────── */
+/* 左侧本身不再是一张白卡；真正的主卡就是内部渐变的「今日计划」。 */
 .workbench .wb-life-core.wb-life-mockup-layout > .wb-life-primary-card {
-  display: flex;
-  flex-direction: column;
+  display: block;
   box-sizing: border-box;
   min-width: 0;
   height: 100%;
   margin: 0;
-  padding: 10px;
-  overflow: hidden;
-  border: 1px solid color-mix(in srgb, var(--wb-hairline) 76%, transparent);
-  border-radius: 26px;
-  background: var(--wb-surface);
-  box-shadow: var(--wb-shadow-flat);
+  padding: 0;
+  overflow: visible;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
 }
 .workbench .wb-life-primary-card > .wb-today-plan {
   position: relative;
@@ -3338,11 +3343,12 @@ body.is-mobile .workbench .wb-daily-painting-img {
   display: flex;
   flex-direction: column;
   box-sizing: border-box;
-  min-height: clamp(230px, 27vw, 330px);
+  min-height: clamp(300px, 34vw, 430px);
+  height: 100%;
   padding: clamp(22px, 2.5vw, 32px);
   overflow: hidden;
   border: 0;
-  border-radius: 20px;
+  border-radius: 22px;
   background:
     radial-gradient(circle at 82% 18%, color-mix(in srgb, var(--wb-accent) 9%, transparent) 0, transparent 34%),
     linear-gradient(145deg,
@@ -3363,7 +3369,7 @@ body.is-mobile .workbench .wb-daily-painting-img {
   letter-spacing: .07em;
 }
 .workbench .wb-life-primary-card .wb-today-plan:not(:has(.wb-today-plan-empty)) > .wb-rhythm-row:first-of-type {
-  margin-top: auto !important;
+  margin-top: 22px !important;
 }
 .workbench .wb-life-primary-card .wb-today-plan > .wb-rhythm-row {
   margin-top: 9px !important;
@@ -3381,37 +3387,34 @@ body.is-mobile .workbench .wb-daily-painting-img {
   line-height: 1.55;
 }
 .workbench .wb-life-primary-card .wb-today-plan-empty {
-  margin-top: auto !important;
+  margin-top: 22px !important;
   color: var(--text-muted);
   font-size: .9em;
   line-height: 1.55;
 }
 
-/* 主卡下缘像参考图的参数区：运动与餐食只是两格辅助信息。 */
-.workbench .wb-life-primary-card > .wb-today-meta {
+/* 运动参考与餐食属于渐变主卡的底部，只保留文字和很轻的排版关系。 */
+.workbench .wb-life-primary-card .wb-today-plan > .wb-today-meta {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px;
+  gap: 18px 24px;
   min-width: 0;
-  padding-top: 10px;
+  margin-top: auto;
+  padding-top: 28px;
 }
-.workbench .wb-life-primary-card > .wb-today-meta > .wb-fitness-row,
-.workbench .wb-life-primary-card > .wb-today-meta > .wb-meal-options {
-  box-sizing: border-box;
+.workbench .wb-life-primary-card .wb-today-meta > .wb-fitness-row,
+.workbench .wb-life-primary-card .wb-today-meta > .wb-meal-options {
   min-width: 0;
   margin: 0 !important;
-  padding: 14px 15px !important;
-  border: 1px solid color-mix(in srgb, var(--wb-hairline) 72%, transparent) !important;
-  border-radius: 16px;
-  background: color-mix(in srgb, var(--background-modifier-hover) 54%, transparent);
-}
-.workbench .wb-life-primary-card > .wb-today-meta > .wb-meal-options:only-child {
-  grid-column: 1 / -1;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 0;
+  background: transparent !important;
+  box-shadow: none !important;
 }
 .workbench .wb-life-primary-card .wb-fitness-row {
   display: grid;
   grid-template-columns: minmax(0, 1fr) max-content;
-  align-content: start;
   align-items: baseline;
   gap: 5px 8px;
 }
@@ -3421,22 +3424,21 @@ body.is-mobile .workbench .wb-daily-painting-img {
   border: 0;
   background: transparent;
   color: var(--text-faint);
-  font-size: .75em;
+  font-size: .74em;
   font-weight: 520;
   line-height: 1.4;
 }
 .workbench .wb-life-primary-card .wb-fitness-row .wb-rhythm-row-value {
   grid-column: 1;
   color: var(--text-normal);
-  font-size: .92em;
-  font-weight: 470;
+  font-size: .91em;
+  font-weight: 460;
   line-height: 1.5;
 }
 .workbench .wb-life-primary-card .wb-fitness-row .wb-rhythm-link {
   grid-column: 2;
-  align-self: end;
   color: var(--text-faint);
-  font-size: .7em;
+  font-size: .69em;
   white-space: nowrap;
 }
 .workbench .wb-life-primary-card .wb-meal-heading {
@@ -3444,7 +3446,7 @@ body.is-mobile .workbench .wb-daily-painting-img {
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  margin: 0 0 6px;
+  margin: 0 0 5px;
 }
 .workbench .wb-life-primary-card .wb-meal-heading:has(.wb-meal-mobile-label) > .wb-growth-heading {
   display: none;
@@ -3452,17 +3454,17 @@ body.is-mobile .workbench .wb-daily-painting-img {
 .workbench .wb-life-primary-card .wb-meal-mobile-label {
   display: block;
   color: var(--text-faint);
-  font-size: .75em;
+  font-size: .74em;
   font-weight: 520;
   line-height: 1.4;
 }
 .workbench .wb-life-primary-card .wb-meal-heading-swap {
-  min-height: 26px;
-  padding: 2px 0 2px 8px;
+  min-height: 24px;
+  padding: 1px 0 1px 8px;
   border: 0;
   background: transparent;
   color: var(--text-faint);
-  font-size: .7em;
+  font-size: .69em;
 }
 .workbench .wb-life-primary-card .wb-meal-current {
   padding: 0;
@@ -3473,12 +3475,12 @@ body.is-mobile .workbench .wb-daily-painting-img {
 }
 .workbench .wb-life-primary-card .wb-meal-dish {
   color: var(--text-normal);
-  font-size: .92em;
-  font-weight: 470;
+  font-size: .91em;
+  font-weight: 460;
   line-height: 1.5;
 }
 
-/* ── 右：一整块辅助信息面板 ───────────────────────────── */
+/* 右侧只是白色总卡里的辅助信息列，没有自己的卡片背景、边框或圆角。 */
 .workbench .wb-life-core.wb-life-mockup-layout > .wb-life-support-panel {
   display: flex;
   flex-direction: column;
@@ -3488,11 +3490,11 @@ body.is-mobile .workbench .wb-daily-painting-img {
   height: 100%;
   gap: 0;
   margin: 0;
-  padding: clamp(20px, 2.2vw, 28px);
-  border: 1px solid color-mix(in srgb, var(--wb-hairline) 76%, transparent);
-  border-radius: 26px;
-  background: color-mix(in srgb, var(--wb-surface) 93%, var(--background-secondary));
-  box-shadow: var(--wb-shadow-flat);
+  padding: clamp(18px, 2vw, 28px) clamp(10px, 1.4vw, 20px);
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
 }
 .workbench .wb-life-support-panel > .wb-month-goals {
   position: relative;
@@ -3567,19 +3569,16 @@ body.is-mobile .workbench .wb-daily-painting-img {
 .workbench .wb-life-support-panel .wb-month-goals.wb-month-goals-clickable:hover {
   box-shadow: none;
 }
-.workbench .wb-life-support-panel .wb-month-inline-edit:not([hidden]) {
-  position: relative;
-  z-index: 3;
-}
 
-/* 今日节奏做成两张小提示卡，不是裸文字，也不是功能按钮。 */
+/* 「适合 / 少一点」不再做框卡，也不显示额外标题。
+   用两列轻量信息行 + 小标签做层级。 */
 .workbench .wb-life-support-panel > .wb-life-almanac {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 9px;
+  gap: 12px 20px;
   min-width: 0;
   margin: auto 0 0;
-  padding: 16px 0 0;
+  padding: 17px 0 0;
   border-top: 1px solid var(--wb-hairline);
   background: transparent;
 }
@@ -3587,51 +3586,56 @@ body.is-mobile .workbench .wb-daily-painting-img {
   display: none !important;
 }
 .workbench .wb-life-support-panel .wb-life-almanac-title {
-  grid-column: 1 / -1;
-  margin: 0 1px 2px;
-  color: var(--text-faint);
-  font-family: var(--font-interface);
-  font-size: .7em;
-  font-weight: 520;
-  line-height: 1.4;
-  letter-spacing: .09em;
+  display: none !important;
 }
 .workbench .wb-life-support-panel .wb-almanac-item {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  align-content: start;
+  gap: 5px;
   min-width: 0;
-  gap: 7px;
-  padding: 11px 12px 12px;
-  border: 1px solid color-mix(in srgb, var(--wb-hairline) 72%, transparent);
-  border-radius: 13px;
-  background: color-mix(in srgb, var(--background-modifier-hover) 58%, transparent);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
 }
 .workbench .wb-life-support-panel .wb-almanac-label {
   justify-self: start;
+  position: relative;
   display: inline-flex;
   align-items: center;
-  min-height: 21px;
-  padding: 2px 7px;
-  border: 1px solid color-mix(in srgb, var(--wb-hairline) 76%, transparent);
-  border-radius: 999px;
-  background: var(--wb-surface);
-  color: var(--text-muted);
+  gap: 6px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--text-faint);
   font-family: var(--font-interface);
-  font-size: .72em;
+  font-size: .7em;
   font-weight: 560;
-  line-height: 1.2;
+  line-height: 1.3;
+  letter-spacing: .04em;
   white-space: nowrap;
+}
+.workbench .wb-life-support-panel .wb-almanac-label::before {
+  content: "";
+  width: 5px;
+  height: 5px;
+  flex: 0 0 5px;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: .65;
 }
 .workbench .wb-life-support-panel .wb-almanac-text {
   color: var(--text-normal);
   font-size: .88em;
-  font-weight: 460;
+  font-weight: 450;
   line-height: 1.45;
   overflow-wrap: anywhere;
 }
 
-/* 两个记录入口是辅助动作，放在同一面板内。 */
+/* 两个记录入口仍然是辅助动作，不额外包卡。 */
 .workbench .wb-life-support-panel > .wb-life-actions {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -3639,7 +3643,7 @@ body.is-mobile .workbench .wb-daily-painting-img {
   gap: 9px;
   width: 100%;
   min-width: 0;
-  margin: 11px 0 0;
+  margin: 14px 0 0;
   padding: 0;
   border: 0;
   background: transparent;
@@ -3651,30 +3655,25 @@ body.is-mobile .workbench .wb-daily-painting-img {
   box-sizing: border-box;
   width: 100%;
   min-width: 0;
-  min-height: 42px;
+  min-height: 40px;
   margin: 0;
   padding: 8px 10px;
   border: 1px solid color-mix(in srgb, var(--wb-hairline) 78%, transparent);
-  border-radius: 12px;
+  border-radius: 11px;
   background: transparent;
   color: var(--text-muted);
   font-family: var(--font-interface);
-  font-size: .76em;
+  font-size: .75em;
   font-weight: 470;
   line-height: 1.35;
   white-space: normal;
   text-align: center;
 }
-.workbench .wb-life-support-panel .wb-life-actions .wb-life-quick-trigger:hover {
-  background: var(--background-modifier-hover);
-  color: var(--text-normal);
-}
+.workbench .wb-life-support-panel .wb-life-actions .wb-life-quick-trigger:hover,
 .workbench .wb-life-support-panel .wb-life-actions .wb-life-quick-trigger[aria-expanded="true"] {
   background: var(--background-modifier-hover);
   color: var(--text-normal);
 }
-
-/* 最下面是一排很轻的文字导航。 */
 .workbench .wb-life-support-panel > .wb-life-related-links {
   display: flex;
   flex-wrap: wrap;
@@ -3683,8 +3682,8 @@ body.is-mobile .workbench .wb-daily-painting-img {
   gap: 4px 18px;
   width: 100%;
   min-width: 0;
-  margin: 13px 0 0;
-  padding: 12px 1px 0;
+  margin: 12px 0 0;
+  padding: 11px 0 0;
   border: 0;
   border-top: 1px solid color-mix(in srgb, var(--wb-hairline) 76%, transparent);
   background: transparent;
@@ -3700,7 +3699,6 @@ body.is-mobile .workbench .wb-daily-painting-img {
   color: var(--text-normal);
 }
 
-/* 展开的记录输入仍跨整个生活区，不塞进左右卡里。 */
 .workbench .wb-life-core.wb-life-mockup-layout > .wb-diary-editor,
 .workbench .wb-life-core.wb-life-mockup-layout > .wb-growth-moment-editor {
   grid-column: 1 / -1;
@@ -3708,30 +3706,26 @@ body.is-mobile .workbench .wb-daily-painting-img {
   min-width: 0;
 }
 
-/* 桌面横版：主卡更宽，辅助栏更窄，左右同高。 */
+/* 桌面：白色总卡内部横向排版。 */
 @container (min-width: 820px) {
   body:not(.is-mobile) .workbench .wb-life-core.wb-life-mockup-layout {
     grid-template-columns: minmax(0, 1.65fr) minmax(280px, 1fr);
     align-items: stretch;
   }
-  body:not(.is-mobile) .workbench .wb-life-core.wb-life-mockup-layout > .wb-life-primary-card,
-  body:not(.is-mobile) .workbench .wb-life-core.wb-life-mockup-layout > .wb-life-support-panel {
-    align-self: stretch;
-  }
 }
 
-/* 手机 / 窄屏竖版：先主卡，再辅助信息栏；卡片内部继续保持上主视觉、下信息带。 */
+/* 手机 / 窄屏：还是同一张白色总卡，只在内部改为上下排。 */
 @container (max-width: 819px) {
   .workbench .wb-life-core.wb-life-mockup-layout {
     grid-template-columns: minmax(0, 1fr);
-    align-items: start;
+    gap: 10px;
   }
-  .workbench .wb-life-primary-card,
   .workbench .wb-life-support-panel {
     height: auto;
+    padding: 18px 12px 14px;
   }
   .workbench .wb-life-primary-card > .wb-today-plan {
-    min-height: 210px;
+    min-height: 300px;
   }
   .workbench .wb-life-support-panel > .wb-life-almanac {
     margin-top: 0;
@@ -3739,38 +3733,21 @@ body.is-mobile .workbench .wb-daily-painting-img {
 }
 body.is-mobile .workbench .wb-life-core.wb-life-mockup-layout {
   grid-template-columns: minmax(0, 1fr);
-  align-items: start;
-}
-body.is-mobile .workbench .wb-life-primary-card,
-body.is-mobile .workbench .wb-life-support-panel {
-  height: auto;
+  gap: 10px;
 }
 @container (max-width: 390px) {
-  .workbench .wb-life-primary-card > .wb-today-meta {
-    grid-template-columns: minmax(0, 1fr);
-  }
+  .workbench .wb-life-primary-card .wb-today-plan > .wb-today-meta,
   .workbench .wb-life-support-panel > .wb-life-almanac {
     grid-template-columns: minmax(0, 1fr);
   }
 }
 
-/* 深色模式只用中性灰黑表面，不把强调色混进大面积背景。 */
-.theme-dark .workbench .wb-life-primary-card > .wb-today-plan {
-  background: linear-gradient(145deg, var(--background-secondary), var(--wb-surface));
-}
-.theme-dark .workbench .wb-life-support-panel {
+/* 暗色：总卡和主视觉区用中性灰黑，不把强调色混进大面积背景。 */
+.theme-dark .workbench .wb-life-core.wb-life-mockup-layout {
   background: var(--wb-surface);
 }
-.theme-dark .workbench .wb-life-support-panel .wb-almanac-item {
-  background: var(--background-modifier-hover);
-}
-.theme-dark .workbench .wb-life-support-panel .wb-almanac-label {
-  background: var(--background-secondary);
-}
-
-/* 餐食来源字段仍留在数据源用于校验，但 Home 不展示。 */
-.workbench .wb-life-primary-card .wb-meal-method {
-  display: none !important;
+.theme-dark .workbench .wb-life-primary-card > .wb-today-plan {
+  background: linear-gradient(145deg, var(--background-secondary), var(--wb-surface));
 }
 
 /* NEWS 暗色模式只改背景，保留原有左线和其他边框。 */

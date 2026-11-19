@@ -682,8 +682,8 @@ async function render(){
   }else{
     todayPlan.createEl("div",{cls:"wb-today-plan-empty",text:"今天暂无确定日期的安排"});
   }
-  // 主卡底部信息带：运动参考与当前餐食是辅助信息，不与今日计划争主视觉。
-  const todayMeta=todayArea.createEl("div",{cls:"wb-today-meta"});
+  // 今日计划主视觉区底部：运动参考与当前餐食只作为文字辅助信息。
+  const todayMeta=todayPlan.createEl("div",{cls:"wb-today-meta"});
   // 运动参考只受今天已确定的运动安排影响，不受本周其他日期或未定日期事项影响。
   const ownFitness=personalFitness(todayRows);
   const weekday=["周日","周一","周二","周三","周四","周五","周六"][day];
@@ -696,7 +696,7 @@ async function render(){
   }
   // 饮食是单独的灵感，不把菜式当成今天已确定的计划。
   const mealArea=todayMeta.createEl("section",{cls:"wb-meal-options"});
-  // 右侧是一整块辅助信息面板：月份／本月主线／今日节奏／记录入口／导航。
+  // 右侧是同一张白色总卡里的辅助信息列，不再单独包一张卡。
   const plansArea=lifeCore.createEl("section",{cls:"wb-life-section wb-life-plan wb-life-support-panel"});
   // 保留当日日记写入逻辑，完成布局后移动到底部快捷操作行。
   const diaryForm=lifeCore.createEl("div",{cls:"wb-diary-compose"});
@@ -947,8 +947,7 @@ async function render(){
   const yi=String(almanacData["almanac-yi"]??"").trim();
   const ji=String(almanacData["almanac-ji"]??"").trim();
   if(postedDay===nowDate&&yi&&ji){
-    const almanacArea=plansArea.createEl("div",{cls:"wb-mini-almanac wb-life-almanac",attr:{"aria-label":"今日节奏"}});
-    almanacArea.createEl("div",{cls:"wb-life-almanac-title",text:"今日节奏"});
+    const almanacArea=plansArea.createEl("div",{cls:"wb-mini-almanac wb-life-almanac",attr:{"aria-label":"每日提示"}});
     for(const [kind,words] of [["适合",yi],["少一点",ji]]){
       const item=almanacArea.createEl("div",{cls:"wb-almanac-item"});
       item.createEl("span",{cls:"wb-almanac-label",text:kind});
@@ -956,7 +955,7 @@ async function render(){
     }
     currentAlmanac=almanacArea;currentAlmanacDay=postedDay;
   }
-  // 操作按钮置于右侧「今日节奏」下方；输入面板仍跨整个生活区，不挤动按钮位置。
+  // 操作按钮置于右侧每日提示下方；输入面板仍跨整个生活区，不挤动按钮位置。
   const growthShortcuts=plansArea.createEl("div",{cls:"wb-life-actions wb-life-quick wb-growth-shortcuts wb-action-row"});
   growthShortcuts.appendChild(diaryForm);
   const compose=growthShortcuts.createEl("div",{cls:"wb-growth-compose wb-growth-moment-compose"});
