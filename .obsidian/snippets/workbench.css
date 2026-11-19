@@ -3045,3 +3045,70 @@ body:not(.is-mobile) .workbench:not(.wb-editorial-mobile)
   .workbench .wb-life-editorial-heading { margin-bottom: 10px; }
   .workbench .wb-life-plan > .wb-life-side-masthead { margin-bottom: 11px; }
 }
+
+/* 2026-11-19 Home 微调：桌面两栏底部对齐；右侧信息层级再降一级。 */
+@container (min-width: 920px) {
+  .workbench .wb-life-core {
+    align-items: stretch;
+  }
+  .workbench .wb-life-core > .wb-life-plan {
+    align-self: stretch;
+    height: 100%;
+    box-sizing: border-box;
+  }
+  .workbench .wb-life-plan > .wb-life-related-links {
+    margin-top: auto;
+    padding-top: 18px;
+  }
+}
+
+/* 运动参考标签独占一行，训练内容与详情链接另起一行。 */
+.workbench .wb-life-today > .wb-fitness-row {
+  grid-template-columns: minmax(0, 1fr) max-content;
+  align-items: baseline;
+  row-gap: 3px;
+}
+.workbench .wb-life-today > .wb-fitness-row .wb-rhythm-row-name {
+  grid-column: 1 / -1;
+  justify-self: start;
+}
+.workbench .wb-life-today > .wb-fitness-row .wb-rhythm-row-value {
+  grid-column: 1;
+}
+.workbench .wb-life-today > .wb-fitness-row .wb-rhythm-link {
+  grid-column: 2;
+}
+
+/* 右侧：本周仍是主信息，本月主线进一步退为次级；正文统一常规字重。 */
+.workbench .wb-life-plan .wb-plan-week-head > .wb-life-subheading {
+  font-size: .94em;
+  font-weight: 550;
+  color: var(--text-normal);
+}
+.workbench .wb-life-plan .wb-month-inline-head > .wb-life-subheading {
+  font-size: .91em;
+  font-weight: 500;
+  color: var(--text-muted);
+}
+.workbench .wb-life-core .wb-life-plan-week .wb-rhythm-row-value {
+  font-size: .93em;
+  font-weight: 400;
+  color: var(--text-muted);
+}
+.workbench .wb-life-plan .wb-month-main {
+  font-size: .9em;
+  font-weight: 400;
+  color: var(--text-muted);
+}
+.workbench .wb-life-plan .wb-plan-week-head > .wb-rhythm-link,
+.workbench .wb-life-plan .wb-month-inline-head > .wb-month-edit-toggle {
+  color: var(--text-faint);
+  opacity: .82;
+  font-size: .76em;
+  font-weight: 400;
+}
+.workbench .wb-life-related-links > .wb-rhythm-link {
+  color: var(--text-faint);
+  font-size: .78em;
+  font-weight: 400;
+}
