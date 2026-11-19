@@ -667,7 +667,6 @@ async function render(){
   if(!rhythmActive())return;
   // 编辑保存触发重渲染时保留管理面板的展开状态；首次打开仍默认收起。
   const planWasOpen=root.querySelector(".wb-plan-manage")?.open===true;
-  const planMoreWasOpen=root.querySelector(".wb-plan-more")?.open===true;
   // 异步读取时保留现有内容或加载提示，只有成功拿到最新数据才清屏重画。
   if(!weekFile){root.empty();label(root,"请先同步每周计划文件。");return;}
   let weekTasks,dayTasks,fitnessText="";
@@ -813,16 +812,20 @@ async function render(){
   goalArea.createEl("div",{cls:"wb-life-subheading",text:"本月主线 · "+Number(cn.month)+"月"});
   if(goals.main)goalArea.createEl("div",{cls:"wb-month-main",text:goals.main});
   else goalArea.createEl("div",{cls:"wb-growth-empty",text:readable?"本月还没有设定主线，可以留白。":"月度目标数据暂时无法读取。"});
-  // 常用月度编辑直接呈现；低频方向详情、关联线索及跨页入口集中在内层折叠区。
+  // 只保留一级折叠：内部分为编辑操作、相关页面和按需展示的补充记录。
   const planTools=plansArea.createEl("details",{cls:"wb-plan-manage"});
   if(planWasOpen)planTools.open=true;
   planTools.createEl("summary",{text:"查看与编辑计划"});
   const planPanel=planTools.createEl("div",{cls:"wb-plan-panel"});
   const planEdits=planPanel.createEl("div",{cls:"wb-plan-edits"});
-  const planMore=planPanel.createEl("details",{cls:"wb-plan-more"});
-  if(planMoreWasOpen)planMore.open=true;
-  planMore.createEl("summary",{text:"相关页面与记录"});
-  const planMoreBody=planMore.createEl("div",{cls:"wb-plan-more-body"});
+  const planResources=planPanel.createEl("section",{cls:"wb-plan-resources"});
+  planResources.createEl("div",{cls:"wb-plan-group-title",text:"相关页面"});
+  const mapLinks=planResources.createEl("div",{cls:"wb-month-map-links wb-section-nav"});
+  openNote(mapLinks,"编辑周计划",WEEK_PLAN);
+  openNote(mapLinks,"年度生活地图",MONTH_GOAL_SOURCE);
+  openNote(mapLinks,"月度生活看板","Profile/月度生活看板.md");
+  openNote(mapLinks,"成长轨迹",RHYTHM);
+  const planMoreBody=planResources.createEl("div",{cls:"wb-plan-more-body"});
   if(goals.extras.length){
     planMoreBody.createEl("div",{cls:"wb-growth-subtitle",text:"可选的其他方向"});
     const extras=planMoreBody.createEl("div",{cls:"wb-month-goal-list"});
@@ -845,6 +848,7 @@ async function render(){
     }
   }
   if(readable){
+    planEdits.createEl("div",{cls:"wb-plan-group-title",text:"编辑操作"});
     const goalActions=planEdits.createEl("div",{cls:"wb-month-goal-actions wb-action-row"});
     const editor=goalActions.createEl("details",{cls:"wb-growth-compose wb-month-goal-compose"});
     editor.createEl("summary",{text:goals.main?"✎ 调整主线":"＋ 写下主线"});
@@ -914,11 +918,6 @@ async function render(){
         {cls:"wb-month-goal-disclaimer",text:"仅按关键词提供线索：计划不是完成，记录也不能直接证明目标达成。"});
     }
   }
-  const mapLinks=planMoreBody.createEl("div",{cls:"wb-month-map-links wb-section-nav"});
-  openNote(mapLinks,"编辑周计划 ↗",WEEK_PLAN);
-  openNote(mapLinks,"年度生活地图 ↗",MONTH_GOAL_SOURCE);
-  openNote(mapLinks,"月度生活看板 ↗","Profile/月度生活看板.md");
-  openNote(mapLinks,"成长轨迹 ↗",RHYTHM);
 
 
   // 每日新菜单从 Meta 数据源读取，不再用固定菜库轮换；同周推荐由日更任务校验去重。
