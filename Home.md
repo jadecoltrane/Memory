@@ -841,7 +841,9 @@ async function render(){
   plansArea.prepend(goalArea);
   // 本月主线独立成块，固定置于周计划上方。
   const monthHead=goalArea.createEl("div",{cls:"wb-month-inline-head"});
-  monthHead.createEl("div",{cls:"wb-life-subheading",text:Number(cn.month)+"月"});
+  const monthLabel=monthHead.createEl("div",{cls:"wb-life-subheading",attr:{"aria-label":Number(cn.month)+"月"}});
+  monthLabel.createEl("span",{cls:"wb-month-label-number",text:String(Number(cn.month))});
+  monthLabel.createEl("span",{cls:"wb-month-label-unit",text:"月"});
   const monthPreview=goalArea.createEl("div",{cls:goals.main?"wb-month-main":"wb-growth-empty",
     text:goals.main|| (readable?"本月还没有设定主线，可以留白。":"月度目标数据暂时无法读取。")});
   // 整张贴条作为编辑入口；主线与最多两条补充方向共用本地草稿，取消时不写文件。
