@@ -841,14 +841,15 @@ async function render(){
   plansArea.prepend(goalArea);
   // 本月主线独立成块，固定置于周计划上方。
   const monthHead=goalArea.createEl("div",{cls:"wb-month-inline-head"});
-  monthHead.createEl("div",{cls:"wb-life-subheading",text:"本月主线 · "+Number(cn.month)+"月"});
+  monthHead.createEl("div",{cls:"wb-life-subheading",text:Number(cn.month)+"月"});
   const monthPreview=goalArea.createEl("div",{cls:goals.main?"wb-month-main":"wb-growth-empty",
     text:goals.main|| (readable?"本月还没有设定主线，可以留白。":"月度目标数据暂时无法读取。")});
   // 编辑入口紧贴主线；在一次本地草稿中管理主线与最多两条补充方向，取消时不写文件。
   if(readable){
-    const editToggle=monthHead.createEl("button",{cls:"wb-month-edit-toggle",
-      text:goals.main?"✎ 编辑":"＋ 设置",attr:{"aria-expanded":"false"}});
-    editToggle.type="button";
+    goalArea.classList.add("wb-month-goals-clickable");
+    const editTrigger=goalArea.createEl("button",{cls:"wb-month-sticker-trigger",attr:{
+      "aria-label":"编辑"+Number(cn.month)+"月主线","aria-expanded":"false"}});
+    editTrigger.type="button";
     const editForm=goalArea.createEl("div",{cls:"wb-month-inline-edit"});
     editForm.hidden=true;
     editForm.createEl("div",{cls:"wb-month-inline-title",text:"编辑本月计划"});
@@ -894,23 +895,23 @@ async function render(){
       inputs[inputs.length-1]?.focus();
     });
     const closeEditor=()=>{
-      editForm.hidden=true;monthPreview.hidden=false;
-      editToggle.setAttribute("aria-expanded","false");
+      editForm.hidden=true;monthPreview.hidden=false;editTrigger.hidden=false;
+      editTrigger.setAttribute("aria-expanded","false");
     };
     const resetDraft=()=>{
       mainInput.value=goals.main;draftExtras=[...goals.extras];drawExtras();error.setText("");
     };
-    editToggle.addEventListener("click",()=>{
+    editTrigger.addEventListener("click",()=>{
       if(editForm.hidden){
-        editForm.hidden=false;monthPreview.hidden=true;
-        editToggle.setAttribute("aria-expanded","true");
+        editForm.hidden=false;monthPreview.hidden=true;editTrigger.hidden=true;
+        editTrigger.setAttribute("aria-expanded","true");
         mainInput.focus();
-      }else{resetDraft();closeEditor();}
+      }
     });
-    cancel.addEventListener("click",()=>{resetDraft();closeEditor();editToggle.focus();});
+    cancel.addEventListener("click",()=>{resetDraft();closeEditor();editTrigger.focus();});
     mainInput.addEventListener("input",()=>error.setText(""));
     editForm.addEventListener("keydown",e=>{
-      if(e.key==="Escape"){e.preventDefault();resetDraft();closeEditor();editToggle.focus();}
+      if(e.key==="Escape"){e.preventDefault();resetDraft();closeEditor();editTrigger.focus();}
     });
     save.addEventListener("click",async()=>{
       const value=clean(mainInput.value),extras=draftExtras.map(clean).filter(Boolean);
