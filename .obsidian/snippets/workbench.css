@@ -3305,389 +3305,475 @@ body.is-mobile .workbench .wb-daily-painting-img {
   }
 }
 
-/* 2026-11-19 EVERYDAY：主卡稳定，右侧采用轻纸感月度方向＋幽灵式操作入口。
-   参考图仅用于理解左右分区，不复刻方块、居中文字和拉满的三栏导航。 */
+
+/* 2026-11-19 EVERYDAY：参考「主视觉卡 + 辅助信息栏」的结构语言。
+   参考图只提供层级和自适应思路，不复制图片、路线或具体视觉资产。 */
 .workbench .wb-life-core.wb-life-mockup-layout {
-  align-items: start;
-  gap: clamp(16px, 2.4vw, 30px);
-}
-@container (min-width: 760px) {
-  body:not(.is-mobile) .workbench .wb-life-core.wb-life-mockup-layout {
-    grid-template-columns: minmax(0, 1.78fr) minmax(0, 1fr);
-    align-items: start;
-  }
-}
-body.is-mobile .workbench .wb-life-core.wb-life-mockup-layout {
+  display: grid;
   grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: clamp(15px, 2.2vw, 26px);
+  width: 100%;
+  min-width: 0;
 }
-.workbench .wb-life-core.wb-life-mockup-layout > .wb-life-today {
-  box-sizing: border-box;
-  min-height: 0;
-  padding: clamp(20px, 2vw, 29px);
-  border: 1px solid color-mix(in srgb, var(--wb-hairline) 48%, transparent);
-  border-radius: 20px;
-  background: var(--wb-surface);
-  box-shadow: none;
-}
-.workbench .wb-life-core.wb-life-mockup-layout > .wb-life-plan {
+
+/* ── 左：今日计划主视觉卡 ─────────────────────────────── */
+.workbench .wb-life-core.wb-life-mockup-layout > .wb-life-primary-card {
   display: flex;
   flex-direction: column;
-  align-self: start;
   box-sizing: border-box;
-  width: 100%;
-  height: auto;
   min-width: 0;
-  gap: 13px;
+  height: 100%;
   margin: 0;
+  padding: 10px;
+  overflow: hidden;
+  border: 1px solid color-mix(in srgb, var(--wb-hairline) 76%, transparent);
+  border-radius: 26px;
+  background: var(--wb-surface);
+  box-shadow: var(--wb-shadow-flat);
+}
+.workbench .wb-life-primary-card > .wb-today-plan {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  min-height: clamp(230px, 27vw, 330px);
+  padding: clamp(22px, 2.5vw, 32px);
+  overflow: hidden;
+  border: 0;
+  border-radius: 20px;
+  background:
+    radial-gradient(circle at 82% 18%, color-mix(in srgb, var(--wb-accent) 9%, transparent) 0, transparent 34%),
+    linear-gradient(145deg,
+      color-mix(in srgb, var(--wb-accent) 5%, var(--background-secondary)),
+      color-mix(in srgb, var(--wb-surface) 88%, var(--background-secondary)));
+}
+.workbench .wb-life-primary-card > .wb-today-plan > * {
+  position: relative;
+  z-index: 1;
+}
+.workbench .wb-life-primary-card .wb-today-plan-heading {
+  margin: 0;
+  color: var(--text-muted);
+  font-family: var(--font-interface);
+  font-size: .78em;
+  font-weight: 560;
+  line-height: 1.4;
+  letter-spacing: .07em;
+}
+.workbench .wb-life-primary-card .wb-today-plan:not(:has(.wb-today-plan-empty)) > .wb-rhythm-row:first-of-type {
+  margin-top: auto !important;
+}
+.workbench .wb-life-primary-card .wb-today-plan > .wb-rhythm-row {
+  margin-top: 9px !important;
   padding: 0;
   border: 0;
-  border-radius: 0;
   background: transparent;
-  box-shadow: none;
 }
-/* 月份本身只作为排版元素，无圆点、外框、线条。纸面用极浅紫灰层次。 */
-.workbench .wb-life-core.wb-life-mockup-layout > .wb-life-plan > .wb-month-goals {
+.workbench .wb-life-primary-card .wb-today-plan .wb-rhythm-row-name {
+  display: none;
+}
+.workbench .wb-life-primary-card .wb-today-plan .wb-rhythm-row-value {
+  color: var(--text-normal);
+  font-size: clamp(1.02em, 1.2vw, 1.14em);
+  font-weight: 520;
+  line-height: 1.55;
+}
+.workbench .wb-life-primary-card .wb-today-plan-empty {
+  margin-top: auto !important;
+  color: var(--text-muted);
+  font-size: .9em;
+  line-height: 1.55;
+}
+
+/* 主卡下缘像参考图的参数区：运动与餐食只是两格辅助信息。 */
+.workbench .wb-life-primary-card > .wb-today-meta {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  min-width: 0;
+  padding-top: 10px;
+}
+.workbench .wb-life-primary-card > .wb-today-meta > .wb-fitness-row,
+.workbench .wb-life-primary-card > .wb-today-meta > .wb-meal-options {
+  box-sizing: border-box;
+  min-width: 0;
+  margin: 0 !important;
+  padding: 14px 15px !important;
+  border: 1px solid color-mix(in srgb, var(--wb-hairline) 72%, transparent) !important;
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--background-modifier-hover) 54%, transparent);
+}
+.workbench .wb-life-primary-card > .wb-today-meta > .wb-meal-options:only-child {
+  grid-column: 1 / -1;
+}
+.workbench .wb-life-primary-card .wb-fitness-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) max-content;
+  align-content: start;
+  align-items: baseline;
+  gap: 5px 8px;
+}
+.workbench .wb-life-primary-card .wb-fitness-row .wb-rhythm-row-name {
+  grid-column: 1 / -1;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--text-faint);
+  font-size: .75em;
+  font-weight: 520;
+  line-height: 1.4;
+}
+.workbench .wb-life-primary-card .wb-fitness-row .wb-rhythm-row-value {
+  grid-column: 1;
+  color: var(--text-normal);
+  font-size: .92em;
+  font-weight: 470;
+  line-height: 1.5;
+}
+.workbench .wb-life-primary-card .wb-fitness-row .wb-rhythm-link {
+  grid-column: 2;
+  align-self: end;
+  color: var(--text-faint);
+  font-size: .7em;
+  white-space: nowrap;
+}
+.workbench .wb-life-primary-card .wb-meal-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 0 0 6px;
+}
+.workbench .wb-life-primary-card .wb-meal-heading:has(.wb-meal-mobile-label) > .wb-growth-heading {
+  display: none;
+}
+.workbench .wb-life-primary-card .wb-meal-mobile-label {
+  display: block;
+  color: var(--text-faint);
+  font-size: .75em;
+  font-weight: 520;
+  line-height: 1.4;
+}
+.workbench .wb-life-primary-card .wb-meal-heading-swap {
+  min-height: 26px;
+  padding: 2px 0 2px 8px;
+  border: 0;
+  background: transparent;
+  color: var(--text-faint);
+  font-size: .7em;
+}
+.workbench .wb-life-primary-card .wb-meal-current {
+  padding: 0;
+}
+.workbench .wb-life-primary-card .wb-meal-current-label,
+.workbench .wb-life-primary-card .wb-meal-method {
+  display: none !important;
+}
+.workbench .wb-life-primary-card .wb-meal-dish {
+  color: var(--text-normal);
+  font-size: .92em;
+  font-weight: 470;
+  line-height: 1.5;
+}
+
+/* ── 右：一整块辅助信息面板 ───────────────────────────── */
+.workbench .wb-life-core.wb-life-mockup-layout > .wb-life-support-panel {
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  height: 100%;
+  gap: 0;
+  margin: 0;
+  padding: clamp(20px, 2.2vw, 28px);
+  border: 1px solid color-mix(in srgb, var(--wb-hairline) 76%, transparent);
+  border-radius: 26px;
+  background: color-mix(in srgb, var(--wb-surface) 93%, var(--background-secondary));
+  box-shadow: var(--wb-shadow-flat);
+}
+.workbench .wb-life-support-panel > .wb-month-goals {
   position: relative;
   isolation: isolate;
   box-sizing: border-box;
   width: 100%;
   min-width: 0;
-  min-height: 148px;
-  margin: 0 0 3px;
-  padding: clamp(20px, 2.2vw, 29px) clamp(20px, 2.2vw, 28px);
-  border: 1px solid color-mix(in srgb, var(--wb-accent) 10%, var(--wb-hairline));
-  border-radius: 16px;
-  background: linear-gradient(132deg,
-    color-mix(in srgb, var(--wb-accent) 5%, var(--wb-surface)),
-    color-mix(in srgb, var(--wb-accent) 2%, var(--wb-surface)));
-  box-shadow: 0 3px 13px color-mix(in srgb, var(--text-normal) 3%, transparent);
-  text-align: left;
-}
-.workbench .wb-life-core.wb-life-mockup-layout > .wb-life-plan > .wb-month-goals::before,
-.workbench .wb-life-core.wb-life-mockup-layout > .wb-life-plan > .wb-month-goals::after {
-  content: none;
-  display: none;
-}
-.workbench .wb-life-core.wb-life-mockup-layout .wb-month-goals .wb-month-inline-head {
-  display: flex;
-  justify-content: flex-start;
-  align-items: baseline;
   min-height: 0;
-  margin: 0 0 16px;
-  gap: 0;
-}
-.workbench .wb-life-core.wb-life-mockup-layout .wb-month-goals .wb-month-inline-head > .wb-life-subheading {
-  display: inline-flex;
-  align-items: baseline;
-  flex: none;
-  width: auto;
-  min-width: 0;
-  max-width: 100%;
   margin: 0;
-  padding: 0;
+  padding: 0 0 22px;
   border: 0;
   border-radius: 0;
   background: transparent;
-  color: var(--text-muted);
-  font-size: .85em;
-  font-weight: 500;
-  line-height: 1;
-  letter-spacing: 0;
+  box-shadow: none;
+  text-align: left;
 }
-.workbench .wb-life-core.wb-life-mockup-layout .wb-month-goals .wb-month-label-number {
-  display: inline-block;
+.workbench .wb-life-support-panel > .wb-month-goals::before,
+.workbench .wb-life-support-panel > .wb-month-goals::after {
+  content: none;
+  display: none;
+}
+.workbench .wb-life-support-panel .wb-month-inline-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: flex-start;
+  min-height: 0;
+  gap: 0;
+  margin: 0 0 18px;
+}
+.workbench .wb-life-support-panel .wb-month-inline-head > .wb-life-subheading {
+  display: inline-flex;
+  align-items: baseline;
+  width: fit-content;
   margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+.workbench .wb-life-support-panel .wb-month-label-number {
   color: var(--wb-accent-text);
   font-family: var(--font-serif, Georgia, "Noto Serif SC", serif);
-  font-size: 2.15em;
+  font-size: 2.35em;
   font-weight: 500;
   font-variant-numeric: lining-nums;
   letter-spacing: -.07em;
   line-height: 1;
-  transform: none;
 }
-.workbench .wb-life-core.wb-life-mockup-layout .wb-month-goals .wb-month-label-unit {
-  display: inline-block;
+.workbench .wb-life-support-panel .wb-month-label-unit {
   margin-left: 7px;
   color: var(--text-muted);
   font-family: var(--font-interface);
-  font-size: .83em;
+  font-size: .8em;
   font-weight: 500;
   letter-spacing: .04em;
-  line-height: 1;
-  transform: none;
 }
-.workbench .wb-life-core.wb-life-mockup-layout .wb-month-goals .wb-month-inline-head > .wb-life-subheading::before,
-.workbench .wb-life-core.wb-life-mockup-layout .wb-month-goals .wb-month-inline-head > .wb-life-subheading::after {
-  content: none;
-  display: none;
-}
-.workbench .wb-life-core.wb-life-mockup-layout .wb-month-goals .wb-month-main {
-  display: block;
-  max-width: 100%;
+.workbench .wb-life-support-panel .wb-month-main {
+  max-width: 28ch;
   margin: 0;
   padding: 0;
-  background: transparent;
   color: var(--text-normal);
   font-family: var(--font-text);
   font-size: 1.02em;
-  font-weight: 400;
+  font-weight: 500;
   line-height: 1.6;
-  text-align: left;
   overflow-wrap: anywhere;
 }
-.workbench .wb-life-core.wb-life-mockup-layout .wb-month-goals .wb-growth-empty {
-  display: block;
-  max-width: 100%;
-  margin: 0;
-  padding: 0;
-  background: transparent;
+.workbench .wb-life-support-panel .wb-growth-empty {
   color: var(--text-muted);
-  font-family: var(--font-text);
-  font-size: .88em;
-  font-weight: 400;
+  font-size: .86em;
   line-height: 1.55;
-  text-align: left;
 }
-.workbench .wb-life-core.wb-life-mockup-layout .wb-month-goals.wb-month-goals-clickable:hover {
-  border-color: color-mix(in srgb, var(--wb-accent) 25%, var(--wb-hairline));
-  box-shadow: 0 5px 15px color-mix(in srgb, var(--text-normal) 5%, transparent);
+.workbench .wb-life-support-panel .wb-month-goals.wb-month-goals-clickable:hover {
+  box-shadow: none;
 }
-.workbench .wb-life-core.wb-life-mockup-layout .wb-month-goals .wb-month-inline-edit:not([hidden]) {
+.workbench .wb-life-support-panel .wb-month-inline-edit:not([hidden]) {
   position: relative;
   z-index: 3;
-  text-align: left;
 }
-/* 操作控件不再扮演主卡：比月度纸面小一层、淡一层。 */
-.workbench .wb-life-core.wb-life-mockup-layout > .wb-life-plan > .wb-life-actions {
+
+/* 今日节奏做成两张小提示卡，不是裸文字，也不是功能按钮。 */
+.workbench .wb-life-support-panel > .wb-life-almanac {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 9px;
+  min-width: 0;
+  margin: auto 0 0;
+  padding: 16px 0 0;
+  border-top: 1px solid var(--wb-hairline);
+  background: transparent;
+}
+.workbench .wb-life-support-panel > .wb-life-almanac[hidden] {
+  display: none !important;
+}
+.workbench .wb-life-support-panel .wb-life-almanac-title {
+  grid-column: 1 / -1;
+  margin: 0 1px 2px;
+  color: var(--text-faint);
+  font-family: var(--font-interface);
+  font-size: .7em;
+  font-weight: 520;
+  line-height: 1.4;
+  letter-spacing: .09em;
+}
+.workbench .wb-life-support-panel .wb-almanac-item {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  min-width: 0;
+  gap: 7px;
+  padding: 11px 12px 12px;
+  border: 1px solid color-mix(in srgb, var(--wb-hairline) 72%, transparent);
+  border-radius: 13px;
+  background: color-mix(in srgb, var(--background-modifier-hover) 58%, transparent);
+}
+.workbench .wb-life-support-panel .wb-almanac-label {
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  min-height: 21px;
+  padding: 2px 7px;
+  border: 1px solid color-mix(in srgb, var(--wb-hairline) 76%, transparent);
+  border-radius: 999px;
+  background: var(--wb-surface);
+  color: var(--text-muted);
+  font-family: var(--font-interface);
+  font-size: .72em;
+  font-weight: 560;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+.workbench .wb-life-support-panel .wb-almanac-text {
+  color: var(--text-normal);
+  font-size: .88em;
+  font-weight: 460;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+/* 两个记录入口是辅助动作，放在同一面板内。 */
+.workbench .wb-life-support-panel > .wb-life-actions {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   align-items: stretch;
-  gap: 10px;
-  box-sizing: border-box;
+  gap: 9px;
   width: 100%;
-  max-width: none;
   min-width: 0;
-  margin: 0;
+  margin: 11px 0 0;
   padding: 0;
   border: 0;
   background: transparent;
 }
-.workbench .wb-life-core.wb-life-mockup-layout .wb-life-actions .wb-life-quick-trigger {
+.workbench .wb-life-support-panel .wb-life-actions .wb-life-quick-trigger {
   display: flex;
   align-items: center;
   justify-content: center;
   box-sizing: border-box;
   width: 100%;
   min-width: 0;
-  min-height: 43px;
+  min-height: 42px;
   margin: 0;
-  padding: 8px 9px;
+  padding: 8px 10px;
   border: 1px solid color-mix(in srgb, var(--wb-hairline) 78%, transparent);
-  border-radius: 11px;
-  background: color-mix(in srgb, var(--wb-surface) 36%, transparent);
-  box-shadow: none;
+  border-radius: 12px;
+  background: transparent;
   color: var(--text-muted);
   font-family: var(--font-interface);
-  font-size: .8em;
-  font-weight: 450;
+  font-size: .76em;
+  font-weight: 470;
   line-height: 1.35;
   white-space: normal;
   text-align: center;
 }
-.workbench .wb-life-core.wb-life-mockup-layout .wb-life-actions .wb-life-quick-trigger:hover {
-  border-color: color-mix(in srgb, var(--wb-accent) 26%, var(--wb-hairline));
-  background: color-mix(in srgb, var(--wb-accent) 6%, var(--wb-surface));
+.workbench .wb-life-support-panel .wb-life-actions .wb-life-quick-trigger:hover {
+  background: var(--background-modifier-hover);
   color: var(--text-normal);
 }
-.workbench .wb-life-core.wb-life-mockup-layout .wb-life-actions .wb-life-quick-trigger[aria-expanded="true"] {
-  border-color: color-mix(in srgb, var(--wb-accent) 34%, var(--wb-hairline));
-  background: var(--wb-accent-soft);
-  color: var(--wb-accent-text);
+.workbench .wb-life-support-panel .wb-life-actions .wb-life-quick-trigger[aria-expanded="true"] {
+  background: var(--background-modifier-hover);
+  color: var(--text-normal);
 }
-/* 导航是辅助文字组合，不拉成三个等宽的对齐点。 */
-.workbench .wb-life-core.wb-life-mockup-layout > .wb-life-plan > .wb-life-related-links {
+
+/* 最下面是一排很轻的文字导航。 */
+.workbench .wb-life-support-panel > .wb-life-related-links {
   display: flex;
-  justify-content: flex-start;
-  align-items: center;
   flex-wrap: wrap;
-  gap: 6px clamp(14px, 1.6vw, 25px);
+  align-items: center;
+  justify-content: flex-start;
+  gap: 4px 18px;
   width: 100%;
   min-width: 0;
-  margin: 2px 0 0;
-  padding: 0 3px;
+  margin: 13px 0 0;
+  padding: 12px 1px 0;
   border: 0;
+  border-top: 1px solid color-mix(in srgb, var(--wb-hairline) 76%, transparent);
   background: transparent;
 }
-.workbench .wb-life-core.wb-life-mockup-layout .wb-life-related-links > .wb-rhythm-link {
-  padding: 2px 0;
-  color: var(--text-faint);
-  font-size: .77em;
-  font-weight: 400;
-  line-height: 1.5;
-}
-.workbench .wb-life-core.wb-life-mockup-layout .wb-life-related-links > .wb-rhythm-link:hover {
-  color: var(--wb-accent-text);
-}
-@container (max-width: 759px) {
-  .workbench .wb-life-core.wb-life-mockup-layout > .wb-life-today {
-    min-height: 0;
-    padding: 20px;
-  }
-  .workbench .wb-life-core.wb-life-mockup-layout > .wb-life-plan > .wb-month-goals {
-    min-height: 0;
-  }
-}
-
-/* Keep two-column bottom alignment without stretching the monthly card or buttons.
-   The monthly focus stays at the top; quiet actions and navigation remain grouped below. */
-@container (min-width: 760px) {
-  body:not(.is-mobile) .workbench .wb-life-core.wb-life-mockup-layout {
-    align-items: stretch;
-  }
-  body:not(.is-mobile) .workbench .wb-life-core.wb-life-mockup-layout > .wb-life-plan {
-    align-self: stretch;
-    height: auto;
-  }
-  body:not(.is-mobile) .workbench .wb-life-core.wb-life-mockup-layout > .wb-life-plan > .wb-life-actions {
-    margin-top: auto;
-  }
-}
-/* Acquisition methods remain in the source but are invisible on Home. */
-.workbench .wb-life-today .wb-meal-current .wb-meal-method {
-  display: none !important;
-}
-
-/* EVERYDAY 辅助操作区：让月度主线成为视觉中心，宜忌、记录入口和导航都退后一层。 */
-.workbench .wb-life-core.wb-life-mockup-layout > .wb-life-plan > .wb-life-almanac {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 9px;
-  min-width: 0;
-  margin: auto 0 0;
-  padding: 13px 0 2px;
-  border-top: 1px solid color-mix(in srgb, var(--wb-accent) 11%, var(--wb-hairline));
-  background: transparent;
-  color: var(--text-muted);
-  font-family: var(--font-text);
-  font-size: .8em;
-  font-weight: 400;
-  line-height: 1.5;
-}
-.workbench .wb-life-core.wb-life-mockup-layout > .wb-life-plan > .wb-life-almanac[hidden] {
-  display: none !important;
-}
-.workbench .wb-life-almanac .wb-life-almanac-title {
-  grid-column: 1 / -1;
-  margin: 0 2px 2px;
-  color: var(--text-faint);
-  font-family: var(--font-interface);
-  font-size: .72em;
-  font-weight: 520;
-  line-height: 1.4;
-  letter-spacing: .08em;
-}
-.workbench .wb-life-almanac .wb-almanac-item {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  align-content: start;
-  min-width: 0;
-  gap: 8px;
-  padding: 10px 11px 11px;
-  border: 1px solid color-mix(in srgb, var(--wb-hairline) 78%, transparent);
-  border-radius: 11px;
-  background: color-mix(in srgb, var(--wb-surface) 54%, transparent);
-  box-shadow: none;
-}
-.workbench .wb-life-almanac .wb-almanac-label {
-  justify-self: start;
-  display: inline-flex;
-  align-items: center;
-  min-height: 22px;
-  padding: 2px 7px;
-  border: 1px solid color-mix(in srgb, var(--wb-hairline) 76%, transparent);
-  border-radius: 999px;
-  background: var(--background-modifier-hover);
-  color: var(--text-muted);
-  font-family: var(--font-interface);
-  font-size: .76em;
-  font-weight: 560;
-  line-height: 1.2;
-  white-space: nowrap;
-}
-.workbench .wb-life-almanac .wb-almanac-text {
-  min-width: 0;
-  overflow-wrap: anywhere;
-  color: var(--text-normal);
-  font-size: .92em;
-  font-weight: 440;
-  line-height: 1.45;
-}
-.theme-dark .workbench .wb-life-almanac .wb-almanac-item {
-  background: var(--wb-surface);
-}
-@container (max-width: 340px) {
-  .workbench .wb-life-core.wb-life-mockup-layout > .wb-life-plan > .wb-life-almanac {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
-/* 记录入口是工具，不是第二层主卡：缩短、左对齐、弱化边框。 */
-.workbench .wb-life-core.wb-life-mockup-layout > .wb-life-plan > .wb-life-actions {
-  margin-top: 11px;
-  gap: 8px;
-}
-.workbench .wb-life-core.wb-life-mockup-layout .wb-life-actions .wb-life-quick-trigger {
-  min-height: 37px;
-  padding: 7px 11px;
-  justify-content: flex-start;
-  border-color: color-mix(in srgb, var(--wb-hairline) 62%, transparent);
-  border-radius: 9px;
-  background: color-mix(in srgb, var(--wb-surface) 18%, transparent);
-  color: var(--text-muted);
-  font-size: .76em;
-  font-weight: 440;
-  text-align: left;
-}
-.workbench .wb-life-core.wb-life-mockup-layout .wb-life-actions .wb-life-quick-trigger:hover {
-  border-color: color-mix(in srgb, var(--wb-accent) 22%, var(--wb-hairline));
-  background: color-mix(in srgb, var(--wb-accent) 5%, var(--wb-surface));
-  color: var(--text-normal);
-}
-/* 导航是最后一级辅助信息，紧凑放在操作入口下方。 */
-.workbench .wb-life-core.wb-life-mockup-layout > .wb-life-plan > .wb-life-related-links {
-  gap: 4px 17px;
-  margin: 10px 0 0;
-  padding: 0 2px;
-}
-.workbench .wb-life-core.wb-life-mockup-layout .wb-life-related-links > .wb-rhythm-link {
+.workbench .wb-life-support-panel .wb-life-related-links > .wb-rhythm-link {
   padding: 1px 0;
   color: var(--text-faint);
   font-size: .72em;
   font-weight: 400;
   line-height: 1.45;
-  letter-spacing: .015em;
 }
-@container (max-width: 430px) {
-  .workbench .wb-life-core.wb-life-mockup-layout > .wb-life-plan > .wb-life-almanac {
-    gap: 8px 12px;
+.workbench .wb-life-support-panel .wb-life-related-links > .wb-rhythm-link:hover {
+  color: var(--text-normal);
+}
+
+/* 展开的记录输入仍跨整个生活区，不塞进左右卡里。 */
+.workbench .wb-life-core.wb-life-mockup-layout > .wb-diary-editor,
+.workbench .wb-life-core.wb-life-mockup-layout > .wb-growth-moment-editor {
+  grid-column: 1 / -1;
+  width: 100%;
+  min-width: 0;
+}
+
+/* 桌面横版：主卡更宽，辅助栏更窄，左右同高。 */
+@container (min-width: 820px) {
+  body:not(.is-mobile) .workbench .wb-life-core.wb-life-mockup-layout {
+    grid-template-columns: minmax(0, 1.65fr) minmax(280px, 1fr);
+    align-items: stretch;
   }
-  .workbench .wb-life-core.wb-life-mockup-layout .wb-life-actions .wb-life-quick-trigger {
-    justify-content: center;
-    text-align: center;
+  body:not(.is-mobile) .workbench .wb-life-core.wb-life-mockup-layout > .wb-life-primary-card,
+  body:not(.is-mobile) .workbench .wb-life-core.wb-life-mockup-layout > .wb-life-support-panel {
+    align-self: stretch;
   }
 }
 
-/* Dark mode: neutralize only the requested filled backgrounds.
-   The almanac separator is the sole line override: use the neutral hairline instead of accent tint. */
-.theme-dark .workbench .wb-life-core.wb-life-mockup-layout > .wb-life-plan > .wb-month-goals {
+/* 手机 / 窄屏竖版：先主卡，再辅助信息栏；卡片内部继续保持上主视觉、下信息带。 */
+@container (max-width: 819px) {
+  .workbench .wb-life-core.wb-life-mockup-layout {
+    grid-template-columns: minmax(0, 1fr);
+    align-items: start;
+  }
+  .workbench .wb-life-primary-card,
+  .workbench .wb-life-support-panel {
+    height: auto;
+  }
+  .workbench .wb-life-primary-card > .wb-today-plan {
+    min-height: 210px;
+  }
+  .workbench .wb-life-support-panel > .wb-life-almanac {
+    margin-top: 0;
+  }
+}
+body.is-mobile .workbench .wb-life-core.wb-life-mockup-layout {
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+}
+body.is-mobile .workbench .wb-life-primary-card,
+body.is-mobile .workbench .wb-life-support-panel {
+  height: auto;
+}
+@container (max-width: 390px) {
+  .workbench .wb-life-primary-card > .wb-today-meta {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .workbench .wb-life-support-panel > .wb-life-almanac {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* 深色模式只用中性灰黑表面，不把强调色混进大面积背景。 */
+.theme-dark .workbench .wb-life-primary-card > .wb-today-plan {
+  background: linear-gradient(145deg, var(--background-secondary), var(--wb-surface));
+}
+.theme-dark .workbench .wb-life-support-panel {
   background: var(--wb-surface);
 }
-.theme-dark .workbench .wb-life-core.wb-life-mockup-layout .wb-month-goals.wb-month-goals-clickable:hover {
+.theme-dark .workbench .wb-life-support-panel .wb-almanac-item {
   background: var(--background-modifier-hover);
 }
+.theme-dark .workbench .wb-life-support-panel .wb-almanac-label {
+  background: var(--background-secondary);
+}
+
+/* 餐食来源字段仍留在数据源用于校验，但 Home 不展示。 */
+.workbench .wb-life-primary-card .wb-meal-method {
+  display: none !important;
+}
+
+/* NEWS 暗色模式只改背景，保留原有左线和其他边框。 */
 .theme-dark .workbench .callout[data-callout="feed"] > .callout-content {
   background: var(--wb-surface);
-}
-.theme-dark .workbench .wb-life-core.wb-life-mockup-layout > .wb-life-plan > .wb-life-almanac {
-  border-top-color: var(--wb-hairline);
 }

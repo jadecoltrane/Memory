@@ -666,10 +666,10 @@ async function render(){
   if(lastRenderedDate!==nowDate)lastRenderedDate=nowDate;
   const day=new Date(dateUTC).getUTCDay();
   const weekMonday=new Date(dateUTC-((day+6)%7)*86400000).toISOString().slice(0,10);
-  // 原生活区布局保持不变，只以 EVERYDAY 作为轻量栏目引导。
+  // EVERYDAY 使用「今日主视觉卡 + 月度辅助信息面板」；数据来源和交互逻辑保持不变。
   root.createEl("div",{cls:"wb-life-editorial-heading",text:"EVERYDAY"});
   const lifeCore=root.createEl("div",{cls:"wb-life-core wb-life-mockup-layout"});
-  const todayArea=lifeCore.createEl("section",{cls:"wb-life-section wb-life-today"});
+  const todayArea=lifeCore.createEl("section",{cls:"wb-life-section wb-life-today wb-life-primary-card"});
   const todayPlan=todayArea.createEl("section",{cls:"wb-today-plan"});
   todayPlan.createEl("div",{cls:"wb-life-subheading wb-today-plan-heading",text:"今日计划"});
   const todayRows=dayTasks.filter(r=>r[0]===nowDate);
@@ -682,20 +682,22 @@ async function render(){
   }else{
     todayPlan.createEl("div",{cls:"wb-today-plan-empty",text:"今天暂无确定日期的安排"});
   }
+  // 主卡底部信息带：运动参考与当前餐食是辅助信息，不与今日计划争主视觉。
+  const todayMeta=todayArea.createEl("div",{cls:"wb-today-meta"});
   // 运动参考只受今天已确定的运动安排影响，不受本周其他日期或未定日期事项影响。
   const ownFitness=personalFitness(todayRows);
   const weekday=["周日","周一","周二","周三","周四","周五","周六"][day];
   const todayFitness=!ownFitness&&fitnessText?dailyFitness(fitnessText,weekday):null;
   if(todayFitness){
     const schedule=todayFitness.duration==="无需训练"?todayFitness.task:todayFitness.task+" · "+todayFitness.duration;
-    const fitnessRow=row(todayArea,"运动参考",schedule);
+    const fitnessRow=row(todayMeta,"运动参考",schedule);
     fitnessRow.classList.add("wb-fitness-row");
     if(fitnessFile)openNote(fitnessRow,"训练详情 ↗",FITNESS_NOTE);
   }
   // 饮食是单独的灵感，不把菜式当成今天已确定的计划。
-  const mealArea=todayArea.createEl("section",{cls:"wb-meal-options"});
-  // 右侧只保留本月主线与导航；本周／下周计划不再单独展示。
-  const plansArea=lifeCore.createEl("section",{cls:"wb-life-section wb-life-plan"});
+  const mealArea=todayMeta.createEl("section",{cls:"wb-meal-options"});
+  // 右侧是一整块辅助信息面板：月份／本月主线／今日节奏／记录入口／导航。
+  const plansArea=lifeCore.createEl("section",{cls:"wb-life-section wb-life-plan wb-life-support-panel"});
   // 保留当日日记写入逻辑，完成布局后移动到底部快捷操作行。
   const diaryForm=lifeCore.createEl("div",{cls:"wb-diary-compose"});
   const diaryToggle=diaryForm.createEl("button",{cls:"wb-life-quick-trigger",text:"写日记"});
