@@ -705,6 +705,7 @@ async function render(){
   const weekday=["周日","周一","周二","周三","周四","周五","周六"][day];
   const todayFitness=!ownFitness&&fitnessText?dailyFitness(fitnessText,weekday):null;
   if(todayFitness){
+    todayArea.createEl("div",{cls:"wb-growth-heading wb-fitness-heading",text:"今天运动"});
     const schedule=todayFitness.duration==="无需训练"?todayFitness.task:todayFitness.task+" · "+todayFitness.duration;
     const fitnessRow=row(todayArea,"运动参考",schedule);
     fitnessRow.classList.add("wb-fitness-row");
