@@ -44,8 +44,8 @@ def check():
     if not re.search(r"^generated:\s*" + re.escape(today) + r"\s*$", meta, re.M):
         raise ValueError("工作台 generated 不是今日北京时间")
     for label, value in (("宜", yi), ("忌", ji)):
-        if not 4 <= len(value) <= 14:
-            raise ValueError(f"{label} 必须为 4–14 字的简短生活建议")
+        if not 4 <= len(value) <= 10:
+            raise ValueError(f"{label} 必须为 4–10 字的简短生活建议")
         if any(ch in value for ch in "\r\n\t<>[]{}|") or value.startswith(("宜", "忌")):
             raise ValueError(f"{label} 含不合适的标记或重复前缀")
     if yi == ji:
