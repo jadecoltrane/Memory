@@ -1852,16 +1852,15 @@ body.is-mobile .markdown-source-view.workbench .cm-editor > .cm-scroller {
 .workbench .wb-plan-more-body { min-width: 0; padding: 1px 0 0; }
 .workbench .wb-plan-more-body .wb-growth-subtitle { margin: 12px 0 5px; font-size: .79em; }
 /* 底部仅保留日记与成长瞬间；成长轨迹与其他跨页链接位于计划编辑区。 */
-/* 记录入口：按钮保持同排，展开的输入区独立占下一行；不复用 details[open] 伸展规则。 */
+/* 记录入口两枚同级按钮：同宽同色，展开前后保持按钮所在行与上方卡片间距不变。 */
 .workbench .wb-life-core > .wb-life-quick {
   display: grid;
-  grid-template-columns: max-content max-content;
-  align-items: center;
-  justify-content: start;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
   box-sizing: border-box;
   width: 100%;
   min-width: 0;
-  gap: 7px 12px;
+  gap: 8px 12px;
   padding: 2px 4px 0;
   margin: 0;
   border: 0;
@@ -1870,41 +1869,35 @@ body.is-mobile .markdown-source-view.workbench .cm-editor > .cm-scroller {
 }
 .workbench .wb-life-quick > .wb-diary-compose,
 .workbench .wb-life-quick > .wb-growth-moment-compose {
-  width: auto;
+  width: 100%;
   min-width: 0;
   margin: 0;
   padding: 0;
 }
 .workbench .wb-life-quick .wb-life-quick-trigger {
-  display: inline-flex;
+  display: flex;
   align-items: center;
+  justify-content: center;
   box-sizing: border-box;
-  min-height: 34px;
-  white-space: nowrap;
+  width: 100%;
+  min-width: 0;
+  height: 38px;
+  min-height: 38px;
+  padding: 5px 8px;
+  border: 1px solid color-mix(in srgb, var(--wb-accent-text) 22%, var(--wb-hairline));
   border-radius: 9px;
+  background: var(--wb-accent-soft);
   box-shadow: none;
+  color: var(--wb-accent-text);
   font: inherit;
   font-size: .82em;
+  font-weight: 620;
   line-height: 1.45;
+  white-space: nowrap;
   cursor: pointer;
 }
-.workbench .wb-life-quick > .wb-diary-compose > .wb-life-quick-trigger {
-  padding: 4px 10px;
-  border: 1px solid color-mix(in srgb, var(--wb-accent-text) 22%, var(--wb-hairline));
-  background: var(--wb-accent-soft);
-  color: var(--wb-accent-text);
-  font-weight: 620;
-}
-.workbench .wb-life-quick > .wb-growth-moment-compose > .wb-life-quick-trigger {
-  padding: 4px 2px;
-  border: 0;
-  border-radius: 4px;
-  background: transparent;
-  color: var(--text-muted);
-  font-weight: 450;
-}
-.workbench .wb-life-quick > .wb-growth-moment-compose > .wb-life-quick-trigger[aria-expanded="true"] {
-  color: var(--wb-accent-text);
+.workbench .wb-life-quick .wb-life-quick-trigger[aria-expanded="true"] {
+  border-color: color-mix(in srgb, var(--wb-accent-text) 42%, var(--wb-hairline));
 }
 .workbench .wb-life-quick .wb-life-quick-trigger:focus-visible {
   outline: 2px solid var(--interactive-accent);
@@ -1913,12 +1906,22 @@ body.is-mobile .markdown-source-view.workbench .cm-editor > .cm-scroller {
 .workbench .wb-life-quick > .wb-life-quick-panel {
   grid-column: 1 / -1;
   grid-row: 2;
-  min-width: 0;
+  justify-self: stretch;
+  box-sizing: border-box;
   width: 100%;
+  min-width: 0;
+  max-width: none;
   margin: 0;
   padding: 9px 0 0;
 }
 .workbench .wb-life-quick > .wb-life-quick-panel[hidden] { display: none !important; }
+.workbench .wb-life-quick > .wb-life-quick-panel textarea {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  max-width: none;
+}
 .workbench .wb-life-quick > .wb-growth-moment-editor > button {
   display: inline-flex;
   align-items: center;
@@ -1930,7 +1933,6 @@ body.is-mobile .markdown-source-view.workbench .cm-editor > .cm-scroller {
   cursor: pointer;
 }
 @container (max-width: 285px) {
-  /* 单列必须允许输入框收缩，不能使用 max-content 撑破手机宽度。 */
   .workbench .wb-life-core > .wb-life-quick {
     grid-template-columns: minmax(0, 1fr);
   }
