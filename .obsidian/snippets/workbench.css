@@ -1040,6 +1040,66 @@ body.is-mobile .markdown-source-view.workbench .cm-editor > .cm-scroller {
 .workbench .wb-month-goal-trace-link { display:block;color:var(--text-normal);font-size:.88em;line-height:1.55;padding:5px 0;text-decoration:none;overflow-wrap:anywhere; }
 .workbench .wb-month-goal-trace-link:hover { text-decoration:underline; }
 .workbench .wb-month-goal-disclaimer { color:var(--text-muted);font-size:.78em;line-height:1.55;margin-top:7px; }
+
+/* 今天吃什么：默认三条精简灵感，点击换菜；大菜单折叠且只展示一个餐次。 */
+.workbench .wb-meal-heading {
+  display: flex; align-items: baseline; flex-wrap: wrap;
+  gap: 6px 13px; margin-bottom: 7px;
+}
+.workbench .wb-meal-intro { color: var(--text-muted); font-size: .79em; }
+.workbench .wb-meal-row {
+  display: grid; grid-template-columns: 45px minmax(0,1fr) auto;
+  align-items: center; gap: 8px 12px;
+  padding: 8px 0; border-bottom: 1px solid var(--wb-hairline);
+}
+.workbench .wb-meal-label { color: var(--text-muted); font-size: .85em; }
+.workbench .wb-meal-desc { min-width: 0; }
+.workbench .wb-meal-dish { font-size: .95em; line-height: 1.5; overflow-wrap: anywhere; }
+.workbench .wb-meal-method { color: var(--text-muted); font-size: .76em; line-height: 1.35; margin-top: 2px; }
+.workbench .wb-meal-swap {
+  flex: none; font: inherit; font-size: .82em; color: var(--text-muted);
+  background: transparent; border: 0; box-shadow: none;
+  min-height: 34px; padding: 4px 2px 4px 8px; cursor: pointer;
+}
+.workbench .wb-meal-swap:hover,
+.workbench .wb-meal-pick:hover { color: var(--wb-accent-text); }
+.workbench .wb-meal-swap:focus-visible,
+.workbench .wb-meal-tab:focus-visible,
+.workbench .wb-meal-pick:focus-visible { outline: 2px solid var(--interactive-accent); outline-offset: 2px; }
+.workbench .wb-meal-more { margin-top: 9px; }
+.workbench .wb-meal-more > summary {
+  display: list-item; color: var(--text-muted); font-size: .85em;
+  line-height: 1.6; cursor: pointer; width: fit-content;
+}
+.workbench .wb-meal-tabs { display: flex; flex-wrap: wrap; gap: 7px; margin: 13px 0 8px; }
+.workbench .wb-meal-tab {
+  font: inherit; font-size: .83em; min-height: 34px; padding: 4px 12px;
+  background: transparent; color: var(--text-muted);
+  border: 1px solid var(--wb-hairline); box-shadow: none; border-radius: 8px; cursor: pointer;
+}
+.workbench .wb-meal-tab.is-active {
+  color: var(--text-normal);
+  border-color: var(--text-muted);
+  background: color-mix(in srgb,var(--background-secondary) 55%,transparent);
+}
+.workbench .wb-meal-list {
+  display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); column-gap: 20px;
+}
+.workbench .wb-meal-pick {
+  width: 100%; min-width: 0; display: flex; align-items: baseline;
+  justify-content: space-between; text-align: left; gap: 8px;
+  padding: 9px 0; border: 0; border-bottom: 1px solid var(--wb-hairline);
+  background: transparent; box-shadow: none;
+  color: var(--text-normal); font: inherit; font-size: .86em;
+  line-height: 1.5; cursor: pointer; overflow-wrap: anywhere;
+}
+.workbench .wb-meal-pick-method { color: var(--text-muted); font-size: .85em; white-space: nowrap; flex: none; }
+.workbench .wb-meal-tip { color: var(--text-muted); font-size: .78em; line-height: 1.55; margin-top: 12px; }
+@container (max-width: 620px) {
+  .workbench .wb-meal-list { grid-template-columns: minmax(0,1fr); }
+  .workbench .wb-meal-row { gap: 6px 8px; grid-template-columns: 34px minmax(0,1fr) auto; }
+}
+
 .workbench .wb-month-goal-list { display: grid; gap: 1px; margin: 0 0 9px; }
 .workbench .wb-month-goal {
   display: flex; align-items: center; gap: 8px; justify-content: space-between;

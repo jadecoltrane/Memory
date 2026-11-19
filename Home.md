@@ -904,47 +904,112 @@ async function render(){
   openNote(mapLinks,"月度生活看板 ↗","Profile/月度生活看板.md");
 
 
-  // 三餐是每天可交换的参考选项，不是打卡或限定星期；只在打开工作台时按北京时间轮换灵感。
-  const mealChoices=[
-    ["早餐 · 5分钟",[
-      "茶叶蛋2个＋无糖豆浆＋全麦面包＋橙子（便利店）",
-      "鸡蛋＋蒸红薯＋无糖豆浆＋猕猴桃",
-      "即食燕麦＋牛奶/豆浆＋鸡蛋＋香蕉",
-      "全麦鸡蛋三明治＋豆浆＋水果"
-    ]],
-    ["午餐 · 外卖",[
-      "青椒牛肉饭＋青菜",
-      "青椒肉丝饭＋青菜",
-      "鸡腿饭＋西兰花",
-      "鸭血豆腐麻辣烫＋米饭/粉＋青菜",
-      "烤鱼定食＋米饭＋蔬菜"
-    ]],
-    ["晚餐 · 外卖/10分钟",[
-      "花蛤豆腐汤＋米饭＋青菜（外卖）",
-      "番茄虾仁滑蛋＋米饭＋青菜（10分钟）",
-      "鸡腿饭＋蔬菜（外卖）",
-      "豆腐鸡蛋汤＋米饭＋青菜（10分钟）",
-      "牛肉粉＋青菜＋卤蛋（外卖）",
-      "清蒸鱼套餐＋米饭＋蔬菜（外卖）"
-    ]]
+  // 三餐是按北京日期轮换的点餐灵感；可即时换菜，不按星期打卡，也不写任何个人饮食记录。
+  const mealGroups=[
+    {title:"早餐",options:[
+      ["鲜肉小馄饨＋青菜","早餐店"],
+      ["饭团＋茶叶蛋＋无糖豆浆","便利店"],
+      ["全麦鸡蛋三明治＋橙子","便利店"],
+      ["咸豆腐脑＋肉包","早餐店"],
+      ["希腊酸奶＋燕麦＋香蕉","3分钟"],
+      ["玉米＋鸡蛋＋无糖豆浆","便利店"],
+      ["鸡肉蔬菜卷＋牛奶","便利店"],
+      ["红薯＋水煮蛋＋原味酸奶","5分钟"],
+      ["虾仁青菜面","早餐店"],
+      ["芝士鸡蛋吐司＋猕猴桃","5分钟"],
+      ["鲜肉包＋豆浆＋水果","早餐店"]
+    ]},
+    {title:"午餐",options:[
+      ["番茄牛腩饭","外卖"],
+      ["照烧鸡腿定食","外卖"],
+      ["牛肉鸡蛋石锅拌饭","外卖"],
+      ["青椒肉丝饭","外卖"],
+      ["潮汕牛肉粿条","外卖"],
+      ["鸭血豆皮麻辣烫＋粉","外卖"],
+      ["清蒸鱼定食","外卖"],
+      ["咖喱鸡肉饭","外卖"],
+      ["菌菇鸡汤面＋卤蛋","外卖"],
+      ["香菇鸡腿焖饭","外卖"],
+      ["鲜虾馄饨＋卤蛋","外卖"],
+      ["黑椒牛柳饭","外卖"],
+      ["沙茶鸡肉米线","外卖"]
+    ]},
+    {title:"晚餐",options:[
+      ["花蛤豆腐汤＋米饭","外卖"],
+      ["番茄虾仁滑蛋饭","10分钟"],
+      ["清蒸鲈鱼套餐","外卖"],
+      ["麻婆豆腐饭","外卖"],
+      ["鸡肉菌菇砂锅＋米饭","外卖"],
+      ["豆腐鸡蛋汤＋米饭","10分钟"],
+      ["酸汤肥牛米线","外卖"],
+      ["虾仁乌冬面＋青菜","10分钟"],
+      ["番茄鸡蛋面＋豆腐","10分钟"],
+      ["瘦肉菌菇砂锅＋米饭","外卖"],
+      ["三鲜烩饭","外卖"],
+      ["虾仁豆腐煲＋米饭","外卖"],
+      ["海鲜粥＋卤蛋","外卖"]
+    ]}
   ];
   const mealArea=lifeCore.createEl("section",{cls:"wb-growth wb-meal-options"});
-  mealArea.createEl("div",{cls:"wb-growth-heading",text:"今天吃什么 · 随时换"});
-  for(let i=0;i<mealChoices.length;i++){
-    const [mealName,choices]=mealChoices[i];
-    row(mealArea,mealName,choices[(day+i*2)%choices.length]);
+  const mealHeading=mealArea.createEl("div",{cls:"wb-meal-heading"});
+  mealHeading.createEl("div",{cls:"wb-growth-heading",text:"今天吃什么"});
+  mealHeading.createEl("span",{cls:"wb-meal-intro",text:"想吃哪种就换哪种"});
+  const mealRows=mealArea.createEl("div",{cls:"wb-meal-rows"});
+  const mealDay=Math.floor(dateUTC/86400000);
+  const mealSetters=[];
+  for(let i=0;i<mealGroups.length;i++){
+    const group=mealGroups[i];
+    const line=mealRows.createEl("div",{cls:"wb-meal-row"});
+    line.createEl("span",{cls:"wb-meal-label",text:group.title});
+    const desc=line.createEl("div",{cls:"wb-meal-desc"});
+    const dish=desc.createEl("div",{cls:"wb-meal-dish"});
+    const method=desc.createEl("div",{cls:"wb-meal-method"});
+    const swap=line.createEl("button",{cls:"wb-meal-swap",text:"换一道",
+      attr:{type:"button","aria-label":"换一道"+group.title+"建议"}});
+    let index=(mealDay*[3,5,7][i]+[0,3,6][i])%group.options.length;
+    const choose=n=>{
+      index=((n%group.options.length)+group.options.length)%group.options.length;
+      dish.setText(group.options[index][0]);
+      method.setText(group.options[index][1]);
+    };
+    choose(index);
+    mealSetters.push(choose);
+    swap.addEventListener("click",()=>choose(index+1));
   }
   const mealMore=mealArea.createEl("details",{cls:"wb-meal-more"});
-  mealMore.createEl("summary",{text:"全部备选 · 不按星期固定"});
-  for(const [mealName,choices] of mealChoices){
-    mealMore.createEl("div",{cls:"wb-growth-subtitle",text:mealName});
-    for(const choice of choices){
-      mealMore.createEl("div",{cls:"wb-month-goal-trace",text:"· "+choice});
+  mealMore.createEl("summary",{text:"浏览更多备选"});
+  const mealTabs=mealMore.createEl("div",{cls:"wb-meal-tabs"});
+  const mealList=mealMore.createEl("div",{cls:"wb-meal-list"});
+  const tabs=[];
+  function showMealTab(active){
+    for(let i=0;i<tabs.length;i++){
+      const selected=i===active;
+      tabs[i].classList.toggle("is-active",selected);
+      tabs[i].setAttribute("aria-pressed",String(selected));
+    }
+    mealList.empty();
+    for(let i=0;i<mealGroups[active].options.length;i++){
+      const [name,method]=mealGroups[active].options[i];
+      const pick=mealList.createEl("button",{cls:"wb-meal-pick",
+        attr:{type:"button","aria-label":"选择"+mealGroups[active].title+"："+name}});
+      pick.createEl("span",{text:name});
+      pick.createEl("span",{cls:"wb-meal-pick-method",text:method});
+      pick.addEventListener("click",()=>{
+        mealSetters[active](i);
+        mealMore.open=false;
+      });
     }
   }
-  mealMore.createEl("div",{cls:"wb-month-goal-disclaimer",
-    text:"只是吃饭灵感：想吃什么就换什么。尽量有主食、蛋白质和蔬菜；含铁餐配水果，吃够不刻意节食。反复怕冷仍需按情况检查血常规、铁蛋白和甲功。"});
-
+  for(let i=0;i<mealGroups.length;i++){
+    const tab=mealTabs.createEl("button",{cls:"wb-meal-tab",text:mealGroups[i].title,
+      attr:{type:"button","aria-pressed":"false"}});
+    tabs.push(tab);
+    tab.addEventListener("click",()=>showMealTab(i));
+  }
+  showMealTab(1);
+  mealMore.createEl("div",{cls:"wb-meal-tip",
+    text:"只是灵感，不是规定菜单。点餐时按食量搭配主食、蛋白质和蔬菜；若怀疑缺铁仍以检查为准。"});
+  
   // 首页只保留记录与档案入口，历史数据由独立成长轨迹页展示。
   const growthShortcuts=lifeCore.createEl("div",{cls:"wb-growth-shortcuts wb-action-row"});
   const compose=growthShortcuts.createEl("details",{cls:"wb-growth-compose wb-growth-moment-compose"});
