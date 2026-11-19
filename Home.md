@@ -682,15 +682,15 @@ async function render(){
   }else{
     todayPlan.createEl("div",{cls:"wb-today-plan-empty",text:"今天暂无确定日期的安排"});
   }
-  // 今日计划主视觉区底部：运动参考与当前餐食只作为文字辅助信息。
+  // 今日计划主视觉区底部：建议训练与当前餐食只作为文字辅助信息。
   const todayMeta=todayPlan.createEl("div",{cls:"wb-today-meta"});
-  // 运动参考只受今天已确定的运动安排影响，不受本周其他日期或未定日期事项影响。
+  // 建议训练只受今天已确定的运动安排影响，不受本周其他日期或未定日期事项影响。
   const ownFitness=personalFitness(todayRows);
   const weekday=["周日","周一","周二","周三","周四","周五","周六"][day];
   const todayFitness=!ownFitness&&fitnessText?dailyFitness(fitnessText,weekday):null;
   if(todayFitness){
     const schedule=todayFitness.duration==="无需训练"?todayFitness.task:todayFitness.task+" · "+todayFitness.duration;
-    const fitnessRow=row(todayMeta,"运动参考",schedule);
+    const fitnessRow=row(todayMeta,"建议训练",schedule);
     fitnessRow.classList.add("wb-fitness-row");
     if(fitnessFile)openNote(fitnessRow,"训练详情 ↗",FITNESS_NOTE);
   }

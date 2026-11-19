@@ -3343,7 +3343,7 @@ body.is-mobile .workbench .wb-daily-painting-img {
   display: flex;
   flex-direction: column;
   box-sizing: border-box;
-  min-height: clamp(300px, 34vw, 430px);
+  min-height: clamp(360px, 38vw, 500px);
   height: 100%;
   padding: clamp(22px, 2.5vw, 32px);
   overflow: hidden;
@@ -3397,10 +3397,10 @@ body.is-mobile .workbench .wb-daily-painting-img {
 .workbench .wb-life-primary-card .wb-today-plan > .wb-today-meta {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 18px 24px;
+  gap: 22px 28px;
   min-width: 0;
   margin-top: auto;
-  padding-top: 28px;
+  padding-top: clamp(46px, 6vw, 74px);
 }
 .workbench .wb-life-primary-card .wb-today-meta > .wb-fitness-row,
 .workbench .wb-life-primary-card .wb-today-meta > .wb-meal-options {
@@ -3415,56 +3415,73 @@ body.is-mobile .workbench .wb-daily-painting-img {
 .workbench .wb-life-primary-card .wb-fitness-row {
   display: grid;
   grid-template-columns: minmax(0, 1fr) max-content;
+  grid-template-rows: auto auto;
+  align-content: start;
   align-items: baseline;
-  gap: 5px 8px;
+  column-gap: 8px;
+  row-gap: 7px;
 }
 .workbench .wb-life-primary-card .wb-fitness-row .wb-rhythm-row-name {
-  grid-column: 1 / -1;
+  grid-column: 1;
+  grid-row: 1;
+  align-self: center;
   padding: 0;
   border: 0;
   background: transparent;
   color: var(--text-faint);
-  font-size: .74em;
+  font-size: .76em;
   font-weight: 520;
   line-height: 1.4;
 }
 .workbench .wb-life-primary-card .wb-fitness-row .wb-rhythm-row-value {
   grid-column: 1;
+  grid-row: 2;
   color: var(--text-normal);
-  font-size: .91em;
+  font-size: .94em;
   font-weight: 460;
   line-height: 1.5;
 }
 .workbench .wb-life-primary-card .wb-fitness-row .wb-rhythm-link {
   grid-column: 2;
+  grid-row: 2;
+  align-self: baseline;
   color: var(--text-faint);
-  font-size: .69em;
+  font-size: .72em;
+  line-height: 1.4;
   white-space: nowrap;
 }
+.workbench .wb-life-primary-card .wb-meal-options {
+  display: grid;
+  grid-template-rows: auto auto;
+  align-content: start;
+  row-gap: 7px;
+}
 .workbench .wb-life-primary-card .wb-meal-heading {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) max-content;
+  align-items: baseline;
   gap: 8px;
-  margin: 0 0 5px;
+  margin: 0;
 }
 .workbench .wb-life-primary-card .wb-meal-heading:has(.wb-meal-mobile-label) > .wb-growth-heading {
   display: none;
 }
 .workbench .wb-life-primary-card .wb-meal-mobile-label {
   display: block;
+  align-self: center;
   color: var(--text-faint);
-  font-size: .74em;
+  font-size: .76em;
   font-weight: 520;
   line-height: 1.4;
 }
 .workbench .wb-life-primary-card .wb-meal-heading-swap {
-  min-height: 24px;
-  padding: 1px 0 1px 8px;
+  min-height: 0;
+  padding: 0;
   border: 0;
   background: transparent;
   color: var(--text-faint);
-  font-size: .69em;
+  font-size: .72em;
+  line-height: 1.4;
 }
 .workbench .wb-life-primary-card .wb-meal-current {
   padding: 0;
@@ -3475,7 +3492,7 @@ body.is-mobile .workbench .wb-daily-painting-img {
 }
 .workbench .wb-life-primary-card .wb-meal-dish {
   color: var(--text-normal);
-  font-size: .91em;
+  font-size: .94em;
   font-weight: 460;
   line-height: 1.5;
 }
@@ -3725,7 +3742,7 @@ body.is-mobile .workbench .wb-daily-painting-img {
     padding: 18px 12px 14px;
   }
   .workbench .wb-life-primary-card > .wb-today-plan {
-    min-height: 300px;
+    min-height: 360px;
   }
   .workbench .wb-life-support-panel > .wb-life-almanac {
     margin-top: 0;
