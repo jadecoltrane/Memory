@@ -1983,15 +1983,18 @@ body.is-mobile .workbench .wb-life-core {
   line-height: 1.5;
 }
 .workbench .wb-month-edit-error:empty { display: none; }
-/* 右侧侧栏下半区：记录按钮与直接可见的相关页面轻链接。 */
-.workbench .wb-life-plan > .wb-life-actions {
+/* 两个记录入口收在今日主卡底部；桌面端也限制总宽度，避免按钮被撑得过长。 */
+.workbench .wb-life-today > .wb-life-actions {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 11px;
+  gap: 10px;
   align-items: start;
+  box-sizing: border-box;
   min-width: 0;
-  margin: auto 0 0;
-  padding: 24px 0 0;
+  width: 100%;
+  max-width: 410px;
+  margin: 18px 0 0;
+  padding: 0;
   border: 0;
   background: transparent;
 }
@@ -2110,7 +2113,7 @@ body.is-mobile .workbench .wb-life-core {
   .workbench .wb-life-core { gap: 12px; }
   .workbench .wb-life-core > .wb-life-today { padding: 18px; }
   .workbench .wb-life-core > .wb-life-plan { padding: 12px 6px 4px; }
-  .workbench .wb-life-plan > .wb-life-actions { gap: 9px; }
+  .workbench .wb-life-today > .wb-life-actions { gap: 9px; }
 }
 
 /* 今日主卡与周月次卡在桌面及手机统一为紧凑信息排版。
@@ -2267,9 +2270,9 @@ body.is-mobile .workbench .wb-life-core {
   border-top: 1px solid color-mix(in srgb, var(--wb-hairline) 60%, transparent);
 }
 
-/* 两个动作是小型快捷入口，而不是压过内容的大面积白色按钮。 */
-.workbench .wb-life-plan > .wb-life-actions {
-  margin: 15px 0 0;
+/* 主卡底部仍是紧凑两按钮，餐食内容与操作区之间留出自然间距。 */
+.workbench .wb-life-today > .wb-life-actions {
+  margin: 20px 0 0;
   padding: 0;
   gap: 9px;
 }
