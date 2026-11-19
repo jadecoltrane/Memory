@@ -3644,23 +3644,14 @@ body.is-mobile .workbench .wb-life-core.wb-life-mockup-layout {
   }
 }
 
-/* Dark mode: keep Home surfaces neutral. Accent color may remain in text/icons,
-   but cards and utility surfaces use the same gray/black theme surface as the rest of Home. */
+/* Dark mode: only neutralize the filled backgrounds.
+   Borders, accent lines, shadows and interaction styling keep their original rules. */
 .theme-dark .workbench .wb-life-core.wb-life-mockup-layout > .wb-life-plan > .wb-month-goals {
   background: var(--wb-surface);
-  border-color: var(--wb-hairline);
-  box-shadow: none;
 }
 .theme-dark .workbench .wb-life-core.wb-life-mockup-layout .wb-month-goals.wb-month-goals-clickable:hover {
   background: var(--background-modifier-hover);
-  border-color: var(--background-modifier-border-hover, var(--wb-hairline));
-  box-shadow: none;
 }
 .theme-dark .workbench .callout[data-callout="feed"] > .callout-content {
   background: var(--wb-surface);
-  border-inline-start-color: var(--wb-hairline);
-}
-.theme-dark .workbench .wb-life-core.wb-life-mockup-layout .wb-life-actions .wb-life-quick-trigger:hover {
-  background: var(--background-modifier-hover);
-  border-color: var(--background-modifier-border-hover, var(--wb-hairline));
 }
