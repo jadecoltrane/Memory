@@ -844,7 +844,7 @@ async function render(){
   monthHead.createEl("div",{cls:"wb-life-subheading",text:Number(cn.month)+"月"});
   const monthPreview=goalArea.createEl("div",{cls:goals.main?"wb-month-main":"wb-growth-empty",
     text:goals.main|| (readable?"本月还没有设定主线，可以留白。":"月度目标数据暂时无法读取。")});
-  // 编辑入口紧贴主线；在一次本地草稿中管理主线与最多两条补充方向，取消时不写文件。
+  // 整张贴条作为编辑入口；主线与最多两条补充方向共用本地草稿，取消时不写文件。
   if(readable){
     goalArea.classList.add("wb-month-goals-clickable");
     const editTrigger=goalArea.createEl("button",{cls:"wb-month-sticker-trigger",attr:{
