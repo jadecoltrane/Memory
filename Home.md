@@ -691,16 +691,11 @@ async function render(){
   if(todayFitness){
     const schedule=todayFitness.duration==="无需训练"?todayFitness.task:todayFitness.task+" · "+todayFitness.duration;
     const fitnessRow=row(todayMeta,"训练建议",schedule);
-    fitnessRow.classList.add("wb-fitness-row","wb-meta-group");
-    fitnessRow.querySelector(".wb-rhythm-row-name")?.classList.add("wb-meta-title");
-    fitnessRow.querySelector(".wb-rhythm-row-value")?.classList.add("wb-meta-value");
-    if(fitnessFile){
-      openNote(fitnessRow,"训练详情 ↗",FITNESS_NOTE);
-      fitnessRow.querySelector(".wb-rhythm-link")?.classList.add("wb-meta-action");
-    }
+    fitnessRow.classList.add("wb-fitness-row");
+    if(fitnessFile)openNote(fitnessRow,"训练详情 ↗",FITNESS_NOTE);
   }
   // 饮食是单独的灵感，不把菜式当成今天已确定的计划。
-  const mealArea=todayMeta.createEl("section",{cls:"wb-meal-options wb-meta-group"});
+  const mealArea=todayMeta.createEl("section",{cls:"wb-meal-options"});
   // 右侧是同一张白色总卡里的辅助信息列，不再单独包一张卡。
   const plansArea=lifeCore.createEl("section",{cls:"wb-life-section wb-life-plan wb-life-support-panel"});
   // 保留当日日记写入逻辑，完成布局后移动到底部快捷操作行。
@@ -929,12 +924,12 @@ async function render(){
     const hour=Number(cn.hour),kind=hour<10?"早餐":hour<16?"午餐":"晚餐";
     const group=mealGroups.find(x=>x.title===kind);
     // 手机端用当前餐次作为紧凑行标签；电脑端仍使用「今天吃什么」标题。
-    mealHeading.createEl("span",{cls:"wb-meal-mobile-label wb-meta-title",text:kind+"灵感"});
-    const swap=mealHeading.createEl("button",{cls:"wb-meal-heading-swap wb-meta-action",text:"换一换 ↻",
+    mealHeading.createEl("span",{cls:"wb-meal-mobile-label",text:kind+"灵感"});
+    const swap=mealHeading.createEl("button",{cls:"wb-meal-heading-swap",text:"换一换 ↻",
       attr:{type:"button","aria-label":"换一道"+kind+"灵感"}});
     const current=mealArea.createEl("div",{cls:"wb-meal-current"});
     current.createEl("div",{cls:"wb-meal-current-label",text:kind+"灵感"});
-    const dish=current.createEl("div",{cls:"wb-meal-dish wb-meta-value"});
+    const dish=current.createEl("div",{cls:"wb-meal-dish"});
     const method=current.createEl("div",{cls:"wb-meal-method"});
     let index=0;
     const choose=n=>{
