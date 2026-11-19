@@ -313,9 +313,41 @@ body.is-mobile .markdown-source-view.workbench .cm-editor > .cm-scroller {
   .workbench .wb-infobar .wb-greet { font-size: clamp(1.6em, 5.4vw, 2em); }
   .workbench .wb-infobar .wb-date { font-size: .86em; overflow-wrap: anywhere; }
   .workbench .wb-infobar .wb-clock { font-size: clamp(1.55em, 5.4vw, 2em); }
-  .workbench .wb-infobar .wb-top-almanac { max-width: 44vw; font-size: .68em; column-gap: 8px; row-gap: 4px; }
+  .workbench .wb-infobar .wb-clock-stack {
+    width: min(52vw, 230px);
+    min-width: 0;
+  }
+  .workbench .wb-infobar .wb-top-almanac {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: end;
+    width: 100%;
+    max-width: none;
+    font-size: .70em;
+    row-gap: 4px;
+  }
+  .workbench .wb-infobar .wb-top-almanac .wb-almanac-item {
+    justify-content: flex-end;
+    width: 100%;
+  }
 }
-/* 不再用 body.is-mobile 强制时钟换行，避免 Obsidian 手机端居中。 */
+/* 手机端不把时钟整块换行居中，但固定提示区宽度，避免「适合 / 少一点」被挤掉。 */
+body.is-mobile .workbench .wb-infobar .wb-clock-stack {
+  width: min(52vw, 230px);
+  min-width: 0;
+}
+body.is-mobile .workbench .wb-infobar .wb-top-almanac {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: end;
+  width: 100%;
+  max-width: none;
+  row-gap: 4px;
+}
+body.is-mobile .workbench .wb-infobar .wb-top-almanac .wb-almanac-item {
+  justify-content: flex-end;
+  width: 100%;
+}
 
 .workbench .wb-heartbeat {
   display: inline-block;
@@ -3344,10 +3376,10 @@ body.is-mobile .workbench .wb-daily-painting-img {
 
 /* 左侧本身不再是一张白卡；真正的主卡就是内部渐变的「今日计划」。 */
 .workbench .wb-life-core.wb-life-mockup-layout > .wb-life-primary-card {
-  display: block;
+  display: flex;
   box-sizing: border-box;
   min-width: 0;
-  height: 100%;
+  height: auto;
   margin: 0;
   padding: 0;
   overflow: visible;
@@ -3362,9 +3394,10 @@ body.is-mobile .workbench .wb-daily-painting-img {
   display: flex;
   flex-direction: column;
   box-sizing: border-box;
-  min-height: clamp(280px, 24vw, 340px);
-  height: 100%;
-  padding: clamp(22px, 2.5vw, 32px);
+  flex: 1 1 auto;
+  min-height: 238px;
+  height: auto;
+  padding: 22px 24px;
   overflow: hidden;
   border: 0;
   border-radius: 22px;
@@ -3421,7 +3454,7 @@ body.is-mobile .workbench .wb-daily-painting-img {
   gap: 22px 28px;
   min-width: 0;
   margin-top: auto;
-  padding-top: clamp(30px, 4vw, 48px);
+  padding-top: 22px;
 }
 .workbench .wb-life-primary-card .wb-today-meta > .wb-fitness-row,
 .workbench .wb-life-primary-card .wb-today-meta > .wb-meal-options {
@@ -3525,10 +3558,10 @@ body.is-mobile .workbench .wb-daily-painting-img {
   box-sizing: border-box;
   width: 100%;
   min-width: 0;
-  height: 100%;
+  height: auto;
   gap: 0;
   margin: 0;
-  padding: clamp(18px, 2vw, 28px) clamp(10px, 1.4vw, 20px);
+  padding: 22px 18px 20px;
   border: 0;
   border-radius: 0;
   background: transparent;
@@ -3542,7 +3575,7 @@ body.is-mobile .workbench .wb-daily-painting-img {
   min-width: 0;
   min-height: 0;
   margin: 0;
-  padding: 0 0 22px;
+  padding: 0 0 16px;
   border: 0;
   border-radius: 0;
   background: transparent;
@@ -3616,7 +3649,7 @@ body.is-mobile .workbench .wb-daily-painting-img {
   gap: 9px;
   width: 100%;
   min-width: 0;
-  margin: 18px 0 0;
+  margin: auto 0 0;
   padding: 0;
   border: 0;
   background: transparent;
@@ -3655,7 +3688,7 @@ body.is-mobile .workbench .wb-daily-painting-img {
   gap: 4px 18px;
   width: 100%;
   min-width: 0;
-  margin: 12px 0 0;
+  margin: 9px 0 0;
   padding: 0;
   border: 0;
   background: transparent;
@@ -3712,7 +3745,8 @@ body.is-mobile .workbench .wb-daily-painting-img {
     padding: 18px 12px 14px;
   }
   .workbench .wb-life-primary-card > .wb-today-plan {
-    min-height: 300px;
+    min-height: 250px;
+    height: auto;
   }
 }
 body.is-mobile .workbench .wb-life-core.wb-life-mockup-layout {
@@ -3736,26 +3770,6 @@ body.is-mobile .workbench .wb-life-core.wb-life-mockup-layout {
 /* NEWS 暗色模式只改背景，保留原有左线和其他边框。 */
 .theme-dark .workbench .callout[data-callout="feed"] > .callout-content {
   background: var(--wb-surface);
-}
-
-/* Training suggestion and meal inspiration share one typographic grid. */
-.workbench .wb-life-primary-card .wb-fitness-row .wb-rhythm-row-name,
-.workbench .wb-life-primary-card .wb-meal-mobile-label {
-  font-size: .76em;
-  font-weight: 520;
-  line-height: 1.4;
-}
-.workbench .wb-life-primary-card .wb-fitness-row .wb-rhythm-row-value,
-.workbench .wb-life-primary-card .wb-meal-dish {
-  font-size: .94em;
-  font-weight: 460;
-  line-height: 1.5;
-}
-.workbench .wb-life-primary-card .wb-fitness-row .wb-rhythm-link,
-.workbench .wb-life-primary-card .wb-meal-heading-swap {
-  font-size: .72em;
-  font-weight: 400;
-  line-height: 1.4;
 }
 
 /* TODAY bottom pair: both columns share the same parent grid rows.
