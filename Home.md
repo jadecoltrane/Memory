@@ -681,8 +681,7 @@ function cleanGrowthText(value){
 async function render(){
   const thisRender=++renderSerial;
   if(!rhythmActive())return;
-  // 编辑保存触发重渲染时保留管理面板的展开状态；首次打开仍默认收起。
-  const planWasOpen=root.querySelector(".wb-plan-manage")?.open===true;
+  // 「相关页面」在 Home 底部默认收起，不继承上次展开状态。
   // 异步读取时保留现有内容或加载提示，只有成功拿到最新数据才清屏重画。
   if(!weekFile){root.empty();label(root,"请先同步每周计划文件。");return;}
   let weekTasks,dayTasks,fitnessText="";
@@ -923,9 +922,9 @@ async function render(){
       }finally{save.disabled=false;cancel.disabled=false;}
     });
   }
-  // 相关页面只负责跳转及已有来源线索，不再混入月度编辑操作。
+  // 原生折叠菜单保留四条导航及来源线索，稍后移动到底部快捷入口旁。
   const planTools=plansArea.createEl("details",{cls:"wb-plan-manage wb-plan-pages"});
-  if(planWasOpen)planTools.open=true;
+  planTools.open=false;
   planTools.createEl("summary",{text:"相关页面"});
   const planPanel=planTools.createEl("div",{cls:"wb-plan-panel"});
   const planResources=planPanel.createEl("section",{cls:"wb-plan-resources"});
@@ -1012,13 +1011,13 @@ async function render(){
     swap.addEventListener("click",()=>choose(index+1));
   }
 
-  // 两个触发按钮永远独立成同一行；输入面板是下方网格单独一行。
-  // 不再用 details[open] 的 flex-basis:100% 挤走同行另一入口。
+  // 两个记录按钮加相关页面入口同排；输入面板全宽，导航使用轻量下拉菜单。
   const growthShortcuts=lifeCore.createEl("div",{cls:"wb-life-quick wb-growth-shortcuts wb-action-row"});
   growthShortcuts.appendChild(diaryForm);
   const compose=growthShortcuts.createEl("div",{cls:"wb-growth-compose wb-growth-moment-compose"});
   const growthToggle=compose.createEl("button",{cls:"wb-life-quick-trigger",text:"＋ 记录成长瞬间"});
   growthToggle.type="button";growthToggle.setAttribute("aria-expanded","false");
+  growthShortcuts.appendChild(planTools);
   growthShortcuts.appendChild(diaryEditor);
   const editor=growthShortcuts.createEl("div",{cls:"wb-growth-moment-editor wb-life-quick-panel"});
   editor.hidden=true;
@@ -1027,11 +1026,13 @@ async function render(){
     toggle.setAttribute("aria-expanded",String(open));
   };
   diaryToggle.addEventListener("click",()=>{
+    planTools.open=false;
     const open=diaryEditor.hidden;
     setQuickOpen(growthToggle,editor,false);
     setQuickOpen(diaryToggle,diaryEditor,open);
   });
   growthToggle.addEventListener("click",()=>{
+    planTools.open=false;
     const open=editor.hidden;
     setQuickOpen(diaryToggle,diaryEditor,false);
     setQuickOpen(growthToggle,editor,open);
@@ -1041,6 +1042,18 @@ async function render(){
       if(e.key==="Escape"){setQuickOpen(toggle,panel,false);toggle.focus();}
     });
   }
+  planTools.addEventListener("toggle",()=>{
+    if(!planTools.open)return;
+    setQuickOpen(diaryToggle,diaryEditor,false);
+    setQuickOpen(growthToggle,editor,false);
+  });
+  planTools.addEventListener("keydown",e=>{
+    if(e.key==="Escape"&&planTools.open){
+      e.preventDefault();
+      planTools.open=false;
+      planTools.querySelector("summary")?.focus();
+    }
+  });
   const textarea=editor.createEl("textarea",{attr:{"aria-label":"记录成长瞬间",maxlength:"500",
     placeholder:"今天尝试了什么？发现了什么？或者哪种想法发生了变化？"}});
   textarea.rows=3;
