@@ -708,7 +708,7 @@ async function render(){
   const weekMonday=new Date(dateUTC-((day+6)%7)*86400000).toISOString().slice(0,10);
   const previewNext=day===0&&Number(cn.hour)>=17;
   const visibleMonday=previewNext?new Date(Date.parse(weekMonday+"T00:00:00Z")+7*86400000).toISOString().slice(0,10):weekMonday;
-  // 生活两张卡保持；不再重复顶部总标题，左侧以「今日计划」与右侧「本周计划」平级展示。
+  // 左侧保留今日计划白色主卡，右侧使用透明轻侧栏，不再强制两栏等高。
   const lifeCore=root.createEl("div",{cls:"wb-life-core"});
   const todayArea=lifeCore.createEl("section",{cls:"wb-life-section wb-life-today"});
   const todayPlan=todayArea.createEl("section",{cls:"wb-today-plan"});
@@ -738,7 +738,7 @@ async function render(){
   const weekArea=plansArea.createEl("div",{cls:"wb-life-plan-week"});
   const weekHead=weekArea.createEl("div",{cls:"wb-plan-week-head"});
   weekHead.createEl("div",{cls:"wb-life-subheading",text:previewNext?"下周计划":"本周计划"});
-  openNote(weekHead,"编辑",WEEK_PLAN);
+  openNote(weekHead,"✎ 编辑",WEEK_PLAN);
   if(focus.length){
     focus.slice(0,4).forEach(r=>row(weekArea,r[1]||"",r.slice(2).join("｜")));
     if(focus.length>4)label(weekArea,"还有 "+(focus.length-4)+" 项计划，详见每周计划。");
