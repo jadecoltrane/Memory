@@ -13,9 +13,7 @@
   --wb-link-blue-hover: #1775d9;
   /* 兜底值(不支持 relative oklch 时用):比下面 oklch 那套略糙,但同样是低彩度 */
   --wb-page: color-mix(in srgb, var(--wb-tint) 4%, #f7f7f9);
-  --wb-gallery-wall: color-mix(in srgb, var(--wb-page) 72%, #e9e2d6 28%);
-  --wb-gallery-mat: #fbf9f4;
-  --wb-gallery-frame: #b9aa8f;
+  --wb-gallery-wall: var(--wb-surface);
   --wb-surface: #ffffff;
   --wb-sunken: rgba(0, 0, 0, 0.045);
   --wb-hairline: rgba(0, 0, 0, 0.07);
@@ -39,9 +37,7 @@
      漏一个就是一张白卡贴在深色页上(今日日记那张就这么白了一阵)。
      原来还有个 --wb-card-bg 是它的别名、只有别名翻了色,已合并 */
   --wb-surface: rgba(255, 255, 255, 0.07);
-  --wb-gallery-wall: color-mix(in srgb, var(--background-secondary) 92%, #9a8d78 8%);
-  --wb-gallery-mat: #eee8dc;
-  --wb-gallery-frame: #81745f;
+  --wb-gallery-wall: var(--wb-surface);
   --wb-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.09), 0 8px 24px rgba(0, 0, 0, 0.35);
   --wb-shadow-hover: inset 0 1px 0 rgba(255, 255, 255, 0.13), 0 14px 34px rgba(0, 0, 0, 0.45);
   --wb-shadow-flat: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 4px 14px rgba(0, 0, 0, 0.25);
@@ -330,7 +326,7 @@ body.is-mobile .markdown-source-view.workbench .cm-editor > .cm-scroller {
   flex: 1 1 max(280px, 40%);
 }
 
-/* Home 每日画作采用美术馆陈列：浅暖展墙、独立衬纸与画框，右侧是克制的作品墙签。 */
+/* 现代白色展墙，作品原图无画框、衬纸或投影，右侧保持轻量作品墙签。 */
 .workbench .wb-daily-painting {
   display: grid;
   grid-template-columns: minmax(0, 1.18fr) minmax(300px, 0.82fr);
@@ -351,11 +347,11 @@ body.is-mobile .markdown-source-view.workbench .cm-editor > .cm-scroller {
   display: grid;
   place-items: center;
   min-width: 0;
-  min-height: 420px;
-  padding: clamp(18px, 2.4vw, 32px);
+  min-height: 0;
+  padding: clamp(12px, 2.4vw, 26px);
   box-sizing: border-box;
-  border-radius: 6px;
-  background: radial-gradient(ellipse at 50% 20%, rgba(255,255,255,.48) 0%, rgba(255,255,255,0) 70%);
+  border-radius: 0;
+  background: transparent;
 }
 .workbench .wb-daily-painting-img {
   display: block;
@@ -366,11 +362,11 @@ body.is-mobile .markdown-source-view.workbench .cm-editor > .cm-scroller {
   object-fit: contain;
   object-position: center;
   box-sizing: border-box;
-  padding: clamp(9px, 1vw, 14px);
-  background: var(--wb-gallery-mat);
-  border: 4px solid var(--wb-gallery-frame);
+  padding: 0;
+  background: transparent;
+  border: 0;
   border-radius: 0;
-  box-shadow: 0 2px 4px rgba(35,29,21,.14), 0 16px 32px rgba(35,29,21,.10);
+  box-shadow: none;
 }
 .workbench .wb-daily-painting-side {
   min-width: 0;
@@ -1595,7 +1591,7 @@ body.is-mobile .markdown-source-view.workbench .cm-editor > .cm-scroller {
 @container (max-width: 520px) {
   .workbench .wb-daily-painting { gap: 18px; padding: 14px; }
   .workbench .wb-daily-painting-imgwrap { padding: 12px; }
-  .workbench .wb-daily-painting-img { padding: 8px; }
+  .workbench .wb-daily-painting-img { padding: 0; }
   .workbench .wb-daily-painting-name { font-size: 1.16em; }
 }
 /* Dataview 旧容器复活时的 CSS 兜底：第二张生活卡及跑到新闻后面的孤儿卡不展示。
@@ -1662,6 +1658,7 @@ body.is-mobile .workbench .wb-life-core > .wb-life-quick { grid-column: 1; }
   display: flex;
   flex-direction: column;
   min-width: 0;
+  background: color-mix(in srgb, var(--wb-surface) 86%, var(--wb-page));
 }
 /* 双栏内不再显示「今日概览」「生活计划」两层大标题。
    左「今日计划」与右「本周计划」从卡片顶部同高起排。 */
@@ -1790,6 +1787,12 @@ body.is-mobile .workbench .wb-life-core > .wb-life-quick { grid-column: 1; }
   line-height: 1.5;
   margin: 0 0 11px;
 }
+/* 本周计划作为轻量参考，不和左侧「今日计划」争视觉焦点。 */
+.workbench .wb-life-plan .wb-life-plan-week > .wb-life-subheading {
+  font-size: .86em;
+  font-weight: 500;
+  color: var(--text-muted);
+}
 .workbench .wb-life-plan-week .wb-rhythm-row { padding: 2px 0; }
 .workbench .wb-life-plan-week .wb-rhythm-row-value {
   font-size: .97em;
@@ -1820,6 +1823,11 @@ body.is-mobile .workbench .wb-life-core > .wb-life-quick { grid-column: 1; }
   font-family: var(--font-text);
   font-size: 1em;
   font-weight: 400;
+}
+.workbench .wb-life-core .wb-life-plan-week .wb-rhythm-row-value {
+  font-size: .94em;
+  font-weight: 400;
+  color: var(--text-muted);
 }
 /* 本月主线：标题右侧就地编辑，主线与补充方向一次保存。 */
 .workbench .wb-month-inline-head {
@@ -1961,32 +1969,44 @@ body.is-mobile .workbench .wb-life-core > .wb-life-quick { grid-column: 1; }
   line-height: 1.5;
 }
 .workbench .wb-month-edit-error:empty { display: none; }
-/* 相关页面是单独、轻量的展开导航，既不承载编辑也不嵌套下一层。 */
-/* 右卡较短时「相关页面」贴近卡片底部；展开后内容自然撑高整行。 */
-.workbench .wb-plan-manage.wb-plan-pages {
+/* 「相关页面」从右侧计划卡移至记录操作行，沿用原生 details。 */
+.workbench .wb-life-quick > .wb-plan-manage.wb-plan-pages {
+  position: relative;
+  grid-column: 3;
+  grid-row: 1;
+  align-self: start;
   min-width: 0;
-  margin-top: auto;
-  padding-top: 22px;
-  border-top: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  z-index: 5;
 }
-.workbench .wb-plan-pages > summary {
+.workbench .wb-life-quick .wb-plan-pages > summary {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   box-sizing: border-box;
   gap: 8px;
-  min-height: 34px;
-  width: 100%;
-  padding: 15px 0 5px;
-  border-top: 1px solid color-mix(in srgb, var(--wb-hairline) 65%, transparent);
-  border-radius: 0;
-  background: transparent;
+  height: 36px;
+  min-height: 36px;
+  width: auto;
+  padding: 5px 10px;
+  border: 1px solid var(--wb-hairline);
+  border-radius: 9px;
+  background: color-mix(in srgb, var(--background-secondary) 40%, transparent);
   box-shadow: none;
   color: var(--text-muted);
-  font-size: .85em;
-  font-weight: 450;
-  line-height: 1.5;
+  font-size: .82em;
+  font-weight: 500;
+  line-height: 1.45;
+  white-space: nowrap;
   cursor: pointer;
   list-style: none;
+}
+.workbench .wb-life-quick .wb-plan-pages[open] > summary {
+  background: var(--wb-accent-soft);
+  border-color: color-mix(in srgb, var(--wb-accent-text) 55%, var(--wb-hairline));
+  color: var(--wb-accent-text);
 }
 .workbench .wb-plan-pages > summary::-webkit-details-marker { display: none; }
 .workbench .wb-plan-pages > summary::after {
@@ -2010,7 +2030,27 @@ body.is-mobile .workbench .wb-life-core > .wb-life-quick { grid-column: 1; }
   outline: 2px solid var(--interactive-accent);
   outline-offset: 3px;
 }
-.workbench .wb-plan-pages > .wb-plan-panel { min-width: 0; padding: 9px 0 0; }
+.workbench .wb-life-quick .wb-plan-pages > .wb-plan-panel {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 0;
+  z-index: 12;
+  box-sizing: border-box;
+  width: min(410px, calc(100vw - 48px), calc(100cqw - 24px));
+  max-height: min(62vh, 530px);
+  overflow: auto;
+  padding: 15px 16px;
+  border: 1px solid var(--wb-hairline);
+  border-radius: 12px;
+  background: var(--wb-surface);
+  box-shadow: var(--wb-shadow);
+}
+@container (max-width: 600px) {
+  .workbench .wb-life-quick .wb-plan-pages > .wb-plan-panel {
+    left: auto;
+    right: 0;
+  }
+}
 .workbench .wb-plan-resources {
   min-width: 0;
   margin: 0;
@@ -2053,11 +2093,10 @@ body.is-mobile .workbench .wb-life-core > .wb-life-quick { grid-column: 1; }
 }
 .workbench .wb-plan-more-body { min-width: 0; padding: 1px 0 0; }
 .workbench .wb-plan-more-body .wb-growth-subtitle { margin: 12px 0 5px; font-size: .79em; }
-/* 底部仅保留日记与成长瞬间；成长轨迹与其他跨页链接位于计划编辑区。 */
-/* 记录入口：同样式的紧凑胶囊，只有当前展开项使用清晰选中态；编辑区仍占完整下一行。 */
+/* 底部两个记录按钮＋「相关页面」折叠入口；记录输入区始终占完整下一行。 */
 .workbench .wb-life-core > .wb-life-quick {
   display: grid;
-  grid-template-columns: max-content max-content minmax(0, 1fr);
+  grid-template-columns: max-content max-content max-content minmax(0, 1fr);
   align-items: start;
   box-sizing: border-box;
   width: 100%;
@@ -2068,6 +2107,9 @@ body.is-mobile .workbench .wb-life-core > .wb-life-quick { grid-column: 1; }
   border: 0;
   background: transparent;
   box-shadow: none;
+  position: relative;
+  z-index: 2;
+  overflow: visible;
 }
 .workbench .wb-life-quick > .wb-diary-compose,
 .workbench .wb-life-quick > .wb-growth-moment-compose {
@@ -2138,12 +2180,24 @@ body.is-mobile .workbench .wb-life-core > .wb-life-quick { grid-column: 1; }
   font-size: .82em;
   cursor: pointer;
 }
+@container (max-width: 320px) {
+  .workbench .wb-life-quick > .wb-plan-pages {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+  .workbench .wb-life-quick > .wb-life-quick-panel { grid-row: 3; }
+  .workbench .wb-life-quick .wb-plan-pages > .wb-plan-panel {
+    left: 0;
+    right: auto;
+  }
+}
 @container (max-width: 285px) {
   .workbench .wb-life-core > .wb-life-quick {
     grid-template-columns: minmax(0, 1fr);
   }
   .workbench .wb-life-quick > .wb-growth-moment-compose { grid-row: 2; }
-  .workbench .wb-life-quick > .wb-life-quick-panel { grid-row: 3; }
+  .workbench .wb-life-quick > .wb-plan-pages { grid-row: 3; }
+  .workbench .wb-life-quick > .wb-life-quick-panel { grid-row: 4; }
 }
 .workbench .wb-rhythm-loading {
   padding: 6px 0;
