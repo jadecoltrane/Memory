@@ -7,11 +7,10 @@
 空跑,而且不报错、静默通过,六天里放进来四幅重复的。台账是纯文本文件,改名、
 换目录、换执行器都不影响。
 
-三重比对,单独任何一条都漏:
+作品终身去重,三重比对(画家不参与禁用):
 - URL:同一幅画在 Commons 上常有多个文件(不同扫描版本),URL 只拦得住原样复制的。
 - 画名:实测《三位一体圣像》和《三圣像》是同一幅画的两个译名,字面比对为零。
-- 画家:同一幅画换个译名也换不掉画家,所以画家撞车一律拦。半年内本来也不该
-  连着用同一个画家(规则要求时代/地域/风格轮换),误伤的代价只是换一幅。
+- 画家不作为重复理由:同一画家可以连续出现不同作品。译名与扫描版本仍可能造成误判或漏判。
 
 用法:
   painting_log.py            打印近 180 天用过的画(选画前必读)
@@ -28,7 +27,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 LEDGER = ROOT / "Meta" / "画作台账.md"
 HOME = ROOT / "Home.md"
-WINDOW_DAYS = 180
+WINDOW_DAYS = 180  # 只用于打印近期摘要;作品去重使用完整历史
 SIM_THRESHOLD = 0.75
 RECENT_WITH_DATE = 14
 
@@ -62,6 +61,18 @@ def dice(a, b):
     ga = {a[i:i + 2] for i in range(len(a) - 1)} or {a}
     gb = {b[i:i + 2] for i in range(len(b) - 1)} or {b}
     return 2 * len(ga & gb) / (len(ga) + len(gb))
+
+
+def same_work(name, url, other_name, other_url):
+    """同一 Commons 文件、相同画名、相似画名判重复;允许同画家不同作品。"""
+    if url and other_url and file_key(url) == file_key(other_url):
+        return "图片文件相同"
+    if norm(name) and norm(name) == norm(other_name):
+        return "画名相同"
+    similarity = dice(name, other_name)
+    if similarity >= SIM_THRESHOLD:
+        return f"画名相似度 {similarity:.2f}"
+    return ""
 
 
 def split_title(title):
@@ -150,15 +161,13 @@ def main():
         today = datetime.date.today().isoformat()
         window = recent(rows, today)
         window.sort(key=lambda x: x["date"], reverse=True)
-        print(f"近 {WINDOW_DAYS} 天用过 {len(window)} 幅(共 {len(rows)} 幅),画家和画都别再挑:")
-        # 最近这些要带日期:规则除了「半年不重复」还要求风格轮换,
-        # 判断「别连着几天同一风格」只用得上最近这十几天。再往前日期不影响决策
-        # (禁用是硬的),带上就是每行白付十来个字节 × 一百多行。
+        print(f"历史共 {len(rows)} 幅(近 {WINDOW_DAYS} 天 {len(window)} 幅);同一作品终身不重复,画家允许重复:")
+        # 近期摘要只是方便浏览,实际查重始终覆盖完整历史。
         for r in window[:RECENT_WITH_DATE]:
             print(f"  {r['date']}  {r['artist']}《{r['name']}》")
         older = window[RECENT_WITH_DATE:]
         if older:
-            print(f"\n更早(同样禁用,不带日期):" +
+            print(f"\n更早(同一作品仍禁用,不带日期):" +
                   "、".join(f"{r['artist']}《{r['name']}》" for r in older))
         return 0
 
@@ -174,25 +183,19 @@ def main():
             for b in bad:
                 print(f"    {b}", file=sys.stderr)
             return 1
-        window = recent(rows, cur["date"])
         hits = []
-        for r in window:
-            # 同一天的那行是自己(重跑时台账里已经有了),不算重复
-            if r["date"] == cur["date"]:
-                continue
-            if cur["url"] and file_key(r["url"]) == file_key(cur["url"]):
-                hits.append((r, "图片文件相同"))
-            elif norm(r["name"]) == norm(cur["name"]):
-                hits.append((r, "画名相同"))
-            elif cur["artist"] and norm(r["artist"]) == norm(cur["artist"]):
-                hits.append((r, "画家相同"))
-            elif dice(r["name"], cur["name"]) >= SIM_THRESHOLD:
-                hits.append((r, f"画名相似度 {dice(r['name'], cur['name']):.2f}"))
+        for r in rows:  # 终身检查,不只检查最近180天
+            if (r["date"] == cur["date"] and r["url"] == cur["url"]
+                    and norm(r["name"]) == norm(cur["name"])):
+                continue  # 当日同一作品重复执行时幂等
+            why = same_work(cur["name"], cur["url"], r["name"], r["url"])
+            if why:
+                hits.append((r, why))
         if hits:
             print(f"✗ 今日画作重复:{cur['title']}", file=sys.stderr)
             for r, why in hits:
                 print(f"    ← {r['date']} {r['artist']}《{r['name']}》({why})", file=sys.stderr)
-            print(f"  近 {WINDOW_DAYS} 天用过的画见 Meta/画作台账.md,换一幅重跑。", file=sys.stderr)
+            print("  完整画作历史见 Meta/画作台账.md,请换一幅。", file=sys.stderr)
             return 1
         print(f"✓ 画作查重通过:{cur['title']}")
         return 0

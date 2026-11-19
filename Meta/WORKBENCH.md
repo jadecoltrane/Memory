@@ -56,7 +56,7 @@
 
 **视觉基调**:由横幅画作在客户端用 canvas 取主色调自动算出(色相分桶投票,不用平均色——平均会把所有颜色互相抵消成灰)、写进 CSS 变量 `--wb-accent`,CSS 里再用 OKLCH 相对颜色语法派生锁定亮度的文字色/柔光底。**卡片不做入场渐显**:`wb-rise-in` 那套 keyframes、逐块延迟阶梯、滚动驱动的 `animation-timeline: view()` 已整体从 `workbench.css` 删除,别再加回来——悬停/按下的 transition 不在此列,保留。
 
-**🖼 每日画作**(横幅背景):**由 `Meta/scripts/pick_painting.py` 在生成之前纯脚本挑好,AI 不参与、不要动这三个 frontmatter 字段**(`painting-url`/`painting-title`/`painting-intro`)。候选池 `Meta/画作池.md` 由 `build_painting_pool.py` 从 Wikidata 拉,知名度按 sitelinks 排;流派和国别各有冷却期,所以"时代/地域/风格轮换"是机械执行的,不再写在 prompt 里。查重仍由 `painting_log.py --check/--record` 拦在提交之前。
+**🖼 每日画作**(横幅背景):**由 `Meta/scripts/pick_painting.py` 在生成之前纯脚本挑好,AI 不参与、不要动这三个 frontmatter 字段**(`painting-url`/`painting-title`/`painting-intro`)。候选池 `Meta/画作池.md` 由 `build_painting_pool.py` 从 Wikidata 重建,按 sitelinks 知名度排序,最多200幅而非无限追加。**按当前选画规则可选作品少于30幅时刷新并覆盖旧池**,失败则不清空旧池。**完整画作台账中出现过的同一作品终身不重复;画家不设冷却期,允许连续几天选择同一画家的不同画**。画派6天、国别4天仅为短期轮换偏好,确实没有其他作品时可以放宽,但不能放宽作品查重。脚本选画时自动触发低水位刷新;仅有 GitHub 连接器时,ChatGPT 用 JavaScript 等价计算剩余量并在必要时从 Wikidata 补池,将新池与当期日更原子提交。查重仍由 `painting_log.py --check/--record` 或同等 JS 检验拦在提交前。
 
 **画作导览**(卡片里默认收起的「📖 看懂这幅画」,2026-10-28 用户要的:她是看画小白,一句"某某的作品"看不懂):这是画作里**唯一由 AI 写的部分**。挑画脚本会清空 `painting-guide` 并把中英文维基正文备进 `.painting-sources.md`;AI 写五行草稿,一行一段「标签:正文」,用 `painting_guide.py --set` 写入(不要手改 frontmatter,引号/换行会搞坏解析),`--check` 拦在提交前。
 - `背景:` 谁画的、什么时候、为谁/为什么画(委托人、当时处境)

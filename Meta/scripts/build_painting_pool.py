@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""重建每日画作的候选池 Meta/画作池.md(一次性,想换批再跑)。
+"""重建最多200幅尚未展示的画作候选池;供低水位(<30幅)时自动整池替换。
 
 为什么要有池:原来每天让模型上网搜一幅画、验链接、写简介,一次几千 token,
 而这件事没有一处需要判断力——"有多有名"是 sitelinks、"哪个流派/哪国"是结构化
@@ -18,6 +18,7 @@
   额外请求,实测直接撞速率限制,而 SERVICE wikibase:label 一次就带回来了。
 """
 
+import datetime
 import json
 import re
 import subprocess
@@ -26,6 +27,8 @@ import time
 import urllib.parse
 from pathlib import Path
 
+import painting_log as PL
+
 ROOT = Path(__file__).resolve().parents[2]
 POOL = ROOT / "Meta" / "画作池.md"
 UA = "memory-repo-painting/1.0 (github.com/jadecoltrane/memory)"
@@ -33,6 +36,9 @@ RETRIES = 2
 # 段越往低命中越多、排序越贵,所以低段切得更窄,否则 WDQS 直接 502。
 BANDS = [(45, None), (40, 45), (36, 40), (33, 36), (30, 33), (28, 30),
          (26, 28), (24, 26), (22, 24), (20, 22), (18, 20), (16, 18)]
+EXTRA_BANDS = [(14, 16), (12, 14), (10, 12)]  # 高知名度段不足才进一步扩展
+POOL_LIMIT = 200
+REFRESH_THRESHOLD = 30
 
 QUERY = """SELECT ?itemLabel ?creatorLabel ?inception ?movementLabel ?countryLabel ?sl ?image ?zh WHERE {
   ?item wdt:P31 wd:Q3305213 ; wdt:P18 ?image ; wikibase:sitelinks ?sl .
@@ -127,52 +133,128 @@ def main():
         return 0
 
     rows = {}
-    for lo, hi in BANDS:
-        got = band(lo, hi)
-        print(f"段 sitelinks {lo}-{hi or '∞'}: {len(got)} 条", flush=True)
-        for b in got:
-            g = lambda k: b.get(k, {}).get("value", "")
-            name = g("itemLabel")
-            # 没有标签时 itemLabel 会退化成 Q 号,那种行没法用
-            if not name or name.startswith("Q") and name[1:].isdigit():
+    ledger = PL.read_ledger()
+    cutoff = ((datetime.datetime.now(datetime.timezone.utc)
+               + datetime.timedelta(hours=8)).date()
+              - datetime.timedelta(days=7)).isoformat()
+
+    def add_bands(bands):
+        for lo, hi in bands:
+            got = band(lo, hi)
+            print(f"段 sitelinks {lo}-{hi or '∞'}: {len(got)} 条", flush=True)
+            for b in got:
+                g = lambda k: b.get(k, {}).get("value", "")
+                name = g("itemLabel")
+                if not name or (name.startswith("Q") and name[1:].isdigit()):
+                    continue
+                image = urllib.parse.unquote(g("image").rsplit("/", 1)[-1])
+                if not image:
+                    continue
+                zh = urllib.parse.unquote(g("zh").rsplit("/", 1)[-1]) if g("zh") else ""
+                creator = g("creatorLabel")
+                if creator.startswith(("http://", "https://")):
+                    creator = ""
+                # 文件名作为键,同名但不是同一幅画的条目不覆盖。
+                rows[image] = (int(g("sl") or 0), [
+                    name, creator, g("inception").lstrip("+")[:4],
+                    g("movementLabel"), g("countryLabel"), g("sl"), image, zh])
+
+    def work_forms(fields):
+        forms = [fields[0]]
+        if fields[7]:
+            forms.append(fields[7].replace("_", " "))
+        return forms
+
+    def matches(fields, item):
+        return any(PL.same_work(n, fields[6], item["name"], item["url"])
+                   for n in work_forms(fields))
+
+    def split_candidates():
+        # 最近一周的原画只留下少量数据供画派/国别软冷却查询,并不可再次出画。
+        usable, anchors = [], []
+        for sl, fields in sorted(rows.values(), key=lambda e: -e[0]):
+            found = [r for r in ledger if matches(fields, r)]
+            if found:
+                recent = [r["date"] for r in found if r["date"] >= cutoff]
+                if recent:
+                    anchors.append((max(recent), sl, fields))
                 continue
-            zh = urllib.parse.unquote(g("zh").rsplit("/", 1)[-1]) if g("zh") else ""
-            # 作者是「未知/佚名」时,wikidata 把它建模成空白节点,creatorLabel 拿不到标签
-            # 就原样吐出 .well-known/genid/<hash> 这类 URI。不挡的话它会被当成画家名字
-            # 拼进标题(title_of 是 f"{artist}《{name}》"),渲染成一串链接
-            creator = g("creatorLabel")
-            if creator.startswith(("http://", "https://")):
-                creator = ""
-            rows[name] = (int(g("sl") or 0), [
-                name, creator, g("inception").lstrip("+")[:4],
-                g("movementLabel"), g("countryLabel"), g("sl"),
-                urllib.parse.unquote(g("image").rsplit("/", 1)[-1]), zh])
+            if any(any(PL.same_work(n, fields[6], old[1][0], old[1][6])
+                       for n in work_forms(fields)) for old in usable):
+                continue
+            usable.append((sl, fields))
+        anchors.sort(key=lambda e: e[0], reverse=True)
+        return usable, anchors[:7]
+
+    add_bands(BANDS)
     if not rows:
-        print("一条都没取到,不覆盖现有池", file=sys.stderr)
+        print("Wikidata 一条都没取到,不覆盖现有池", file=sys.stderr)
         return 1
 
-    ordered = sorted(rows.values(), key=lambda x: -x[0])
-    print("转简体…", flush=True)
-    simplify_rows([f for _, f in ordered])
+    print("转换中文并按完整台账过滤…", flush=True)
+    simplify_rows([f for _, f in rows.values()])
+    usable, anchors = split_candidates()
+    if len(usable) < POOL_LIMIT:
+        add_bands(EXTRA_BANDS)
+        simplify_rows([f for _, f in rows.values()])
+        usable, anchors = split_candidates()
+    if len(usable) < REFRESH_THRESHOLD:
+        print(f"仅{len(usable)}幅未展示作品,保留旧池", file=sys.stderr)
+        return 1
+
+    # 分画家轮流选入池以保障覆盖面;不是每日画家冷却。
+    groups = {}
+    for entry in usable:
+        creator = PL.norm(entry[1][1]) or ("佚名:" + entry[1][0])
+        groups.setdefault(creator, []).append(entry)
+    keys = sorted(groups, key=lambda k: -groups[k][0][0])
+    selected = []
+    goal = POOL_LIMIT - len(anchors)
+    while len(selected) < goal:
+        progressed = False
+        for key in keys:
+            if groups[key]:
+                selected.append(groups[key].pop(0))
+                progressed = True
+                if len(selected) >= goal:
+                    break
+        if not progressed:
+            break
+
+    # 同一画作的近期属性锚点(最多7)也计入200幅上限,但真正可选的新画仍有余量。
+    selected.extend((sl, fields) for _, sl, fields in anchors)
+    selected.sort(key=lambda e: -e[0])
     head = f"""# 每日画作候选池
 
-`Meta/scripts/pick_painting.py` 每天从这里挑一幅,**机器读的文件,格式不能改**:
+Meta/scripts/pick_painting.py 每天从这里挑一幅,机器读的文件,格式不能改:
 
 ```
 - 画名 | 画家 | 年份 | 流派 | 国别 | 知名度 | Commons文件名 | 中文维基标题
 ```
 
-由 `build_painting_pool.py` 从 Wikidata 生成,共 {len(ordered)} 幅。**知名度**是
-sitelinks——有多少种语言的维基百科给这幅画写了条目,拿它当"值不值得认识"的代理,
-不需要任何人工名单。空字段表示 Wikidata 上没有这一项。
-
-想换一批或扩容就重跑 `python3 Meta/scripts/build_painting_pool.py`;
-它一条都没取到时不会覆盖现有池——宁可用旧池,也不要空池。
+由 build_painting_pool.py 从 Wikidata 重建,当前 {len(selected)} 幅,上限{POOL_LIMIT}幅。
+知名度 sitelinks 是维基百科多语言条目数量;同一作品终身不重复,同画家其他作品不限制。
+可选画作少于{REFRESH_THRESHOLD}幅时整池替换,而不是逐次追加;台账保留所有历史。
+近期少量已展示的作品只作画派/国别属性参照,绝不参与再次选画。
+Wikidata 无法取得足够候选时不覆盖旧池。
 
 """
-    POOL.write_text(head + "\n".join("- " + " | ".join(f) for _, f in ordered) + "\n",
-                    encoding="utf-8")
-    print(f"写入 {POOL}:{len(ordered)} 幅")
+    new_text = head + "\n".join("- " + " | ".join(f) for _, f in selected) + "\n"
+    # 严禁把半空池盖掉可用旧池;来源异常时原数据不动。
+    existing = []
+    if POOL.exists():
+        for line in POOL.read_text(encoding="utf-8").splitlines():
+            if not line.startswith("- "):
+                continue
+            fields = [v.strip() for v in line[2:].split("|")]
+            if len(fields) >= 8 and fields[5].isdigit():
+                existing.append(fields)
+    old_usable = sum(not any(matches(fields, r) for r in ledger) for fields in existing)
+    if len(selected) - len(anchors) < old_usable:
+        print(f"新池可选{len(selected) - len(anchors)}幅少于旧池{old_usable}幅,不覆盖", file=sys.stderr)
+        return 1
+    POOL.write_text(new_text, encoding="utf-8")
+    print(f"写入 {POOL}:{len(selected)} 幅(新作{len(selected) - len(anchors)}幅)")
     return 0
 
 

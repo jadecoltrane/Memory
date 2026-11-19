@@ -6,10 +6,9 @@
 HTTP 状态码、"一句话简介"中文维基第一句就是。所以整件事下放到脚本。
 
 三层过滤,前两层是规则、第三层是现实:
-- 半年内用过的画/画家不许再出(判据复用 painting_log,和机器校验同一套,不会出现
-  "挑的时候合规、校验时被打回"的自相矛盾)。
-- 流派和国别各有自己的冷却期:这是原来写在 prompt 里的"时代/地域/风格轮换",
-  改成机械执行——模型做这件事既贵又不稳。
+- 历史展示过的同一作品终身不再出;画家不设冷却,可连续展示其不同作品。
+- 流派和国别有短期轮换偏好;若没有其他新画可选就放宽这两项。
+- 可选作品少于30幅时,调用 build_painting_pool.py 重建最多200幅的候选池;失败保留旧池。
 - 图片当场验:HTTP 200 + 体积在区间内才算数。一幅不行就换下一幅。
 """
 
@@ -32,6 +31,7 @@ SOURCES = ROOT / ".painting-sources.md"   # 给日更模型写导览的备料,�
 UA = "memory-repo-painting/1.0 (github.com/jadecoltrane/memory)"
 MOVEMENT_COOLDOWN = 6      # 天:同一流派
 COUNTRY_COOLDOWN = 4       # 天:同一国别
+POOL_REFRESH_THRESHOLD = 30
 TOP_K = 50                 # 在符合条件的前 K 名里随机,而不是永远取最有名的那幅
 MIN_BYTES, MAX_BYTES = 60_000, 6_000_000
 MAX_TRIES = 8
@@ -169,34 +169,48 @@ def recent_field(ledger_titles, pool, field, days, today):
     return out
 
 
-def main():
-    dry = "--dry-run" in sys.argv
-    today = datetime.date.today().isoformat()
-    pool, ledger = read_pool(), PL.read_ledger()
-    if not pool:
-        print("画作池是空的,先跑 build_painting_pool.py", file=sys.stderr)
-        return 1
-    window = PL.recent(ledger, today)
+def available(pool, ledger, today):
+    """作品终身排除,画家不冷却;流派/国别只有短期软轮换。"""
     hot_mv = recent_field(ledger, pool, "movement", MOVEMENT_COOLDOWN, today)
     hot_ct = recent_field(ledger, pool, "country", COUNTRY_COOLDOWN, today)
+    fresh = [
+        c for c in pool
+        if not any(PL.same_work(c["name"], image_url(c["file"]), r["name"], r["url"])
+                   for r in ledger)
+    ]
+    preferred = [
+        c for c in fresh
+        if (not c["movement"] or c["movement"] not in hot_mv)
+        and (not c["country"] or c["country"] not in hot_ct)
+    ]
+    return preferred if preferred else fresh  # 只放宽软轮换,绝不放宽作品去重
 
-    def eligible(c):
-        if c["movement"] and c["movement"] in hot_mv:
-            return False
-        if c["country"] and c["country"] in hot_ct:
-            return False
-        for r in window:
-            if PL.norm(r["name"]) == PL.norm(c["name"]):
-                return False
-            if c["artist"] and PL.norm(r["artist"]) == PL.norm(c["artist"]):
-                return False
-            if PL.dice(r["name"], c["name"]) >= PL.SIM_THRESHOLD:
-                return False
-        return True
 
-    cands = [c for c in pool if eligible(c)]
+def main():
+    dry = "--dry-run" in sys.argv
+    today = (datetime.datetime.now(datetime.timezone.utc)
+             + datetime.timedelta(hours=8)).date().isoformat()
+    pool, ledger = read_pool(), PL.read_ledger()
+    cands = available(pool, ledger, today)
+    if len(cands) < POOL_REFRESH_THRESHOLD:
+        if dry:
+            print(f"[dry-run] 可选{len(cands)}幅,正式执行将刷新候选池")
+        else:
+            print(f"仅剩{len(cands)}幅可选,准备从 Wikidata 重建最多200幅候选池…", flush=True)
+            try:
+                result = subprocess.run(
+                    [sys.executable, str(ROOT / "Meta/scripts/build_painting_pool.py")],
+                    capture_output=True, text=True, timeout=1200)
+                if result.returncode == 0:
+                    pool = read_pool()
+                    cands = available(pool, ledger, today)
+                    print(f"候选池刷新完成:共{len(pool)}幅,可选{len(cands)}幅")
+                else:
+                    print(f"补池失败,仍用原池:{result.stderr[-400:]}", file=sys.stderr)
+            except (OSError, subprocess.TimeoutExpired) as exc:
+                print(f"补池失败,仍用原池:{exc}", file=sys.stderr)
     if not cands:
-        print("池里没有符合条件的画了——冷却期太长或池太小,扩容池或调冷却期", file=sys.stderr)
+        print("没有任何尚未展示的作品;本轮画作保持原样并返回失败", file=sys.stderr)
         return 1
     cands.sort(key=lambda c: -c["sl"])
     # 在最有名的 TOP_K 幅里按日期定序打乱:既不会天天挑同一档冷门,也不会
