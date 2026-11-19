@@ -19,7 +19,6 @@ const dateEl = left.createEl("div", { cls: "wb-date" });
 const clockStack = bar.createEl("div", { cls: "wb-clock-stack" });
 const clockEl = clockStack.createEl("div", { cls: "wb-clock" });
 const topData=dv.current()||{};
-const postedDay=String(topData["almanac-day"]??"").slice(0,10);
 const yi=String(topData["almanac-yi"]??"").trim();
 const ji=String(topData["almanac-ji"]??"").trim();
 const topAlmanac=clockStack.createEl("div",{cls:"wb-mini-almanac wb-top-almanac",attr:{"aria-label":"每日提示"}});
@@ -28,19 +27,16 @@ for(const [kind,words] of [["适合",yi],["少一点",ji]]){
   item.createEl("span",{cls:"wb-almanac-label",text:kind});
   item.createEl("span",{cls:"wb-almanac-text",text:words});
 }
+topAlmanac.hidden=!(yi&&ji);
 const wd = ["周日", "周一", "周二", "周三", "周四", "周五", "周六"];
 const tick = () => {
   const d = new Date(), h = d.getHours();
   greetEl.setText(h < 5 ? "夜深了,Jade" : h < 11 ? "早安,Jade" : h < 13 ? "午安,Jade" : h < 18 ? "下午好,Jade" : "晚上好,Jade");
   dateEl.setText(`${d.getFullYear()} 年 ${d.getMonth() + 1} 月 ${d.getDate()} 日 · ${wd[d.getDay()]}`);
   clockEl.setText(`${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`);
-  const p=Object.fromEntries(new Intl.DateTimeFormat("en-US",{
-    timeZone:"Asia/Shanghai",year:"numeric",month:"2-digit",day:"2-digit"
-  }).formatToParts(d).filter(x=>x.type!=="literal").map(x=>[x.type,x.value]));
-  topAlmanac.hidden=!([p.year,p.month,p.day].join("-")===postedDay&&yi&&ji);
 };
 tick();
-// 15 秒只更新顶部时间、日期和提示的日期有效性，不扫描首页 DOM。
+// 15 秒只更新顶部时间和日期；每日提示沿用最近一次有效内容，直到日更写入新值。
 dv.component.registerInterval(setInterval(tick, 15000));
 ```
 
@@ -912,11 +908,16 @@ async function render(){
       if(names.has(key))throw Error("本周推荐菜式出现重复");
       names.add(key);
     }
-    const todayRecords=records.filter(r=>r.date===nowDate);
-    if(todayRecords.length!==9)throw Error("今日菜单不足9个");
+    // 首页沿用最近一份完整菜单，直到当天的新9条推荐真正写入。
+    const candidateDates=[...new Set(records.filter(r=>r.date<=nowDate).map(r=>r.date))].sort().reverse();
+    const menuDate=candidateDates.find(date=>{
+      const dayRows=records.filter(r=>r.date===date);
+      return dayRows.length===9&&mealOrder.every(kind=>dayRows.filter(r=>r.kind===kind).length===3);
+    });
+    if(!menuDate)throw Error("暂无完整菜单");
+    const activeRecords=records.filter(r=>r.date===menuDate);
     for(const kind of mealOrder){
-      const choices=todayRecords.filter(r=>r.kind===kind).map(r=>[r.name,r.method]);
-      if(choices.length!==3)throw Error(kind+"菜单不足3个");
+      const choices=activeRecords.filter(r=>r.kind===kind).map(r=>[r.name,r.method]);
       mealGroups.push({title:kind,options:choices});
     }
   }catch(e){
@@ -925,7 +926,7 @@ async function render(){
   }
   if(mealReadError){
     mealArea.createEl("div",{cls:"wb-meal-unavailable",
-      text:"今日菜单尚未更新，暂不沿用旧菜单；稍后同步并重新打开首页。"});
+      text:"暂时没有可用的完整菜单。"});
   }else{
     // 当前时段：10 点前早餐，10–16 点午餐，16 点后晚餐。其他两餐不在首页铺开。
     const hour=Number(cn.hour),kind=hour<10?"早餐":hour<16?"午餐":"晚餐";
