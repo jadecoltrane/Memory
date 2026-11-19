@@ -349,6 +349,9 @@ const setEditorialPlatform=()=>{
 const enhanceFeed=()=>{
   // 同一 leaf 的 Live Preview/阅读视图可能各自有一个 Callout，不能只增强找到的第一张。
   for(const feed of editorialRoot().querySelectorAll('.callout[data-callout="feed"]')){
+    // 可见栏目名用英文；原始 Markdown 仍保留「简讯」供日更与机器校验识别。
+    const title=feed.querySelector(".callout-title-inner");
+    if(title)title.textContent="NEWS";
     if(feed.classList.contains("wb-feed-native-mode"))continue;
     const content=feed.querySelector(".callout-content");if(!content)continue;
     const nodes=Array.from(content.children),groups=[];
@@ -1142,7 +1145,7 @@ const renderReunion = async (container, forceNew = false) => {
 // ⚠️ 代码块不能以行注释结尾:dataview 把代码包成 `(async () => { 代码 })()`,而它拿到的
 // 代码块末尾没有换行,那句 ` })()` 会直接接在最后一行 // 后面被吃掉,报 Unexpected end of input
 const explore = dv.container.createEl("section", { cls: "wb-explore" });
-explore.createEl("div", { cls: "wb-explore-heading", text: "今日探索" });
+explore.createEl("div", { cls: "wb-explore-heading", text: "TODAY'S EXPLORATION" });
 const reunionEl = explore.createEl("div", { cls: "wb-reunion" });
 renderReunion(reunionEl);
 ```
