@@ -1501,7 +1501,7 @@ body.is-mobile .markdown-source-view.workbench .cm-editor > .cm-scroller {
   display: none !important;
 }
 
-/* ── Home 生活区域：卡片分层，今日概览整合运动与三餐，保留周重点原始行 ── */
+/* ── Home 生活节奏：两张内容卡 + 无卡片记录快捷操作行 ── */
 .workbench .wb-habits {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -1518,39 +1518,31 @@ body.is-mobile .markdown-source-view.workbench .cm-editor > .cm-scroller {
 .workbench .wb-life-core {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 14px;
+  gap: 12px;
   min-width: 0;
 }
 .workbench .wb-life-core > .wb-life-section {
   box-sizing: border-box;
   min-width: 0;
   margin: 0;
-  padding: 20px 22px;
+  padding: 18px 21px;
   background: color-mix(in srgb, var(--wb-surface) 48%, transparent);
   border: 1px solid var(--wb-hairline);
   border-radius: 18px;
   box-shadow: none;
 }
-.workbench .wb-life-core > .wb-life-section.wb-growth {
-  margin: 0;
-  padding: 20px 22px;
-  border: 1px solid var(--wb-hairline);
-}
-.workbench .wb-life-section > .wb-growth-heading {
-  margin: 0 0 10px;
-}
+.workbench .wb-life-section > .wb-growth-heading { margin: 0 0 9px; }
 .workbench .wb-life-today > .wb-growth-heading { margin-bottom: 7px; }
 .workbench .wb-life-today > .wb-rhythm-row .wb-rhythm-row-value {
   font-size: 1em;
   font-weight: 600;
   line-height: 1.5;
 }
-.workbench .wb-life-week > .wb-growth-heading { margin-bottom: 8px; }
-/* 三餐保留来源/耗时副信息，但每餐只占紧凑的一行主内容。 */
+/* 三餐为三条简短推荐；保留备选切换、来源和耗时。 */
 .workbench .wb-life-today .wb-meal-options {
   min-width: 0;
-  margin-top: 15px;
-  padding-top: 13px;
+  margin-top: 13px;
+  padding-top: 11px;
   border-top: 1px solid var(--wb-hairline);
 }
 .workbench .wb-life-today .wb-meal-heading { margin-bottom: 4px; }
@@ -1578,36 +1570,102 @@ body.is-mobile .markdown-source-view.workbench .cm-editor > .cm-scroller {
   font-size: 1.2em;
   line-height: 1;
 }
-.workbench .wb-life-today > .wb-rhythm-links { margin-top: 11px; }
-/* 记录入口合并：日记为首要动作，成长瞬间和完整档案为次要动作。 */
-.workbench .wb-life-growth .wb-growth-shortcuts {
-  align-items: center;
-  gap: 8px 10px;
-  padding: 0;
-  margin: 7px 0 0;
-  border: 0;
+.workbench .wb-life-today > .wb-rhythm-links { margin-top: 9px; }
+/* 本周与本月用轻标题分层，不各占一张外框卡。 */
+.workbench .wb-life-plan .wb-growth-heading { margin-bottom: 11px; }
+.workbench .wb-life-plan .wb-life-subheading {
+  font-size: .88em;
+  font-weight: 650;
+  color: var(--text-normal);
+  line-height: 1.5;
+  margin: 0 0 5px;
 }
-.workbench .wb-life-growth .wb-growth-shortcuts > .wb-diary-compose {
+.workbench .wb-life-plan-week .wb-rhythm-row { padding: 2px 0; }
+.workbench .wb-life-plan-month { min-width: 0; }
+.workbench .wb-life-plan-week + .wb-life-plan-month {
+  margin-top: 12px;
+  padding-top: 11px;
+  border-top: 1px solid var(--wb-hairline);
+}
+.workbench .wb-life-plan-month .wb-month-main {
+  font-size: .96em;
+  font-weight: 500;
+  line-height: 1.5;
+  padding: 0;
+}
+/* 计划管理默认收起；低频编辑与关联记录仍可按需展开。 */
+.workbench .wb-plan-manage {
+  min-width: 0;
+  margin-top: 11px;
+  padding-top: 9px;
+  border-top: 1px solid var(--wb-hairline);
+}
+.workbench .wb-plan-manage > summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  list-style: none;
+  padding: 5px 0;
+  cursor: pointer;
+  color: var(--text-muted);
+  font-size: .85em;
+  line-height: 1.5;
+}
+.workbench .wb-plan-manage > summary::-webkit-details-marker { display: none; }
+.workbench .wb-plan-manage > summary::after {
+  content: "⌄";
+  display: inline-block;
+  font-size: 1.1em;
+  line-height: 1;
+  transition: transform .15s ease;
+}
+.workbench .wb-plan-manage[open] > summary::after { transform: rotate(180deg); }
+.workbench .wb-plan-manage > summary:focus-visible {
+  outline: 2px solid var(--interactive-accent);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+.workbench .wb-plan-panel { min-width: 0; padding: 8px 0 2px; }
+.workbench .wb-plan-panel .wb-plan-week-nav { margin: 0 0 10px; }
+.workbench .wb-plan-panel .wb-growth-subtitle { margin: 10px 0 5px; }
+.workbench .wb-plan-panel .wb-month-goal-actions { margin: 8px 0 5px; }
+.workbench .wb-plan-panel .wb-month-map-links {
+  margin: 12px 0 0;
+  padding-top: 10px;
+  border-top: 1px solid var(--wb-hairline);
+}
+/* 日记、成长瞬间、成长轨迹一行轻入口；小屏空间不足才换行。 */
+.workbench .wb-life-core > .wb-life-quick {
+  display: flex;
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  padding: 2px 4px 0;
+  margin: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.workbench .wb-life-quick > .wb-diary-compose {
   width: auto;
   min-width: 0;
   flex: 0 1 auto;
 }
-.workbench .wb-life-growth .wb-growth-shortcuts > .wb-diary-compose[open] {
-  flex: 1 1 100%;
-}
-.workbench .wb-life-growth .wb-growth-shortcuts > .wb-diary-compose > summary {
+.workbench .wb-life-quick > .wb-diary-compose[open] { flex: 1 1 100%; }
+.workbench .wb-life-quick > .wb-diary-compose > summary {
   color: var(--wb-accent-text);
   background: var(--wb-accent-soft);
   border-color: color-mix(in srgb, var(--wb-accent-text) 22%, var(--wb-hairline));
   font-weight: 620;
 }
-.workbench .wb-life-growth .wb-growth-shortcuts .wb-growth-archive-link {
-  margin: 0;
-}
+.workbench .wb-life-quick .wb-growth-archive-link { margin: 0; }
 .workbench .wb-rhythm-loading {
   padding: 6px 0;
   color: var(--text-muted);
-  font-size: 0.9em;
+  font-size: .9em;
   line-height: 1.6;
 }
 .workbench .wb-habits .wb-reunion-tag {
@@ -1617,13 +1675,13 @@ body.is-mobile .markdown-source-view.workbench .cm-editor > .cm-scroller {
 }
 @container (max-width: 520px) {
   .workbench .wb-habits { padding: 0; }
-  .workbench .wb-life-core { gap: 12px; }
-  .workbench .wb-life-core > .wb-life-section,
-  .workbench .wb-life-core > .wb-life-section.wb-growth { padding: 15px 16px; }
+  .workbench .wb-life-core { gap: 10px; }
+  .workbench .wb-life-core > .wb-life-section { padding: 15px 16px; }
   .workbench .wb-life-today .wb-meal-row {
     grid-template-columns: 36px minmax(0,1fr) 32px;
     gap: 6px;
   }
+  .workbench .wb-life-core > .wb-life-quick { padding-inline: 1px; gap: 7px 9px; }
 }
 .workbench .wb-painting-guide {
   margin-top: 15px;
