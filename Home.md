@@ -916,6 +916,7 @@ async function render(){
   const mapLinks=planPanel.createEl("div",{cls:"wb-month-map-links wb-section-nav"});
   openNote(mapLinks,"年度生活地图 ↗",MONTH_GOAL_SOURCE);
   openNote(mapLinks,"月度生活看板 ↗","Profile/月度生活看板.md");
+  openNote(mapLinks,"成长轨迹 ↗",RHYTHM);
 
 
   // 每日新菜单从 Meta 数据源读取，不再用固定菜库轮换；同周推荐由日更任务校验去重。
@@ -1004,8 +1005,7 @@ async function render(){
       editor.createEl("div",{cls:"wb-growth-error",text:"保存失败，请检查同步后重试。"});
     }
   });
-  const archive=growthShortcuts.createEl("div",{cls:"wb-growth-archive-link wb-section-nav"});
-  openNote(archive,"成长轨迹 ↗",RHYTHM);
+
 }
 void render().catch(e=>{
   if(rhythmActive()){
