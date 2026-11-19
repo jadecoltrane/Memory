@@ -11,14 +11,14 @@ painting-guide: "背景:出生于波士顿的约翰·辛格尔顿·科普利移�
 ---
 
 ```dataviewjs
-// 信息条：日期/时钟下面一行轻量宜忌，数据仍只来自每日工作台 frontmatter。
+// 信息条：左侧问候/日期/黄历组成整体，右侧时钟相对左侧整体垂直居中。
 const bar = dv.container.createEl("div", { cls: "wb-infobar" });
 const left = bar.createEl("div", { cls: "wb-info-left" });
 const greetEl = left.createEl("div", { cls: "wb-greet" });
 const dateEl = left.createEl("div", { cls: "wb-date" });
 const clockStack = bar.createEl("div", { cls: "wb-clock-stack" });
 const clockEl = clockStack.createEl("div", { cls: "wb-clock" });
-const almanacEl = bar.createEl("div", { cls: "wb-mini-almanac", attr: { "aria-label": "今日宜忌" } });
+const almanacEl = left.createEl("div", { cls: "wb-mini-almanac", attr: { "aria-label": "今日宜忌" } });
 const yiItem = almanacEl.createEl("span", { cls: "wb-almanac-item" });
 yiItem.createEl("span", { cls: "wb-almanac-label", text: "宜" });
 const yiEl = yiItem.createEl("span", { cls: "wb-almanac-text" });
