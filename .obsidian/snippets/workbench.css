@@ -3113,34 +3113,46 @@ body:not(.is-mobile) .workbench:not(.wb-editorial-mobile)
   font-weight: 400;
 }
 
-/* 本月主线独立置顶：轻强调色底与左侧细线，与下方周计划区分。 */
+/* 本月主线：编辑式标题 + 上下细线，作为侧栏顶部的独立焦点区。 */
 .workbench .wb-life-plan > .wb-month-goals {
   box-sizing: border-box;
   min-width: 0;
   margin: 0 0 18px;
-  padding: 12px 14px 11px;
-  background: color-mix(in srgb, var(--wb-accent) 5%, var(--background-primary));
-  border: 1px solid color-mix(in srgb, var(--wb-accent) 14%, var(--wb-hairline));
-  border-left: 2px solid color-mix(in srgb, var(--wb-accent) 48%, var(--wb-hairline));
-  border-radius: 10px;
+  padding: 13px 0 15px;
+  background: transparent;
+  border: 0;
+  border-top: 1px solid color-mix(in srgb, var(--wb-accent) 42%, var(--wb-hairline));
+  border-bottom: 1px solid var(--wb-hairline);
+  border-radius: 0;
 }
 .workbench .wb-life-plan > .wb-month-goals .wb-month-inline-head {
   min-height: 24px;
-  margin: 0 0 5px;
+  margin: 0 0 7px;
 }
 .workbench .wb-life-plan > .wb-month-goals .wb-month-inline-head > .wb-life-subheading {
   font-size: .83em;
   font-weight: 550;
-  color: var(--text-muted);
+  letter-spacing: .045em;
+  color: var(--wb-accent-text);
   line-height: 1.45;
+}
+.workbench .wb-life-plan > .wb-month-goals .wb-month-inline-head > .wb-life-subheading::before {
+  content: "";
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  margin: 0 8px 1px 1px;
+  border-radius: 50%;
+  background: var(--wb-accent);
+  vertical-align: middle;
 }
 .workbench .wb-life-plan > .wb-month-goals .wb-month-main {
   padding: 0;
   color: var(--text-normal);
   font-family: var(--font-text);
-  font-size: .98em;
+  font-size: 1em;
   font-weight: 400;
-  line-height: 1.6;
+  line-height: 1.7;
 }
 .workbench .wb-life-plan > .wb-month-goals .wb-growth-empty {
   color: var(--text-muted);
@@ -3157,45 +3169,6 @@ body:not(.is-mobile) .workbench:not(.wb-editorial-mobile)
 @container (max-width: 520px) {
   .workbench .wb-life-plan > .wb-month-goals {
     margin-bottom: 15px;
-    padding: 11px 12px 10px;
+    padding: 12px 0 13px;
   }
-}
-
-/* 本周计划改为轻量注释式呈现，与置顶的本月主线卡片形成区分。 */
-.workbench .wb-life-plan > .wb-life-plan-week {
-  min-width: 0;
-}
-.workbench .wb-life-plan-week > .wb-plan-week-head {
-  min-height: 24px;
-  margin: 0 0 7px;
-}
-.workbench .wb-life-plan-week > .wb-plan-week-head > .wb-life-subheading {
-  font-size: .81em;
-  font-weight: 550;
-  letter-spacing: .035em;
-  color: var(--text-muted);
-}
-.workbench .wb-life-plan-week > .wb-rhythm-row {
-  display: flex;
-  align-items: baseline;
-  gap: 9px;
-  margin: 0;
-  padding: 7px 0 7px 12px;
-  border-left: 2px solid color-mix(in srgb, var(--text-muted) 28%, var(--wb-hairline));
-  background: transparent;
-}
-.workbench .wb-life-plan-week > .wb-rhythm-row .wb-rhythm-row-value {
-  min-width: 0;
-  color: var(--text-normal);
-  font-size: .95em;
-  font-weight: 400;
-  line-height: 1.65;
-}
-.workbench .wb-life-plan-week > .wb-plan-empty {
-  padding: 3px 0 3px 12px;
-  border-left: 2px solid var(--wb-hairline);
-  color: var(--text-muted);
-  font-size: .85em;
-  font-weight: 400;
-  line-height: 1.6;
 }
