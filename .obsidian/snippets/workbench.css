@@ -3468,3 +3468,46 @@ body.is-mobile .workbench .wb-life-core.wb-life-mockup-layout {
     padding: 19px 20px;
   }
 }
+
+/* Home EVERYDAY: synchronize both columns to the same desktop grid-row height.
+   Let the two right-side groups breathe, with the navigation bottom aligned
+   to the bottom of today's card. Do not add filler or move almanac data. */
+@container (min-width: 600px) {
+  body:not(.is-mobile) .workbench .wb-life-core.wb-life-mockup-layout {
+    align-items: stretch;
+  }
+  body:not(.is-mobile) .workbench .wb-life-core.wb-life-mockup-layout > .wb-life-today {
+    align-self: stretch;
+    height: auto;
+  }
+  body:not(.is-mobile) .workbench .wb-life-core.wb-life-mockup-layout > .wb-life-plan {
+    align-self: stretch;
+    height: 100%;
+    justify-content: space-between;
+    box-sizing: border-box;
+  }
+  body:not(.is-mobile) .workbench .wb-life-core.wb-life-mockup-layout > .wb-life-plan > .wb-life-related-links {
+    margin: 0;
+    padding: 0;
+  }
+}
+@container (max-width: 599px) {
+  .workbench .wb-life-core.wb-life-mockup-layout {
+    align-items: start;
+  }
+  .workbench .wb-life-core.wb-life-mockup-layout > .wb-life-plan {
+    align-self: start;
+    height: auto;
+    justify-content: flex-start;
+  }
+}
+body.is-mobile .workbench .wb-life-core.wb-life-mockup-layout > .wb-life-plan {
+  align-self: start;
+  height: auto;
+  justify-content: flex-start;
+}
+
+/* Meal sourcing methods remain in daily data for validation but are not shown. */
+.workbench .wb-life-today .wb-meal-current .wb-meal-method {
+  display: none !important;
+}
