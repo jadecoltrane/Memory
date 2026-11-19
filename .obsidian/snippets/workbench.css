@@ -1742,6 +1742,19 @@ body.is-mobile .workbench .wb-life-core > .wb-life-quick { grid-column: 1; }
   line-height: 1.5;
   padding: 0;
 }
+/* 上方两张生活卡的正文与下方「简讯」标题共用同一字体、字号和字重。
+   生活卡外层为 UI 字体，而简讯为 Obsidian 正文字体；只统一正文，不改变分类标题/标签/按钮。 */
+.workbench .wb-life-core :is(
+  .wb-today-plan .wb-rhythm-row-value,
+  .wb-fitness-row .wb-rhythm-row-value,
+  .wb-meal-current .wb-meal-dish,
+  .wb-life-plan-week .wb-rhythm-row-value,
+  .wb-life-plan-month .wb-month-main
+) {
+  font-family: var(--font-text);
+  font-size: .97em;
+  font-weight: 530;
+}
 /* 本月主线：标题右侧就地编辑，主线与补充方向一次保存。 */
 .workbench .wb-month-inline-head {
   display: flex;
