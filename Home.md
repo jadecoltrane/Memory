@@ -691,7 +691,7 @@ async function render(){
   const weekMonday=new Date(dateUTC-((day+6)%7)*86400000).toISOString().slice(0,10);
   const previewNext=day===0&&Number(cn.hour)>=17;
   const visibleMonday=previewNext?new Date(Date.parse(weekMonday+"T00:00:00Z")+7*86400000).toISOString().slice(0,10):weekMonday;
-  // 生活节奏分成独立轻卡：今日概览（含三餐）、本周待定、本月主线与成长记录。
+  // 生活节奏分成独立轻卡：今日概览（含三餐）、本周计划、本月主线与成长记录。
   const lifeCore=root.createEl("div",{cls:"wb-life-core"});
   const todayArea=lifeCore.createEl("section",{cls:"wb-life-section wb-life-today"});
   todayArea.createEl("div",{cls:"wb-growth-heading wb-today-heading",text:"今日概览"});
@@ -709,13 +709,13 @@ async function render(){
   if(!todayEvents.length&&!todayFitness)label(todayArea,"今天自由安排");
   // 在今日概览中预留三餐位置，异步数据填充沿用原来的校验与换一道逻辑。
   const mealArea=todayArea.createEl("section",{cls:"wb-meal-options"});
-  // 周重点展示逻辑及文案保持原样，不把「本周待定」改成待办清单。
+  // 周重点保留原始文本行，不改成勾选式待办或打卡清单。
   const focus=weekTasks.filter(r=>r[0]===visibleMonday&&r.length>=3&&r.slice(2).some(x=>x));
   if(focus.length){
     const weekArea=lifeCore.createEl("section",{cls:"wb-life-section wb-life-week"});
-    const weeklyHead=weekArea.createEl("div",{cls:"wb-growth-heading",text:previewNext?"下周待定":"本周待定"});
+    const weeklyHead=weekArea.createEl("div",{cls:"wb-growth-heading",text:previewNext?"下周计划":"本周计划"});
     focus.slice(0,4).forEach(r=>row(weekArea,r[1]||"",r.slice(2).join("｜")));
-    if(focus.length>4)label(weekArea,"还有 "+(focus.length-4)+" 件待定，详见每周计划。");
+    if(focus.length>4)label(weekArea,"还有 "+(focus.length-4)+" 项计划，详见每周计划。");
   }
   // 保持日记原来的实时写入逻辑，入口渲染后移动到「成长记录」。
   const diaryForm=lifeCore.createEl("details",{cls:"wb-diary-compose"});
