@@ -11,16 +11,20 @@ painting-guide: "背景:出生于波士顿的约翰·辛格尔顿·科普利移�
 ---
 
 ```dataviewjs
-// 信息条：时间下方的小黄历来自每日工作台写入的 frontmatter，不轮换固定文案。
+// 信息条：日期/时钟下面一行轻量宜忌，数据仍只来自每日工作台 frontmatter。
 const bar = dv.container.createEl("div", { cls: "wb-infobar" });
 const left = bar.createEl("div", { cls: "wb-info-left" });
 const greetEl = left.createEl("div", { cls: "wb-greet" });
 const dateEl = left.createEl("div", { cls: "wb-date" });
 const clockStack = bar.createEl("div", { cls: "wb-clock-stack" });
 const clockEl = clockStack.createEl("div", { cls: "wb-clock" });
-const almanacEl = clockStack.createEl("div", { cls: "wb-mini-almanac", attr: { "aria-label": "今日宜忌" } });
-const yiEl = almanacEl.createEl("div");
-const jiEl = almanacEl.createEl("div");
+const almanacEl = bar.createEl("div", { cls: "wb-mini-almanac", attr: { "aria-label": "今日宜忌" } });
+const yiItem = almanacEl.createEl("span", { cls: "wb-almanac-item" });
+yiItem.createEl("span", { cls: "wb-almanac-label", text: "宜" });
+const yiEl = yiItem.createEl("span", { cls: "wb-almanac-text" });
+const jiItem = almanacEl.createEl("span", { cls: "wb-almanac-item" });
+jiItem.createEl("span", { cls: "wb-almanac-label", text: "忌" });
+const jiEl = jiItem.createEl("span", { cls: "wb-almanac-text" });
 const todayData = dv.current();
 const postedDay = String(todayData["almanac-day"] ?? "").slice(0, 10);
 const yi = String(todayData["almanac-yi"] ?? "").trim();
@@ -41,8 +45,8 @@ const tick = () => {
     almanacShownDay = beijingDate;
     const fresh = postedDay === beijingDate && yi && ji;
     almanacEl.hidden = !fresh;
-    yiEl.setText(fresh ? "宜 " + yi : "");
-    jiEl.setText(fresh ? "忌 " + ji : "");
+    yiEl.setText(fresh ? yi : "");
+    jiEl.setText(fresh ? ji : "");
   }
 };
 tick();
@@ -697,9 +701,8 @@ async function render(){
   const lifeCore=root.createEl("div",{cls:"wb-life-core"});
   const todayArea=lifeCore.createEl("section",{cls:"wb-life-section wb-life-today"});
   todayArea.createEl("div",{cls:"wb-growth-heading wb-today-heading",text:"今日概览"});
-  // 今天的确定日期计划优先展示；没有记录时明确留白，不把默认运动参考冒充个人计划。
+  // 卡标题已经是「今日概览」；直接展示今天确定日期的安排，不重复一层「今日计划」标题。
   const todayPlan=todayArea.createEl("section",{cls:"wb-today-plan"});
-  todayPlan.createEl("div",{cls:"wb-growth-heading wb-today-plan-heading",text:"今日计划"});
   const todayEvents=dayTasks.filter(r=>r[0]===nowDate).map(r=>r.slice(1).join("｜")).filter(Boolean);
   if(todayEvents.length){
     todayEvents.forEach(x=>row(todayPlan,"",x));
