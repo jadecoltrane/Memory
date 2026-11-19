@@ -522,7 +522,7 @@ const RHYTHM="Profile/成长轨迹.md";
 const WEEK_PLAN="Profile/每周计划.md";
 const FITNESS_NOTE="Notes/个人/身体/公司健身房四周入门计划-每周两次力量两次爬坡.md";
 const MONTH_GOAL_SOURCE="Profile/2027年度生活地图.md";
-// 所有日期使用 Asia/Shanghai 北京时间，周日17:00之后预览下周重点。
+// 所有日期使用 Asia/Shanghai 北京时间；未指定日期的周事项与当天安排一起显示在「今日计划」中。
 const file=app.vault.getAbstractFileByPath(RHYTHM),weekFile=app.vault.getAbstractFileByPath(WEEK_PLAN),fitnessFile=app.vault.getAbstractFileByPath(FITNESS_NOTE),monthGoalFile=app.vault.getAbstractFileByPath(MONTH_GOAL_SOURCE);
 // 每个可见/编辑视图各自管理生活卡，避免共用 workspace-leaf 的隐藏视图抢走根节点。
 // Obsidian 可能先执行 DataviewJS、随后才把容器接入 DOM，不能用 isConnected 阻止首次渲染。
@@ -570,7 +570,7 @@ function dailyFitness(text,day){
   return null;
 }
 function personalFitness(rows){
-  const words=/(健身|锻炼|训练|力量[ABＡＢ]?|爬坡|快走|慢跑|跑步|游泳|骑行|瑜伽|普拉提|拉伸|有氧|体能|跳操|跳舞|舞蹈|攀岩|深蹲|俯卧撑|划船|运动课)/;
+  const words=/(运动|健身|锻炼|训练|力量[ABＡＢ]?|爬坡|快走|慢跑|跑步|游泳|骑行|瑜伽|普拉提|拉伸|有氧|体能|跳操|跳舞|舞蹈|攀岩|深蹲|俯卧撑|划船)/;
   return rows.some(r=>r[1]==="运动"||words.test(r.slice(1).join("｜")));
 }
 let lastRenderedDate=null,renderSerial=0;
@@ -680,23 +680,24 @@ async function render(){
   if(lastRenderedDate!==nowDate)lastRenderedDate=nowDate;
   const day=new Date(dateUTC).getUTCDay();
   const weekMonday=new Date(dateUTC-((day+6)%7)*86400000).toISOString().slice(0,10);
-  const previewNext=day===0&&Number(cn.hour)>=17;
-  const visibleMonday=previewNext?new Date(Date.parse(weekMonday+"T00:00:00Z")+7*86400000).toISOString().slice(0,10):weekMonday;
   // 原生活区布局保持不变，只以 EVERYDAY 作为轻量栏目引导。
   root.createEl("div",{cls:"wb-life-editorial-heading",text:"EVERYDAY"});
   const lifeCore=root.createEl("div",{cls:"wb-life-core"});
   const todayArea=lifeCore.createEl("section",{cls:"wb-life-section wb-life-today"});
   const todayPlan=todayArea.createEl("section",{cls:"wb-today-plan"});
   todayPlan.createEl("div",{cls:"wb-life-subheading wb-today-plan-heading",text:"今日计划"});
-  const todayEvents=dayTasks.filter(r=>r[0]===nowDate).map(r=>r.slice(1).join("｜")).filter(Boolean);
-  if(todayEvents.length){
+  const todayRows=dayTasks.filter(r=>r[0]===nowDate);
+  const todayEvents=todayRows.map(r=>r.slice(1).join("｜")).filter(Boolean);
+  const undatedWeekItems=weekTasks.filter(r=>r[0]===weekMonday&&r.length>=3&&r.slice(2).some(Boolean))
+    .map(r=>r.slice(2).join("｜")).filter(Boolean);
+  if(todayEvents.length||undatedWeekItems.length){
     todayEvents.forEach(x=>row(todayPlan,"",x));
+    undatedWeekItems.forEach(x=>row(todayPlan,"",x));
   }else{
     todayPlan.createEl("div",{cls:"wb-today-plan-empty",text:"今天暂无确定日期的安排"});
   }
-  const todayWeekEnd=new Date(Date.parse(weekMonday+"T00:00:00Z")+6*86400000).toISOString().slice(0,10);
-  const thisWeekFitness=weekTasks.filter(r=>r[0]===weekMonday).concat(dayTasks.filter(r=>r[0]>=weekMonday&&r[0]<=todayWeekEnd));
-  const ownFitness=personalFitness(thisWeekFitness);
+  // 运动参考只受今天已确定的运动安排影响，不受本周其他日期或未定日期事项影响。
+  const ownFitness=personalFitness(todayRows);
   const weekday=["周日","周一","周二","周三","周四","周五","周六"][day];
   const todayFitness=!ownFitness&&fitnessText?dailyFitness(fitnessText,weekday):null;
   if(todayFitness){
@@ -707,20 +708,8 @@ async function render(){
   }
   // 饮食是单独的灵感，不把菜式当成今天已确定的计划。
   const mealArea=todayArea.createEl("section",{cls:"wb-meal-options"});
-  // 右侧继续是轻量信息区，仅增加「接下来」小标题，周计划仍保留编辑入口。
+  // 右侧只保留本月主线与导航；本周／下周计划不再单独展示。
   const plansArea=lifeCore.createEl("section",{cls:"wb-life-section wb-life-plan"});
-  // 右侧计划区不再显示额外的「接下来」栏目标题。
-  const focus=weekTasks.filter(r=>r[0]===visibleMonday&&r.length>=3&&r.slice(2).some(x=>x));
-  const weekArea=plansArea.createEl("div",{cls:"wb-life-plan-week"});
-  const weekHead=weekArea.createEl("div",{cls:"wb-plan-week-head"});
-  weekHead.createEl("div",{cls:"wb-life-subheading",text:previewNext?"下周计划":"本周计划"});
-  openNote(weekHead,"✎ 编辑",WEEK_PLAN);
-  if(focus.length){
-    focus.slice(0,4).forEach(r=>row(weekArea,r[1]||"",r.slice(2).join("｜")));
-    if(focus.length>4)label(weekArea,"还有 "+(focus.length-4)+" 项计划，详见每周计划。");
-  }else{
-    weekArea.createEl("div",{cls:"wb-plan-empty",text:"暂未安排本周重点"});
-  }
   // 保留当日日记写入逻辑，完成布局后移动到底部快捷操作行。
   const diaryForm=lifeCore.createEl("div",{cls:"wb-diary-compose"});
   const diaryToggle=diaryForm.createEl("button",{cls:"wb-life-quick-trigger",text:"＋ 写日记"});
@@ -810,7 +799,7 @@ async function render(){
   if(thisRender!==renderSerial||!rhythmActive())return;
   const goalArea=plansArea.createEl("section",{cls:"wb-life-plan-month wb-month-goals"});
   plansArea.prepend(goalArea);
-  // 本月主线独立成块，固定置于周计划上方。
+  // 本月主线独立成块，固定置于右侧栏顶部。
   const monthHead=goalArea.createEl("div",{cls:"wb-month-inline-head"});
   const monthLabel=monthHead.createEl("div",{cls:"wb-life-subheading",attr:{"aria-label":Number(cn.month)+"月"}});
   monthLabel.createEl("span",{cls:"wb-month-label-number",text:String(Number(cn.month))});
