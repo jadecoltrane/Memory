@@ -667,6 +667,7 @@ async function render(){
   if(!rhythmActive())return;
   // 编辑保存触发重渲染时保留管理面板的展开状态；首次打开仍默认收起。
   const planWasOpen=root.querySelector(".wb-plan-manage")?.open===true;
+  const planMoreWasOpen=root.querySelector(".wb-plan-more")?.open===true;
   // 异步读取时保留现有内容或加载提示，只有成功拿到最新数据才清屏重画。
   if(!weekFile){root.empty();label(root,"请先同步每周计划文件。");return;}
   let weekTasks,dayTasks,fitnessText="";
@@ -812,14 +813,19 @@ async function render(){
   goalArea.createEl("div",{cls:"wb-life-subheading",text:"本月主线 · "+Number(cn.month)+"月"});
   if(goals.main)goalArea.createEl("div",{cls:"wb-month-main",text:goals.main});
   else goalArea.createEl("div",{cls:"wb-growth-empty",text:readable?"本月还没有设定主线，可以留白。":"月度目标数据暂时无法读取。"});
-  // 仅展开时展示编辑按钮、补充方向、关联线索和跨页管理入口。
+  // 常用月度编辑直接呈现；低频方向详情、关联线索及跨页入口集中在内层折叠区。
   const planTools=plansArea.createEl("details",{cls:"wb-plan-manage"});
   if(planWasOpen)planTools.open=true;
   planTools.createEl("summary",{text:"查看与编辑计划"});
   const planPanel=planTools.createEl("div",{cls:"wb-plan-panel"});
+  const planEdits=planPanel.createEl("div",{cls:"wb-plan-edits"});
+  const planMore=planPanel.createEl("details",{cls:"wb-plan-more"});
+  if(planMoreWasOpen)planMore.open=true;
+  planMore.createEl("summary",{text:"相关页面与记录"});
+  const planMoreBody=planMore.createEl("div",{cls:"wb-plan-more-body"});
   if(goals.extras.length){
-    planPanel.createEl("div",{cls:"wb-growth-subtitle",text:"可选的其他方向"});
-    const extras=planPanel.createEl("div",{cls:"wb-month-goal-list"});
+    planMoreBody.createEl("div",{cls:"wb-growth-subtitle",text:"可选的其他方向"});
+    const extras=planMoreBody.createEl("div",{cls:"wb-month-goal-list"});
     for(const name of goals.extras.slice(0,2)){
       const item=extras.createEl("div",{cls:"wb-month-goal"});
       item.createEl("span",{cls:"wb-month-goal-text",text:name});
@@ -839,7 +845,7 @@ async function render(){
     }
   }
   if(readable){
-    const goalActions=planPanel.createEl("div",{cls:"wb-month-goal-actions wb-action-row"});
+    const goalActions=planEdits.createEl("div",{cls:"wb-month-goal-actions wb-action-row"});
     const editor=goalActions.createEl("details",{cls:"wb-growth-compose wb-month-goal-compose"});
     editor.createEl("summary",{text:goals.main?"✎ 调整主线":"＋ 写下主线"});
     const form=editor.createEl("div",{cls:"wb-growth-editor"});
@@ -894,21 +900,21 @@ async function render(){
       const factMatches=facts.filter(r=>possiblyRelevant(goals.main,(r[1]||"")+" "+(r[2]||"")))
         .sort((a,b)=>b[0].localeCompare(a[0])).slice(0,2);
       if(planMatches.length){
-        planPanel.createEl("div",{cls:"wb-growth-subtitle",text:"周计划中可能相关 · 未代表完成"});
-        for(const t of planMatches)planPanel.createEl("div",{cls:"wb-month-goal-trace",text:"· "+t});
+        planMoreBody.createEl("div",{cls:"wb-growth-subtitle",text:"周计划中可能相关 · 未代表完成"});
+        for(const t of planMatches)planMoreBody.createEl("div",{cls:"wb-month-goal-trace",text:"· "+t});
       }
       if(factMatches.length){
-        planPanel.createEl("div",{cls:"wb-growth-subtitle",text:"本月有日记来源的经历 · 可能相关"});
+        planMoreBody.createEl("div",{cls:"wb-growth-subtitle",text:"本月有日记来源的经历 · 可能相关"});
         for(const r of factMatches){
-          const a=planPanel.createEl("a",{cls:"wb-month-goal-trace-link",text:"· "+r[0].slice(5)+" "+r[2]});
+          const a=planMoreBody.createEl("a",{cls:"wb-month-goal-trace-link",text:"· "+r[0].slice(5)+" "+r[2]});
           a.href="#";a.addEventListener("click",e=>{e.preventDefault();app.workspace.openLinkText(r[3],"",false);});
         }
       }
-      if(planMatches.length||factMatches.length)planPanel.createEl("div",
+      if(planMatches.length||factMatches.length)planMoreBody.createEl("div",
         {cls:"wb-month-goal-disclaimer",text:"仅按关键词提供线索：计划不是完成，记录也不能直接证明目标达成。"});
     }
   }
-  const mapLinks=planPanel.createEl("div",{cls:"wb-month-map-links wb-section-nav"});
+  const mapLinks=planMoreBody.createEl("div",{cls:"wb-month-map-links wb-section-nav"});
   openNote(mapLinks,"编辑周计划 ↗",WEEK_PLAN);
   openNote(mapLinks,"年度生活地图 ↗",MONTH_GOAL_SOURCE);
   openNote(mapLinks,"月度生活看板 ↗","Profile/月度生活看板.md");
