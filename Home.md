@@ -697,22 +697,27 @@ async function render(){
   const lifeCore=root.createEl("div",{cls:"wb-life-core"});
   const todayArea=lifeCore.createEl("section",{cls:"wb-life-section wb-life-today"});
   todayArea.createEl("div",{cls:"wb-growth-heading wb-today-heading",text:"今日概览"});
-  const todayEvents=dayTasks.filter(r=>r[0]===nowDate).map(r=>r.slice(1).join("｜"));
-  if(todayEvents.length)todayEvents.forEach(x=>row(todayArea,"",x));
+  // 今天的确定日期计划优先展示；没有记录时明确留白，不把默认运动参考冒充个人计划。
+  const todayPlan=todayArea.createEl("section",{cls:"wb-today-plan"});
+  todayPlan.createEl("div",{cls:"wb-growth-heading wb-today-plan-heading",text:"今日计划"});
+  const todayEvents=dayTasks.filter(r=>r[0]===nowDate).map(r=>r.slice(1).join("｜")).filter(Boolean);
+  if(todayEvents.length){
+    todayEvents.forEach(x=>row(todayPlan,"",x));
+  }else{
+    todayPlan.createEl("div",{cls:"wb-today-plan-empty",text:"今天暂无确定日期的安排"});
+  }
   const todayWeekEnd=new Date(Date.parse(weekMonday+"T00:00:00Z")+6*86400000).toISOString().slice(0,10);
   const thisWeekFitness=weekTasks.filter(r=>r[0]===weekMonday).concat(dayTasks.filter(r=>r[0]>=weekMonday&&r[0]<=todayWeekEnd));
   const ownFitness=personalFitness(thisWeekFitness);
   const weekday=["周日","周一","周二","周三","周四","周五","周六"][day];
   const todayFitness=!ownFitness&&fitnessText?dailyFitness(fitnessText,weekday):null;
   if(todayFitness){
-    todayArea.createEl("div",{cls:"wb-growth-heading wb-fitness-heading",text:"今天运动"});
     const schedule=todayFitness.duration==="无需训练"?todayFitness.task:todayFitness.task+" · "+todayFitness.duration;
     const fitnessRow=row(todayArea,"运动参考",schedule);
     fitnessRow.classList.add("wb-fitness-row");
     if(fitnessFile)openNote(fitnessRow,"训练详情 ↗",FITNESS_NOTE);
   }
-  if(!todayEvents.length&&!todayFitness)label(todayArea,"今天自由安排");
-  // 在今日概览中预留三餐位置，异步数据填充沿用原来的校验与换一道逻辑。
+  // 饮食是单独的灵感，不把菜式当成今天已确定的计划。
   const mealArea=todayArea.createEl("section",{cls:"wb-meal-options"});
   // 周重点保留原始文本、不做打卡；周与月计划合并到同一张卡。
   const plansArea=lifeCore.createEl("section",{cls:"wb-life-section wb-life-plan"});
