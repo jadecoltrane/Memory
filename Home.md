@@ -690,12 +690,17 @@ async function render(){
   const todayFitness=!ownFitness&&fitnessText?dailyFitness(fitnessText,weekday):null;
   if(todayFitness){
     const schedule=todayFitness.duration==="无需训练"?todayFitness.task:todayFitness.task+" · "+todayFitness.duration;
-    const fitnessRow=row(todayMeta,"训练建议",schedule);
-    fitnessRow.classList.add("wb-fitness-row");
-    if(fitnessFile)openNote(fitnessRow,"训练详情 ↗",FITNESS_NOTE);
+    const fitnessRow=todayMeta.createEl("section",{cls:"wb-meta-group wb-training-group"});
+    const fitnessHead=fitnessRow.createEl("div",{cls:"wb-meta-head"});
+    fitnessHead.createEl("span",{cls:"wb-meta-title",text:"训练建议"});
+    if(fitnessFile){
+      openNote(fitnessHead,"训练详情 ↗",FITNESS_NOTE);
+      fitnessHead.querySelector(".wb-rhythm-link")?.classList.add("wb-meta-action");
+    }
+    fitnessRow.createEl("div",{cls:"wb-meta-value",text:schedule});
   }
   // 饮食是单独的灵感，不把菜式当成今天已确定的计划。
-  const mealArea=todayMeta.createEl("section",{cls:"wb-meal-options"});
+  const mealArea=todayMeta.createEl("section",{cls:"wb-meta-group wb-meal-group"});
   // 右侧是同一张白色总卡里的辅助信息列，不再单独包一张卡。
   const plansArea=lifeCore.createEl("section",{cls:"wb-life-section wb-life-plan wb-life-support-panel"});
   // 保留当日日记写入逻辑，完成布局后移动到底部快捷操作行。
@@ -887,8 +892,6 @@ async function render(){
   // 相关页面改为右侧底部的平铺文字链接，不再使用折叠层级。
 
   // 只展示当前北京时间时段的一餐灵感；仍校验当天全部九条及本周推荐去重。
-  const mealHeading=mealArea.createEl("div",{cls:"wb-meal-heading"});
-  mealHeading.createEl("div",{cls:"wb-growth-heading",text:"今天吃什么"});
   const mealOrder=["早餐","午餐","晚餐"],mealGroups=[];
   let mealReadError="";
   try{
@@ -923,14 +926,12 @@ async function render(){
     // 当前时段：10 点前早餐，10–16 点午餐，16 点后晚餐。其他两餐不在首页铺开。
     const hour=Number(cn.hour),kind=hour<10?"早餐":hour<16?"午餐":"晚餐";
     const group=mealGroups.find(x=>x.title===kind);
-    // 手机端用当前餐次作为紧凑行标签；电脑端仍使用「今天吃什么」标题。
-    mealHeading.createEl("span",{cls:"wb-meal-mobile-label",text:kind+"灵感"});
-    const swap=mealHeading.createEl("button",{cls:"wb-meal-heading-swap",text:"换一换 ↻",
+    const mealHead=mealArea.createEl("div",{cls:"wb-meta-head"});
+    mealHead.createEl("span",{cls:"wb-meta-title",text:kind+"灵感"});
+    const swap=mealHead.createEl("button",{cls:"wb-meta-action",text:"换一换 ↻",
       attr:{type:"button","aria-label":"换一道"+kind+"灵感"}});
-    const current=mealArea.createEl("div",{cls:"wb-meal-current"});
-    current.createEl("div",{cls:"wb-meal-current-label",text:kind+"灵感"});
-    const dish=current.createEl("div",{cls:"wb-meal-dish"});
-    const method=current.createEl("div",{cls:"wb-meal-method"});
+    const dish=mealArea.createEl("div",{cls:"wb-meta-value"});
+    const method=mealArea.createEl("div",{cls:"wb-meal-method"});
     let index=0;
     const choose=n=>{
       index=((n%group.options.length)+group.options.length)%group.options.length;
