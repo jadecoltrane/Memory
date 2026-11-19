@@ -200,11 +200,11 @@ body.is-mobile .markdown-source-view.workbench .cm-editor > .cm-scroller {
 }
 
 
-/* 顶部信息区：问候与时钟占首行，低频「宜／忌」独占下方轻提示行。 */
+/* 顶部信息区：时钟以整个信息条为水平中心，问候靠左，宜忌通栏在下方。 */
 .workbench .wb-infobar {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  grid-template-areas: "intro clock" "almanac almanac";
+  grid-template-columns: minmax(0, 1fr) max-content minmax(0, 1fr);
+  grid-template-areas: "intro clock ." "almanac almanac almanac";
   align-items: center;
   column-gap: 14px;
   row-gap: 7px;
@@ -231,7 +231,7 @@ body.is-mobile .markdown-source-view.workbench .cm-editor > .cm-scroller {
   margin-top: 9px;
 }
 .workbench .wb-infobar .wb-clock {
-  /* 时钟独立右对齐，宜忌不再附着在大数字下方。 */
+  /* 时钟位于信息条水平中心，不因左右文字宽度不同而偏移。 */
   align-self: flex-end;
   padding-top: 0;
   white-space: nowrap;
@@ -245,11 +245,12 @@ body.is-mobile .markdown-source-view.workbench .cm-editor > .cm-scroller {
 .workbench .wb-infobar .wb-clock-stack {
   grid-area: clock;
   align-self: center;
+  justify-self: center;
   display: flex;
-  align-items: flex-end;
-  justify-content: flex-end;
+  align-items: center;
+  justify-content: center;
   min-width: 0;
-  text-align: right;
+  text-align: center;
 }
 .workbench .wb-infobar > .wb-mini-almanac {
   grid-area: almanac;
@@ -283,8 +284,15 @@ body.is-mobile .markdown-source-view.workbench .cm-editor > .cm-scroller {
   min-width: 0;
   overflow-wrap: anywhere;
 }
+/* 手机端空间不足以让问候和大时间同时占据居中首行：
+   时钟另占一行仍保持真正居中，避免文字覆盖。 */
 @container (max-width: 440px) {
-  .workbench .wb-infobar { column-gap: 10px; }
+  .workbench .wb-infobar {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "intro" "clock" "almanac";
+    column-gap: 0;
+    row-gap: 8px;
+  }
   .workbench .wb-infobar .wb-greet { font-size: clamp(1.6em, 5.4vw, 2em); }
   .workbench .wb-infobar .wb-date { font-size: 0.86em; }
   .workbench .wb-infobar .wb-clock { font-size: clamp(1.9em, 6.3vw, 2.4em); }
