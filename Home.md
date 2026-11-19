@@ -1,6 +1,9 @@
 ---
 cssclasses: workbench
 generated: 2026-11-19
+almanac-day: "2026-11-19"
+almanac-yi: "早晨见光，先动手一步"
+almanac-ji: "让想法代替实际行动"
 painting-url: "https://commons.wikimedia.org/wiki/Special:FilePath/Watsonandtheshark-original.jpg?width=1280"
 painting-title: "约翰·科普利《Watson and the Shark》(Pre-romanticism、1778年)"
 painting-intro: "水手们从小船上伸手抢救落水少年,一条张口的鲨鱼从右侧逼近。画家把救援定格在最危险的一瞬,绳索、长杆和伸出的手都把目光引向水面。"
@@ -8,21 +11,41 @@ painting-guide: "背景:出生于波士顿的约翰·辛格尔顿·科普利移�
 ---
 
 ```dataviewjs
-// 顶部只保留问候、日期与时间；年度/月度入口统一放在「本月主线」底部。
+// 信息条：时间下方的小黄历来自每日工作台写入的 frontmatter，不轮换固定文案。
 const bar = dv.container.createEl("div", { cls: "wb-infobar" });
 const left = bar.createEl("div", { cls: "wb-info-left" });
 const greetEl = left.createEl("div", { cls: "wb-greet" });
 const dateEl = left.createEl("div", { cls: "wb-date" });
-const clockEl = bar.createEl("div", { cls: "wb-clock" });
+const clockStack = bar.createEl("div", { cls: "wb-clock-stack" });
+const clockEl = clockStack.createEl("div", { cls: "wb-clock" });
+const almanacEl = clockStack.createEl("div", { cls: "wb-mini-almanac", attr: { "aria-label": "私人小黄历，生活灵感" } });
+const yiEl = almanacEl.createEl("div");
+const jiEl = almanacEl.createEl("div");
+const todayData = dv.current();
+const postedDay = String(todayData["almanac-day"] ?? "").slice(0, 10);
+const yi = String(todayData["almanac-yi"] ?? "").trim();
+const ji = String(todayData["almanac-ji"] ?? "").trim();
 const wd = ["周日", "周一", "周二", "周三", "周四", "周五", "周六"];
+let almanacShownDay = "";
 const tick = () => {
   const d = new Date(), h = d.getHours();
   greetEl.setText(h < 5 ? "夜深了,Jade" : h < 11 ? "早安,Jade" : h < 13 ? "午安,Jade" : h < 18 ? "下午好,Jade" : "晚上好,Jade");
   dateEl.setText(`${d.getFullYear()} 年 ${d.getMonth() + 1} 月 ${d.getDate()} 日 · ${wd[d.getDay()]}`);
   clockEl.setText(`${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`);
+  // 北京日期变化后不把昨日宜忌误当今天；等日更同步后重开 Home 显示新版。
+  const dateParts = Object.fromEntries(new Intl.DateTimeFormat("en-US", {
+    timeZone: "Asia/Shanghai", year: "numeric", month: "2-digit", day: "2-digit"
+  }).formatToParts(d).filter(p => p.type !== "literal").map(p => [p.type, p.value]));
+  const beijingDate = [dateParts.year, dateParts.month, dateParts.day].join("-");
+  if (almanacShownDay !== beijingDate) {
+    almanacShownDay = beijingDate;
+    const fresh = postedDay === beijingDate && yi && ji;
+    yiEl.setText(fresh ? "私人小黄历 · 宜 " + yi : "私人小黄历 · 今日待更新");
+    jiEl.setText(fresh ? "忌 " + ji : "");
+  }
 };
 tick();
-// registerInterval(而非裸 setInterval)把计时器生命周期绑定到本次渲染,组件卸载时自动清理,避免切页再回来时计时器叠加
+// 15 秒只更新顶部时间与日期，不扫描首页 DOM。
 dv.component.registerInterval(setInterval(tick, 15000));
 ```
 
@@ -667,49 +690,6 @@ async function render(){
   const weekMonday=new Date(dateUTC-((day+6)%7)*86400000).toISOString().slice(0,10);
   const previewNext=day===0&&Number(cn.hour)>=17;
   const visibleMonday=previewNext?new Date(Date.parse(weekMonday+"T00:00:00Z")+7*86400000).toISOString().slice(0,10):weekMonday;
-  // 养火小黄历：北京时间按日轮换生活灵感，不是传统择日/吉凶预测；跨日重开 Home 时刷新。
-  const firePairs=[
-    ["白天出门见光十五分钟","把一整天都留给屏幕和暗屋"],
-    ["快走一小段，或跳一首歌","久坐到忘了起身"],
-    ["把一个想法说出来","在脑海里排练却迟迟不开口"],
-    ["用一抹暖色点亮穿搭","为了「补火」冲动购物"],
-    ["认真吃一顿热乎的正餐","靠猛吃辣椒硬补"],
-    ["主动约人聊聊天","把想见的人一直留在待办里"],
-    ["动手推进一件事十分钟","只修改计划，不迈第一步"],
-    ["整理一处明亮舒服的角落","靠熬夜换取独处时间"],
-    ["写一小段喜欢的文字","把创作也变成绩考核"],
-    ["体验一件新鲜的小事","等万事俱备才肯开始"],
-    ["走出门，换一个街区看看","一整天无意识地刷短视频"],
-    ["主动表达一次感谢","把想说的好话全收回去"],
-    ["做一组轻松的身体活动","拿出汗多少衡量运动成效"],
-    ["晚饭后慢慢散个步","临睡前又给自己加任务"]
-  ];
-  const fireTip=firePairs[Math.floor(dateUTC/86400000)%firePairs.length];
-  let lunarLabel="";
-  try{
-    const parts=new Intl.DateTimeFormat("zh-CN-u-ca-chinese",{
-      timeZone:"Asia/Shanghai",month:"long",day:"numeric"
-    }).formatToParts(new Date());
-    const m=parts.find(x=>x.type==="month")?.value||"";
-    const n=Number(parts.find(x=>x.type==="day")?.value||0);
-    const digits=["","一","二","三","四","五","六","七","八","九"];
-    const name=n===10?"初十":n<10?"初"+digits[n]:
-      n===20?"二十":n<20?"十"+digits[n-10]:
-      n===30?"三十":"廿"+digits[n-20];
-    if(m&&n>=1&&n<=30)lunarLabel="农历 "+m+name;
-  }catch(e){/* 不支持农历日历时只隐藏农历副标题，宜忌仍可用。 */}
-  const almanac=root.createEl("section",{cls:"wb-almanac",attr:{"aria-label":"今日养火宜忌"}});
-  const almanacHead=almanac.createEl("div",{cls:"wb-almanac-head"});
-  almanacHead.createEl("span",{cls:"wb-almanac-title",text:"今日宜忌 · 养火版"});
-  if(lunarLabel)almanacHead.createEl("span",{cls:"wb-almanac-date",text:lunarLabel});
-  const almanacPair=almanac.createEl("div",{cls:"wb-almanac-pair"});
-  for(const [mark,copy] of [["宜",fireTip[0]],["忌",fireTip[1]]]){
-    const item=almanacPair.createEl("div",{cls:"wb-almanac-item"});
-    item.createEl("span",{cls:"wb-almanac-mark"+(mark==="忌"?" wb-almanac-avoid":""),text:mark});
-    item.createEl("span",{cls:"wb-almanac-text",text:copy});
-  }
-  almanac.createEl("div",{cls:"wb-almanac-foot",text:"按北京时间每日更换 · 生活灵感，不作吉凶预测"});
-
   // 生活节奏单栏：近期安排、本月主线、三餐备选与成长轻入口。
   const lifeCore=root.createEl("div",{cls:"wb-life-core"});
   lifeCore.createEl("div",{cls:"wb-growth-heading wb-today-heading",text:"近期安排"});
