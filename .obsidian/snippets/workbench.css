@@ -1627,15 +1627,23 @@ body.is-mobile .markdown-source-view.workbench .cm-editor > .cm-scroller {
   border-top: 1px solid var(--wb-hairline);
 }
 .workbench .wb-plan-manage > summary {
-  display: inline-flex;
+  display: flex;
   align-items: center;
-  gap: 6px;
+  justify-content: space-between;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 40px;
+  gap: 10px;
   list-style: none;
-  padding: 5px 0;
-  cursor: pointer;
-  color: var(--text-muted);
-  font-size: .85em;
+  padding: 8px 11px;
+  border: 0;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--wb-accent-soft) 70%, transparent);
+  color: var(--text-normal);
+  font-size: .88em;
+  font-weight: 620;
   line-height: 1.5;
+  cursor: pointer;
 }
 .workbench .wb-plan-manage > summary::-webkit-details-marker { display: none; }
 .workbench .wb-plan-manage > summary::after {
@@ -1646,7 +1654,7 @@ body.is-mobile .markdown-source-view.workbench .cm-editor > .cm-scroller {
   align-self: center;
   width: 8px;
   height: 8px;
-  margin-left: 1px;
+  margin-left: auto;
   border-right: 1.5px solid currentColor;
   border-bottom: 1.5px solid currentColor;
   transform: translateY(-2px) rotate(45deg);
@@ -1685,7 +1693,9 @@ body.is-mobile .markdown-source-view.workbench .cm-editor > .cm-scroller {
 }
 .workbench .wb-plan-more {
   min-width: 0;
-  margin-top: 7px;
+  margin: 9px 0 0 12px;
+  padding-left: 11px;
+  border-left: 2px solid var(--wb-accent-line);
 }
 .workbench .wb-plan-more > summary {
   display: inline-flex;
@@ -1693,8 +1703,10 @@ body.is-mobile .markdown-source-view.workbench .cm-editor > .cm-scroller {
   gap: 7px;
   min-height: 32px;
   padding: 4px 1px;
+  background: transparent;
   color: var(--text-muted);
-  font-size: .82em;
+  font-size: .80em;
+  font-weight: 450;
   line-height: 1.5;
   cursor: pointer;
   list-style: none;
