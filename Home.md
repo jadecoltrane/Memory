@@ -809,116 +809,134 @@ async function render(){
   }
   if(thisRender!==renderSerial||!rhythmActive())return;
   const goalArea=plansArea.createEl("section",{cls:"wb-life-plan-month wb-month-goals"});
-  goalArea.createEl("div",{cls:"wb-life-subheading",text:"本月主线 · "+Number(cn.month)+"月"});
-  if(goals.main)goalArea.createEl("div",{cls:"wb-month-main",text:goals.main});
-  else goalArea.createEl("div",{cls:"wb-growth-empty",text:readable?"本月还没有设定主线，可以留白。":"月度目标数据暂时无法读取。"});
-  // 只保留一级折叠：内部分为编辑操作、相关页面和按需展示的补充记录。
-  const planTools=plansArea.createEl("details",{cls:"wb-plan-manage"});
+  const monthHead=goalArea.createEl("div",{cls:"wb-month-inline-head"});
+  monthHead.createEl("div",{cls:"wb-life-subheading",text:"本月主线 · "+Number(cn.month)+"月"});
+  const monthPreview=goalArea.createEl("div",{cls:goals.main?"wb-month-main":"wb-growth-empty",
+    text:goals.main|| (readable?"本月还没有设定主线，可以留白。":"月度目标数据暂时无法读取。")});
+  // 编辑入口紧贴主线；在一次本地草稿中管理主线与最多两条补充方向，取消时不写文件。
+  if(readable){
+    const editToggle=monthHead.createEl("button",{cls:"wb-month-edit-toggle",
+      text:goals.main?"✎ 编辑":"＋ 设置",attr:{"aria-expanded":"false"}});
+    editToggle.type="button";
+    const editForm=goalArea.createEl("div",{cls:"wb-month-inline-edit"});
+    editForm.hidden=true;
+    editForm.createEl("div",{cls:"wb-month-inline-title",text:"编辑本月计划"});
+    const mainLabel=editForm.createEl("label",{cls:"wb-month-inline-field"});
+    mainLabel.createEl("span",{text:"主线"});
+    const mainInput=mainLabel.createEl("input",{cls:"wb-month-goal-input",attr:{
+      type:"text",maxlength:"100",placeholder:"这个月最想推进的一件事","aria-label":"本月主线"}});
+    mainInput.value=goals.main;
+    const extraSection=editForm.createEl("div",{cls:"wb-month-inline-directions"});
+    const extraList=extraSection.createEl("div",{cls:"wb-month-inline-extra-list"});
+    const addDirection=extraSection.createEl("button",{cls:"wb-month-add-direction",text:"＋ 添加方向"});
+    addDirection.type="button";
+    const error=editForm.createEl("div",{cls:"wb-month-edit-error",attr:{"aria-live":"polite"}});
+    const actions=editForm.createEl("div",{cls:"wb-month-inline-actions"});
+    const cancel=actions.createEl("button",{cls:"wb-month-cancel",text:"取消"});
+    const save=actions.createEl("button",{cls:"wb-month-save",text:"保存"});
+    cancel.type="button";save.type="button";
+    let draftExtras=[...goals.extras];
+    const clean=value=>value.trim().replace(/[|\r\n]+/g,"；").slice(0,100);
+    const drawExtras=()=>{
+      extraList.empty();
+      draftExtras.forEach((value,i)=>{
+        const field=extraList.createEl("div",{cls:"wb-month-inline-extra-row"});
+        const label=field.createEl("label",{cls:"wb-month-inline-field"});
+        label.createEl("span",{text:"补充方向 "+(i+1)});
+        const input=label.createEl("input",{cls:"wb-month-goal-input",attr:{
+          type:"text",maxlength:"100",placeholder:"另一个想保留空间的方向",
+          "aria-label":"补充方向 "+(i+1)}});
+        input.value=value;
+        input.addEventListener("input",()=>{draftExtras[i]=input.value;error.setText("");});
+        const remove=field.createEl("button",{cls:"wb-month-inline-remove",text:"移除"});
+        remove.type="button";
+        remove.setAttribute("aria-label","移除补充方向 "+(i+1));
+        remove.addEventListener("click",()=>{draftExtras.splice(i,1);drawExtras();});
+      });
+      addDirection.hidden=draftExtras.length>=2;
+    };
+    drawExtras();
+    addDirection.addEventListener("click",()=>{
+      if(draftExtras.length>=2)return;
+      draftExtras.push("");drawExtras();
+      const inputs=extraList.querySelectorAll("input");
+      inputs[inputs.length-1]?.focus();
+    });
+    const closeEditor=()=>{
+      editForm.hidden=true;monthPreview.hidden=false;
+      editToggle.setAttribute("aria-expanded","false");
+    };
+    const resetDraft=()=>{
+      mainInput.value=goals.main;draftExtras=[...goals.extras];drawExtras();error.setText("");
+    };
+    editToggle.addEventListener("click",()=>{
+      if(editForm.hidden){
+        editForm.hidden=false;monthPreview.hidden=true;
+        editToggle.setAttribute("aria-expanded","true");
+        mainInput.focus();
+      }else{resetDraft();closeEditor();}
+    });
+    cancel.addEventListener("click",()=>{resetDraft();closeEditor();editToggle.focus();});
+    mainInput.addEventListener("input",()=>error.setText(""));
+    editForm.addEventListener("keydown",e=>{
+      if(e.key==="Escape"){e.preventDefault();resetDraft();closeEditor();editToggle.focus();}
+    });
+    save.addEventListener("click",async()=>{
+      const value=clean(mainInput.value),extras=draftExtras.map(clean).filter(Boolean);
+      if(!value){error.setText("请先填写本月主线。");mainInput.focus();return;}
+      if(extras.length>2||new Set([value,...extras]).size!==extras.length+1){
+        error.setText("补充方向最多两条，且不能与主线或彼此重复。");return;
+      }
+      save.disabled=true;cancel.disabled=true;
+      try{
+        const raw=await app.vault.read(monthGoalFile);
+        const current=parseMonthlyGoal(list(raw,"月度目标"),monthKey);
+        if(current.main!==goals.main||JSON.stringify(current.extras)!==JSON.stringify(goals.extras)){
+          throw Error("计划已由其他设备修改，请刷新首页后重新编辑。");
+        }
+        const next=rewriteMonthGoals(raw,monthKey,value,extras);
+        if(next!==raw)await app.vault.modify(monthGoalFile,next);
+        await render();
+      }catch(e){
+        error.setText(e.message?.startsWith("计划已由其他设备修改")?e.message:"保存失败，请检查同步后重试。");
+      }finally{save.disabled=false;cancel.disabled=false;}
+    });
+  }
+  // 相关页面只负责跳转及已有来源线索，不再混入月度编辑操作。
+  const planTools=plansArea.createEl("details",{cls:"wb-plan-manage wb-plan-pages"});
   if(planWasOpen)planTools.open=true;
-  planTools.createEl("summary",{text:"查看与编辑计划"});
+  planTools.createEl("summary",{text:"相关页面"});
   const planPanel=planTools.createEl("div",{cls:"wb-plan-panel"});
-  const planEdits=planPanel.createEl("div",{cls:"wb-plan-edits"});
   const planResources=planPanel.createEl("section",{cls:"wb-plan-resources"});
-  planResources.createEl("div",{cls:"wb-plan-group-title",text:"相关页面"});
   const mapLinks=planResources.createEl("div",{cls:"wb-month-map-links wb-section-nav"});
   openNote(mapLinks,"编辑周计划",WEEK_PLAN);
   openNote(mapLinks,"年度生活地图",MONTH_GOAL_SOURCE);
   openNote(mapLinks,"月度生活看板","Profile/月度生活看板.md");
   openNote(mapLinks,"成长轨迹",RHYTHM);
   const planMoreBody=planResources.createEl("div",{cls:"wb-plan-more-body"});
-  if(goals.extras.length){
-    planMoreBody.createEl("div",{cls:"wb-growth-subtitle",text:"可选的其他方向"});
-    const extras=planMoreBody.createEl("div",{cls:"wb-month-goal-list"});
-    for(const name of goals.extras.slice(0,2)){
-      const item=extras.createEl("div",{cls:"wb-month-goal"});
-      item.createEl("span",{cls:"wb-month-goal-text",text:name});
-      const del=item.createEl("button",{cls:"wb-month-goal-remove",text:"移除"});
-      del.type="button";del.setAttribute("aria-label","移除补充方向："+name);
-      del.addEventListener("click",async()=>{
-        del.disabled=true;
-        try{
-          const text=await app.vault.read(monthGoalFile);
-          const current=parseMonthlyGoal(list(text,"月度目标"),monthKey);
-          if(current.extras.length>2||!current.main)throw Error("Invalid goals");
-          const next=rewriteMonthGoals(text,monthKey,current.main,current.extras.filter(x=>x!==name));
-          if(next!==text)await app.vault.modify(monthGoalFile,next);
-          await render();
-        }catch(e){del.disabled=false;item.createEl("span",{cls:"wb-growth-error",text:"暂时无法移除。"});}
-      });
+  if(readable&&goals.main){
+    const first=Date.parse(monthKey+"-01T00:00:00Z");
+    const last=Date.UTC(Number(cn.year),Number(cn.month),0);
+    const planMatches=weekTasks.filter(r=>{
+      const n=Date.parse((r[0]||"")+"T00:00:00Z");
+      return Number.isFinite(n)&&n<=last&&n+6*86400000>=first;
+    }).map(r=>r.slice(1).join(" · ")).filter(t=>possiblyRelevant(goals.main,t)).slice(0,2);
+    const factMatches=facts.filter(r=>possiblyRelevant(goals.main,(r[1]||"")+" "+(r[2]||"")))
+      .sort((a,b)=>b[0].localeCompare(a[0])).slice(0,2);
+    if(planMatches.length){
+      planMoreBody.createEl("div",{cls:"wb-growth-subtitle",text:"周计划中可能相关 · 未代表完成"});
+      for(const t of planMatches)planMoreBody.createEl("div",{cls:"wb-month-goal-trace",text:"· "+t});
     }
-  }
-  if(readable){
-    planEdits.createEl("div",{cls:"wb-plan-group-title",text:"编辑操作"});
-    const goalActions=planEdits.createEl("div",{cls:"wb-month-goal-actions wb-action-row"});
-    const editor=goalActions.createEl("details",{cls:"wb-growth-compose wb-month-goal-compose"});
-    editor.createEl("summary",{text:goals.main?"✎ 调整主线":"＋ 写下主线"});
-    const form=editor.createEl("div",{cls:"wb-growth-editor"});
-    const mainInput=form.createEl("input",{attr:{type:"text",maxlength:"100",
-      placeholder:"这个月最想推进的一件事","aria-label":"本月主线"}});
-    mainInput.classList.add("wb-month-goal-input");mainInput.value=goals.main;
-    const save=form.createEl("button",{text:"保存主线"});save.type="button";
-    save.addEventListener("click",async()=>{
-      const value=mainInput.value.trim().replace(/[|\r\n]+/g,"；").slice(0,100);
-      if(!value)return;
-      save.disabled=true;
-      try{
-        const text=await app.vault.read(monthGoalFile);
-        const current=parseMonthlyGoal(list(text,"月度目标"),monthKey);
-        if(current.extras.length>2)throw Error("Too many extras");
-        const next=rewriteMonthGoals(text,monthKey,value,current.extras);
-        if(next!==text)await app.vault.modify(monthGoalFile,next);
-        await render();
-      }catch(e){save.disabled=false;form.createEl("div",{cls:"wb-growth-error",text:"保存失败，请重试。"});}
-    });
-    if(goals.main&&goals.extras.length<2){
-      const extra=goalActions.createEl("details",{cls:"wb-growth-compose wb-month-goal-compose"});
-      extra.createEl("summary",{text:"＋ 添加方向"});
-      const inner=extra.createEl("div",{cls:"wb-growth-editor"});
-      const input=inner.createEl("input",{attr:{type:"text",maxlength:"100",
-        placeholder:"另一个想保留空间的方向","aria-label":"可选月度方向"}});
-      input.classList.add("wb-month-goal-input");
-      const add=inner.createEl("button",{text:"添加"});add.type="button";
-      add.addEventListener("click",async()=>{
-        const value=input.value.trim().replace(/[|\r\n]+/g,"；").slice(0,100);
-        if(!value)return;
-        add.disabled=true;
-        try{
-          const text=await app.vault.read(monthGoalFile);
-          const current=parseMonthlyGoal(list(text,"月度目标"),monthKey);
-          if(!current.main||current.extras.length>=2)throw Error("Limit");
-          if(![current.main,...current.extras].includes(value)){
-            const next=rewriteMonthGoals(text,monthKey,current.main,[...current.extras,value]);
-            if(next!==text)await app.vault.modify(monthGoalFile,next);
-          }
-          await render();
-        }catch(e){add.disabled=false;inner.createEl("div",{cls:"wb-growth-error",text:"暂时无法添加，请重试。"});}
-      });
-    }
-    if(goals.main){
-      const first=Date.parse(monthKey+"-01T00:00:00Z");
-      const last=Date.UTC(Number(cn.year),Number(cn.month),0);
-      const planMatches=weekTasks.filter(r=>{
-        const n=Date.parse((r[0]||"")+"T00:00:00Z");
-        return Number.isFinite(n)&&n<=last&&n+6*86400000>=first;
-      }).map(r=>r.slice(1).join(" · ")).filter(t=>possiblyRelevant(goals.main,t)).slice(0,2);
-      const factMatches=facts.filter(r=>possiblyRelevant(goals.main,(r[1]||"")+" "+(r[2]||"")))
-        .sort((a,b)=>b[0].localeCompare(a[0])).slice(0,2);
-      if(planMatches.length){
-        planMoreBody.createEl("div",{cls:"wb-growth-subtitle",text:"周计划中可能相关 · 未代表完成"});
-        for(const t of planMatches)planMoreBody.createEl("div",{cls:"wb-month-goal-trace",text:"· "+t});
+    if(factMatches.length){
+      planMoreBody.createEl("div",{cls:"wb-growth-subtitle",text:"本月有日记来源的经历 · 可能相关"});
+      for(const r of factMatches){
+        const a=planMoreBody.createEl("a",{cls:"wb-month-goal-trace-link",text:"· "+r[0].slice(5)+" "+r[2]});
+        a.href="#";a.addEventListener("click",e=>{e.preventDefault();app.workspace.openLinkText(r[3],"",false);});
       }
-      if(factMatches.length){
-        planMoreBody.createEl("div",{cls:"wb-growth-subtitle",text:"本月有日记来源的经历 · 可能相关"});
-        for(const r of factMatches){
-          const a=planMoreBody.createEl("a",{cls:"wb-month-goal-trace-link",text:"· "+r[0].slice(5)+" "+r[2]});
-          a.href="#";a.addEventListener("click",e=>{e.preventDefault();app.workspace.openLinkText(r[3],"",false);});
-        }
-      }
-      if(planMatches.length||factMatches.length)planMoreBody.createEl("div",
-        {cls:"wb-month-goal-disclaimer",text:"仅按关键词提供线索：计划不是完成，记录也不能直接证明目标达成。"});
     }
+    if(planMatches.length||factMatches.length)planMoreBody.createEl("div",
+      {cls:"wb-month-goal-disclaimer",text:"仅按关键词提供线索：计划不是完成，记录也不能直接证明目标达成。"});
   }
-
 
   // 每日新菜单从 Meta 数据源读取，不再用固定菜库轮换；同周推荐由日更任务校验去重。
   const mealHeading=mealArea.createEl("div",{cls:"wb-meal-heading"});
