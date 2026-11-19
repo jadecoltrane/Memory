@@ -298,6 +298,12 @@ body.is-mobile .markdown-source-view.workbench .cm-editor > .cm-scroller {
   .workbench .wb-infobar .wb-clock { font-size: clamp(1.9em, 6.3vw, 2.4em); }
   .workbench .wb-infobar .wb-mini-almanac { font-size: .78em; column-gap: 12px; }
 }
+/* 手机 App 有时没有可用的上级容器查询，仍要保证时钟居中且不与问候重叠。 */
+body.is-mobile .workbench .wb-infobar {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas: "intro" "clock" "almanac";
+  row-gap: 8px;
+}
 
 .workbench .wb-heartbeat {
   display: inline-block;
