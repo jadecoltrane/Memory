@@ -11,43 +11,19 @@ painting-guide: "背景:出生于波士顿的约翰·辛格尔顿·科普利移�
 ---
 
 ```dataviewjs
-// 信息条：左侧问候/日期/黄历组成整体，右侧时钟相对左侧整体垂直居中。
+// 信息条仅承载问候、日期与时钟；宜忌在 EVERYDAY 右侧按同一份 frontmatter 展示。
 const bar = dv.container.createEl("div", { cls: "wb-infobar" });
 const left = bar.createEl("div", { cls: "wb-info-left" });
 const greetEl = left.createEl("div", { cls: "wb-greet" });
 const dateEl = left.createEl("div", { cls: "wb-date" });
 const clockStack = bar.createEl("div", { cls: "wb-clock-stack" });
 const clockEl = clockStack.createEl("div", { cls: "wb-clock" });
-const almanacEl = left.createEl("div", { cls: "wb-mini-almanac", attr: { "aria-label": "今日宜忌" } });
-const yiItem = almanacEl.createEl("span", { cls: "wb-almanac-item" });
-yiItem.createEl("span", { cls: "wb-almanac-label", text: "宜" });
-const yiEl = yiItem.createEl("span", { cls: "wb-almanac-text" });
-const jiItem = almanacEl.createEl("span", { cls: "wb-almanac-item" });
-jiItem.createEl("span", { cls: "wb-almanac-label", text: "忌" });
-const jiEl = jiItem.createEl("span", { cls: "wb-almanac-text" });
-const todayData = dv.current();
-const postedDay = String(todayData["almanac-day"] ?? "").slice(0, 10);
-const yi = String(todayData["almanac-yi"] ?? "").trim();
-const ji = String(todayData["almanac-ji"] ?? "").trim();
 const wd = ["周日", "周一", "周二", "周三", "周四", "周五", "周六"];
-let almanacShownDay = "";
 const tick = () => {
   const d = new Date(), h = d.getHours();
   greetEl.setText(h < 5 ? "夜深了,Jade" : h < 11 ? "早安,Jade" : h < 13 ? "午安,Jade" : h < 18 ? "下午好,Jade" : "晚上好,Jade");
   dateEl.setText(`${d.getFullYear()} 年 ${d.getMonth() + 1} 月 ${d.getDate()} 日 · ${wd[d.getDay()]}`);
   clockEl.setText(`${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`);
-  // 北京日期变化后不把昨日宜忌误当今天；等日更同步后重开 Home 显示新版。
-  const dateParts = Object.fromEntries(new Intl.DateTimeFormat("en-US", {
-    timeZone: "Asia/Shanghai", year: "numeric", month: "2-digit", day: "2-digit"
-  }).formatToParts(d).filter(p => p.type !== "literal").map(p => [p.type, p.value]));
-  const beijingDate = [dateParts.year, dateParts.month, dateParts.day].join("-");
-  if (almanacShownDay !== beijingDate) {
-    almanacShownDay = beijingDate;
-    const fresh = postedDay === beijingDate && yi && ji;
-    almanacEl.hidden = !fresh;
-    yiEl.setText(fresh ? yi : "");
-    jiEl.setText(fresh ? ji : "");
-  }
 };
 tick();
 // 15 秒只更新顶部时间与日期，不扫描首页 DOM。
@@ -574,6 +550,15 @@ function personalFitness(rows){
   return rows.some(r=>r[1]==="运动"||words.test(r.slice(1).join("｜")));
 }
 let lastRenderedDate=null,renderSerial=0;
+let currentAlmanac=null,currentAlmanacDay="";
+// 仅一次低频校验：北京时间跨日时收起已过期的宜忌，不重建 DOM、也不循环渲染。
+if(dv.component?.registerInterval)dv.component.registerInterval(setInterval(()=>{
+  if(!rhythmActive()||!currentAlmanac)return;
+  const p=Object.fromEntries(new Intl.DateTimeFormat("en-US",{
+    timeZone:"Asia/Shanghai",year:"numeric",month:"2-digit",day:"2-digit"
+  }).formatToParts(new Date()).filter(x=>x.type!=="literal").map(x=>[x.type,x.value]));
+  currentAlmanac.hidden=[p.year,p.month,p.day].join("-")!==currentAlmanacDay;
+},60000));
 function rowFor(parts){
   if(parts.some(x=>String(x).includes("|")))throw Error("Unescaped field separator");
   return "- "+parts.join(" | ");
@@ -675,6 +660,7 @@ async function render(){
   // 旧一轮异步读取较晚完成时，不能再把「近期安排」叠加到新一轮界面。
   if(thisRender!==renderSerial||!rhythmActive())return;
   root.empty();
+  currentAlmanac=null;currentAlmanacDay="";
   const cn=Object.fromEntries(new Intl.DateTimeFormat("en-US",{timeZone:"Asia/Shanghai",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",hourCycle:"h23"}).formatToParts(new Date()).filter(p=>p.type!=="literal").map(p=>[p.type,p.value]));
   const nowDate=[cn.year,cn.month,cn.day].join("-"),dateUTC=Date.parse(nowDate+"T00:00:00Z");
   if(lastRenderedDate!==nowDate)lastRenderedDate=nowDate;
@@ -953,7 +939,21 @@ async function render(){
     swap.addEventListener("click",()=>choose(index+1));
   }
 
-  // 操作按钮置于右侧月份卡下方；输入面板仍跨整个生活区，不挤动按钮位置。
+  // 同一份 Home frontmatter 的每日宜忌，移至右侧月份卡下方；无内容或日期不符时不显示。
+  const almanacData=dv.current()||{};
+  const postedDay=String(almanacData["almanac-day"]??"").slice(0,10);
+  const yi=String(almanacData["almanac-yi"]??"").trim();
+  const ji=String(almanacData["almanac-ji"]??"").trim();
+  if(postedDay===nowDate&&yi&&ji){
+    const almanacArea=plansArea.createEl("div",{cls:"wb-mini-almanac wb-life-almanac",attr:{"aria-label":"今日宜忌"}});
+    for(const [kind,words] of [["宜",yi],["忌",ji]]){
+      const item=almanacArea.createEl("div",{cls:"wb-almanac-item"});
+      item.createEl("span",{cls:"wb-almanac-label",text:kind});
+      item.createEl("span",{cls:"wb-almanac-text",text:words});
+    }
+    currentAlmanac=almanacArea;currentAlmanacDay=postedDay;
+  }
+  // 操作按钮置于右侧宜忌下方；输入面板仍跨整个生活区，不挤动按钮位置。
   const growthShortcuts=plansArea.createEl("div",{cls:"wb-life-actions wb-life-quick wb-growth-shortcuts wb-action-row"});
   growthShortcuts.appendChild(diaryForm);
   const compose=growthShortcuts.createEl("div",{cls:"wb-growth-compose wb-growth-moment-compose"});

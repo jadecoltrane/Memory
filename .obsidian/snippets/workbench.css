@@ -202,8 +202,8 @@ body.is-mobile .markdown-source-view.workbench .cm-editor > .cm-scroller {
 }
 
 
-/* 顶部左右两组：左侧问候、日期、宜忌共同组成一个内容列；
-   时钟在右侧相对于整个左列垂直居中，而不是只对齐问候和日期。 */
+/* 顶部只保留问候与日期；右侧时钟相对左侧内容垂直居中。
+   私人宜忌转至 EVERYDAY 的月度主线下方。 */
 .workbench .wb-infobar {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
@@ -3530,4 +3530,43 @@ body.is-mobile .workbench .wb-life-core.wb-life-mockup-layout {
 /* Acquisition methods remain in the source but are invisible on Home. */
 .workbench .wb-life-today .wb-meal-current .wb-meal-method {
   display: none !important;
+}
+
+/* EVERYDAY: 现写的宜忌是月度主线下的两行注脚，不另加一个卡片。 */
+.workbench .wb-life-core.wb-life-mockup-layout > .wb-life-plan > .wb-life-almanac {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 7px;
+  min-width: 0;
+  margin: 2px 0 0;
+  padding: 12px 4px 0;
+  border-top: 1px solid color-mix(in srgb, var(--wb-accent) 13%, var(--wb-hairline));
+  background: transparent;
+  color: var(--text-muted);
+  font-family: var(--font-text);
+  font-size: .84em;
+  font-weight: 400;
+  line-height: 1.55;
+}
+.workbench .wb-life-core.wb-life-mockup-layout > .wb-life-plan > .wb-life-almanac[hidden] {
+  display: none !important;
+}
+.workbench .wb-life-almanac .wb-almanac-item {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  min-width: 0;
+  gap: 8px;
+}
+.workbench .wb-life-almanac .wb-almanac-label {
+  flex: 0 0 1.3em;
+  color: var(--wb-accent-text);
+  font-weight: 580;
+}
+.workbench .wb-life-almanac .wb-almanac-text {
+  flex: 1 1 0;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  color: var(--text-muted);
+  font-weight: 400;
 }
