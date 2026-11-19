@@ -3113,157 +3113,7 @@ body:not(.is-mobile) .workbench:not(.wb-editorial-mobile)
   font-weight: 400;
 }
 
-/* 本月主线：轻薄手账便签，胶带居中，文字像被荧光笔轻轻划过。 */
-.workbench .wb-life-plan > .wb-month-goals {
-  position: relative;
-  isolation: isolate;
-  box-sizing: border-box;
-  min-width: 0;
-  margin: 5px 0 17px;
-  padding: 14px 16px 13px;
-  background: transparent;
-  border: 0;
-  border-radius: 0;
-  box-shadow: none;
-}
-.workbench .wb-life-plan > .wb-month-goals::after {
-  content: "";
-  position: absolute;
-  z-index: -1;
-  inset: 3px 0 1px;
-  border: 1px solid color-mix(in srgb, var(--wb-accent) 17%, var(--wb-hairline));
-  border-radius: 4px 9px 5px 8px;
-  background: linear-gradient(
-    118deg,
-    color-mix(in srgb, var(--wb-accent) 9%, var(--wb-surface)),
-    color-mix(in srgb, var(--wb-accent) 4%, var(--background-primary))
-  );
-  box-shadow: 0 3px 8px color-mix(in srgb, var(--text-normal) 4%, transparent);
-  transform: rotate(-.22deg);
-  pointer-events: none;
-}
-.workbench .wb-life-plan > .wb-month-goals::before {
-  content: "";
-  position: absolute;
-  z-index: 2;
-  top: -2px;
-  left: 50%;
-  width: 68px;
-  height: 10px;
-  border: 1px solid color-mix(in srgb, var(--wb-accent) 15%, var(--wb-hairline));
-  border-radius: 2px;
-  background:
-    repeating-linear-gradient(
-      135deg,
-      color-mix(in srgb, var(--wb-accent) 19%, var(--wb-surface)) 0 5px,
-      color-mix(in srgb, var(--wb-accent) 13%, var(--wb-surface)) 5px 10px
-    );
-  box-shadow: 0 1px 2px color-mix(in srgb, var(--text-normal) 4%, transparent);
-  opacity: .76;
-  transform: translateX(-50%) rotate(-1.5deg);
-  pointer-events: none;
-}
-.workbench .wb-life-plan > .wb-month-goals .wb-month-inline-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  min-height: 22px;
-  margin: 0 0 7px;
-}
-.workbench .wb-life-plan > .wb-month-goals .wb-month-inline-head > .wb-life-subheading {
-  display: inline-flex;
-  align-items: baseline;
-  gap: 0;
-  position: relative;
-  width: fit-content;
-  max-width: 100%;
-  margin: 0;
-  padding: 0;
-  border: 0;
-  border-radius: 0;
-  background: transparent;
-  color: var(--text-muted);
-  font-size: .77em;
-  font-weight: 500;
-  letter-spacing: .035em;
-  line-height: 1.35;
-}
-.workbench .wb-life-plan > .wb-month-goals .wb-month-label-number {
-  display: inline-block;
-  color: var(--wb-accent-text);
-  font-family: var(--font-serif, Georgia, "Noto Serif SC", serif);
-  font-size: 1.72em;
-  font-weight: 600;
-  font-variant-numeric: lining-nums;
-  letter-spacing: -.09em;
-  line-height: .9;
-  transform: translateY(1px);
-}
-.workbench .wb-life-plan > .wb-month-goals .wb-month-label-unit {
-  display: inline-block;
-  margin-left: 5px;
-  color: var(--text-muted);
-  font-family: var(--font-interface, sans-serif);
-  font-size: .72em;
-  font-weight: 500;
-  letter-spacing: .08em;
-  line-height: 1;
-}
-
-.workbench .wb-life-plan > .wb-month-goals .wb-month-inline-head > .wb-life-subheading::before {
-  content: none;
-  display: none;
-}
-.workbench .wb-life-plan > .wb-month-goals .wb-month-main {
-  display: table;
-  width: fit-content;
-  max-width: 100%;
-  margin: 0 0 0 2px;
-  padding: 0 2px 2px;
-  color: var(--text-normal);
-  font-family: var(--font-text);
-  font-size: .96em;
-  font-weight: 400;
-  line-height: 1.5;
-  background: linear-gradient(
-    to bottom,
-    transparent 65%,
-    color-mix(in srgb, var(--wb-accent) 17%, transparent) 65%
-  );
-  -webkit-box-decoration-break: clone;
-  box-decoration-break: clone;
-}
-.workbench .wb-life-plan > .wb-month-goals .wb-growth-empty {
-  margin-left: 2px;
-  color: var(--text-muted);
-  font-size: .84em;
-  font-weight: 400;
-  line-height: 1.5;
-}
-.workbench .wb-life-plan > .wb-month-goals .wb-month-inline-head > .wb-month-edit-toggle {
-  min-height: 25px;
-  padding: 2px 4px;
-  margin: 0;
-  font-size: .74em;
-  font-weight: 400;
-  opacity: .76;
-}
-.workbench .wb-life-plan > .wb-life-related-links {
-  margin-top: auto;
-  padding-top: 14px;
-  border-top: 1px solid color-mix(in srgb, var(--wb-hairline) 75%, transparent);
-}
-@container (max-width: 520px) {
-  .workbench .wb-life-plan > .wb-month-goals {
-    margin: 5px 0 15px;
-    padding: 13px 13px 12px;
-  }
-  .workbench .wb-life-plan > .wb-month-goals::before {
-    width: 60px;
-  }
-}
-
+/* 月份卡片改用纯白小矩形，详见末尾按参考图定制的布局规则。 */
 /* 简讯与今日探索的栏目标题，统一借用 EVERYDAY 的轻量眉题样式。 */
 .workbench .wb-life-editorial-heading,
 .workbench .callout[data-callout="feed"] > .callout-title,
@@ -3426,5 +3276,196 @@ body:not(.is-mobile) .workbench:not(.wb-editorial-mobile)
 @media (prefers-reduced-motion: reduce) {
   .workbench .wb-life-plan > .wb-month-goals.wb-month-goals-clickable::after {
     transition: none;
+  }
+}
+
+
+/* 2026-11-19 EVERYDAY 参考图：左主卡、右月份卡＋双操作格＋无框文字导航。
+   此处只控制生活区，避免改动每日内容、其他 Home 栏目和编辑写入逻辑。 */
+.workbench .wb-life-core.wb-life-mockup-layout {
+  align-items: start;
+  gap: 16px;
+}
+@container (min-width: 600px) {
+  body:not(.is-mobile) .workbench .wb-life-core.wb-life-mockup-layout {
+    grid-template-columns: minmax(0, 1.78fr) minmax(0, 1fr);
+    gap: clamp(18px, 2.4vw, 28px);
+    align-items: start;
+  }
+}
+body.is-mobile .workbench .wb-life-core.wb-life-mockup-layout {
+  grid-template-columns: minmax(0, 1fr);
+}
+.workbench .wb-life-core.wb-life-mockup-layout > .wb-life-today {
+  box-sizing: border-box;
+  min-height: 216px;
+  padding: 22px 24px;
+  border: 0;
+  border-radius: 14px;
+  background: var(--wb-surface);
+  box-shadow: none;
+}
+.workbench .wb-life-core.wb-life-mockup-layout > .wb-life-plan {
+  display: flex;
+  flex-direction: column;
+  align-self: start;
+  box-sizing: border-box;
+  width: 100%;
+  height: auto;
+  min-width: 0;
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.workbench .wb-life-core.wb-life-mockup-layout > .wb-life-plan > .wb-month-goals {
+  position: relative;
+  isolation: isolate;
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  min-height: 82px;
+  margin: 0;
+  padding: 16px 12px;
+  border: 0;
+  border-radius: 7px;
+  background: var(--wb-surface);
+  box-shadow: none;
+  text-align: center;
+}
+.workbench .wb-life-core.wb-life-mockup-layout > .wb-life-plan > .wb-month-goals::before,
+.workbench .wb-life-core.wb-life-mockup-layout > .wb-life-plan > .wb-month-goals::after {
+  content: none;
+  display: none;
+}
+.workbench .wb-life-core.wb-life-mockup-layout .wb-month-goals .wb-month-inline-head {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 0;
+  margin: 0;
+}
+.workbench .wb-life-core.wb-life-mockup-layout .wb-month-goals .wb-month-inline-head > .wb-life-subheading {
+  display: inline-flex;
+  flex: none;
+  align-items: baseline;
+  justify-content: center;
+  width: auto;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--text-normal);
+  font-family: var(--font-interface);
+  font-size: .9em;
+  font-weight: 500;
+  letter-spacing: 0;
+  line-height: 1.4;
+}
+.workbench .wb-life-core.wb-life-mockup-layout .wb-month-goals .wb-month-label-number,
+.workbench .wb-life-core.wb-life-mockup-layout .wb-month-goals .wb-month-label-unit {
+  display: inline;
+  margin: 0;
+  color: inherit;
+  font-family: inherit;
+  font-size: 1em;
+  font-weight: inherit;
+  letter-spacing: 0;
+  line-height: inherit;
+  transform: none;
+}
+.workbench .wb-life-core.wb-life-mockup-layout .wb-month-goals .wb-month-inline-head > .wb-life-subheading::before,
+.workbench .wb-life-core.wb-life-mockup-layout .wb-month-goals .wb-month-inline-head > .wb-life-subheading::after {
+  content: none;
+  display: none;
+}
+.workbench .wb-life-core.wb-life-mockup-layout .wb-month-goals .wb-month-main,
+.workbench .wb-life-core.wb-life-mockup-layout .wb-month-goals .wb-growth-empty {
+  display: block;
+  max-width: 100%;
+  margin: 9px 0 0;
+  padding: 0;
+  color: var(--text-muted);
+  background: transparent;
+  font-family: var(--font-text);
+  font-size: .84em;
+  font-weight: 400;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+  text-align: center;
+}
+.workbench .wb-life-core.wb-life-mockup-layout .wb-month-goals .wb-month-inline-edit:not([hidden]) {
+  position: relative;
+  z-index: 3;
+  text-align: left;
+}
+.workbench .wb-life-core.wb-life-mockup-layout .wb-month-goals.wb-month-goals-clickable:hover {
+  background: color-mix(in srgb, var(--wb-surface) 93%, var(--wb-accent) 7%);
+}
+.workbench .wb-life-core.wb-life-mockup-layout > .wb-life-plan > .wb-life-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 7px;
+  align-items: stretch;
+  width: 100%;
+  max-width: none;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+.workbench .wb-life-core.wb-life-mockup-layout .wb-life-actions .wb-life-quick-trigger {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  min-height: 55px;
+  padding: 8px 5px;
+  border: 0;
+  border-radius: 6px;
+  background: var(--wb-surface);
+  box-shadow: none;
+  color: var(--text-normal);
+  font-size: .78em;
+  font-weight: 450;
+  line-height: 1.4;
+  white-space: normal;
+  text-align: center;
+}
+.workbench .wb-life-core.wb-life-mockup-layout .wb-life-actions .wb-life-quick-trigger:hover {
+  background: color-mix(in srgb, var(--wb-surface) 94%, var(--wb-accent) 6%);
+}
+.workbench .wb-life-core.wb-life-mockup-layout > .wb-life-plan > .wb-life-related-links {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 9px;
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+  padding: 2px 0 0;
+  border: 0;
+  background: transparent;
+}
+.workbench .wb-life-core.wb-life-mockup-layout .wb-life-related-links > .wb-rhythm-link {
+  padding: 0;
+  color: var(--text-muted);
+  font-size: .76em;
+  font-weight: 400;
+  line-height: 1.5;
+}
+@container (max-width: 599px) {
+  .workbench .wb-life-core.wb-life-mockup-layout > .wb-life-today {
+    min-height: 0;
+    padding: 19px 20px;
   }
 }

@@ -682,7 +682,7 @@ async function render(){
   const weekMonday=new Date(dateUTC-((day+6)%7)*86400000).toISOString().slice(0,10);
   // 原生活区布局保持不变，只以 EVERYDAY 作为轻量栏目引导。
   root.createEl("div",{cls:"wb-life-editorial-heading",text:"EVERYDAY"});
-  const lifeCore=root.createEl("div",{cls:"wb-life-core"});
+  const lifeCore=root.createEl("div",{cls:"wb-life-core wb-life-mockup-layout"});
   const todayArea=lifeCore.createEl("section",{cls:"wb-life-section wb-life-today"});
   const todayPlan=todayArea.createEl("section",{cls:"wb-today-plan"});
   todayPlan.createEl("div",{cls:"wb-life-subheading wb-today-plan-heading",text:"今日计划"});
@@ -953,8 +953,8 @@ async function render(){
     swap.addEventListener("click",()=>choose(index+1));
   }
 
-  // 两个记录按钮放在今日主卡的餐食灵感下方；输入面板仍跨整个生活区，不挤动按钮位置。
-  const growthShortcuts=todayArea.createEl("div",{cls:"wb-life-actions wb-life-quick wb-growth-shortcuts wb-action-row"});
+  // 操作按钮置于右侧月份卡下方；输入面板仍跨整个生活区，不挤动按钮位置。
+  const growthShortcuts=plansArea.createEl("div",{cls:"wb-life-actions wb-life-quick wb-growth-shortcuts wb-action-row"});
   growthShortcuts.appendChild(diaryForm);
   const compose=growthShortcuts.createEl("div",{cls:"wb-growth-compose wb-growth-moment-compose"});
   const growthToggle=compose.createEl("button",{cls:"wb-life-quick-trigger",text:"＋ 记录成长瞬间"});
