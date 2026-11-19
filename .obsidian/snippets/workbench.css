@@ -80,6 +80,23 @@
   background-color: var(--background-primary);
 }
 
+/* Home 专用通栏：阅读和 Live Preview 均不受 Obsidian 可读行长度约束；
+   仅作用于 cssclasses: workbench，其他普通笔记保持原来的可读行宽。 */
+:is(.markdown-preview-view.workbench, .markdown-source-view.workbench) {
+  --file-line-width: 100%;
+}
+.markdown-preview-view.workbench .markdown-preview-sizer,
+.markdown-source-view.workbench .cm-sizer {
+  box-sizing: border-box;
+  width: 100% !important;
+  max-width: none !important;
+  margin-inline: 0 !important;
+}
+.markdown-source-view.workbench .cm-contentContainer,
+.markdown-source-view.workbench .cm-content {
+  max-width: none !important;
+}
+
 /* Home 长文与普通笔记共用苹果系统字体。 */
 :is(.markdown-preview-view.workbench, .markdown-source-view.workbench) {
   font-family: var(--font-text);
@@ -505,7 +522,7 @@ body.is-mobile .markdown-source-view.workbench .cm-editor > .cm-scroller {
 .workbench .wb-quicknav {
   display: grid; grid-template-columns: minmax(0, 1fr) minmax(156px, 208px);
   align-items: center; column-gap: 18px;
-  width: 100%; max-width: 980px; box-sizing: border-box; margin: 0 auto 20px;
+  width: 100%; max-width: none; box-sizing: border-box; margin: 0 auto 20px;
 }
 .workbench .wb-cards {
   display: grid;
@@ -623,7 +640,7 @@ body.is-mobile .markdown-source-view.workbench .cm-editor > .cm-scroller {
 .workbench .wb-panel[hidden] { display: none !important; }
 .workbench .wb-panel {
   width: 100%;
-  max-width: 980px;
+  max-width: none;
   box-sizing: border-box;
   margin: -6px auto 4px;
   padding: 12px 14px;
@@ -1473,7 +1490,7 @@ body.is-mobile .markdown-source-view.workbench .cm-editor > .cm-scroller {
 }
 
 
-/* ── Home 两条独立整行：画作｜介绍，以及单栏生活节奏 ── */
+/* ── Home 整行画作和生活区域：生活内部随正文宽度在双栏/单栏间切换 ── */
 .workbench .markdown-preview-sizer > *:has(.wb-daily-painting),
 .workbench .markdown-preview-sizer > *:has(.wb-habits) {
   flex: 1 1 100%;
@@ -1487,7 +1504,7 @@ body.is-mobile .markdown-source-view.workbench .cm-editor > .cm-scroller {
   flex: 1 1 100%;
   min-width: 0;
 }
-/* 两个区域均独占一行。窗口窄时由组件自己的左右栏转成纵向内容。 */
+/* 画作和生活区域在 Home 外层各占整行；生活两张卡在桌面并排。 */
 @container (max-width: 859px) {
   .workbench .wb-daily-painting {
     grid-template-columns: minmax(0, 1fr);
@@ -1501,10 +1518,11 @@ body.is-mobile .markdown-source-view.workbench .cm-editor > .cm-scroller {
   display: none !important;
 }
 
-/* ── Home 生活节奏：两张内容卡 + 无卡片记录快捷操作行 ── */
+/* ── Home 生活节奏：宽屏「今日概览｜生活计划」并排；窄屏上下；记录入口独立整行 ── */
 .workbench .wb-habits {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
+  container-type: inline-size;
   align-items: start;
   box-sizing: border-box;
   width: 100%;
@@ -1522,6 +1540,22 @@ body.is-mobile .markdown-source-view.workbench .cm-editor > .cm-scroller {
   gap: 12px;
   min-width: 0;
 }
+/* Query the actual life block width rather than the desktop app window width.
+   The left card hosts actual today plans/fitness/meal; the right hosts weekly/monthly plans. */
+@container (min-width: 920px) {
+  .workbench .wb-life-core {
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    align-items: start;
+    gap: 16px;
+  }
+  .workbench .wb-life-core > .wb-life-quick { grid-column: 1 / -1; }
+}
+/* Obsidian desktop split panes still use one column if the page becomes narrow.
+   Tablet/mobile mode always stays single-column, even in landscape. */
+body.is-mobile .workbench .wb-life-core {
+  grid-template-columns: minmax(0, 1fr);
+}
+body.is-mobile .workbench .wb-life-core > .wb-life-quick { grid-column: 1; }
 .workbench .wb-life-core > .wb-life-section {
   box-sizing: border-box;
   min-width: 0;
