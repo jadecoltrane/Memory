@@ -200,11 +200,11 @@ body.is-mobile .markdown-source-view.workbench .cm-editor > .cm-scroller {
 }
 
 
-/* 顶部信息区：时钟以整个信息条为水平中心，问候靠左，宜忌通栏在下方。 */
+/* 顶部信息区：问候日期靠左、时钟靠右，同一首行；宜忌在下方通栏。 */
 .workbench .wb-infobar {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) max-content minmax(0, 1fr);
-  grid-template-areas: "intro clock ." "almanac almanac almanac";
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas: "intro clock" "almanac almanac";
   align-items: center;
   column-gap: 14px;
   row-gap: 7px;
@@ -231,7 +231,7 @@ body.is-mobile .markdown-source-view.workbench .cm-editor > .cm-scroller {
   margin-top: 9px;
 }
 .workbench .wb-infobar .wb-clock {
-  /* 时钟位于信息条水平中心，不因左右文字宽度不同而偏移。 */
+  /* 时钟始终在首行右侧，不再居中于整张 Home。 */
   align-self: flex-end;
   padding-top: 0;
   white-space: nowrap;
@@ -245,12 +245,12 @@ body.is-mobile .markdown-source-view.workbench .cm-editor > .cm-scroller {
 .workbench .wb-infobar .wb-clock-stack {
   grid-area: clock;
   align-self: center;
-  justify-self: center;
+  justify-self: end;
   display: flex;
   align-items: center;
-  justify-content: center;
+  justify-content: flex-end;
   min-width: 0;
-  text-align: center;
+  text-align: right;
 }
 .workbench .wb-infobar > .wb-mini-almanac {
   grid-area: almanac;
@@ -284,26 +284,18 @@ body.is-mobile .markdown-source-view.workbench .cm-editor > .cm-scroller {
   min-width: 0;
   overflow-wrap: anywhere;
 }
-/* 手机端空间不足以让问候和大时间同时占据居中首行：
-   时钟另占一行仍保持真正居中，避免文字覆盖。 */
+/* 手机与窄窗保持左右同排；收小字号与间距避免时间和问候碰撞。 */
 @container (max-width: 440px) {
   .workbench .wb-infobar {
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-areas: "intro" "clock" "almanac";
-    column-gap: 0;
-    row-gap: 8px;
+    column-gap: 8px;
+    row-gap: 7px;
   }
   .workbench .wb-infobar .wb-greet { font-size: clamp(1.6em, 5.4vw, 2em); }
-  .workbench .wb-infobar .wb-date { font-size: 0.86em; }
-  .workbench .wb-infobar .wb-clock { font-size: clamp(1.9em, 6.3vw, 2.4em); }
+  .workbench .wb-infobar .wb-date { font-size: .86em; overflow-wrap: anywhere; }
+  .workbench .wb-infobar .wb-clock { font-size: clamp(1.55em, 5.4vw, 2em); }
   .workbench .wb-infobar .wb-mini-almanac { font-size: .78em; column-gap: 12px; }
 }
-/* 手机 App 有时没有可用的上级容器查询，仍要保证时钟居中且不与问候重叠。 */
-body.is-mobile .workbench .wb-infobar {
-  grid-template-columns: minmax(0, 1fr);
-  grid-template-areas: "intro" "clock" "almanac";
-  row-gap: 8px;
-}
+/* 不再用 body.is-mobile 强制时钟换行，避免 Obsidian 手机端居中。 */
 
 .workbench .wb-heartbeat {
   display: inline-block;
@@ -1742,8 +1734,8 @@ body.is-mobile .workbench .wb-life-core > .wb-life-quick { grid-column: 1; }
   line-height: 1.5;
   padding: 0;
 }
-/* 上方两张生活卡的正文与下方「简讯」标题共用同一字体、字号和字重。
-   生活卡外层为 UI 字体，而简讯为 Obsidian 正文字体；只统一正文，不改变分类标题/标签/按钮。 */
+/* 生活卡正文与普通笔记段落一致，不借用简讯标题的半粗体。
+   字号由 Obsidian 正文设置继承，只有栏目标题、标签和按钮保持原有层级。 */
 .workbench .wb-life-core :is(
   .wb-today-plan .wb-rhythm-row-value,
   .wb-fitness-row .wb-rhythm-row-value,
@@ -1752,8 +1744,8 @@ body.is-mobile .workbench .wb-life-core > .wb-life-quick { grid-column: 1; }
   .wb-life-plan-month .wb-month-main
 ) {
   font-family: var(--font-text);
-  font-size: .97em;
-  font-weight: 530;
+  font-size: 1em;
+  font-weight: var(--jade-reading-weight, 400);
 }
 /* 本月主线：标题右侧就地编辑，主线与补充方向一次保存。 */
 .workbench .wb-month-inline-head {
