@@ -747,7 +747,6 @@ async function render(){
   }else{
     weekArea.createEl("div",{cls:"wb-plan-empty",text:"暂未安排本周重点"});
   }
-  plansArea.prepend(goalArea);
   // 保留当日日记写入逻辑，完成布局后移动到底部快捷操作行。
   const diaryForm=lifeCore.createEl("div",{cls:"wb-diary-compose"});
   const diaryToggle=diaryForm.createEl("button",{cls:"wb-life-quick-trigger",text:"＋ 写日记"});
@@ -836,6 +835,7 @@ async function render(){
   }
   if(thisRender!==renderSerial||!rhythmActive())return;
   const goalArea=plansArea.createEl("section",{cls:"wb-life-plan-month wb-month-goals"});
+  plansArea.prepend(goalArea);
   // 本月主线独立成块，固定置于周计划上方。
   const monthHead=goalArea.createEl("div",{cls:"wb-month-inline-head"});
   monthHead.createEl("div",{cls:"wb-life-subheading",text:"本月主线 · "+Number(cn.month)+"月"});
