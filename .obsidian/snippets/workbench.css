@@ -1852,9 +1852,9 @@ body.is-mobile .workbench .wb-life-core {
 }
 .workbench .wb-life-plan-month { min-width: 0; }
 .workbench .wb-life-plan-week + .wb-life-plan-month {
-  margin-top: 18px;
-  padding-top: 16px;
-  border-top: 1px solid color-mix(in srgb, var(--wb-hairline) 72%, transparent);
+  margin-top: 20px;
+  padding-top: 0;
+  border-top: 0;
 }
 .workbench .wb-life-plan-month .wb-month-main {
   font-size: .97em;
@@ -2224,15 +2224,17 @@ body.is-mobile .workbench .wb-life-core {
   font-size: .78em;
 }
 
-/* 次卡：不填充白底，使用跟随主题色变化的细虚线框。 */
+/* 次级计划只保留顶部与底部两条浅色实线：不围框、不填充底色。 */
 .workbench .wb-life-core > .wb-life-plan {
   align-self: start;
   display: flex;
   flex-direction: column;
   gap: 0;
-  padding: 16px 18px 15px;
-  border: 1px dashed color-mix(in srgb, var(--wb-accent-text) 53%, var(--wb-hairline));
-  border-radius: 17px;
+  padding: 17px 2px 16px;
+  border: 0;
+  border-top: 1px solid color-mix(in srgb, var(--wb-accent-text) 33%, var(--wb-hairline));
+  border-bottom: 1px solid color-mix(in srgb, var(--wb-accent-text) 33%, var(--wb-hairline));
+  border-radius: 0;
   background: transparent;
   box-shadow: none;
 }
@@ -2265,9 +2267,9 @@ body.is-mobile .workbench .wb-life-core {
   line-height: 1.6;
 }
 .workbench .wb-life-plan-week + .wb-life-plan-month {
-  margin-top: 15px;
-  padding-top: 14px;
-  border-top: 1px solid color-mix(in srgb, var(--wb-hairline) 60%, transparent);
+  margin-top: 20px;
+  padding-top: 0;
+  border-top: 0;
 }
 
 /* 主卡底部仍是紧凑两按钮，餐食内容与操作区之间留出自然间距。 */
