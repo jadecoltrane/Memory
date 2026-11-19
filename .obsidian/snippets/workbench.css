@@ -1745,6 +1745,7 @@ body.is-mobile .markdown-source-view.workbench .cm-editor > .cm-scroller {
   font-size: .79em;
 }
 /* 底部仅保留日记与成长瞬间；成长轨迹与其他跨页链接位于计划编辑区。 */
+/* 记录快捷入口：日记是紧凑主按钮，成长瞬间是同排轻文字操作。 */
 .workbench .wb-life-core > .wb-life-quick {
   display: flex;
   box-sizing: border-box;
@@ -1752,7 +1753,7 @@ body.is-mobile .markdown-source-view.workbench .cm-editor > .cm-scroller {
   min-width: 0;
   align-items: center;
   flex-wrap: wrap;
-  gap: 8px 12px;
+  gap: 6px 12px;
   padding: 2px 4px 0;
   margin: 0;
   border: 0;
@@ -1766,10 +1767,31 @@ body.is-mobile .markdown-source-view.workbench .cm-editor > .cm-scroller {
 }
 .workbench .wb-life-quick > .wb-diary-compose[open] { flex: 1 1 100%; }
 .workbench .wb-life-quick > .wb-diary-compose > summary {
+  min-height: 34px;
+  padding: 4px 10px;
+  border-radius: 9px;
   color: var(--wb-accent-text);
   background: var(--wb-accent-soft);
   border-color: color-mix(in srgb, var(--wb-accent-text) 22%, var(--wb-hairline));
+  font-size: .82em;
   font-weight: 620;
+}
+.workbench .wb-life-quick > .wb-growth-moment-compose > summary {
+  display: inline-flex;
+  align-items: center;
+  min-height: 34px;
+  padding: 4px 2px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  box-shadow: none;
+  color: var(--text-muted);
+  font-size: .82em;
+  font-weight: 450;
+}
+.workbench .wb-life-quick > .wb-growth-moment-compose[open] > summary {
+  border: 0;
+  color: var(--wb-accent-text);
 }
 .workbench .wb-life-quick .wb-growth-archive-link { margin: 0; }
 .workbench .wb-rhythm-loading {
