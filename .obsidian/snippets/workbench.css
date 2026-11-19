@@ -1851,55 +1851,90 @@ body.is-mobile .markdown-source-view.workbench .cm-editor > .cm-scroller {
 .workbench .wb-plan-more-body { min-width: 0; padding: 1px 0 0; }
 .workbench .wb-plan-more-body .wb-growth-subtitle { margin: 12px 0 5px; font-size: .79em; }
 /* 底部仅保留日记与成长瞬间；成长轨迹与其他跨页链接位于计划编辑区。 */
-/* 记录快捷入口：日记是紧凑主按钮，成长瞬间是同排轻文字操作。 */
+/* 记录入口：按钮保持同排，展开的输入区独立占下一行；不复用 details[open] 伸展规则。 */
 .workbench .wb-life-core > .wb-life-quick {
-  display: flex;
+  display: grid;
+  grid-template-columns: max-content max-content;
+  align-items: center;
+  justify-content: start;
   box-sizing: border-box;
   width: 100%;
   min-width: 0;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 6px 12px;
+  gap: 7px 12px;
   padding: 2px 4px 0;
   margin: 0;
   border: 0;
   background: transparent;
   box-shadow: none;
 }
-.workbench .wb-life-quick > .wb-diary-compose {
+.workbench .wb-life-quick > .wb-diary-compose,
+.workbench .wb-life-quick > .wb-growth-moment-compose {
   width: auto;
   min-width: 0;
-  flex: 0 1 auto;
+  margin: 0;
+  padding: 0;
 }
-.workbench .wb-life-quick > .wb-diary-compose[open] { flex: 1 1 100%; }
-.workbench .wb-life-quick > .wb-diary-compose > summary {
-  min-height: 34px;
-  padding: 4px 10px;
-  border-radius: 9px;
-  color: var(--wb-accent-text);
-  background: var(--wb-accent-soft);
-  border-color: color-mix(in srgb, var(--wb-accent-text) 22%, var(--wb-hairline));
-  font-size: .82em;
-  font-weight: 620;
-}
-.workbench .wb-life-quick > .wb-growth-moment-compose > summary {
+.workbench .wb-life-quick .wb-life-quick-trigger {
   display: inline-flex;
   align-items: center;
+  box-sizing: border-box;
   min-height: 34px;
+  white-space: nowrap;
+  border-radius: 9px;
+  box-shadow: none;
+  font: inherit;
+  font-size: .82em;
+  line-height: 1.45;
+  cursor: pointer;
+}
+.workbench .wb-life-quick > .wb-diary-compose > .wb-life-quick-trigger {
+  padding: 4px 10px;
+  border: 1px solid color-mix(in srgb, var(--wb-accent-text) 22%, var(--wb-hairline));
+  background: var(--wb-accent-soft);
+  color: var(--wb-accent-text);
+  font-weight: 620;
+}
+.workbench .wb-life-quick > .wb-growth-moment-compose > .wb-life-quick-trigger {
   padding: 4px 2px;
   border: 0;
   border-radius: 4px;
   background: transparent;
-  box-shadow: none;
   color: var(--text-muted);
-  font-size: .82em;
   font-weight: 450;
 }
-.workbench .wb-life-quick > .wb-growth-moment-compose[open] > summary {
-  border: 0;
+.workbench .wb-life-quick > .wb-growth-moment-compose > .wb-life-quick-trigger[aria-expanded="true"] {
   color: var(--wb-accent-text);
 }
-.workbench .wb-life-quick .wb-growth-archive-link { margin: 0; }
+.workbench .wb-life-quick .wb-life-quick-trigger:focus-visible {
+  outline: 2px solid var(--interactive-accent);
+  outline-offset: 2px;
+}
+.workbench .wb-life-quick > .wb-life-quick-panel {
+  grid-column: 1 / -1;
+  grid-row: 2;
+  min-width: 0;
+  width: 100%;
+  margin: 0;
+  padding: 9px 0 0;
+}
+.workbench .wb-life-quick > .wb-life-quick-panel[hidden] { display: none !important; }
+.workbench .wb-life-quick > .wb-growth-moment-editor > button {
+  display: inline-flex;
+  align-items: center;
+  margin: 12px 0 5px;
+  padding: 7px 13px;
+  border-radius: 8px;
+  font: inherit;
+  font-size: .82em;
+  cursor: pointer;
+}
+@container (max-width: 285px) {
+  .workbench .wb-life-core > .wb-life-quick {
+    grid-template-columns: max-content;
+  }
+  .workbench .wb-life-quick > .wb-growth-moment-compose { grid-row: 2; }
+  .workbench .wb-life-quick > .wb-life-quick-panel { grid-row: 3; }
+}
 .workbench .wb-rhythm-loading {
   padding: 6px 0;
   color: var(--text-muted);
