@@ -255,38 +255,57 @@ body.is-mobile .markdown-source-view.workbench .cm-editor > .cm-scroller {
   min-width: 0;
   text-align: right;
 }
-.workbench .wb-infobar .wb-info-left > .wb-mini-almanac {
+.workbench .wb-infobar .wb-clock-stack {
+  flex-direction: column;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 7px;
+}
+.workbench .wb-infobar .wb-clock-stack > .wb-top-almanac {
   display: flex;
   align-items: center;
-  justify-content: flex-start;
+  justify-content: flex-end;
   flex-wrap: wrap;
-  column-gap: 20px;
-  row-gap: 4px;
+  column-gap: 12px;
+  row-gap: 5px;
   min-width: 0;
-  margin: 8px 0 0;
+  max-width: min(38vw, 430px);
+  margin: 0;
   color: var(--text-muted);
-  font-size: .79em;
+  font-size: .72em;
   font-weight: 400;
-  line-height: 1.5;
-  letter-spacing: 0;
+  line-height: 1.4;
+  text-align: right;
 }
-.workbench .wb-infobar .wb-info-left > .wb-mini-almanac[hidden] { display: none; }
-.workbench .wb-mini-almanac .wb-almanac-item {
+.workbench .wb-infobar .wb-clock-stack > .wb-top-almanac[hidden] { display: none; }
+.workbench .wb-top-almanac .wb-almanac-item {
   display: inline-flex;
-  flex-wrap: wrap;
-  align-items: baseline;
+  align-items: center;
   gap: 6px;
   min-width: 0;
 }
-.workbench .wb-mini-almanac .wb-almanac-label {
-  color: var(--text-muted);
-  font-weight: 620;
+.workbench .wb-top-almanac .wb-almanac-label {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  min-height: 20px;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: var(--wb-accent-soft);
+  color: var(--wb-accent-text);
+  font-size: .88em;
+  font-weight: 560;
+  line-height: 1.2;
 }
-.workbench .wb-mini-almanac .wb-almanac-text {
+.workbench .wb-top-almanac .wb-almanac-text {
   min-width: 0;
+  color: var(--text-muted);
+  font-size: 1em;
+  font-weight: 400;
+  line-height: 1.4;
   overflow-wrap: anywhere;
 }
-/* 手机与窄窗仍左右同排；左侧宜忌可以折行，时间始终对整体垂直居中。 */
+/* 手机与窄窗仍左右同排；提示位于时钟下方并可折行。 */
 @container (max-width: 440px) {
   .workbench .wb-infobar {
     column-gap: 8px;
@@ -294,7 +313,7 @@ body.is-mobile .markdown-source-view.workbench .cm-editor > .cm-scroller {
   .workbench .wb-infobar .wb-greet { font-size: clamp(1.6em, 5.4vw, 2em); }
   .workbench .wb-infobar .wb-date { font-size: .86em; overflow-wrap: anywhere; }
   .workbench .wb-infobar .wb-clock { font-size: clamp(1.55em, 5.4vw, 2em); }
-  .workbench .wb-infobar .wb-mini-almanac { font-size: .78em; column-gap: 12px; }
+  .workbench .wb-infobar .wb-top-almanac { max-width: 44vw; font-size: .68em; column-gap: 8px; row-gap: 4px; }
 }
 /* 不再用 body.is-mobile 强制时钟换行，避免 Obsidian 手机端居中。 */
 
@@ -3589,67 +3608,6 @@ body.is-mobile .workbench .wb-daily-painting-img {
   box-shadow: none;
 }
 
-/* 「适合 / 少一点」：小胶囊标签 + 与训练/餐食同级的正文。
-   不做整块卡片，也不使用圆点前缀。 */
-.workbench .wb-life-support-panel > .wb-life-almanac {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px 22px;
-  min-width: 0;
-  margin: auto 0 0;
-  padding: 18px 0 0;
-  border-top: 1px solid var(--wb-hairline);
-  background: transparent;
-}
-.workbench .wb-life-support-panel > .wb-life-almanac[hidden] {
-  display: none !important;
-}
-.workbench .wb-life-support-panel .wb-life-almanac-title {
-  display: none !important;
-}
-.workbench .wb-life-support-panel .wb-almanac-item {
-  display: flex;
-  align-items: center;
-  min-width: 0;
-  gap: 9px;
-  margin: 0;
-  padding: 0;
-  border: 0;
-  border-radius: 0;
-  background: transparent;
-  box-shadow: none;
-}
-.workbench .wb-life-support-panel .wb-almanac-label {
-  flex: none;
-  display: inline-flex;
-  align-items: center;
-  min-height: 22px;
-  padding: 2px 8px;
-  border: 0;
-  border-radius: 999px;
-  background: var(--wb-accent-soft);
-  color: var(--wb-accent-text);
-  font-family: var(--font-interface);
-  font-size: .69em;
-  font-weight: 560;
-  line-height: 1.25;
-  letter-spacing: .02em;
-  white-space: nowrap;
-}
-.workbench .wb-life-support-panel .wb-almanac-label::before {
-  content: none;
-  display: none;
-}
-.workbench .wb-life-support-panel .wb-almanac-text {
-  min-width: 0;
-  color: var(--text-normal);
-  font-family: var(--font-text);
-  font-size: .94em;
-  font-weight: 400;
-  line-height: 1.5;
-  overflow-wrap: anywhere;
-}
-
 /* 两个记录入口仍然是辅助动作，不额外包卡。 */
 .workbench .wb-life-support-panel > .wb-life-actions {
   display: grid;
@@ -3698,9 +3656,8 @@ body.is-mobile .workbench .wb-daily-painting-img {
   width: 100%;
   min-width: 0;
   margin: 12px 0 0;
-  padding: 11px 0 0;
+  padding: 0;
   border: 0;
-  border-top: 1px solid color-mix(in srgb, var(--wb-hairline) 76%, transparent);
   background: transparent;
 }
 .workbench .wb-life-support-panel .wb-life-related-links > .wb-rhythm-link {
@@ -3757,17 +3714,13 @@ body.is-mobile .workbench .wb-daily-painting-img {
   .workbench .wb-life-primary-card > .wb-today-plan {
     min-height: 300px;
   }
-  .workbench .wb-life-support-panel > .wb-life-almanac {
-    margin-top: 0;
-  }
 }
 body.is-mobile .workbench .wb-life-core.wb-life-mockup-layout {
   grid-template-columns: minmax(0, 1fr);
   gap: 10px;
 }
 @container (max-width: 390px) {
-  .workbench .wb-life-primary-card .wb-today-plan > .wb-today-meta,
-  .workbench .wb-life-support-panel > .wb-life-almanac {
+  .workbench .wb-life-primary-card .wb-today-plan > .wb-today-meta {
     grid-template-columns: minmax(0, 1fr);
   }
 }
