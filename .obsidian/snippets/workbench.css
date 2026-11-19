@@ -2491,7 +2491,6 @@ body.is-mobile .workbench .wb-life-core {
   margin-left: 0;
   padding: 4px 3px 12px 12px;
   border: 0;
-  border-inline-start: 2px solid color-mix(in srgb, var(--wb-accent) 25%, var(--wb-hairline));
   border-bottom: 1px solid var(--wb-hairline);
   border-radius: 0;
   background: transparent;
