@@ -3644,8 +3644,8 @@ body.is-mobile .workbench .wb-life-core.wb-life-mockup-layout {
   }
 }
 
-/* Dark mode: only neutralize the filled backgrounds.
-   Borders, accent lines, shadows and interaction styling keep their original rules. */
+/* Dark mode: neutralize only the requested filled backgrounds.
+   The almanac separator is the sole line override: use the neutral hairline instead of accent tint. */
 .theme-dark .workbench .wb-life-core.wb-life-mockup-layout > .wb-life-plan > .wb-month-goals {
   background: var(--wb-surface);
 }
@@ -3654,4 +3654,7 @@ body.is-mobile .workbench .wb-life-core.wb-life-mockup-layout {
 }
 .theme-dark .workbench .callout[data-callout="feed"] > .callout-content {
   background: var(--wb-surface);
+}
+.theme-dark .workbench .wb-life-core.wb-life-mockup-layout > .wb-life-plan > .wb-life-almanac {
+  border-top-color: var(--wb-hairline);
 }
