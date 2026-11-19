@@ -1661,13 +1661,89 @@ body.is-mobile .markdown-source-view.workbench .cm-editor > .cm-scroller {
   outline-offset: 3px;
   border-radius: 4px;
 }
-.workbench .wb-plan-panel { min-width: 0; padding: 8px 0 2px; }
-.workbench .wb-plan-panel .wb-growth-subtitle { margin: 10px 0 5px; }
-.workbench .wb-plan-panel .wb-month-goal-actions { margin: 8px 0 5px; }
-.workbench .wb-plan-panel .wb-month-map-links {
-  margin: 12px 0 0;
-  padding-top: 10px;
-  border-top: 1px solid var(--wb-hairline);
+/* 「查看与编辑计划」展开后只显示轻量编辑动作，其他页面和记录再按需展开。 */
+.workbench .wb-plan-panel { min-width: 0; padding: 5px 0 0; }
+.workbench .wb-plan-panel .wb-plan-edits { min-width: 0; }
+.workbench .wb-plan-panel .wb-month-goal-actions {
+  margin: 2px 0 0;
+  gap: 5px 18px;
+}
+.workbench .wb-plan-edits .wb-month-goal-actions > details > summary {
+  min-height: 32px;
+  padding: 4px 1px;
+  border: 0;
+  border-radius: 4px;
+  box-shadow: none;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: .85em;
+  font-weight: 500;
+}
+.workbench .wb-plan-edits .wb-month-goal-actions > details[open] > summary {
+  border: 0;
+  color: var(--wb-accent-text);
+}
+.workbench .wb-plan-more {
+  min-width: 0;
+  margin-top: 7px;
+}
+.workbench .wb-plan-more > summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 32px;
+  padding: 4px 1px;
+  color: var(--text-muted);
+  font-size: .82em;
+  line-height: 1.5;
+  cursor: pointer;
+  list-style: none;
+}
+.workbench .wb-plan-more > summary::-webkit-details-marker { display: none; }
+.workbench .wb-plan-more > summary::after {
+  content: "";
+  display: block;
+  box-sizing: border-box;
+  flex: none;
+  width: 7px;
+  height: 7px;
+  margin-left: 1px;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  transform: translateY(-2px) rotate(45deg);
+  transform-origin: center;
+  transition: transform .15s ease;
+}
+.workbench .wb-plan-more[open] > summary::after {
+  transform: translateY(2px) rotate(225deg);
+}
+.workbench .wb-plan-more > summary:focus-visible {
+  outline: 2px solid var(--interactive-accent);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+.workbench .wb-plan-more-body { min-width: 0; padding: 7px 0 2px; }
+.workbench .wb-plan-more-body .wb-growth-subtitle { margin: 10px 0 5px; }
+.workbench .wb-plan-more-body .wb-month-map-links {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 4px 14px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.workbench .wb-plan-more-body .wb-month-map-links .wb-rhythm-link {
+  display: inline-flex;
+  min-width: 0;
+  padding: 6px 0;
+  white-space: normal;
+  line-height: 1.45;
+}
+@container (max-width: 350px) {
+  .workbench .wb-plan-more-body .wb-month-map-links {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 /* 底部仅保留日记与成长瞬间；成长轨迹与其他跨页链接位于计划编辑区。 */
 .workbench .wb-life-core > .wb-life-quick {
