@@ -3112,3 +3112,51 @@ body:not(.is-mobile) .workbench:not(.wb-editorial-mobile)
   font-size: .78em;
   font-weight: 400;
 }
+
+/* 本月主线独立置顶：轻强调色底与左侧细线，与下方周计划区分。 */
+.workbench .wb-life-plan > .wb-month-goals {
+  box-sizing: border-box;
+  min-width: 0;
+  margin: 0 0 18px;
+  padding: 12px 14px 11px;
+  background: color-mix(in srgb, var(--wb-accent) 5%, var(--background-primary));
+  border: 1px solid color-mix(in srgb, var(--wb-accent) 14%, var(--wb-hairline));
+  border-left: 2px solid color-mix(in srgb, var(--wb-accent) 48%, var(--wb-hairline));
+  border-radius: 10px;
+}
+.workbench .wb-life-plan > .wb-month-goals .wb-month-inline-head {
+  min-height: 24px;
+  margin: 0 0 5px;
+}
+.workbench .wb-life-plan > .wb-month-goals .wb-month-inline-head > .wb-life-subheading {
+  font-size: .83em;
+  font-weight: 550;
+  color: var(--text-muted);
+  line-height: 1.45;
+}
+.workbench .wb-life-plan > .wb-month-goals .wb-month-main {
+  padding: 0;
+  color: var(--text-normal);
+  font-family: var(--font-text);
+  font-size: .98em;
+  font-weight: 400;
+  line-height: 1.6;
+}
+.workbench .wb-life-plan > .wb-month-goals .wb-growth-empty {
+  color: var(--text-muted);
+  font-size: .86em;
+  font-weight: 400;
+  line-height: 1.55;
+}
+.workbench .wb-life-plan > .wb-month-goals .wb-month-inline-head > .wb-month-edit-toggle {
+  min-height: 26px;
+  padding: 2px 5px;
+  margin: 0;
+  font-size: .76em;
+}
+@container (max-width: 520px) {
+  .workbench .wb-life-plan > .wb-month-goals {
+    margin-bottom: 15px;
+    padding: 11px 12px 10px;
+  }
+}
