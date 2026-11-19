@@ -163,17 +163,21 @@
   display: none !important;
 }
 
-// Home 手机端顶部留白：只压缩阅读/Live Preview 自带的上内边距。
-// 不触碰 iOS 状态栏、悬浮导航和其他笔记的安全区域。
+/* Home 手机端顶部修正：CSS 只能用斜杠星号注释，原来的双斜杠会吞掉第一条规则。
+   新版 Obsidian 还可能在 view-content 外层预留顶部空间，限制为 Home 单页。 */
+body.is-mobile .workspace-leaf-content[data-type="markdown"]:has(.markdown-preview-view.workbench) > .view-content,
+body.is-mobile .workspace-leaf-content[data-type="markdown"]:has(.markdown-source-view.workbench) > .view-content {
+  padding-top: 0 !important;
+}
 body.is-mobile .markdown-preview-view.workbench {
-  padding-top: 10px !important;
+  padding-top: 8px !important;
 }
 body.is-mobile .markdown-preview-view.workbench .markdown-preview-sizer {
   padding-top: 0 !important;
   margin-top: 0;
 }
 body.is-mobile .markdown-source-view.workbench .cm-editor > .cm-scroller {
-  padding-top: 10px !important;
+  padding-top: 8px !important;
 }
 
 
