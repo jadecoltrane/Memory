@@ -14,7 +14,6 @@ painting-guide: "背景:出生于波士顿的约翰·辛格尔顿·科普利移�
 // 信息条：左侧问候/日期/黄历组成整体，右侧时钟相对左侧整体垂直居中。
 const bar = dv.container.createEl("div", { cls: "wb-infobar" });
 const left = bar.createEl("div", { cls: "wb-info-left" });
-left.createEl("div", { cls: "wb-edition-mark", text: "JADE  /  THE DAILY EDITION" });
 const greetEl = left.createEl("div", { cls: "wb-greet" });
 const dateEl = left.createEl("div", { cls: "wb-date" });
 const clockStack = bar.createEl("div", { cls: "wb-clock-stack" });
@@ -285,7 +284,6 @@ const viewedPanel = (host) => {
 for(const old of dv.container.querySelectorAll(".wb-quicknav, .wb-panel"))old.remove();
 const quickNav = dv.container.createEl("div", { cls: "wb-quicknav" });
 const bar = quickNav.createEl("div", { cls: "wb-cards" });
-bar.createEl("div", { cls: "wb-quicknav-kicker", text: "CONTENTS  /  知识索引" });
 const recentLinks = quickNav.createEl("div", { cls: "wb-recent-tools" });
 const panel = dv.container.createEl("div", { cls: "wb-panel" });
 panel.hidden = true;
@@ -295,7 +293,7 @@ const addTab = (icon, num, lbl, render, host = bar, style = "wb-card") => {
   const card = host.createEl("div", { cls: style });
   card.setAttribute("role", "button");card.tabIndex = 0;
   card.setAttribute("aria-expanded", "false");
-  card.createEl("span", { cls: "wb-num", text: num === "" ? icon : (icon ? `${icon} ${num}` : String(num)) });
+  card.createEl("span", { cls: "wb-num", text: num === "" ? icon : `${icon} ${num}` });
   card.createEl("span", { cls: "wb-lbl", text: lbl });
   if (style === "wb-recent-link") card.createEl("span", { cls: "wb-recent-arrow", text: "›", attr: { "aria-hidden": "true" } });
   const toggle = () => {
@@ -318,20 +316,20 @@ const addTab = (icon, num, lbl, render, host = bar, style = "wb-card") => {
   });
 };
 
-addTab("", notes.length + works.length, "笔记", notesPanel);
-addTab("", concepts.length, "概念", conceptsPanel);
+addTab("📝", notes.length + works.length, "笔记", notesPanel);
+addTab("🌿", concepts.length, "概念", conceptsPanel);
 
 // 双链不展开页内面板,直接跳转 Obsidian 原生图谱——图谱是独立可视化,塞进小面板意义不大
 const linksCard = bar.createEl("div", { cls: "wb-card" });
 linksCard.setAttribute("role", "button");linksCard.tabIndex = 0;
-linksCard.createEl("span", { cls: "wb-num", text: String(edges) });
+linksCard.createEl("span", { cls: "wb-num", text: `🕸️ ${edges}` });
 linksCard.createEl("span", { cls: "wb-lbl", text: "双链" });
 linksCard.onclick = openGraph;
 linksCard.addEventListener("keydown", e => {if (e.key === "Enter" || e.key === " ") {e.preventDefault();openGraph();}});
 
-addTab("", editedToday.length, "今日编辑", recentPanel);
-addTab("↗", "", "最新笔记", latestPanel, recentLinks, "wb-recent-link");
-addTab("↶", "", "最近浏览", viewedPanel, recentLinks, "wb-recent-link");
+addTab("🕘", editedToday.length, "今日编辑", recentPanel);
+addTab("🌱", "", "最新笔记", latestPanel, recentLinks, "wb-recent-link");
+addTab("👀", "", "最近浏览", viewedPanel, recentLinks, "wb-recent-link");
 
 // 只在 Home 的单次初始化中查找当前标签页，不回退到整个 document.body。
  // 不使用 DOM Observer、循环扫描或重试计时器。
@@ -497,13 +495,12 @@ root?.style.removeProperty("--wb-accent");
 root?.style.removeProperty("--wb-page-gradient");
 
 const banner = dv.container.createEl("div", { cls: "wb-daily-painting" });
-banner.createEl("div", { cls: "wb-gallery-overline", text: "01  /  GALLERY          每日艺术" });
-// 杂志封面式现代展墙：保留原作比例，右侧是简洁的作品墙签。
+// 美术馆式陈列：左侧原作装裱在展墙上，右侧以作品墙签呈现信息；布局由 CSS 响应式控制。
 const imgWrap = banner.createEl("div", { cls: "wb-daily-painting-imgwrap" });
 const bimg = imgWrap.createEl("img", { cls: "wb-daily-painting-img" });
 if (p["painting-url"]) bimg.src = p["painting-url"];
 bimg.alt = String(p["painting-title"] ?? "每日画作");
-// 原作保持完整比例、不裁切、不加画框或投影。
+// 原作保持完整比例、不裁切；衬纸与画框只由 CSS 呈现，不改动作品图像。
 const caption = banner.createEl("div", { cls: "wb-daily-painting-side" });
 const artworkTitleText = String(p["painting-title"] ?? "").trim();
 const artworkTitleMatch = artworkTitleText.match(/^(.+?)《(.+?)》(?:\((.*?)\))?$/);
@@ -711,13 +708,10 @@ async function render(){
   const weekMonday=new Date(dateUTC-((day+6)%7)*86400000).toISOString().slice(0,10);
   const previewNext=day===0&&Number(cn.hour)>=17;
   const visibleMonday=previewNext?new Date(Date.parse(weekMonday+"T00:00:00Z")+7*86400000).toISOString().slice(0,10):weekMonday;
-  // 生活页采用杂志栏目：今日为主叙事，周/月计划为轻量边注；全部交互数据与保存逻辑不变。
-  const editionHeading=root.createEl("div",{cls:"wb-life-editorial-heading"});
-  editionHeading.createEl("span",{cls:"wb-editorial-chapter",text:"02  /  EVERYDAY"});
-  editionHeading.createEl("span",{cls:"wb-editorial-translation",text:"正在发生的生活"});
+  // 原生活区布局保持不变，只以 EVERYDAY 作为轻量栏目引导。
+  root.createEl("div",{cls:"wb-life-editorial-heading",text:"EVERYDAY"});
   const lifeCore=root.createEl("div",{cls:"wb-life-core"});
   const todayArea=lifeCore.createEl("section",{cls:"wb-life-section wb-life-today"});
-  todayArea.createEl("div",{cls:"wb-life-masthead",text:"TODAY"});
   const todayPlan=todayArea.createEl("section",{cls:"wb-today-plan"});
   todayPlan.createEl("div",{cls:"wb-life-subheading wb-today-plan-heading",text:"今日计划"});
   const todayEvents=dayTasks.filter(r=>r[0]===nowDate).map(r=>r.slice(1).join("｜")).filter(Boolean);
@@ -739,9 +733,9 @@ async function render(){
   }
   // 饮食是单独的灵感，不把菜式当成今天已确定的计划。
   const mealArea=todayArea.createEl("section",{cls:"wb-meal-options"});
-  // 周/月作为页面边注，保留原来的编辑入口与数据源。
+  // 右侧继续是轻量信息区，仅增加「接下来」小标题，周计划仍保留编辑入口。
   const plansArea=lifeCore.createEl("section",{cls:"wb-life-section wb-life-plan"});
-  plansArea.createEl("div",{cls:"wb-life-side-masthead",text:"IN VIEW  /  接下来"});
+  plansArea.createEl("div",{cls:"wb-life-side-masthead",text:"接下来"});
   const focus=weekTasks.filter(r=>r[0]===visibleMonday&&r.length>=3&&r.slice(2).some(x=>x));
   const weekArea=plansArea.createEl("div",{cls:"wb-life-plan-week"});
   const weekHead=weekArea.createEl("div",{cls:"wb-plan-week-head"});
