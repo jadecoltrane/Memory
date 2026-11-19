@@ -1601,7 +1601,7 @@ body.is-mobile .markdown-source-view.workbench .cm-editor > .cm-scroller {
   display: none !important;
 }
 
-/* ── Home 生活节奏：宽屏「今日概览｜生活计划」并排；窄屏上下；记录入口独立整行 ── */
+/* ── Home 生活节奏：桌面左侧今日主卡、右侧轻量侧栏；窄屏上下堆叠 ── */
 .workbench .wb-habits {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -1623,27 +1623,21 @@ body.is-mobile .markdown-source-view.workbench .cm-editor > .cm-scroller {
   gap: 14px;
   min-width: 0;
 }
-/* Query the actual life block width rather than the desktop app window width.
-   The left card hosts actual today plans/fitness/meal; the right hosts weekly/monthly plans. */
+/* 根据 Home 实际内容容器宽度切换；主卡约占 65%，右侧约占 35%。 */
 @container (min-width: 920px) {
   .workbench .wb-life-core {
-    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
-    align-items: stretch;
-    gap: 18px;
+    grid-template-columns: minmax(0, 1.55fr) minmax(0, .85fr);
+    align-items: start;
+    gap: clamp(22px, 3vw, 48px);
   }
-  .workbench .wb-life-core > .wb-life-section {
-    align-self: stretch;
-    height: 100%;
-  }
-  .workbench .wb-life-core > .wb-life-quick { grid-column: 1 / -1; }
 }
 /* Obsidian desktop split panes still use one column if the page becomes narrow.
    Tablet/mobile mode always stays single-column, even in landscape. */
 body.is-mobile .workbench .wb-life-core {
   grid-template-columns: minmax(0, 1fr);
 }
-body.is-mobile .workbench .wb-life-core > .wb-life-quick { grid-column: 1; }
-/* 更简洁的生活卡：纯净底色、统一内边距，信息层级主要由留白承担。 */
+/* 窄屏依照阅读顺序展示主卡、侧栏，再展示当前展开的编辑区。 */
+/* 唯有左侧「今日计划」使用白色主卡，其余信息在透明侧栏。 */
 .workbench .wb-life-core > .wb-life-section {
   box-sizing: border-box;
   min-width: 0;
@@ -1658,10 +1652,14 @@ body.is-mobile .workbench .wb-life-core > .wb-life-quick { grid-column: 1; }
   display: flex;
   flex-direction: column;
   min-width: 0;
-  background: color-mix(in srgb, var(--wb-surface) 86%, var(--wb-page));
+  gap: 0;
+  padding: 24px clamp(6px, 1.25vw, 20px) 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
 }
-/* 双栏内不再显示「今日概览」「生活计划」两层大标题。
-   左「今日计划」与右「本周计划」从卡片顶部同高起排。 */
+/* 左侧主卡从「今日计划」开始；右侧无卡片侧栏从周计划开始。 */
 .workbench .wb-life-today > .wb-today-plan {
   min-width: 0;
   margin: 0;
@@ -1787,11 +1785,39 @@ body.is-mobile .workbench .wb-life-core > .wb-life-quick { grid-column: 1; }
   line-height: 1.5;
   margin: 0 0 11px;
 }
-/* 本周计划作为轻量参考，不和左侧「今日计划」争视觉焦点。 */
-.workbench .wb-life-plan .wb-life-plan-week > .wb-life-subheading {
-  font-size: .86em;
+/* 本周是次级参考；标题与编辑按钮同一水平线。 */
+.workbench .wb-life-plan .wb-plan-week-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-width: 0;
+  margin-bottom: 9px;
+}
+.workbench .wb-life-plan .wb-plan-week-head > .wb-life-subheading {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  font-size: .88em;
   font-weight: 500;
+  line-height: 1.5;
   color: var(--text-muted);
+}
+.workbench .wb-life-plan .wb-plan-week-head > .wb-rhythm-link {
+  flex: none;
+  padding: 4px 0 4px 8px;
+  color: var(--text-muted);
+  font-size: .8em;
+  font-weight: 400;
+  line-height: 1.5;
+  text-decoration: none;
+}
+.workbench .wb-life-plan .wb-plan-week-head > .wb-rhythm-link:hover { color: var(--wb-accent-text); }
+.workbench .wb-life-plan .wb-plan-empty {
+  color: var(--text-muted);
+  font-size: .87em;
+  font-weight: 400;
+  line-height: 1.6;
 }
 .workbench .wb-life-plan-week .wb-rhythm-row { padding: 2px 0; }
 .workbench .wb-life-plan-week .wb-rhythm-row-value {
@@ -1969,208 +1995,103 @@ body.is-mobile .workbench .wb-life-core > .wb-life-quick { grid-column: 1; }
   line-height: 1.5;
 }
 .workbench .wb-month-edit-error:empty { display: none; }
-/* 「相关页面」从右侧计划卡移至记录操作行，沿用原生 details。 */
-.workbench .wb-life-quick > .wb-plan-manage.wb-plan-pages {
-  position: relative;
-  grid-column: 3;
-  grid-row: 1;
-  align-self: start;
-  min-width: 0;
-  margin: 0;
-  padding: 0;
-  border: 0;
-  z-index: 5;
-}
-.workbench .wb-life-quick .wb-plan-pages > summary {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  box-sizing: border-box;
-  gap: 8px;
-  height: 36px;
-  min-height: 36px;
-  width: auto;
-  padding: 5px 10px;
-  border: 1px solid var(--wb-hairline);
-  border-radius: 9px;
-  background: color-mix(in srgb, var(--background-secondary) 40%, transparent);
-  box-shadow: none;
-  color: var(--text-muted);
-  font-size: .82em;
-  font-weight: 500;
-  line-height: 1.45;
-  white-space: nowrap;
-  cursor: pointer;
-  list-style: none;
-}
-.workbench .wb-life-quick .wb-plan-pages[open] > summary {
-  background: var(--wb-accent-soft);
-  border-color: color-mix(in srgb, var(--wb-accent-text) 55%, var(--wb-hairline));
-  color: var(--wb-accent-text);
-}
-.workbench .wb-plan-pages > summary::-webkit-details-marker { display: none; }
-.workbench .wb-plan-pages > summary::after {
-  content: "";
-  display: block;
-  box-sizing: border-box;
-  flex: none;
-  width: 7px;
-  height: 7px;
-  margin-left: 2px;
-  border-right: 1.5px solid currentColor;
-  border-bottom: 1.5px solid currentColor;
-  transform: translateY(-2px) rotate(45deg);
-  transform-origin: center;
-  transition: transform .15s ease;
-}
-.workbench .wb-plan-pages[open] > summary::after {
-  transform: translateY(2px) rotate(225deg);
-}
-.workbench .wb-plan-pages > summary:focus-visible {
-  outline: 2px solid var(--interactive-accent);
-  outline-offset: 3px;
-}
-.workbench .wb-life-quick .wb-plan-pages > .wb-plan-panel {
-  position: absolute;
-  top: calc(100% + 8px);
-  left: 0;
-  z-index: 12;
-  box-sizing: border-box;
-  width: min(410px, calc(100vw - 48px), calc(100cqw - 24px));
-  max-height: min(62vh, 530px);
-  overflow: auto;
-  padding: 15px 16px;
-  border: 1px solid var(--wb-hairline);
-  border-radius: 12px;
-  background: var(--wb-surface);
-  box-shadow: var(--wb-shadow);
-}
-@container (max-width: 600px) {
-  .workbench .wb-life-quick .wb-plan-pages > .wb-plan-panel {
-    left: auto;
-    right: 0;
-  }
-}
-.workbench .wb-plan-resources {
-  min-width: 0;
-  margin: 0;
-  padding: 0;
-  border: 0;
-}
-.workbench .wb-plan-resources .wb-month-map-links {
+/* 右侧侧栏下半区：记录按钮与直接可见的相关页面轻链接。 */
+.workbench .wb-life-plan > .wb-life-actions {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0,1fr));
-  align-items: stretch;
-  gap: 1px 16px;
-  min-width: 0;
-  margin: 0;
-  padding: 0;
-  border: 0;
-}
-.workbench .wb-plan-resources .wb-month-map-links .wb-rhythm-link {
-  display: flex;
-  align-items: center;
-  box-sizing: border-box;
-  min-width: 0;
-  min-height: 34px;
-  padding: 6px 0;
-  border-bottom: 1px solid var(--wb-hairline);
-  color: var(--text-normal);
-  font-size: .84em;
-  line-height: 1.45;
-  white-space: normal;
-  text-decoration: none;
-}
-.workbench .wb-plan-resources .wb-month-map-links .wb-rhythm-link:focus-visible {
-  outline: 2px solid var(--interactive-accent);
-  outline-offset: 2px;
-  border-radius: 3px;
-}
-@container (max-width: 255px) {
-  .workbench .wb-plan-resources .wb-month-map-links {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
-.workbench .wb-plan-more-body { min-width: 0; padding: 1px 0 0; }
-.workbench .wb-plan-more-body .wb-growth-subtitle { margin: 12px 0 5px; font-size: .79em; }
-/* 底部两个记录按钮＋「相关页面」折叠入口；记录输入区始终占完整下一行。 */
-.workbench .wb-life-core > .wb-life-quick {
-  display: grid;
-  grid-template-columns: max-content max-content max-content minmax(0, 1fr);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 11px;
   align-items: start;
+  min-width: 0;
+  margin: 24px 0 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+.workbench .wb-life-actions > .wb-diary-compose,
+.workbench .wb-life-actions > .wb-growth-moment-compose {
   box-sizing: border-box;
   width: 100%;
   min-width: 0;
-  gap: 8px 10px;
-  padding: 2px 4px 0;
-  margin: 0;
-  border: 0;
-  background: transparent;
-  box-shadow: none;
-  position: relative;
-  z-index: 2;
-  overflow: visible;
-}
-.workbench .wb-life-quick > .wb-diary-compose,
-.workbench .wb-life-quick > .wb-growth-moment-compose {
-  width: max-content;
-  min-width: 0;
   margin: 0;
   padding: 0;
 }
-.workbench .wb-life-quick .wb-life-quick-trigger {
+.workbench .wb-life-actions .wb-life-quick-trigger {
   display: flex;
   align-items: center;
   justify-content: center;
-  box-sizing: border-box;
-  width: auto;
+  width: 100%;
   min-width: 0;
-  height: 36px;
-  min-height: 36px;
-  padding: 5px 10px;
+  min-height: 42px;
+  box-sizing: border-box;
+  padding: 8px 10px;
   border: 1px solid var(--wb-hairline);
   border-radius: 9px;
-  background: color-mix(in srgb, var(--background-secondary) 40%, transparent);
+  background: var(--wb-surface);
   box-shadow: none;
   color: var(--text-muted);
   font: inherit;
-  font-size: .82em;
+  font-size: .84em;
   font-weight: 500;
   line-height: 1.45;
-  white-space: nowrap;
+  white-space: normal;
+  text-align: center;
   cursor: pointer;
 }
-.workbench .wb-life-quick .wb-life-quick-trigger[aria-expanded="true"] {
-  border-color: color-mix(in srgb, var(--wb-accent-text) 55%, var(--wb-hairline));
+.workbench .wb-life-actions .wb-life-quick-trigger[aria-expanded="true"] {
+  border-color: color-mix(in srgb, var(--wb-accent-text) 45%, var(--wb-hairline));
   background: var(--wb-accent-soft);
   color: var(--wb-accent-text);
-  font-weight: 500;
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--wb-accent-text) 12%, transparent);
 }
-.workbench .wb-life-quick .wb-life-quick-trigger:focus-visible {
+.workbench .wb-life-actions .wb-life-quick-trigger:focus-visible,
+.workbench .wb-life-related-links .wb-rhythm-link:focus-visible {
   outline: 2px solid var(--interactive-accent);
   outline-offset: 2px;
 }
-.workbench .wb-life-quick > .wb-life-quick-panel {
+.workbench .wb-life-plan > .wb-life-related-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 19px;
+  min-width: 0;
+  margin-top: 19px;
+  padding: 0;
+}
+.workbench .wb-life-related-links > .wb-rhythm-link {
+  display: inline-flex;
+  align-items: center;
+  width: auto;
+  min-width: 0;
+  padding: 2px 0;
+  color: var(--text-muted);
+  font-size: .82em;
+  font-weight: 400;
+  line-height: 1.55;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.workbench .wb-life-related-links > .wb-rhythm-link:hover {
+  color: var(--wb-accent-text);
+}
+/* 两个编辑区仍是主网格的直接子元素；打开后跨左右两栏全宽。 */
+.workbench .wb-life-core > .wb-life-quick-panel {
   grid-column: 1 / -1;
-  grid-row: 2;
   justify-self: stretch;
   box-sizing: border-box;
   width: 100%;
   min-width: 0;
   max-width: none;
   margin: 0;
-  padding: 9px 0 0;
+  padding: 4px 0 0;
 }
-.workbench .wb-life-quick > .wb-life-quick-panel[hidden] { display: none !important; }
-.workbench .wb-life-quick > .wb-life-quick-panel textarea {
+.workbench .wb-life-core > .wb-life-quick-panel[hidden] { display: none !important; }
+.workbench .wb-life-core > .wb-life-quick-panel textarea {
   display: block;
   box-sizing: border-box;
   width: 100%;
   min-width: 0;
   max-width: none;
 }
-.workbench .wb-life-quick > .wb-growth-moment-editor > button {
+.workbench .wb-life-core > .wb-growth-moment-editor > button {
   display: inline-flex;
   align-items: center;
   margin: 12px 0 5px;
@@ -2180,24 +2101,10 @@ body.is-mobile .workbench .wb-life-core > .wb-life-quick { grid-column: 1; }
   font-size: .82em;
   cursor: pointer;
 }
-@container (max-width: 320px) {
-  .workbench .wb-life-quick > .wb-plan-pages {
-    grid-column: 1 / -1;
-    grid-row: 2;
+@container (max-width: 919px) {
+  .workbench .wb-life-core > .wb-life-plan {
+    padding: 10px 18px 3px;
   }
-  .workbench .wb-life-quick > .wb-life-quick-panel { grid-row: 3; }
-  .workbench .wb-life-quick .wb-plan-pages > .wb-plan-panel {
-    left: 0;
-    right: auto;
-  }
-}
-@container (max-width: 285px) {
-  .workbench .wb-life-core > .wb-life-quick {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .workbench .wb-life-quick > .wb-growth-moment-compose { grid-row: 2; }
-  .workbench .wb-life-quick > .wb-plan-pages { grid-row: 3; }
-  .workbench .wb-life-quick > .wb-life-quick-panel { grid-row: 4; }
 }
 .workbench .wb-rhythm-loading {
   padding: 6px 0;
@@ -2212,9 +2119,10 @@ body.is-mobile .workbench .wb-life-core > .wb-life-quick { grid-column: 1; }
 }
 @container (max-width: 520px) {
   .workbench .wb-habits { padding: 0; }
-  .workbench .wb-life-core { gap: 10px; }
-  .workbench .wb-life-core > .wb-life-section { padding: 18px 18px; }
-  .workbench .wb-life-core > .wb-life-quick { padding-inline: 1px; gap: 7px 9px; }
+  .workbench .wb-life-core { gap: 12px; }
+  .workbench .wb-life-core > .wb-life-today { padding: 18px; }
+  .workbench .wb-life-core > .wb-life-plan { padding: 12px 6px 4px; }
+  .workbench .wb-life-plan > .wb-life-actions { gap: 9px; }
 }
 .workbench .wb-painting-guide {
   margin-top: 22px;
