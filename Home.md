@@ -945,15 +945,16 @@ async function render(){
   const yi=String(almanacData["almanac-yi"]??"").trim();
   const ji=String(almanacData["almanac-ji"]??"").trim();
   if(postedDay===nowDate&&yi&&ji){
-    const almanacArea=plansArea.createEl("div",{cls:"wb-mini-almanac wb-life-almanac",attr:{"aria-label":"今日宜忌"}});
-    for(const [kind,words] of [["宜",yi],["忌",ji]]){
+    const almanacArea=plansArea.createEl("div",{cls:"wb-mini-almanac wb-life-almanac",attr:{"aria-label":"今日节奏"}});
+    almanacArea.createEl("div",{cls:"wb-life-almanac-title",text:"今日节奏"});
+    for(const [kind,words] of [["适合",yi],["少一点",ji]]){
       const item=almanacArea.createEl("div",{cls:"wb-almanac-item"});
       item.createEl("span",{cls:"wb-almanac-label",text:kind});
       item.createEl("span",{cls:"wb-almanac-text",text:words});
     }
     currentAlmanac=almanacArea;currentAlmanacDay=postedDay;
   }
-  // 操作按钮置于右侧宜忌下方；输入面板仍跨整个生活区，不挤动按钮位置。
+  // 操作按钮置于右侧「今日节奏」下方；输入面板仍跨整个生活区，不挤动按钮位置。
   const growthShortcuts=plansArea.createEl("div",{cls:"wb-life-actions wb-life-quick wb-growth-shortcuts wb-action-row"});
   growthShortcuts.appendChild(diaryForm);
   const compose=growthShortcuts.createEl("div",{cls:"wb-growth-compose wb-growth-moment-compose"});
