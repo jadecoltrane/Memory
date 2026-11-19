@@ -2,8 +2,8 @@
 cssclasses: workbench
 generated: 2026-11-19
 almanac-day: "2026-11-19"
-almanac-yi: "早晨见光，先动手一步"
-almanac-ji: "让想法代替实际行动"
+almanac-yi: "早晨见光"
+almanac-ji: "空想不行动"
 painting-url: "https://commons.wikimedia.org/wiki/Special:FilePath/Watsonandtheshark-original.jpg?width=1280"
 painting-title: "约翰·科普利《Watson and the Shark》(Pre-romanticism、1778年)"
 painting-intro: "水手们从小船上伸手抢救落水少年,一条张口的鲨鱼从右侧逼近。画家把救援定格在最危险的一瞬,绳索、长杆和伸出的手都把目光引向水面。"
@@ -18,7 +18,7 @@ const greetEl = left.createEl("div", { cls: "wb-greet" });
 const dateEl = left.createEl("div", { cls: "wb-date" });
 const clockStack = bar.createEl("div", { cls: "wb-clock-stack" });
 const clockEl = clockStack.createEl("div", { cls: "wb-clock" });
-const almanacEl = clockStack.createEl("div", { cls: "wb-mini-almanac", attr: { "aria-label": "私人小黄历，生活灵感" } });
+const almanacEl = clockStack.createEl("div", { cls: "wb-mini-almanac", attr: { "aria-label": "今日宜忌" } });
 const yiEl = almanacEl.createEl("div");
 const jiEl = almanacEl.createEl("div");
 const todayData = dv.current();
@@ -40,7 +40,8 @@ const tick = () => {
   if (almanacShownDay !== beijingDate) {
     almanacShownDay = beijingDate;
     const fresh = postedDay === beijingDate && yi && ji;
-    yiEl.setText(fresh ? "私人小黄历 · 宜 " + yi : "私人小黄历 · 今日待更新");
+    almanacEl.hidden = !fresh;
+    yiEl.setText(fresh ? "宜 " + yi : "");
     jiEl.setText(fresh ? "忌 " + ji : "");
   }
 };
