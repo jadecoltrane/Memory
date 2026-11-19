@@ -1606,8 +1606,8 @@ body.is-mobile .workbench .wb-life-core > .wb-life-quick { grid-column: 1; }
 }
 .workbench .wb-life-today .wb-today-plan .wb-rhythm-row { padding: 4px 0; }
 .workbench .wb-life-today .wb-today-plan .wb-rhythm-row-value {
-  font-size: .94em;
-  font-weight: 500;
+  font-size: .97em;
+  font-weight: 530;
   line-height: 1.5;
 }
 .workbench .wb-life-today .wb-today-plan-empty {
@@ -1619,8 +1619,8 @@ body.is-mobile .workbench .wb-life-core > .wb-life-quick { grid-column: 1; }
 }
 .workbench .wb-life-today > .wb-fitness-row { margin-top: 10px; }
 .workbench .wb-life-today > .wb-rhythm-row .wb-rhythm-row-value {
-  font-size: .94em;
-  font-weight: 500;
+  font-size: .97em;
+  font-weight: 530;
   line-height: 1.5;
 }
 /* 运动详情同排靠右，窄屏时让训练名称换行而不是把链接放到餐食下方。 */
@@ -1633,8 +1633,8 @@ body.is-mobile .workbench .wb-life-core > .wb-life-quick { grid-column: 1; }
 .workbench .wb-life-today > .wb-fitness-row .wb-rhythm-row-name { padding-inline: 7px; }
 .workbench .wb-life-today > .wb-fitness-row .wb-rhythm-row-value {
   min-width: 0;
-  font-size: .94em;
-  font-weight: 500;
+  font-size: .97em;
+  font-weight: 530;
   line-height: 1.45;
 }
 .workbench .wb-life-today > .wb-fitness-row .wb-rhythm-link {
@@ -1647,7 +1647,7 @@ body.is-mobile .workbench .wb-life-core > .wb-life-quick { grid-column: 1; }
 }
 @container (max-width: 520px) {
   .workbench .wb-life-today > .wb-fitness-row { gap: 6px; }
-  .workbench .wb-life-today > .wb-fitness-row .wb-rhythm-row-value { font-size: .92em; }
+  .workbench .wb-life-today > .wb-fitness-row .wb-rhythm-row-value { font-size: .97em; }
   .workbench .wb-life-today > .wb-fitness-row .wb-rhythm-link { font-size: .78em; }
 }
 /* 今天吃什么：默认只显示当前时段的一餐，切换入口在标题右侧。 */
@@ -1703,8 +1703,8 @@ body.is-mobile .workbench .wb-life-core > .wb-life-quick { grid-column: 1; }
 }
 .workbench .wb-life-today .wb-meal-current .wb-meal-dish {
   color: var(--text-normal);
-  font-size: .94em;
-  font-weight: 500;
+  font-size: .97em;
+  font-weight: 530;
   line-height: 1.5;
   overflow-wrap: anywhere;
 }
@@ -1726,8 +1726,8 @@ body.is-mobile .workbench .wb-life-core > .wb-life-quick { grid-column: 1; }
 }
 .workbench .wb-life-plan-week .wb-rhythm-row { padding: 2px 0; }
 .workbench .wb-life-plan-week .wb-rhythm-row-value {
-  font-size: .94em;
-  font-weight: 500;
+  font-size: .97em;
+  font-weight: 530;
   line-height: 1.5;
 }
 .workbench .wb-life-plan-month { min-width: 0; }
@@ -1737,8 +1737,8 @@ body.is-mobile .workbench .wb-life-core > .wb-life-quick { grid-column: 1; }
   border-top: 1px solid var(--wb-hairline);
 }
 .workbench .wb-life-plan-month .wb-month-main {
-  font-size: .94em;
-  font-weight: 500;
+  font-size: .97em;
+  font-weight: 530;
   line-height: 1.5;
   padding: 0;
 }
