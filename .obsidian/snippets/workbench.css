@@ -3359,3 +3359,53 @@ body:not(.is-mobile) .workbench:not(.wb-editorial-mobile)
     font-size: 1.08em;
   }
 }
+
+/* 月度贴条本身是唯一编辑入口；隐藏独立编辑文案，整张纸条可点。 */
+.workbench .wb-life-plan > .wb-month-goals.wb-month-goals-clickable {
+  cursor: pointer;
+}
+.workbench .wb-life-plan > .wb-month-goals .wb-month-sticker-trigger {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: inherit;
+  background: transparent !important;
+  box-shadow: none !important;
+  color: transparent !important;
+  font-size: 0;
+  line-height: 0;
+  appearance: none;
+  cursor: pointer;
+}
+.workbench .wb-life-plan > .wb-month-goals .wb-month-sticker-trigger[hidden] {
+  display: none !important;
+}
+.workbench .wb-life-plan > .wb-month-goals .wb-month-sticker-trigger:focus-visible {
+  outline: 2px solid var(--interactive-accent);
+  outline-offset: 4px;
+}
+.workbench .wb-life-plan > .wb-month-goals.wb-month-goals-clickable::after {
+  transition: border-color .16s ease, box-shadow .16s ease, transform .16s ease;
+}
+.workbench .wb-life-plan > .wb-month-goals.wb-month-goals-clickable:hover::after {
+  border-color: color-mix(in srgb, var(--wb-accent) 29%, var(--wb-hairline));
+  box-shadow: 0 5px 13px color-mix(in srgb, var(--text-normal) 7%, transparent);
+  transform: rotate(-.22deg) translateY(-1px);
+}
+.workbench .wb-life-plan > .wb-month-goals .wb-month-inline-edit:not([hidden]) {
+  position: relative;
+  z-index: 3;
+}
+@media (prefers-reduced-motion: reduce) {
+  .workbench .wb-life-plan > .wb-month-goals.wb-month-goals-clickable::after {
+    transition: none;
+  }
+}
