@@ -1518,6 +1518,7 @@ body.is-mobile .markdown-source-view.workbench .cm-editor > .cm-scroller {
 .workbench .wb-life-core {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
+  container-type: inline-size;
   gap: 12px;
   min-width: 0;
 }
@@ -1929,8 +1930,9 @@ body.is-mobile .markdown-source-view.workbench .cm-editor > .cm-scroller {
   cursor: pointer;
 }
 @container (max-width: 285px) {
+  /* 单列必须允许输入框收缩，不能使用 max-content 撑破手机宽度。 */
   .workbench .wb-life-core > .wb-life-quick {
-    grid-template-columns: max-content;
+    grid-template-columns: minmax(0, 1fr);
   }
   .workbench .wb-life-quick > .wb-growth-moment-compose { grid-row: 2; }
   .workbench .wb-life-quick > .wb-life-quick-panel { grid-row: 3; }
