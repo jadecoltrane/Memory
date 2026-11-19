@@ -542,7 +542,7 @@ const rhythmRegistry=window.__jadeWorkbenchRhythmRoots||
   (window.__jadeWorkbenchRhythmRoots=new WeakMap());
 for(const old of rhythmHost.querySelectorAll(".wb-habits"))old.remove();
 const root=dv.container.createEl("div",{cls:"wb-habits"});
-root.createEl("div",{cls:"wb-rhythm-loading",text:"正在加载近期安排…",attr:{"aria-live":"polite"}});
+root.createEl("div",{cls:"wb-rhythm-loading",text:"正在加载今日概览…",attr:{"aria-live":"polite"}});
 const rhythmInstance={root};
 rhythmRegistry.set(rhythmHost,rhythmInstance);
 // 实例身份+Dataview 的 dispose 才是生命周期边界；root.isConnected 在首次挂载前可能为 false。
@@ -665,6 +665,8 @@ function cleanGrowthText(value){
 async function render(){
   const thisRender=++renderSerial;
   if(!rhythmActive())return;
+  // 编辑保存触发重渲染时保留管理面板的展开状态；首次打开仍默认收起。
+  const planWasOpen=root.querySelector(".wb-plan-manage")?.open===true;
   // 异步读取时保留现有内容或加载提示，只有成功拿到最新数据才清屏重画。
   if(!weekFile){root.empty();label(root,"请先同步每周计划文件。");return;}
   let weekTasks,dayTasks,fitnessText="";
@@ -815,6 +817,7 @@ async function render(){
   else goalArea.createEl("div",{cls:"wb-growth-empty",text:readable?"本月还没有设定主线，可以留白。":"月度目标数据暂时无法读取。"});
   // 仅展开时展示编辑按钮、补充方向、关联线索和跨页管理入口。
   const planTools=plansArea.createEl("details",{cls:"wb-plan-manage"});
+  if(planWasOpen)planTools.open=true;
   planTools.createEl("summary",{text:"查看与编辑计划"});
   const planPanel=planTools.createEl("div",{cls:"wb-plan-panel"});
   const weeklyNav=planPanel.createEl("div",{cls:"wb-plan-week-nav wb-section-nav"});
