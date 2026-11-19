@@ -200,15 +200,15 @@ body.is-mobile .markdown-source-view.workbench .cm-editor > .cm-scroller {
 }
 
 
-/* 顶部信息区：左侧问候/日期，右侧时间/两行私人小黄历。 */
+/* 顶部信息区：问候与时钟占首行，低频「宜／忌」独占下方轻提示行。 */
 .workbench .wb-infobar {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
-  grid-template-areas: "intro clock";
+  grid-template-areas: "intro clock" "almanac almanac";
   align-items: center;
   column-gap: 14px;
-  row-gap: 0;
-  padding: 12px 4px 20px;
+  row-gap: 7px;
+  padding: 12px 4px 17px;
   margin: 0;
   border-bottom: 1px solid var(--wb-hairline);
 }
@@ -231,7 +231,7 @@ body.is-mobile .markdown-source-view.workbench .cm-editor > .cm-scroller {
   margin-top: 9px;
 }
 .workbench .wb-infobar .wb-clock {
-  /* 时钟和宜忌整体放大，并保持右边对齐 */
+  /* 时钟独立右对齐，宜忌不再附着在大数字下方。 */
   align-self: flex-end;
   padding-top: 0;
   white-space: nowrap;
@@ -246,36 +246,49 @@ body.is-mobile .markdown-source-view.workbench .cm-editor > .cm-scroller {
   grid-area: clock;
   align-self: center;
   display: flex;
-  flex-direction: column;
   align-items: flex-end;
+  justify-content: flex-end;
   min-width: 0;
   text-align: right;
 }
-.workbench .wb-infobar .wb-mini-almanac {
-  display: grid;
-  gap: 1px;
-  width: max-content;
-  max-width: 100%;
-  margin-top: 4px;
-  font-size: 0.72em;
-  font-weight: 400;
-  line-height: 1.35;
+.workbench .wb-infobar > .wb-mini-almanac {
+  grid-area: almanac;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  flex-wrap: wrap;
+  column-gap: 20px;
+  row-gap: 4px;
+  min-width: 0;
+  margin: 0;
   color: var(--text-muted);
+  font-size: .79em;
+  font-weight: 400;
+  line-height: 1.5;
   letter-spacing: 0;
-  text-align: left;
 }
-.workbench .wb-infobar .wb-mini-almanac[hidden] {
-  display: none;
+.workbench .wb-infobar > .wb-mini-almanac[hidden] { display: none; }
+.workbench .wb-mini-almanac .wb-almanac-item {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px;
+  min-width: 0;
 }
-.workbench .wb-infobar .wb-mini-almanac > div {
-  white-space: nowrap;
+.workbench .wb-mini-almanac .wb-almanac-label {
+  color: var(--text-muted);
+  font-weight: 620;
+}
+.workbench .wb-mini-almanac .wb-almanac-text {
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 @container (max-width: 440px) {
   .workbench .wb-infobar { column-gap: 10px; }
   .workbench .wb-infobar .wb-greet { font-size: clamp(1.6em, 5.4vw, 2em); }
   .workbench .wb-infobar .wb-date { font-size: 0.86em; }
   .workbench .wb-infobar .wb-clock { font-size: clamp(1.9em, 6.3vw, 2.4em); }
-  .workbench .wb-infobar .wb-mini-almanac { font-size: 0.74em; }
+  .workbench .wb-infobar .wb-mini-almanac { font-size: .78em; column-gap: 12px; }
 }
 
 .workbench .wb-heartbeat {
@@ -1545,8 +1558,12 @@ body.is-mobile .markdown-source-view.workbench .cm-editor > .cm-scroller {
 @container (min-width: 920px) {
   .workbench .wb-life-core {
     grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
-    align-items: start;
+    align-items: stretch;
     gap: 16px;
+  }
+  .workbench .wb-life-core > .wb-life-section {
+    align-self: stretch;
+    height: 100%;
   }
   .workbench .wb-life-core > .wb-life-quick { grid-column: 1 / -1; }
 }
@@ -1568,16 +1585,10 @@ body.is-mobile .workbench .wb-life-core > .wb-life-quick { grid-column: 1; }
 }
 .workbench .wb-life-section > .wb-growth-heading { margin: 0 0 9px; }
 .workbench .wb-life-today > .wb-growth-heading { margin-bottom: 7px; }
-/* 今日计划优先展示确定日期的真实安排；默认运动参考只是下方补充信息。 */
+/* 今日概览的卡标题已说明日期范围；直接呈现日程，不叠加「今日计划」标题。 */
 .workbench .wb-life-today > .wb-today-plan {
   min-width: 0;
-  margin: 7px 0 4px;
-}
-.workbench .wb-life-today .wb-today-plan-heading {
-  margin: 0 0 6px;
-  font-size: .96em;
-  font-weight: 650;
-  line-height: 1.4;
+  margin: 8px 0 4px;
 }
 .workbench .wb-life-today .wb-today-plan .wb-rhythm-row { padding: 4px 0; }
 .workbench .wb-life-today .wb-today-plan .wb-rhythm-row-value {
@@ -1588,13 +1599,14 @@ body.is-mobile .workbench .wb-life-core > .wb-life-quick { grid-column: 1; }
 .workbench .wb-life-today .wb-today-plan-empty {
   padding: 2px 0;
   color: var(--text-muted);
-  font-size: .84em;
+  font-size: .86em;
+  font-weight: 400;
   line-height: 1.5;
 }
 .workbench .wb-life-today > .wb-fitness-row { margin-top: 10px; }
 .workbench .wb-life-today > .wb-rhythm-row .wb-rhythm-row-value {
-  font-size: 1em;
-  font-weight: 600;
+  font-size: .94em;
+  font-weight: 500;
   line-height: 1.5;
 }
 /* 运动详情同排靠右，窄屏时让训练名称换行而不是把链接放到餐食下方。 */
@@ -1607,7 +1619,8 @@ body.is-mobile .workbench .wb-life-core > .wb-life-quick { grid-column: 1; }
 .workbench .wb-life-today > .wb-fitness-row .wb-rhythm-row-name { padding-inline: 7px; }
 .workbench .wb-life-today > .wb-fitness-row .wb-rhythm-row-value {
   min-width: 0;
-  font-size: .96em;
+  font-size: .94em;
+  font-weight: 500;
   line-height: 1.45;
 }
 .workbench .wb-life-today > .wb-fitness-row .wb-rhythm-link {
@@ -1640,8 +1653,9 @@ body.is-mobile .workbench .wb-life-core > .wb-life-quick { grid-column: 1; }
 }
 .workbench .wb-life-today .wb-meal-heading .wb-growth-heading {
   margin: 0;
-  font-size: .96em;
-  font-weight: 650;
+  font-size: .94em;
+  font-weight: 600;
+  line-height: 1.5;
 }
 .workbench .wb-life-today .wb-meal-heading-swap {
   flex: none;
@@ -1670,32 +1684,38 @@ body.is-mobile .workbench .wb-life-core > .wb-life-quick { grid-column: 1; }
 .workbench .wb-life-today .wb-meal-current-label {
   margin-bottom: 3px;
   color: var(--text-muted);
-  font-size: .78em;
+  font-size: .82em;
   line-height: 1.45;
 }
 .workbench .wb-life-today .wb-meal-current .wb-meal-dish {
   color: var(--text-normal);
   font-size: .94em;
+  font-weight: 500;
   line-height: 1.5;
   overflow-wrap: anywhere;
 }
 .workbench .wb-life-today .wb-meal-current .wb-meal-method {
   margin-top: 2px;
   color: var(--text-muted);
-  font-size: .74em;
+  font-size: .82em;
   line-height: 1.45;
 }
 .workbench .wb-life-today > .wb-rhythm-links { margin-top: 9px; }
 /* 本周与本月用轻标题分层，不各占一张外框卡。 */
 .workbench .wb-life-plan .wb-growth-heading { margin-bottom: 11px; }
 .workbench .wb-life-plan .wb-life-subheading {
-  font-size: .88em;
-  font-weight: 650;
+  font-size: .94em;
+  font-weight: 600;
   color: var(--text-normal);
   line-height: 1.5;
   margin: 0 0 5px;
 }
 .workbench .wb-life-plan-week .wb-rhythm-row { padding: 2px 0; }
+.workbench .wb-life-plan-week .wb-rhythm-row-value {
+  font-size: .94em;
+  font-weight: 500;
+  line-height: 1.5;
+}
 .workbench .wb-life-plan-month { min-width: 0; }
 .workbench .wb-life-plan-week + .wb-life-plan-month {
   margin-top: 12px;
@@ -1703,7 +1723,7 @@ body.is-mobile .workbench .wb-life-core > .wb-life-quick { grid-column: 1; }
   border-top: 1px solid var(--wb-hairline);
 }
 .workbench .wb-life-plan-month .wb-month-main {
-  font-size: .96em;
+  font-size: .94em;
   font-weight: 500;
   line-height: 1.5;
   padding: 0;
