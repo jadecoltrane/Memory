@@ -3512,3 +3512,9 @@ body.is-mobile .workbench .wb-life-core.wb-life-mockup-layout {
     min-height: 0;
   }
 }
+
+
+/* 首页餐食只呈现菜名；保留数据源中的取得方式字段供日更校验，但不显示「外卖／便利店／10分钟」等说明。 */
+.workbench .wb-life-today .wb-meal-method {
+  display: none !important;
+}
