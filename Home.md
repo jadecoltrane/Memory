@@ -691,7 +691,7 @@ async function render(){
   const weekMonday=new Date(dateUTC-((day+6)%7)*86400000).toISOString().slice(0,10);
   const previewNext=day===0&&Number(cn.hour)>=17;
   const visibleMonday=previewNext?new Date(Date.parse(weekMonday+"T00:00:00Z")+7*86400000).toISOString().slice(0,10):weekMonday;
-  // 生活节奏分成独立轻卡：今日概览（含三餐）、本周计划、本月主线与成长记录。
+  // 生活区域精简为「今日概览」与「生活计划」两张卡，加底部记录快捷操作行。
   const lifeCore=root.createEl("div",{cls:"wb-life-core"});
   const todayArea=lifeCore.createEl("section",{cls:"wb-life-section wb-life-today"});
   todayArea.createEl("div",{cls:"wb-growth-heading wb-today-heading",text:"今日概览"});
@@ -709,15 +709,17 @@ async function render(){
   if(!todayEvents.length&&!todayFitness)label(todayArea,"今天自由安排");
   // 在今日概览中预留三餐位置，异步数据填充沿用原来的校验与换一道逻辑。
   const mealArea=todayArea.createEl("section",{cls:"wb-meal-options"});
-  // 周重点保留原始文本行，不改成勾选式待办或打卡清单。
+  // 周重点保留原始文本、不做打卡；周与月计划合并到同一张卡。
+  const plansArea=lifeCore.createEl("section",{cls:"wb-life-section wb-life-plan"});
+  plansArea.createEl("div",{cls:"wb-growth-heading",text:"生活计划"});
   const focus=weekTasks.filter(r=>r[0]===visibleMonday&&r.length>=3&&r.slice(2).some(x=>x));
   if(focus.length){
-    const weekArea=lifeCore.createEl("section",{cls:"wb-life-section wb-life-week"});
-    const weeklyHead=weekArea.createEl("div",{cls:"wb-growth-heading",text:previewNext?"下周计划":"本周计划"});
+    const weekArea=plansArea.createEl("div",{cls:"wb-life-plan-week"});
+    weekArea.createEl("div",{cls:"wb-life-subheading",text:previewNext?"下周计划":"本周计划"});
     focus.slice(0,4).forEach(r=>row(weekArea,r[1]||"",r.slice(2).join("｜")));
     if(focus.length>4)label(weekArea,"还有 "+(focus.length-4)+" 项计划，详见每周计划。");
   }
-  // 保持日记原来的实时写入逻辑，入口渲染后移动到「成长记录」。
+  // 保留当日日记写入逻辑，完成布局后移动到底部快捷操作行。
   const diaryForm=lifeCore.createEl("details",{cls:"wb-diary-compose"});
   diaryForm.createEl("summary",{text:"＋ 写日记"});
   const diaryEditor=diaryForm.createEl("div",{cls:"wb-diary-editor"});
@@ -786,9 +788,10 @@ async function render(){
       diaryStatus.setText("保存失败，文字仍在输入框。请检查同步后重试。");
     }finally{diarySave.disabled=false;}
   });
-  const tools=todayArea.createEl("div",{cls:"wb-rhythm-links wb-section-nav"});
-  if(todayFitness&&fitnessFile)openNote(tools,"训练详情 ↗",FITNESS_NOTE);
-  openNote(tools,"编辑周计划 ↗",WEEK_PLAN);
+  if(todayFitness&&fitnessFile){
+    const tools=todayArea.createEl("div",{cls:"wb-rhythm-links wb-section-nav"});
+    openNote(tools,"训练详情 ↗",FITNESS_NOTE);
+  }
 
   // 月度主线由本人决定，最多两条补充；只在这里编辑年度地图的数据。
   const monthKey=nowDate.slice(0,7);
@@ -806,13 +809,19 @@ async function render(){
     }catch(e){}
   }
   if(thisRender!==renderSerial||!rhythmActive())return;
-  const goalArea=lifeCore.createEl("section",{cls:"wb-life-section wb-growth wb-month-goals"});
-  goalArea.createEl("div",{cls:"wb-growth-heading",text:"本月主线 · "+Number(cn.month)+"月"});
+  const goalArea=plansArea.createEl("section",{cls:"wb-life-plan-month wb-month-goals"});
+  goalArea.createEl("div",{cls:"wb-life-subheading",text:"本月主线 · "+Number(cn.month)+"月"});
   if(goals.main)goalArea.createEl("div",{cls:"wb-month-main",text:goals.main});
   else goalArea.createEl("div",{cls:"wb-growth-empty",text:readable?"本月还没有设定主线，可以留白。":"月度目标数据暂时无法读取。"});
+  // 仅展开时展示编辑按钮、补充方向、关联线索和跨页管理入口。
+  const planTools=plansArea.createEl("details",{cls:"wb-plan-manage"});
+  planTools.createEl("summary",{text:"查看与编辑计划"});
+  const planPanel=planTools.createEl("div",{cls:"wb-plan-panel"});
+  const weeklyNav=planPanel.createEl("div",{cls:"wb-plan-week-nav wb-section-nav"});
+  openNote(weeklyNav,"编辑周计划 ↗",WEEK_PLAN);
   if(goals.extras.length){
-    goalArea.createEl("div",{cls:"wb-growth-subtitle",text:"可选的其他方向"});
-    const extras=goalArea.createEl("div",{cls:"wb-month-goal-list"});
+    planPanel.createEl("div",{cls:"wb-growth-subtitle",text:"可选的其他方向"});
+    const extras=planPanel.createEl("div",{cls:"wb-month-goal-list"});
     for(const name of goals.extras.slice(0,2)){
       const item=extras.createEl("div",{cls:"wb-month-goal"});
       item.createEl("span",{cls:"wb-month-goal-text",text:name});
@@ -832,7 +841,7 @@ async function render(){
     }
   }
   if(readable){
-    const goalActions=goalArea.createEl("div",{cls:"wb-month-goal-actions wb-action-row"});
+    const goalActions=planPanel.createEl("div",{cls:"wb-month-goal-actions wb-action-row"});
     const editor=goalActions.createEl("details",{cls:"wb-growth-compose wb-month-goal-compose"});
     editor.createEl("summary",{text:goals.main?"✎ 调整主线":"＋ 写下主线"});
     const form=editor.createEl("div",{cls:"wb-growth-editor"});
@@ -887,21 +896,21 @@ async function render(){
       const factMatches=facts.filter(r=>possiblyRelevant(goals.main,(r[1]||"")+" "+(r[2]||"")))
         .sort((a,b)=>b[0].localeCompare(a[0])).slice(0,2);
       if(planMatches.length){
-        goalArea.createEl("div",{cls:"wb-growth-subtitle",text:"周计划中可能相关 · 未代表完成"});
-        for(const t of planMatches)goalArea.createEl("div",{cls:"wb-month-goal-trace",text:"· "+t});
+        planPanel.createEl("div",{cls:"wb-growth-subtitle",text:"周计划中可能相关 · 未代表完成"});
+        for(const t of planMatches)planPanel.createEl("div",{cls:"wb-month-goal-trace",text:"· "+t});
       }
       if(factMatches.length){
-        goalArea.createEl("div",{cls:"wb-growth-subtitle",text:"本月有日记来源的经历 · 可能相关"});
+        planPanel.createEl("div",{cls:"wb-growth-subtitle",text:"本月有日记来源的经历 · 可能相关"});
         for(const r of factMatches){
-          const a=goalArea.createEl("a",{cls:"wb-month-goal-trace-link",text:"· "+r[0].slice(5)+" "+r[2]});
+          const a=planPanel.createEl("a",{cls:"wb-month-goal-trace-link",text:"· "+r[0].slice(5)+" "+r[2]});
           a.href="#";a.addEventListener("click",e=>{e.preventDefault();app.workspace.openLinkText(r[3],"",false);});
         }
       }
-      if(planMatches.length||factMatches.length)goalArea.createEl("div",
+      if(planMatches.length||factMatches.length)planPanel.createEl("div",
         {cls:"wb-month-goal-disclaimer",text:"仅按关键词提供线索：计划不是完成，记录也不能直接证明目标达成。"});
     }
   }
-  const mapLinks=goalArea.createEl("div",{cls:"wb-month-map-links wb-section-nav"});
+  const mapLinks=planPanel.createEl("div",{cls:"wb-month-map-links wb-section-nav"});
   openNote(mapLinks,"年度生活地图 ↗",MONTH_GOAL_SOURCE);
   openNote(mapLinks,"月度生活看板 ↗","Profile/月度生活看板.md");
 
@@ -962,10 +971,8 @@ async function render(){
 
   }
 
-  // 日记与成长都属于记录入口；仅移动控件，日记/成长实际写入逻辑不变。
-  const growthArea=lifeCore.createEl("section",{cls:"wb-life-section wb-life-growth"});
-  growthArea.createEl("div",{cls:"wb-growth-heading",text:"成长记录"});
-  const growthShortcuts=growthArea.createEl("div",{cls:"wb-growth-shortcuts wb-action-row"});
+  // 记录入口轻量平铺，不再用第三张卡；保留两套原有保存流程。
+  const growthShortcuts=lifeCore.createEl("div",{cls:"wb-life-quick wb-growth-shortcuts wb-action-row"});
   growthShortcuts.appendChild(diaryForm);
   const compose=growthShortcuts.createEl("details",{cls:"wb-growth-compose wb-growth-moment-compose"});
   compose.createEl("summary",{text:"＋ 记录成长瞬间"});
