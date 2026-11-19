@@ -3160,3 +3160,42 @@ body:not(.is-mobile) .workbench:not(.wb-editorial-mobile)
     padding: 11px 12px 10px;
   }
 }
+
+/* 本周计划改为轻量注释式呈现，与置顶的本月主线卡片形成区分。 */
+.workbench .wb-life-plan > .wb-life-plan-week {
+  min-width: 0;
+}
+.workbench .wb-life-plan-week > .wb-plan-week-head {
+  min-height: 24px;
+  margin: 0 0 7px;
+}
+.workbench .wb-life-plan-week > .wb-plan-week-head > .wb-life-subheading {
+  font-size: .81em;
+  font-weight: 550;
+  letter-spacing: .035em;
+  color: var(--text-muted);
+}
+.workbench .wb-life-plan-week > .wb-rhythm-row {
+  display: flex;
+  align-items: baseline;
+  gap: 9px;
+  margin: 0;
+  padding: 7px 0 7px 12px;
+  border-left: 2px solid color-mix(in srgb, var(--text-muted) 28%, var(--wb-hairline));
+  background: transparent;
+}
+.workbench .wb-life-plan-week > .wb-rhythm-row .wb-rhythm-row-value {
+  min-width: 0;
+  color: var(--text-normal);
+  font-size: .95em;
+  font-weight: 400;
+  line-height: 1.65;
+}
+.workbench .wb-life-plan-week > .wb-plan-empty {
+  padding: 3px 0 3px 12px;
+  border-left: 2px solid var(--wb-hairline);
+  color: var(--text-muted);
+  font-size: .85em;
+  font-weight: 400;
+  line-height: 1.6;
+}
