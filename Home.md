@@ -908,7 +908,6 @@ async function render(){
   const mealArea=lifeCore.createEl("section",{cls:"wb-growth wb-meal-options"});
   const mealHeading=mealArea.createEl("div",{cls:"wb-meal-heading"});
   mealHeading.createEl("div",{cls:"wb-growth-heading",text:"今天吃什么"});
-  mealHeading.createEl("span",{cls:"wb-meal-intro",text:"每日新想 · 本周不重复"});
   const mealOrder=["早餐","午餐","晚餐"],mealGroups=[];
   let mealReadError="";
   try{
