@@ -1555,7 +1555,7 @@ body.is-mobile .markdown-source-view.workbench .cm-editor > .cm-scroller {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   container-type: inline-size;
-  gap: 12px;
+  gap: 14px;
   min-width: 0;
 }
 /* Query the actual life block width rather than the desktop app window width.
@@ -1564,7 +1564,7 @@ body.is-mobile .markdown-source-view.workbench .cm-editor > .cm-scroller {
   .workbench .wb-life-core {
     grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
     align-items: stretch;
-    gap: 16px;
+    gap: 18px;
   }
   .workbench .wb-life-core > .wb-life-section {
     align-self: stretch;
@@ -1578,21 +1578,27 @@ body.is-mobile .workbench .wb-life-core {
   grid-template-columns: minmax(0, 1fr);
 }
 body.is-mobile .workbench .wb-life-core > .wb-life-quick { grid-column: 1; }
+/* 更简洁的生活卡：纯净底色、统一内边距，信息层级主要由留白承担。 */
 .workbench .wb-life-core > .wb-life-section {
   box-sizing: border-box;
   min-width: 0;
   margin: 0;
-  padding: 18px 21px;
-  background: color-mix(in srgb, var(--wb-surface) 48%, transparent);
+  padding: 24px 28px;
+  background: color-mix(in srgb, var(--wb-surface) 92%, transparent);
   border: 1px solid var(--wb-hairline);
-  border-radius: 18px;
+  border-radius: 20px;
   box-shadow: none;
+}
+.workbench .wb-life-core > .wb-life-plan {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
 }
 /* 双栏内不再显示「今日概览」「生活计划」两层大标题。
    左「今日计划」与右「本周计划」从卡片顶部同高起排。 */
 .workbench .wb-life-today > .wb-today-plan {
   min-width: 0;
-  margin: 0 0 4px;
+  margin: 0;
 }
 .workbench .wb-life-today .wb-today-plan .wb-rhythm-row { padding: 4px 0; }
 .workbench .wb-life-today .wb-today-plan .wb-rhythm-row-value {
@@ -1607,7 +1613,7 @@ body.is-mobile .workbench .wb-life-core > .wb-life-quick { grid-column: 1; }
   font-weight: 400;
   line-height: 1.5;
 }
-.workbench .wb-life-today > .wb-fitness-row { margin-top: 10px; }
+.workbench .wb-life-today > .wb-fitness-row { margin-top: 20px; }
 .workbench .wb-life-today > .wb-rhythm-row .wb-rhythm-row-value {
   font-size: .97em;
   font-weight: 530;
@@ -1643,9 +1649,9 @@ body.is-mobile .workbench .wb-life-core > .wb-life-quick { grid-column: 1; }
 /* 今天吃什么：默认只显示当前时段的一餐，切换入口在标题右侧。 */
 .workbench .wb-life-today .wb-meal-options {
   min-width: 0;
-  margin-top: 13px;
-  padding-top: 11px;
-  border-top: 1px solid var(--wb-hairline);
+  margin-top: 24px;
+  padding-top: 20px;
+  border-top: 1px solid color-mix(in srgb, var(--wb-hairline) 65%, transparent);
 }
 .workbench .wb-life-today .wb-meal-heading {
   display: flex;
@@ -1653,11 +1659,11 @@ body.is-mobile .workbench .wb-life-core > .wb-life-quick { grid-column: 1; }
   justify-content: space-between;
   flex-wrap: nowrap;
   gap: 8px;
-  margin-bottom: 9px;
+  margin-bottom: 14px;
 }
 .workbench .wb-life-today .wb-meal-heading .wb-growth-heading {
   margin: 0;
-  font-size: .94em;
+  font-size: 1em;
   font-weight: 600;
   line-height: 1.5;
 }
@@ -1686,9 +1692,10 @@ body.is-mobile .workbench .wb-life-core > .wb-life-quick { grid-column: 1; }
   padding: 1px 0 3px;
 }
 .workbench .wb-life-today .wb-meal-current-label {
-  margin-bottom: 3px;
+  margin-bottom: 5px;
   color: var(--text-muted);
-  font-size: .82em;
+  font-size: .85em;
+  font-weight: 400;
   line-height: 1.45;
 }
 .workbench .wb-life-today .wb-meal-current .wb-meal-dish {
@@ -1708,11 +1715,11 @@ body.is-mobile .workbench .wb-life-core > .wb-life-quick { grid-column: 1; }
 /* 左侧「今日计划」与右侧「本周计划／本月主线」是同一级小标题。 */
 .workbench .wb-life-plan .wb-life-subheading,
 .workbench .wb-life-today .wb-today-plan-heading {
-  font-size: .94em;
+  font-size: 1em;
   font-weight: 600;
   color: var(--text-normal);
   line-height: 1.5;
-  margin: 0 0 5px;
+  margin: 0 0 11px;
 }
 .workbench .wb-life-plan-week .wb-rhythm-row { padding: 2px 0; }
 .workbench .wb-life-plan-week .wb-rhythm-row-value {
@@ -1722,9 +1729,9 @@ body.is-mobile .workbench .wb-life-core > .wb-life-quick { grid-column: 1; }
 }
 .workbench .wb-life-plan-month { min-width: 0; }
 .workbench .wb-life-plan-week + .wb-life-plan-month {
-  margin-top: 12px;
-  padding-top: 11px;
-  border-top: 1px solid var(--wb-hairline);
+  margin-top: 29px;
+  padding-top: 0;
+  border-top: 0;
 }
 .workbench .wb-life-plan-month .wb-month-main {
   font-size: .97em;
@@ -1732,8 +1739,8 @@ body.is-mobile .workbench .wb-life-core > .wb-life-quick { grid-column: 1; }
   line-height: 1.5;
   padding: 0;
 }
-/* 生活卡正文与普通笔记段落一致，不借用简讯标题的半粗体。
-   字号由 Obsidian 正文设置继承，只有栏目标题、标签和按钮保持原有层级。 */
+/* 标题 1em/600、正文 1em/400，字体沿用 Obsidian 正文设置；
+   辅助文字为 .82–.85em。避免正文重新被新闻标题的半粗字重覆盖。 */
 .workbench .wb-life-core :is(
   .wb-today-plan .wb-rhythm-row-value,
   .wb-fitness-row .wb-rhythm-row-value,
@@ -1743,7 +1750,7 @@ body.is-mobile .workbench .wb-life-core > .wb-life-quick { grid-column: 1; }
 ) {
   font-family: var(--font-text);
   font-size: 1em;
-  font-weight: var(--jade-reading-weight, 400);
+  font-weight: 400;
 }
 /* 本月主线：标题右侧就地编辑，主线与补充方向一次保存。 */
 .workbench .wb-month-inline-head {
@@ -1886,11 +1893,12 @@ body.is-mobile .workbench .wb-life-core > .wb-life-quick { grid-column: 1; }
 }
 .workbench .wb-month-edit-error:empty { display: none; }
 /* 相关页面是单独、轻量的展开导航，既不承载编辑也不嵌套下一层。 */
+/* 右卡较短时「相关页面」贴近卡片底部；展开后内容自然撑高整行。 */
 .workbench .wb-plan-manage.wb-plan-pages {
   min-width: 0;
-  margin-top: 10px;
-  padding-top: 10px;
-  border-top: 1px solid var(--wb-hairline);
+  margin-top: auto;
+  padding-top: 22px;
+  border-top: 0;
 }
 .workbench .wb-plan-pages > summary {
   display: inline-flex;
@@ -1898,10 +1906,10 @@ body.is-mobile .workbench .wb-life-core > .wb-life-quick { grid-column: 1; }
   box-sizing: border-box;
   gap: 8px;
   min-height: 34px;
-  width: auto;
-  padding: 5px 0;
-  border: 0;
-  border-radius: 5px;
+  width: 100%;
+  padding: 15px 0 5px;
+  border-top: 1px solid color-mix(in srgb, var(--wb-hairline) 65%, transparent);
+  border-radius: 0;
   background: transparent;
   box-shadow: none;
   color: var(--text-muted);
@@ -2006,9 +2014,9 @@ body.is-mobile .workbench .wb-life-core > .wb-life-quick { grid-column: 1; }
   box-sizing: border-box;
   width: auto;
   min-width: 0;
-  height: 38px;
-  min-height: 38px;
-  padding: 5px 11px;
+  height: 36px;
+  min-height: 36px;
+  padding: 5px 10px;
   border: 1px solid var(--wb-hairline);
   border-radius: 9px;
   background: color-mix(in srgb, var(--background-secondary) 40%, transparent);
@@ -2016,7 +2024,7 @@ body.is-mobile .workbench .wb-life-core > .wb-life-quick { grid-column: 1; }
   color: var(--text-muted);
   font: inherit;
   font-size: .82em;
-  font-weight: 540;
+  font-weight: 500;
   line-height: 1.45;
   white-space: nowrap;
   cursor: pointer;
@@ -2025,7 +2033,7 @@ body.is-mobile .workbench .wb-life-core > .wb-life-quick { grid-column: 1; }
   border-color: color-mix(in srgb, var(--wb-accent-text) 55%, var(--wb-hairline));
   background: var(--wb-accent-soft);
   color: var(--wb-accent-text);
-  font-weight: 620;
+  font-weight: 500;
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--wb-accent-text) 12%, transparent);
 }
 .workbench .wb-life-quick .wb-life-quick-trigger:focus-visible {
@@ -2082,7 +2090,7 @@ body.is-mobile .workbench .wb-life-core > .wb-life-quick { grid-column: 1; }
 @container (max-width: 520px) {
   .workbench .wb-habits { padding: 0; }
   .workbench .wb-life-core { gap: 10px; }
-  .workbench .wb-life-core > .wb-life-section { padding: 15px 16px; }
+  .workbench .wb-life-core > .wb-life-section { padding: 18px 18px; }
   .workbench .wb-life-core > .wb-life-quick { padding-inline: 1px; gap: 7px 9px; }
 }
 .workbench .wb-painting-guide {
