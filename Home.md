@@ -708,7 +708,7 @@ async function render(){
   const weekMonday=new Date(dateUTC-((day+6)%7)*86400000).toISOString().slice(0,10);
   const previewNext=day===0&&Number(cn.hour)>=17;
   const visibleMonday=previewNext?new Date(Date.parse(weekMonday+"T00:00:00Z")+7*86400000).toISOString().slice(0,10):weekMonday;
-  // 左侧保留今日计划白色主卡，右侧使用透明轻侧栏；宽屏两栏顶端对齐并自然等高。
+  // 左侧今日白色主卡包含日程、运动、餐食及两个记录按钮；右侧主题虚线次卡只保留周月计划与相关页面。
   const lifeCore=root.createEl("div",{cls:"wb-life-core"});
   const todayArea=lifeCore.createEl("section",{cls:"wb-life-section wb-life-today"});
   const todayPlan=todayArea.createEl("section",{cls:"wb-today-plan"});
@@ -983,8 +983,8 @@ async function render(){
     swap.addEventListener("click",()=>choose(index+1));
   }
 
-  // 记录按钮归入右侧信息栏；输入面板仍跨越整个生活区，不改变按钮位置。
-  const growthShortcuts=plansArea.createEl("div",{cls:"wb-life-actions wb-life-quick wb-growth-shortcuts wb-action-row"});
+  // 两个记录按钮放在今日主卡的餐食灵感下方；输入面板仍跨整个生活区，不挤动按钮位置。
+  const growthShortcuts=todayArea.createEl("div",{cls:"wb-life-actions wb-life-quick wb-growth-shortcuts wb-action-row"});
   growthShortcuts.appendChild(diaryForm);
   const compose=growthShortcuts.createEl("div",{cls:"wb-growth-compose wb-growth-moment-compose"});
   const growthToggle=compose.createEl("button",{cls:"wb-life-quick-trigger",text:"＋ 记录成长瞬间"});
