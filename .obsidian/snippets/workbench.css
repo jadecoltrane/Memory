@@ -3199,34 +3199,61 @@ body:not(.is-mobile) .workbench:not(.wb-editorial-mobile)
 @container (max-width: 859px) {
   .workbench .wb-daily-painting {
     max-width: 760px;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: start;
     padding: 14px;
-    gap: 16px;
+    gap: 18px;
   }
   .workbench .wb-daily-painting-imgwrap {
-    padding: 10px;
+    width: 100%;
+    padding: 4px;
   }
   .workbench .wb-daily-painting-img {
-    max-height: min(52vh, 440px);
+    width: 100%;
+    max-width: 100%;
+    max-height: min(70vh, 620px);
   }
   .workbench .wb-daily-painting-side {
-    padding: 2px 2px 0;
+    padding: 4px 6px 2px;
     border-left: 0;
   }
 }
 @container (max-width: 520px) {
   .workbench .wb-daily-painting {
-    padding: 12px;
-    gap: 14px;
+    grid-template-columns: minmax(0, 1fr);
+    padding: 10px;
+    gap: 16px;
   }
   .workbench .wb-daily-painting-imgwrap {
-    padding: 8px;
+    width: 100%;
+    padding: 2px;
   }
   .workbench .wb-daily-painting-img {
-    max-height: min(46vh, 380px);
+    width: 100%;
+    max-width: 100%;
+    max-height: min(68vh, 560px);
+  }
+  .workbench .wb-daily-painting-side {
+    padding: 3px 5px 2px;
   }
   .workbench .wb-daily-painting-name {
     font-size: 1.08em;
   }
+}
+/* Obsidian mobile always uses the gallery as one stacked column, even if
+   an internal container reports a wider-than-expected inline size. */
+body.is-mobile .workbench .wb-daily-painting {
+  grid-template-columns: minmax(0, 1fr) !important;
+  align-items: start;
+}
+body.is-mobile .workbench .wb-daily-painting-imgwrap {
+  width: 100%;
+  padding: 2px;
+}
+body.is-mobile .workbench .wb-daily-painting-img {
+  width: 100%;
+  max-width: 100%;
+  max-height: min(68vh, 560px);
 }
 
 /* 月度贴条本身是唯一编辑入口；隐藏独立编辑文案，整张纸条可点。 */
