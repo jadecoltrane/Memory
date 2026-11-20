@@ -3472,10 +3472,10 @@ body.is-mobile .workbench .wb-daily-painting-img {
 .workbench .wb-life-primary-card .wb-today-plan > .wb-today-meta {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 22px 28px;
+  gap: 14px 28px;
   min-width: 0;
-  margin-top: auto;
-  padding-top: 22px;
+  margin-top: 22px;
+  padding-top: 0;
 }
 .workbench .wb-life-primary-card .wb-today-meta > .wb-fitness-row,
 .workbench .wb-life-primary-card .wb-today-meta > .wb-meal-options {
@@ -3751,7 +3751,7 @@ body.is-mobile .workbench .wb-daily-painting-img {
 @container (min-width: 820px) {
   body:not(.is-mobile) .workbench .wb-life-core.wb-life-mockup-layout {
     grid-template-columns: minmax(0, 1.65fr) minmax(280px, 1fr);
-    align-items: stretch;
+    align-items: start;
   }
 }
 
@@ -3793,18 +3793,25 @@ body.is-mobile .workbench .wb-life-core.wb-life-mockup-layout {
   background: var(--wb-surface);
 }
 
-/* TODAY text groups: title and value belong to their own section.
-   No display:contents, no shared row heights, no absolute positioning. */
+/* TODAY: simple independent groups, no shared row tracks or auto vertical spacer.
+   Layout intentionally stays in normal flow on desktop and mobile. */
 .workbench .wb-life-primary-card .wb-today-plan > .wb-today-meta {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  grid-template-rows: none;
-  align-items: start;
-  column-gap: 28px;
-  row-gap: 14px;
+  display: flex;
+  flex-direction: row;
+  align-items: flex-start;
+  justify-content: flex-start;
+  gap: 28px;
+  min-width: 0;
+  margin-top: 22px;
+  padding-top: 0;
 }
 .workbench .wb-life-primary-card .wb-today-meta > .wb-meta-group {
-  display: block;
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: flex-start;
+  gap: 2px;
   min-width: 0;
   min-height: 0;
   margin: 0;
@@ -3813,10 +3820,13 @@ body.is-mobile .workbench .wb-life-core.wb-life-mockup-layout {
 .workbench .wb-life-primary-card .wb-meta-head {
   position: static;
   display: flex;
-  align-items: baseline;
+  flex: none;
+  align-items: center;
   justify-content: space-between;
-  min-height: 0;
   gap: 10px;
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
   margin: 0;
   padding: 0;
 }
@@ -3833,13 +3843,17 @@ body.is-mobile .workbench .wb-life-core.wb-life-mockup-layout {
   letter-spacing: 0;
 }
 .workbench .wb-life-primary-card .wb-meta-action {
-  flex: none;
+  flex: 0 0 auto;
   display: inline-flex;
-  align-items: baseline;
+  align-items: center;
+  justify-content: flex-end;
+  width: auto;
+  height: auto;
   min-width: 0;
-  min-height: 0;
-  margin: 0;
-  padding: 0;
+  min-height: 0 !important;
+  max-height: 24px;
+  margin: 0 !important;
+  padding: 0 !important;
   border: 0;
   border-radius: 0;
   background: transparent;
@@ -3858,9 +3872,11 @@ body.is-mobile .workbench .wb-life-core.wb-life-mockup-layout {
 }
 .workbench .wb-life-primary-card .wb-meta-value {
   display: block;
+  flex: none;
   min-width: 0;
-  margin: 2px 0 0;
-  padding: 0;
+  min-height: 0;
+  margin: 0 !important;
+  padding: 0 !important;
   color: var(--text-normal);
   font-family: var(--font-text);
   font-size: .94em;
@@ -3868,26 +3884,29 @@ body.is-mobile .workbench .wb-life-core.wb-life-mockup-layout {
   line-height: 1.5;
   overflow-wrap: anywhere;
 }
-.workbench .wb-life-primary-card .wb-today-meta:not(:has(.wb-training-group)) > .wb-meal-group {
-  grid-column: 1 / -1;
-}
 @container (max-width: 520px) {
   .workbench .wb-life-primary-card > .wb-today-plan {
     min-height: 0;
   }
   .workbench .wb-life-primary-card .wb-today-plan > .wb-today-meta {
-    grid-template-columns: minmax(0, 1fr);
+    flex-direction: column;
+    gap: 14px;
     margin-top: 20px;
-    padding-top: 0;
-    row-gap: 14px;
+  }
+  .workbench .wb-life-primary-card .wb-today-meta > .wb-meta-group {
+    flex: none;
+    width: 100%;
   }
 }
 body.is-mobile .workbench .wb-life-primary-card > .wb-today-plan {
   min-height: 0;
 }
 body.is-mobile .workbench .wb-life-primary-card .wb-today-plan > .wb-today-meta {
-  grid-template-columns: minmax(0, 1fr);
+  flex-direction: column;
+  gap: 14px;
   margin-top: 20px;
-  padding-top: 0;
-  row-gap: 14px;
+}
+body.is-mobile .workbench .wb-life-primary-card .wb-today-meta > .wb-meta-group {
+  flex: none;
+  width: 100%;
 }
