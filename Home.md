@@ -940,7 +940,7 @@ async function render(){
   const growthShortcuts=plansArea.createEl("div",{cls:"wb-life-actions wb-life-quick wb-growth-shortcuts wb-action-row"});
   growthShortcuts.appendChild(diaryForm);
   const compose=growthShortcuts.createEl("div",{cls:"wb-growth-compose wb-growth-moment-compose"});
-  const growthToggle=compose.createEl("button",{cls:"wb-life-quick-trigger",text:"记录成长瞬间"});
+  const growthToggle=compose.createEl("button",{cls:"wb-life-quick-trigger",text:"记录瞬间"});
   growthToggle.type="button";growthToggle.setAttribute("aria-expanded","false");
   lifeCore.appendChild(diaryEditor);
   const editor=lifeCore.createEl("div",{cls:"wb-growth-moment-editor wb-life-quick-panel"});

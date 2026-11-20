@@ -3662,12 +3662,12 @@ body.is-mobile .workbench .wb-daily-painting-img {
   box-shadow: none;
 }
 
-/* 两个记录入口仍然是辅助动作，不额外包卡。 */
+/* 两个记录入口：主操作柔和填充，次操作微弱边框；不改变原点击及展开行为。 */
 .workbench .wb-life-support-panel > .wb-life-actions {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   align-items: stretch;
-  gap: 9px;
+  gap: 10px;
   width: 100%;
   min-width: 0;
   margin: auto 0 0;
@@ -3676,31 +3676,77 @@ body.is-mobile .workbench .wb-daily-painting-img {
   background: transparent;
 }
 .workbench .wb-life-support-panel .wb-life-actions .wb-life-quick-trigger {
-  display: flex;
+  display: inline-flex;
   align-items: center;
   justify-content: center;
+  gap: 7px;
   box-sizing: border-box;
   width: 100%;
   min-width: 0;
-  min-height: 40px;
+  min-height: 46px;
   margin: 0;
-  padding: 8px 10px;
-  border: 1px solid color-mix(in srgb, var(--wb-hairline) 78%, transparent);
-  border-radius: 11px;
+  padding: 10px 9px;
+  border: 1px solid transparent;
+  border-radius: 14px;
   background: transparent;
+  box-shadow: none;
   color: var(--text-muted);
   font-family: var(--font-interface);
-  font-size: .75em;
-  font-weight: 470;
-  line-height: 1.35;
-  white-space: normal;
+  font-size: .82em;
+  font-weight: 500;
+  line-height: 1.3;
+  white-space: nowrap;
   text-align: center;
+  cursor: pointer;
+  transition: background-color .16s ease, border-color .16s ease, color .16s ease;
 }
-.workbench .wb-life-support-panel .wb-life-actions .wb-life-quick-trigger:hover,
-.workbench .wb-life-support-panel .wb-life-actions .wb-life-quick-trigger[aria-expanded="true"] {
-  background: var(--background-modifier-hover);
+.workbench .wb-life-support-panel .wb-life-actions .wb-life-quick-trigger::before {
+  display: inline-block;
+  flex: 0 0 auto;
+  font-size: 1.08em;
+  font-weight: 400;
+  line-height: 1;
+}
+.workbench .wb-life-support-panel .wb-diary-compose > .wb-life-quick-trigger {
+  border-color: transparent;
+  background: color-mix(in srgb, var(--text-normal) 12%, var(--background-secondary));
   color: var(--text-normal);
 }
+.workbench .wb-life-support-panel .wb-diary-compose > .wb-life-quick-trigger::before {
+  content: "✎";
+}
+.workbench .wb-life-support-panel .wb-growth-moment-compose > .wb-life-quick-trigger {
+  border-color: color-mix(in srgb, var(--text-normal) 9%, transparent);
+  background: color-mix(in srgb, var(--text-normal) 3%, var(--background-secondary));
+  color: color-mix(in srgb, var(--text-normal) 75%, var(--text-muted));
+}
+.workbench .wb-life-support-panel .wb-growth-moment-compose > .wb-life-quick-trigger::before {
+  content: "✧";
+}
+.workbench .wb-life-support-panel .wb-diary-compose > .wb-life-quick-trigger:hover,
+.workbench .wb-life-support-panel .wb-diary-compose > .wb-life-quick-trigger[aria-expanded="true"] {
+  background: color-mix(in srgb, var(--text-normal) 17%, var(--background-secondary));
+  color: var(--text-normal);
+}
+.workbench .wb-life-support-panel .wb-growth-moment-compose > .wb-life-quick-trigger:hover,
+.workbench .wb-life-support-panel .wb-growth-moment-compose > .wb-life-quick-trigger[aria-expanded="true"] {
+  border-color: color-mix(in srgb, var(--text-normal) 16%, transparent);
+  background: color-mix(in srgb, var(--text-normal) 7%, var(--background-secondary));
+  color: var(--text-normal);
+}
+@container (max-width: 350px) {
+  .workbench .wb-life-support-panel .wb-life-actions .wb-life-quick-trigger {
+    gap: 5px;
+    padding-inline: 6px;
+    font-size: .76em;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .workbench .wb-life-support-panel .wb-life-actions .wb-life-quick-trigger {
+    transition: none;
+  }
+}
+
 .workbench .wb-life-support-panel > .wb-life-related-links {
   display: flex;
   flex-wrap: wrap;
