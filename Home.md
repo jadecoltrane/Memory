@@ -942,8 +942,10 @@ async function render(){
   const compose=growthShortcuts.createEl("div",{cls:"wb-growth-compose wb-growth-moment-compose"});
   const growthToggle=compose.createEl("button",{cls:"wb-life-quick-trigger",text:"记录瞬间"});
   growthToggle.type="button";growthToggle.setAttribute("aria-expanded","false");
-  lifeCore.appendChild(diaryEditor);
-  const editor=lifeCore.createEl("div",{cls:"wb-growth-moment-editor wb-life-quick-panel"});
+  // 两个输入面板紧跟文字操作行，放在「相关页面」导航之前；
+  // 都属于月度辅助列，左右与月度主线对齐，不再跨到生活区最外层。
+  plansArea.appendChild(diaryEditor);
+  const editor=plansArea.createEl("div",{cls:"wb-growth-moment-editor wb-life-quick-panel"});
   editor.hidden=true;
   const relatedLinks=plansArea.createEl("nav",{cls:"wb-life-related-links",attr:{"aria-label":"相关页面"}});
   openNote(relatedLinks,"年度地图",MONTH_GOAL_SOURCE);
