@@ -3747,11 +3747,11 @@ body.is-mobile .workbench .wb-daily-painting-img {
   min-width: 0;
 }
 
-/* 桌面：白色总卡内部横向排版。 */
+/* 桌面：两栏同高，底部的训练/餐食和右栏操作区各自贴底。 */
 @container (min-width: 820px) {
   body:not(.is-mobile) .workbench .wb-life-core.wb-life-mockup-layout {
     grid-template-columns: minmax(0, 1.65fr) minmax(280px, 1fr);
-    align-items: start;
+    align-items: stretch;
   }
 }
 
@@ -3804,6 +3804,14 @@ body.is-mobile .workbench .wb-life-core.wb-life-mockup-layout {
   min-width: 0;
   margin-top: 22px;
   padding-top: 0;
+}
+/* Only the desktop two-column card uses the leftover height as breathing room.
+   Keep both bottom groups above the same inset; on mobile they stay in normal flow. */
+@container (min-width: 820px) {
+  body:not(.is-mobile) .workbench .wb-life-primary-card .wb-today-plan > .wb-today-meta {
+    margin-top: auto;
+    padding-top: 22px;
+  }
 }
 .workbench .wb-life-primary-card .wb-today-meta > .wb-meta-group {
   display: flex;
