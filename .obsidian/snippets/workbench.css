@@ -3709,15 +3709,15 @@ body.is-mobile .workbench .wb-daily-painting-img {
 }
 .workbench .wb-life-support-panel .wb-diary-compose > .wb-life-quick-trigger {
   border-color: transparent;
-  background: color-mix(in srgb, var(--text-normal) 12%, var(--background-secondary));
+  background: color-mix(in srgb, var(--text-normal) 8%, transparent);
   color: var(--text-normal);
 }
 .workbench .wb-life-support-panel .wb-diary-compose > .wb-life-quick-trigger::before {
   content: "✎";
 }
 .workbench .wb-life-support-panel .wb-growth-moment-compose > .wb-life-quick-trigger {
-  border-color: color-mix(in srgb, var(--text-normal) 9%, transparent);
-  background: color-mix(in srgb, var(--text-normal) 3%, var(--background-secondary));
+  border-color: color-mix(in srgb, var(--text-normal) 5%, transparent);
+  background: color-mix(in srgb, var(--text-normal) 4%, transparent);
   color: color-mix(in srgb, var(--text-normal) 75%, var(--text-muted));
 }
 .workbench .wb-life-support-panel .wb-growth-moment-compose > .wb-life-quick-trigger::before {
@@ -3725,13 +3725,13 @@ body.is-mobile .workbench .wb-daily-painting-img {
 }
 .workbench .wb-life-support-panel .wb-diary-compose > .wb-life-quick-trigger:hover,
 .workbench .wb-life-support-panel .wb-diary-compose > .wb-life-quick-trigger[aria-expanded="true"] {
-  background: color-mix(in srgb, var(--text-normal) 17%, var(--background-secondary));
+  background: color-mix(in srgb, var(--text-normal) 13%, transparent);
   color: var(--text-normal);
 }
 .workbench .wb-life-support-panel .wb-growth-moment-compose > .wb-life-quick-trigger:hover,
 .workbench .wb-life-support-panel .wb-growth-moment-compose > .wb-life-quick-trigger[aria-expanded="true"] {
-  border-color: color-mix(in srgb, var(--text-normal) 16%, transparent);
-  background: color-mix(in srgb, var(--text-normal) 7%, var(--background-secondary));
+  border-color: color-mix(in srgb, var(--text-normal) 10%, transparent);
+  background: color-mix(in srgb, var(--text-normal) 9%, transparent);
   color: var(--text-normal);
 }
 @container (max-width: 350px) {
