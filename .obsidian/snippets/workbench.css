@@ -3806,6 +3806,37 @@ body.is-mobile .workbench .wb-life-core.wb-life-mockup-layout {
 .workbench .wb-life-primary-card .wb-today-meta > .wb-meta-group {
   display: contents;
 }
+/* 早餐标题、动作和菜名成为一个网格项目，杜绝跨行撑出空白。 */
+.workbench .wb-life-primary-card .wb-meal-atomic-pair {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: flex-start;
+  gap: 2px;
+  min-height: 0;
+  grid-column: 2;
+  grid-row: 1 / 3;
+  align-self: start;
+}
+.workbench .wb-life-primary-card .wb-meal-atomic-pair > .wb-meta-head {
+  position: static;
+  margin: 0;
+  padding: 0;
+}
+.workbench .wb-life-primary-card .wb-meal-atomic-pair > .wb-meta-value {
+  margin: 0;
+  padding: 0;
+}
+@container (max-width: 520px) {
+  .workbench .wb-life-primary-card .wb-meal-atomic-pair {
+    grid-column: auto;
+    grid-row: auto;
+  }
+}
+body.is-mobile .workbench .wb-life-primary-card .wb-meal-atomic-pair {
+  grid-column: auto;
+  grid-row: auto;
+}
 .workbench .wb-life-primary-card .wb-meta-head {
   position: relative;
   top: 4px;
