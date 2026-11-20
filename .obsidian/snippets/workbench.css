@@ -3887,17 +3887,18 @@ body.is-mobile .workbench .wb-life-core.wb-life-mockup-layout {
   grid-column: 1 / -1;
 }
 @container (max-width: 520px) {
+  /* Narrow view: use vertical flow instead of implicit shared grid tracks. */
   .workbench .wb-life-primary-card .wb-today-plan > .wb-today-meta {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: none;
-    row-gap: 14px;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 14px;
   }
   .workbench .wb-life-primary-card .wb-today-meta > .wb-meta-group {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: auto auto;
-    row-gap: 2px;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 2px;
   }
   .workbench .wb-life-primary-card .wb-training-group > .wb-meta-head,
   .workbench .wb-life-primary-card .wb-meal-group > .wb-meta-head,
@@ -3912,16 +3913,16 @@ body.is-mobile .workbench .wb-life-core.wb-life-mockup-layout {
 }
 
 body.is-mobile .workbench .wb-life-primary-card .wb-today-plan > .wb-today-meta {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  grid-template-rows: none;
-  row-gap: 14px;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 14px;
 }
 body.is-mobile .workbench .wb-life-primary-card .wb-today-meta > .wb-meta-group {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  grid-template-rows: auto auto;
-  row-gap: 2px;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 2px;
 }
 body.is-mobile .workbench .wb-life-primary-card .wb-training-group > .wb-meta-head,
 body.is-mobile .workbench .wb-life-primary-card .wb-meal-group > .wb-meta-head,
