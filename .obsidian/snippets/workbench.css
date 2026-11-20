@@ -3624,6 +3624,33 @@ body.is-mobile .workbench .wb-daily-painting-img {
   line-height: 1.6;
   overflow-wrap: anywhere;
 }
+/* 月度预览：保留主线视觉权重，补充方向仅作为下方两行轻文字。 */
+.workbench .wb-life-support-panel .wb-month-preview[hidden] {
+  display: none !important;
+}
+.workbench .wb-life-support-panel .wb-month-extras {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+  margin-top: 9px;
+}
+.workbench .wb-life-support-panel .wb-month-extra {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  min-width: 0;
+  color: var(--text-muted);
+  font-family: var(--font-text);
+  font-size: .86em;
+  font-weight: 400;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+.workbench .wb-life-support-panel .wb-month-extra::before {
+  content: "·";
+  flex: 0 0 auto;
+  color: var(--text-faint);
+}
 .workbench .wb-life-support-panel .wb-growth-empty {
   color: var(--text-muted);
   font-size: .86em;

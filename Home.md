@@ -802,8 +802,17 @@ async function render(){
   const monthLabel=monthHead.createEl("div",{cls:"wb-life-subheading",attr:{"aria-label":Number(cn.month)+"月"}});
   monthLabel.createEl("span",{cls:"wb-month-label-number",text:String(Number(cn.month))});
   monthLabel.createEl("span",{cls:"wb-month-label-unit",text:"月"});
-  const monthPreview=goalArea.createEl("div",{cls:goals.main?"wb-month-main":"wb-growth-empty",
+  // 默认预览同时呈现主线与本人已保存的补充方向；编辑时一并隐藏。
+  const monthPreview=goalArea.createEl("div",{cls:"wb-month-preview"});
+  monthPreview.createEl("div",{cls:goals.main?"wb-month-main":"wb-growth-empty",
     text:goals.main|| (readable?"本月还没有设定主线，可以留白。":"月度目标数据暂时无法读取。")});
+  if(goals.extras.length){
+    const extrasPreview=monthPreview.createEl("div",{cls:"wb-month-extras",
+      attr:{"aria-label":"本月补充方向",role:"list"}});
+    for(const extra of goals.extras){
+      extrasPreview.createEl("div",{cls:"wb-month-extra",text:extra,attr:{role:"listitem"}});
+    }
+  }
   // 整张贴条作为编辑入口；主线与最多两条补充方向共用本地草稿，取消时不写文件。
   if(readable){
     goalArea.classList.add("wb-month-goals-clickable");
