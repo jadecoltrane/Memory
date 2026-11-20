@@ -3724,18 +3724,11 @@ body.is-mobile .workbench .wb-daily-painting-img {
   font-weight: 400;
   line-height: 1.45;
 }
+/* 底部导航只显示文字，不添加 CSS 伪元素图标。 */
 .workbench .wb-life-support-panel .wb-life-related-links > .wb-rhythm-link::before {
-  display: inline-block;
-  width: 1em;
-  color: currentColor;
-  font-size: .9em;
-  line-height: 1;
-  text-align: center;
-  opacity: .78;
+  content: none !important;
+  display: none !important;
 }
-.workbench .wb-life-support-panel .wb-life-related-links > .wb-rhythm-link:nth-child(1)::before { content: "⌖"; }
-.workbench .wb-life-support-panel .wb-life-related-links > .wb-rhythm-link:nth-child(2)::before { content: "▦"; }
-.workbench .wb-life-support-panel .wb-life-related-links > .wb-rhythm-link:nth-child(3)::before { content: "⌁"; }
 .workbench .wb-life-support-panel .wb-life-related-links > .wb-rhythm-link:hover {
   color: var(--text-normal);
 }
@@ -3747,11 +3740,15 @@ body.is-mobile .workbench .wb-daily-painting-img {
   min-width: 0;
 }
 
-/* 桌面：两栏同高，底部的训练/餐食和右栏操作区各自贴底。 */
+/* 桌面：两栏同高；必须显式拉伸右侧面板，避免旧 .wb-life-plan 的 align-self:start 抢先。 */
 @container (min-width: 820px) {
   body:not(.is-mobile) .workbench .wb-life-core.wb-life-mockup-layout {
     grid-template-columns: minmax(0, 1.65fr) minmax(280px, 1fr);
     align-items: stretch;
+  }
+  body:not(.is-mobile) .workbench .wb-life-core.wb-life-mockup-layout > .wb-life-support-panel {
+    align-self: stretch;
+    height: auto;
   }
 }
 
