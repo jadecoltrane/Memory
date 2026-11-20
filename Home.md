@@ -706,15 +706,6 @@ async function render(){
   }
   // 饮食是单独的灵感，不把菜式当成今天已确定的计划。
   const mealArea=todayMeta.createEl("section",{cls:"wb-meta-group wb-meal-group"});
-  // 标题、换一道与菜名锁在同一个原子内容块里：外层 Grid 即使行高异常，
-  // 也无法再把早餐标题与菜式分到不同的网格行。
-  const mealPair=mealArea.createEl("div",{cls:"wb-meal-atomic-pair"});
-  mealPair.style.setProperty("display","flex","important");
-  mealPair.style.setProperty("flex-direction","column","important");
-  mealPair.style.setProperty("align-items","stretch","important");
-  mealPair.style.setProperty("justify-content","flex-start","important");
-  mealPair.style.setProperty("gap","2px","important");
-  mealPair.style.setProperty("min-height","0","important");
   // 右侧是同一张白色总卡里的辅助信息列，不再单独包一张卡。
   const plansArea=lifeCore.createEl("section",{cls:"wb-life-section wb-life-plan wb-life-support-panel"});
   // 保留当日日记写入逻辑，完成布局后移动到底部快捷操作行。
@@ -909,14 +900,9 @@ async function render(){
   // 今天尚未生成时不沿用昨天，正文显示「暂无建议」，并隐藏「换一换」。
   const mealOrder=["早餐","午餐","晚餐"];
   const hour=Number(cn.hour),kind=hour<10?"早餐":hour<16?"午餐":"晚餐";
-  const mealHead=mealPair.createEl("div",{cls:"wb-meta-head"});
-  mealHead.style.setProperty("position","static","important");
-  mealHead.style.setProperty("margin","0","important");
-  mealHead.style.setProperty("padding","0","important");
+  const mealHead=mealArea.createEl("div",{cls:"wb-meta-head"});
   mealHead.createEl("span",{cls:"wb-meta-title",text:kind+"灵感"});
-  const dish=mealPair.createEl("div",{cls:"wb-meta-value"});
-  dish.style.setProperty("margin","0","important");
-  dish.style.setProperty("padding","0","important");
+  const dish=mealArea.createEl("div",{cls:"wb-meta-value"});
   let currentChoices=[];
   try{
     const mealFile=app.vault.getAbstractFileByPath("Meta/每日三餐灵感.md");
@@ -949,38 +935,6 @@ async function render(){
     };
     choose(0);
     swap.addEventListener("click",()=>choose(index+1));
-  }
-  // 手机端在渲染时直接设置布局：即使 Obsidian 尚未重新加载 CSS snippet，
-  // 也不让旧版共享 grid 行轨道拉开「早餐灵感」与菜名。
-  // 桌面端仍由 CSS 保持训练/餐食双栏，且不额外注册观察器或轮询。
-  const compactMealLayout=app.isMobile===true||document.body.classList.contains("is-mobile")||
-    (window.matchMedia?.("(max-width: 520px)")?.matches??false);
-  if(!compactMealLayout){
-    // 桌面保留左右两栏；早餐内部不参与训练/早餐之间的共享网格轨道。
-    mealPair.style.setProperty("grid-column","2");
-    mealPair.style.setProperty("grid-row","1 / 3");
-    mealPair.style.setProperty("align-self","start");
-  }
-  if(compactMealLayout){
-    todayMeta.style.setProperty("display","flex","important");
-    todayMeta.style.setProperty("flex-direction","column","important");
-    todayMeta.style.setProperty("align-items","stretch");
-    todayMeta.style.setProperty("row-gap","14px");
-    for(const group of todayMeta.querySelectorAll(".wb-meta-group")){
-      group.style.setProperty("display","flex","important");
-      group.style.setProperty("flex-direction","column","important");
-      group.style.setProperty("align-items","stretch");
-      group.style.setProperty("justify-content","flex-start");
-      group.style.setProperty("gap","2px");
-      group.style.setProperty("min-height","0");
-      for(const item of group.children){
-        item.style.setProperty("margin","0","important");
-        item.style.setProperty("padding","0","important");
-        item.style.setProperty("flex","0 0 auto");
-        item.style.setProperty("min-height","0");
-        if(item.classList.contains("wb-meta-head"))item.style.setProperty("top","0","important");
-      }
-    }
   }
   // 两个记录入口保留在右侧月份信息下方；每日提示已移到顶部时钟下方。
   const growthShortcuts=plansArea.createEl("div",{cls:"wb-life-actions wb-life-quick wb-growth-shortcuts wb-action-row"});
