@@ -3949,7 +3949,7 @@ body.is-mobile .workbench .wb-life-core.wb-life-mockup-layout {
   flex-direction: column;
   align-items: stretch;
   justify-content: flex-start;
-  gap: 2px;
+  gap: 8px;
   min-width: 0;
   min-height: 0;
   margin: 0;
