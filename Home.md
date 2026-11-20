@@ -2,8 +2,8 @@
 cssclasses: workbench
 generated: 2026-11-20
 almanac-day: "2026-11-20"
-almanac-yi: "把条件写清"
-almanac-ji: "把猜测当事实"
+almanac-yi: "有疑问先问清楚"
+almanac-ji: "没核实就下结论"
 painting-url: "https://commons.wikimedia.org/wiki/Special:FilePath/Las%20Meninas%2C%20by%20Diego%20Vel%C3%A1zquez%2C%20from%20Prado%20in%20Google%20Earth.jpg?width=1280"
 painting-title: "委拉斯开兹《宫女》(巴洛克艺术、1656年)"
 painting-intro: "中央的玛格丽特公主被侍女围绕,画家站在左侧巨大画布旁,后墙的小镜子映出国王和王后。看画的人仿佛也走进了宫廷房间。"
