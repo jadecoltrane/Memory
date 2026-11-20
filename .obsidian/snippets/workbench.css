@@ -3793,8 +3793,8 @@ body.is-mobile .workbench .wb-life-core.wb-life-mockup-layout {
   background: var(--wb-surface);
 }
 
-/* TODAY: simple independent groups, no shared row tracks or auto vertical spacer.
-   Layout intentionally stays in normal flow on desktop and mobile. */
+/* TODAY: independent groups with tight title/body spacing.
+   Wide desktop anchors the group at card bottom; mobile stays in normal flow. */
 .workbench .wb-life-primary-card .wb-today-plan > .wb-today-meta {
   display: flex;
   flex-direction: row;
