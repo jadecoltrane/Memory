@@ -718,7 +718,7 @@ async function render(){
     rows:"3",placeholder:"今天发生了什么？也可以记下今天的一点「火苗」。","aria-label":"今日日记"
   }});
   const diaryActions=diaryEditor.createEl("div",{cls:"wb-diary-actions"});
-  const diarySave=diaryActions.createEl("button",{text:"保存日记"});
+  const diarySave=diaryActions.createEl("button",{cls:"wb-diary-save",text:"保存日记"});
   diarySave.type="button";
   const diaryStatus=diaryEditor.createEl("div",{cls:"wb-diary-status",attr:{"aria-live":"polite"}});
   const beijingDay=()=>{
