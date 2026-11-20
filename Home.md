@@ -936,6 +936,32 @@ async function render(){
     choose(0);
     swap.addEventListener("click",()=>choose(index+1));
   }
+  // 手机端在渲染时直接设置布局：即使 Obsidian 尚未重新加载 CSS snippet，
+  // 也不让旧版共享 grid 行轨道拉开「早餐灵感」与菜名。
+  // 桌面端仍由 CSS 保持训练/餐食双栏，且不额外注册观察器或轮询。
+  const compactMealLayout=app.isMobile===true||document.body.classList.contains("is-mobile")||
+    (window.matchMedia?.("(max-width: 520px)")?.matches??false);
+  if(compactMealLayout){
+    todayMeta.style.setProperty("display","flex","important");
+    todayMeta.style.setProperty("flex-direction","column","important");
+    todayMeta.style.setProperty("align-items","stretch");
+    todayMeta.style.setProperty("row-gap","14px");
+    for(const group of todayMeta.querySelectorAll(".wb-meta-group")){
+      group.style.setProperty("display","flex","important");
+      group.style.setProperty("flex-direction","column","important");
+      group.style.setProperty("align-items","stretch");
+      group.style.setProperty("justify-content","flex-start");
+      group.style.setProperty("gap","2px");
+      group.style.setProperty("min-height","0");
+      for(const item of group.children){
+        item.style.setProperty("margin","0","important");
+        item.style.setProperty("padding","0","important");
+        item.style.setProperty("flex","0 0 auto");
+        item.style.setProperty("min-height","0");
+        if(item.classList.contains("wb-meta-head"))item.style.setProperty("top","0","important");
+      }
+    }
+  }
   // 两个记录入口保留在右侧月份信息下方；每日提示已移到顶部时钟下方。
   const growthShortcuts=plansArea.createEl("div",{cls:"wb-life-actions wb-life-quick wb-growth-shortcuts wb-action-row"});
   growthShortcuts.appendChild(diaryForm);
