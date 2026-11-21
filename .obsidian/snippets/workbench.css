@@ -3806,7 +3806,7 @@ body.is-mobile .workbench .wb-daily-painting-img {
   align-items: center;
   justify-content: flex-start;
   min-height: 44px;
-  margin: 5px 0 0;
+  margin: 0;
   padding: 6px 2px;
   border: 0;
   border-radius: 0;
@@ -3821,6 +3821,13 @@ body.is-mobile .workbench .wb-daily-painting-img {
   text-decoration-color: color-mix(in srgb, var(--text-muted) 35%, transparent);
   text-underline-offset: 5px;
   cursor: pointer;
+}
+/* 日记有操作容器，瞬间保存按钮直接跟在输入框后：统一净间距为 10px。 */
+.workbench .wb-life-support-panel > .wb-diary-editor .wb-diary-actions {
+  margin-top: 10px;
+}
+.workbench .wb-life-support-panel > .wb-growth-moment-editor > button.wb-growth-moment-create-save {
+  margin-top: 10px;
 }
 .workbench .wb-life-support-panel > .wb-diary-editor .wb-diary-actions > button.wb-diary-save:hover,
 .workbench .wb-life-support-panel > .wb-growth-moment-editor > button.wb-growth-moment-create-save:hover {
