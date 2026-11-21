@@ -982,7 +982,7 @@ async function render(){
   const textarea=editor.createEl("textarea",{attr:{"aria-label":"记录成长瞬间",maxlength:"500",
     placeholder:"今天尝试了什么？发现了什么？或者哪种想法发生了变化？"}});
   textarea.rows=3;
-  const save=editor.createEl("button",{text:"保存这次经历"});save.type="button";
+  const save=editor.createEl("button",{cls:"wb-growth-moment-create-save",text:"保存这次经历"});save.type="button";
   save.addEventListener("click",async()=>{
     const words=cleanGrowthText(textarea.value);
     if(!words)return;
