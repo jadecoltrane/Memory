@@ -2586,8 +2586,8 @@ body.is-mobile .workbench .wb-life-core {
   color: var(--text-muted);
 }
 :is(body.is-mobile .workbench, .workbench.wb-editorial-mobile) .callout:is([data-callout="seed"], [data-callout="read"]):not(.wb-explore-expanded) > .callout-content > p:first-of-type {
-  -webkit-line-clamp: 2 !important;
-  max-height: 3.2em !important;
+  -webkit-line-clamp: 3 !important;
+  max-height: 4.95em !important;
 }
 /* 保留现有可点的来源链接：抽卡／延伸的来源在正文预览底部作为细注。 */
 :is(body.is-mobile .workbench, .workbench.wb-editorial-mobile) .callout:is(.wb-explore-draw, .wb-explore-seed) > .callout-content > :is(.wb-draw-sources, .wb-seed-sources) {
@@ -2595,6 +2595,11 @@ body.is-mobile .workbench .wb-life-core {
   font-size: .82em;
   line-height: 1.5;
   color: var(--text-muted);
+  /* 收起态来源保留一行，避免长链接重新把今日延伸撑满屏。 */
+  max-width: 100%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 
@@ -3915,18 +3920,18 @@ body.is-mobile .workbench .wb-life-core.wb-life-mockup-layout {
   grid-template-columns: minmax(0, 1fr);
   gap: 10px;
 }
-/* wb-mobile-month-wave: 手机端以更长的小波纹分隔今日计划与月度主线；桌面不显示。 */
+/* wb-mobile-month-wave: 手机端用较长的细密波纹分隔今日计划与月度主线；桌面不显示。 */
 body.is-mobile .workbench .wb-life-core.wb-life-mockup-layout > .wb-life-support-panel::before {
   content: "";
   display: block;
   flex: 0 0 auto;
   align-self: center;
-  width: 68px;
+  width: 100px;
   height: 8px;
   margin: -3px 0 16px;
   background-color: color-mix(in srgb, var(--wb-accent) 45%, transparent);
-  -webkit-mask: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20width%3D'68'%20height%3D'8'%20viewBox%3D'0%200%2068%208'%3E%3Cpath%20d%3D'M0%204%20Q2%200%204%204%20T8%204%20T12%204%20T16%204%20T20%204%20T24%204%20T28%204%20T32%204%20T36%204%20T40%204%20T44%204%20T48%204%20T52%204%20T56%204%20T60%204%20T64%204%20T68%204'%20fill%3D'none'%20stroke%3D'black'%20stroke-width%3D'1.15'%20stroke-linecap%3D'round'%2F%3E%3C%2Fsvg%3E") center / contain no-repeat;
-  mask: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20width%3D'68'%20height%3D'8'%20viewBox%3D'0%200%2068%208'%3E%3Cpath%20d%3D'M0%204%20Q2%200%204%204%20T8%204%20T12%204%20T16%204%20T20%204%20T24%204%20T28%204%20T32%204%20T36%204%20T40%204%20T44%204%20T48%204%20T52%204%20T56%204%20T60%204%20T64%204%20T68%204'%20fill%3D'none'%20stroke%3D'black'%20stroke-width%3D'1.15'%20stroke-linecap%3D'round'%2F%3E%3C%2Fsvg%3E") center / contain no-repeat;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20width%3D'100'%20height%3D'8'%20viewBox%3D'0%200%20100%208'%3E%3Cpath%20d%3D'M0%204%20Q2%200%204%204%20T8%204%20T12%204%20T16%204%20T20%204%20T24%204%20T28%204%20T32%204%20T36%204%20T40%204%20T44%204%20T48%204%20T52%204%20T56%204%20T60%204%20T64%204%20T68%204%20T72%204%20T76%204%20T80%204%20T84%204%20T88%204%20T92%204%20T96%204%20T100%204'%20fill%3D'none'%20stroke%3D'black'%20stroke-width%3D'1.15'%20stroke-linecap%3D'round'%2F%3E%3C%2Fsvg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20width%3D'100'%20height%3D'8'%20viewBox%3D'0%200%20100%208'%3E%3Cpath%20d%3D'M0%204%20Q2%200%204%204%20T8%204%20T12%204%20T16%204%20T20%204%20T24%204%20T28%204%20T32%204%20T36%204%20T40%204%20T44%204%20T48%204%20T52%204%20T56%204%20T60%204%20T64%204%20T68%204%20T72%204%20T76%204%20T80%204%20T84%204%20T88%204%20T92%204%20T96%204%20T100%204'%20fill%3D'none'%20stroke%3D'black'%20stroke-width%3D'1.15'%20stroke-linecap%3D'round'%2F%3E%3C%2Fsvg%3E") center / contain no-repeat;
   pointer-events: none;
 }
 @container (max-width: 390px) {
