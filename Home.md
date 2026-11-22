@@ -394,7 +394,14 @@ const enhanceExplore=()=>{
         if(links.length){
           const sources=content.createEl("div",{cls:"wb-seed-sources"});
           sources.createEl("span",{text:"来源 · "});
-          links.forEach((a,i)=>{if(i)sources.appendChild(document.createTextNode(" · "));sources.appendChild(a.cloneNode(true));});
+          links.forEach((a,i)=>{
+            if(i)sources.appendChild(document.createTextNode(" · "));
+            // 来源快捷入口只保留短标签；原文中长链接或误解析的文字不应撑开收起态。
+            const link=a.cloneNode(true),original=(a.textContent||"").trim();
+            link.textContent=i===0?(original.length<=12?original:"原笔记"):
+              (original.length<=18?original:"参考资料");
+            sources.appendChild(link);
+          });
         }
       }
       if(kind==="read"){
@@ -413,6 +420,8 @@ const enhanceExplore=()=>{
       const det=title.createEl("details",{cls:"wb-explore-native"});
       const summary=det.createEl("summary",{text:"阅读全文 ↓"});
       summary.setAttribute("aria-label","展开或收起正文");
+      // 阻止 Obsidian 标题行自身的点击处理影响原生 details 开关。
+      det.addEventListener("click",event=>event.stopPropagation());
       const children=Array.from(content.children),first=children.find(x=>x.tagName==="P");
       const sync=()=>{
         const open=det.open;
@@ -422,6 +431,7 @@ const enhanceExplore=()=>{
           x.hidden=sources?open:(!open&&!(x.tagName==="H4"||x===first));
         }
         summary.setText(open?"收起 ↑":"阅读全文 ↓");
+        summary.setAttribute("aria-expanded",String(open));
       };
       det.addEventListener("toggle",sync);
       card.classList.add("wb-explore-entry","wb-explore-"+kind);
