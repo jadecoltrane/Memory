@@ -4099,3 +4099,50 @@ body.is-mobile .workbench .wb-life-primary-card .wb-today-meta > .wb-meta-group 
   flex: none;
   width: 100%;
 }
+
+/* wb-mobile-everyday-compact: 只压缩手机生活区的留白，不改变数据、文字字号与操作触控面积。 */
+body.is-mobile .workbench .wb-life-core.wb-life-mockup-layout {
+  gap: 0;
+  padding: 8px;
+}
+body.is-mobile .workbench .wb-life-primary-card > .wb-today-plan {
+  min-height: 0;
+  padding: 18px 18px 16px;
+}
+body.is-mobile .workbench .wb-life-primary-card .wb-today-plan:not(:has(.wb-today-plan-empty)) > .wb-rhythm-row:first-of-type {
+  margin-top: 14px !important;
+}
+body.is-mobile .workbench .wb-life-primary-card .wb-today-plan > .wb-rhythm-row {
+  margin-top: 7px !important;
+}
+body.is-mobile .workbench .wb-life-primary-card .wb-today-plan > .wb-today-meta {
+  gap: 10px;
+  margin-top: 16px;
+}
+body.is-mobile .workbench .wb-life-primary-card .wb-today-meta > .wb-meta-group {
+  gap: 5px;
+}
+body.is-mobile .workbench .wb-life-core.wb-life-mockup-layout > .wb-life-support-panel {
+  align-self: start;
+  height: auto;
+  padding: 6px 12px 12px;
+}
+body.is-mobile .workbench .wb-life-core.wb-life-mockup-layout > .wb-life-support-panel::before {
+  margin: 0 0 13px;
+}
+body.is-mobile .workbench .wb-life-support-panel .wb-month-inline-head {
+  margin-bottom: 12px;
+}
+body.is-mobile .workbench .wb-life-support-panel .wb-month-label-number {
+  font-size: 2.2em;
+}
+body.is-mobile .workbench .wb-life-support-panel > .wb-month-goals {
+  padding-bottom: 9px;
+}
+body.is-mobile .workbench .wb-life-support-panel .wb-month-extras {
+  gap: 3px;
+  margin-top: 6px;
+}
+body.is-mobile .workbench .wb-life-support-panel > .wb-life-related-links {
+  margin-top: 4px;
+}
