@@ -2427,6 +2427,28 @@ body.is-mobile .workbench .wb-life-core {
   padding: 4px 2px 4px 12px; white-space: nowrap; text-align: right;
 }
 .workbench .wb-explore-native > summary::-webkit-details-marker { display: none; }
+/* Callout 晚于 DataviewJS 渲染时，仍给未增强的手机端长文显示可点击入口。
+   标题点击由 Home 的一次事件委托接管；增强成功后伪按钮自动消失。 */
+:is(body.is-mobile .workbench, .workbench.wb-editorial-mobile)
+.callout:is([data-callout="seed"], [data-callout="read"]):not(.wb-explore-entry) > .callout-title {
+  cursor: pointer;
+}
+:is(body.is-mobile .workbench, .workbench.wb-editorial-mobile)
+.callout:is([data-callout="seed"], [data-callout="read"]):not(.wb-explore-entry) > .callout-title::after {
+  content: "阅读全文 ↓";
+  display: inline-block;
+  flex: 0 0 auto;
+  margin-left: auto;
+  padding: 4px 2px 4px 12px;
+  color: var(--text-muted);
+  font-size: .78em;
+  line-height: 1.55;
+  font-weight: 400;
+  letter-spacing: 0;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
 /* 直接写入 hidden 的折叠状态是最终准绳，桌面主题不覆盖。 */
 .workbench .callout .callout-content > [hidden] { display: none !important; }
 .workbench .wb-feed-item-detail[hidden] { display: none !important; }
