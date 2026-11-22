@@ -3915,6 +3915,21 @@ body.is-mobile .workbench .wb-life-core.wb-life-mockup-layout {
   grid-template-columns: minmax(0, 1fr);
   gap: 10px;
 }
+/* wb-mobile-month-wave: 手机端在今日计划与「本月主线」之间居中放一条短波浪；桌面不显示。 */
+body.is-mobile .workbench .wb-life-core.wb-life-mockup-layout > .wb-life-support-panel::before {
+  content: "";
+  display: block;
+  flex: 0 0 auto;
+  align-self: center;
+  width: 60px;
+  height: 14px;
+  margin: -6px 0 23px;
+  background-color: color-mix(in srgb, var(--wb-accent) 48%, transparent);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='14' viewBox='0 0 60 14'%3E%3Cpath d='M2 8 C11 1 19 1 29 8 S47 15 58 7' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='14' viewBox='0 0 60 14'%3E%3Cpath d='M2 8 C11 1 19 1 29 8 S47 15 58 7' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E") center / contain no-repeat;
+  pointer-events: none;
+}
+
 @container (max-width: 390px) {
   .workbench .wb-life-primary-card .wb-today-plan > .wb-today-meta {
     grid-template-columns: minmax(0, 1fr);
