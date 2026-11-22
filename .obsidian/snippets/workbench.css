@@ -3942,19 +3942,17 @@ body.is-mobile .workbench .wb-life-core.wb-life-mockup-layout {
   grid-template-columns: minmax(0, 1fr);
   gap: 10px;
 }
-/* 手机端：今日计划与月份之间改为浅色虚线，左右端点与月度正文对齐。 */
+/* 手机端：今日计划与月份之间使用和上方栏目标题同风格的细分隔线。 */
 body.is-mobile .workbench .wb-life-core.wb-life-mockup-layout > .wb-life-support-panel::before {
   content: "";
   display: block;
-  box-sizing: border-box;
   flex: 0 0 auto;
   align-self: stretch;
   width: 100%;
-  max-width: none;
-  height: 0;
-  margin: 2px 0 20px;
-  border-top: 1px dashed color-mix(in srgb, var(--text-muted) 38%, transparent);
-  background: none;
+  height: 1px;
+  margin: 4px 0 20px;
+  background: color-mix(in srgb, var(--wb-hairline) 78%, transparent);
+  border: 0;
   pointer-events: none;
 }
 @container (max-width: 390px) {
