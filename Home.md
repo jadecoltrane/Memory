@@ -433,6 +433,13 @@ const enhanceExplore=()=>{
         summary.setText(open?"收起 ↑":"阅读全文 ↓");
         summary.setAttribute("aria-expanded",String(open));
       };
+      // 显式切换 open，避免手机端嵌套在 Callout 标题内时 summary 点击被宿主吞掉。
+      summary.addEventListener("click",event=>{
+        event.preventDefault();
+        event.stopPropagation();
+        det.open=!det.open;
+        sync();
+      });
       det.addEventListener("toggle",sync);
       card.classList.add("wb-explore-entry","wb-explore-"+kind);
       sync();
@@ -440,12 +447,39 @@ const enhanceExplore=()=>{
     }
   }
 };
-// 仅做两次有上限的延迟初始化。绝不监听整个 workspace leaf，
-// 避免其他 Dataview 区块、标题文本或页面重排引发重复全页扫描。
+// Home 的 DataviewJS 先于后面的 Markdown Callout 执行：慢渲染时「今日一读」可能
+// 错过两次初始化。委托一次点击给当前 leaf，迟到的卡片点击时再原地增强，不扫描 DOM。
+let exploreClickHost=null;
+const handleExploreTitleClick=event=>{
+  if(!editorialMobile())return;
+  const title=event.target?.closest?.(".callout-title");
+  const card=title?.parentElement;
+  if(!card||!["seed","read"].includes(card.getAttribute("data-callout")))return;
+  if(!editorialRoot().contains(card)||event.target.closest?.(".wb-explore-native"))return;
+  let details=title.querySelector(".wb-explore-native");
+  if(!details){
+    enhanceExplore();
+    details=title.querySelector(".wb-explore-native");
+  }
+  if(!details)return;
+  event.preventDefault();
+  event.stopPropagation();
+  details.open=!details.open;
+  details.dispatchEvent(new Event("toggle"));
+};
+const registerExploreClick=()=>{
+  const host=editorialRoot();
+  if(host===dv.container||exploreClickHost===host)return;
+  exploreClickHost?.removeEventListener("click",handleExploreTitleClick);
+  exploreClickHost=host;
+  host.addEventListener("click",handleExploreTitleClick);
+};
+// 仅做两次有上限的延迟初始化，不监听 DOM 或重复扫描整个 workspace。
 let editorialDisposed=false;
 const mountEditorialOnce=()=>{
   if(editorialDisposed)return;
   try{setEditorialPlatform();}catch(e){console.warn("Home 平台样式初始化失败",e);}
+  try{registerExploreClick();}catch(e){console.warn("Home 展开入口注册失败",e);}
   for(const [name,fn] of [["feed",enhanceFeed],["explore",enhanceExplore]]){
     try{fn();}catch(e){console.warn("Home "+name+" 初始化失败",e);}
   }
@@ -454,6 +488,8 @@ const editorialTimers=[450,1200].map(delay=>window.setTimeout(mountEditorialOnce
 dv.component?.register?.(()=>{
   editorialDisposed=true;
   editorialTimers.forEach(timer=>window.clearTimeout(timer));
+  exploreClickHost?.removeEventListener("click",handleExploreTitleClick);
+  exploreClickHost=null;
 });
 ```
 
