@@ -3378,3 +3378,88 @@ body.is-mobile.theme-dark .workbench .wb-life-primary-card .wb-today-meta > .wb-
 .theme-dark body.is-mobile .workbench .wb-life-primary-card .wb-today-meta > .wb-meal-group.is-empty .wb-meta-value {
   color:var(--text-muted);
 }
+
+/* Desktop EVERYDAY polish: keep the established 1.65/.95 columns; mobile stays as shipped. */
+@container (min-width: 820px) {
+  /* 把左卡多余高度留在底部，而不是在今日安排与建议之间撑开空洞。 */
+  body:not(.is-mobile) .workbench .wb-life-primary-card > .wb-today-plan {
+    justify-content:flex-start;
+    background:#F6F4FB;
+  }
+  body:not(.is-mobile) .workbench .wb-life-primary-card .wb-today-plan > .wb-today-meta {
+    margin-top:20px;
+    padding-top:0;
+  }
+
+  /* 与手机端统一：纯白轻卡、运动项目/时长分两行。 */
+  body:not(.is-mobile) .workbench .wb-life-primary-card .wb-today-meta > .wb-meta-group {
+    background:#FFFFFF;
+    border:1px solid transparent;
+    box-shadow:none;
+  }
+  body:not(.is-mobile) .workbench .wb-life-primary-card .wb-today-meta > .wb-meal-group.is-empty {
+    background:#FFFFFF;
+    border:1px dashed #DCDCE6;
+  }
+  body:not(.is-mobile) .workbench .wb-life-primary-card .wb-training-value > .wb-training-separator {
+    display:none;
+  }
+  body:not(.is-mobile) .workbench .wb-life-primary-card .wb-training-value > .wb-training-duration {
+    display:block;
+    margin-top:3px;
+    color:var(--text-muted);
+    font-size:.86em;
+    line-height:1.4;
+    white-space:nowrap;
+  }
+  body:not(.is-mobile) .workbench .wb-life-primary-card .wb-today-plan-empty,
+  body:not(.is-mobile) .workbench .wb-life-primary-card .wb-meal-group.is-empty .wb-meta-value {
+    color:#9A9AA8;
+  }
+
+  /* 右侧压缩约两成垂直空白，减少整行被撑开的高度。 */
+  body:not(.is-mobile) .workbench .wb-life-core.wb-life-mockup-layout > .wb-life-support-panel {
+    padding:18px 18px 16px;
+  }
+  body:not(.is-mobile) .workbench .wb-life-support-panel .wb-month-inline-head {
+    margin-bottom:8px;
+  }
+  body:not(.is-mobile) .workbench .wb-life-support-panel > .wb-side-week-focus {
+    margin-top:19px;
+  }
+  body:not(.is-mobile) .workbench .wb-life-support-panel .wb-week-focus-item {
+    padding:11px 0;
+  }
+
+  /* 桌面端操作在常态下退回辅助层，悬停时再显出主题色。 */
+  body:not(.is-mobile) .workbench .wb-life-support-panel .wb-week-progress {
+    color:var(--text-muted);
+    background:var(--wb-surface) !important;
+    border-color:color-mix(in srgb,var(--wb-hairline) 90%,transparent) !important;
+  }
+  body:not(.is-mobile) .workbench .wb-life-support-panel .wb-week-progress:not(:disabled):hover {
+    color:var(--wb-accent-text);
+    background:color-mix(in srgb,var(--wb-accent) 10%,var(--wb-surface)) !important;
+    border-color:var(--wb-accent-line) !important;
+  }
+
+  /* 深色主题保持中性底色，避免浅色版的 #F6F4FB/#FFFFFF 突兀。 */
+  body.theme-dark:not(.is-mobile) .workbench .wb-life-primary-card > .wb-today-plan,
+  .theme-dark body:not(.is-mobile) .workbench .wb-life-primary-card > .wb-today-plan {
+    background:var(--background-secondary);
+  }
+  body.theme-dark:not(.is-mobile) .workbench .wb-life-primary-card .wb-today-meta > .wb-meta-group,
+  .theme-dark body:not(.is-mobile) .workbench .wb-life-primary-card .wb-today-meta > .wb-meta-group {
+    background:var(--background-primary);
+  }
+  body.theme-dark:not(.is-mobile) .workbench .wb-life-primary-card .wb-today-meta > .wb-meal-group.is-empty,
+  .theme-dark body:not(.is-mobile) .workbench .wb-life-primary-card .wb-today-meta > .wb-meal-group.is-empty {
+    border-color:var(--wb-hairline);
+  }
+  body.theme-dark:not(.is-mobile) .workbench .wb-life-primary-card .wb-today-plan-empty,
+  .theme-dark body:not(.is-mobile) .workbench .wb-life-primary-card .wb-today-plan-empty,
+  body.theme-dark:not(.is-mobile) .workbench .wb-life-primary-card .wb-meal-group.is-empty .wb-meta-value,
+  .theme-dark body:not(.is-mobile) .workbench .wb-life-primary-card .wb-meal-group.is-empty .wb-meta-value {
+    color:var(--text-muted);
+  }
+}
