@@ -619,18 +619,15 @@ function openNote(parent,text,path){
 }
 
 function parseMonthlyGoal(rows,key){
- const state={main:"",extras:[]};
- for(const r of rows.filter(r=>r[0]===key&&r[1])){
-   const typed=r[1]==="主线"||r[1]==="补充";
-   const value=(typed?r.slice(2):r.slice(1)).join("／").trim();
-   if(!value)continue;
-   if(r[1]==="主线"&&!state.main)state.main=value;
-   else if(r[1]==="主线")state.extras.push(value);
-   else if(r[1]==="补充")state.extras.push(value);
-   else if(!state.main)state.main=value;
-   else state.extras.push(value);
+ const candidates=rows.filter(r=>r[0]===key&&r[1]);
+ for(const r of candidates){
+   if(r[1]==="方向"||r[1]==="主线"){
+     const value=r.slice(2).join("／").trim();
+     if(value)return {main:value};
+   }
  }
- return state;
+ const legacy=candidates.find(r=>r.length===2);
+ return {main:legacy?(legacy[1]||"").trim():""};
 }
 function possiblyRelevant(goal,record){
  if(!goal||!record)return false;
@@ -648,8 +645,8 @@ function possiblyRelevant(goal,record){
  return fields.some(g=>g.some(w=>goal.includes(w))&&g.some(w=>record.includes(w)));
 }
 
-function rewriteMonthGoals(text,key,main,extras){
- if(!main||extras.length>2)throw Error("Invalid monthly focus");
+function rewriteMonthGoals(text,key,main){
+ if(!main)throw Error("Invalid monthly direction");
  const lines=text.split(/\r?\n/),start=lines.findIndex(x=>x.trim()==="## 月度目标");
  if(start<0)throw Error("Missing 月度目标");
  let end=start+1;while(end<lines.length&&!/^##\s/.test(lines[end]))end++;
@@ -658,7 +655,7 @@ function rewriteMonthGoals(text,key,main,extras){
    return s.replace(/^\s*-\s+/,"").split("|")[0].trim()!==key;
  });
  while(kept.length&&!kept[kept.length-1].trim())kept.pop();
- const inserted=[rowFor([key,"主线",main]),...extras.map(t=>rowFor([key,"补充",t]))];
+ const inserted=[rowFor([key,"方向",main])];
  return lines.slice(0,start+1).concat(kept,["",...inserted,""],lines.slice(end)).join("\n");
 }
 async function render(){
@@ -797,7 +794,7 @@ async function render(){
   const weekFocus=todayPlan.createEl("section",{cls:"wb-week-focus"});
   const weekFocusHead=weekFocus.createEl("div",{cls:"wb-week-focus-head"});
   weekFocusHead.createEl("div",{cls:"wb-week-focus-title",text:"本周重点"});
-  const weekEnd=iso(Date.parse(weekMonday+"T00:00:00Z")+6*86400000);
+  const weekEnd=new Date(Date.parse(weekMonday+"T00:00:00Z")+6*86400000).toISOString().slice(0,10);
   weekFocusHead.createEl("div",{cls:"wb-week-focus-range",text:weekMonday.slice(5)+" – "+weekEnd.slice(5)});
   if(weekEvents.length){
     const list=weekFocus.createEl("div",{cls:"wb-week-focus-list"});
@@ -898,25 +895,19 @@ async function render(){
       diaryStatus.setText("保存失败，文字仍在输入框。请检查同步后重试。");
     }finally{diarySave.disabled=false;}
   });
-  // 月度层只决定一条主方向；最多两条提醒保留在月度看板和编辑器中。
+  // 月度层只保留一个方向。
   const monthKey=nowDate.slice(0,7);
-  let goals={main:"",extras:[]},facts=[],readable=false;
+  let goals={main:""},readable=false;
   if(monthGoalFile){
     try{
       const source=await app.vault.read(monthGoalFile);
       goals=parseMonthlyGoal(list(source,"月度目标"),monthKey);
-      facts=list(source,"足迹").filter(r=>{
-        const path=(r[3]||"").split("#")[0];
-        return r.length>=4&&r[0].startsWith(monthKey+"-")&&
-          path.startsWith("Diary/")&&Boolean(app.vault.getAbstractFileByPath(path));
-      });
       readable=true;
     }catch(e){}
   }
   if(thisRender!==renderSerial||!rhythmActive())return;
   const goalArea=plansArea.createEl("section",{cls:"wb-life-plan-month wb-month-goals"});
   plansArea.prepend(goalArea);
-  // 本月方向固定置于右侧栏顶部，首页只显示一条。
   const monthHead=goalArea.createEl("div",{cls:"wb-month-inline-head"});
   const monthLabel=monthHead.createEl("div",{cls:"wb-life-subheading",attr:{"aria-label":Number(cn.month)+"月"}});
   monthLabel.createEl("span",{cls:"wb-month-label-number",text:String(Number(cn.month))});
@@ -927,13 +918,12 @@ async function render(){
     e.preventDefault();e.stopPropagation();
     app.workspace.openLinkText("Profile/月度生活看板.md","",false);
   });
-  // 首页只展示一条本月方向；补充提醒保留数据，只在月度看板和编辑器中出现。
   const monthPreview=goalArea.createEl("div",{cls:"wb-month-preview"});
   const directionLine=monthPreview.createEl("div",{cls:"wb-month-direction-line"});
   directionLine.createEl("span",{cls:"wb-month-direction-label",text:"本月方向"});
   directionLine.createEl("span",{cls:goals.main?"wb-month-main":"wb-growth-empty",
     text:goals.main|| (readable?"这个月还没有设定方向，可以留白。":"月度方向数据暂时无法读取。")});
-  // 整张贴条作为编辑入口；主线与最多两条补充方向共用本地草稿，取消时不写文件。
+
   if(readable){
     goalArea.classList.add("wb-month-goals-clickable");
     const editTrigger=goalArea.createEl("button",{cls:"wb-month-sticker-trigger",attr:{
@@ -947,49 +937,17 @@ async function render(){
     const mainInput=mainLabel.createEl("input",{cls:"wb-month-goal-input",attr:{
       type:"text",maxlength:"100",placeholder:"这个月主要往哪里走","aria-label":"本月方向"}});
     mainInput.value=goals.main;
-    const extraSection=editForm.createEl("div",{cls:"wb-month-inline-directions"});
-    const extraList=extraSection.createEl("div",{cls:"wb-month-inline-extra-list"});
-    const addDirection=extraSection.createEl("button",{cls:"wb-month-add-direction",text:"＋ 添加提醒"});
-    addDirection.type="button";
     const error=editForm.createEl("div",{cls:"wb-month-edit-error",attr:{"aria-live":"polite"}});
     const actions=editForm.createEl("div",{cls:"wb-month-inline-actions"});
     const cancel=actions.createEl("button",{cls:"wb-month-cancel",text:"取消"});
     const save=actions.createEl("button",{cls:"wb-month-save",text:"保存"});
     cancel.type="button";save.type="button";
-    let draftExtras=[...goals.extras];
     const clean=value=>value.trim().replace(/[|\r\n]+/g,"；").slice(0,100);
-    const drawExtras=()=>{
-      extraList.empty();
-      draftExtras.forEach((value,i)=>{
-        const field=extraList.createEl("div",{cls:"wb-month-inline-extra-row"});
-        const label=field.createEl("label",{cls:"wb-month-inline-field"});
-        label.createEl("span",{text:"本月提醒 "+(i+1)});
-        const input=label.createEl("input",{cls:"wb-month-goal-input",attr:{
-          type:"text",maxlength:"100",placeholder:"想保留在月度层的一句提醒",
-          "aria-label":"本月提醒 "+(i+1)}});
-        input.value=value;
-        input.addEventListener("input",()=>{draftExtras[i]=input.value;error.setText("");});
-        const remove=field.createEl("button",{cls:"wb-month-inline-remove",text:"移除"});
-        remove.type="button";
-        remove.setAttribute("aria-label","移除补充方向 "+(i+1));
-        remove.addEventListener("click",()=>{draftExtras.splice(i,1);drawExtras();});
-      });
-      addDirection.hidden=draftExtras.length>=2;
-    };
-    drawExtras();
-    addDirection.addEventListener("click",()=>{
-      if(draftExtras.length>=2)return;
-      draftExtras.push("");drawExtras();
-      const inputs=extraList.querySelectorAll("input");
-      inputs[inputs.length-1]?.focus();
-    });
     const closeEditor=()=>{
       editForm.hidden=true;monthPreview.hidden=false;editTrigger.hidden=false;
       editTrigger.setAttribute("aria-expanded","false");
     };
-    const resetDraft=()=>{
-      mainInput.value=goals.main;draftExtras=[...goals.extras];drawExtras();error.setText("");
-    };
+    const resetDraft=()=>{mainInput.value=goals.main;error.setText("");};
     editTrigger.addEventListener("click",()=>{
       if(editForm.hidden){
         editForm.hidden=false;monthPreview.hidden=true;editTrigger.hidden=true;
@@ -1003,19 +961,14 @@ async function render(){
       if(e.key==="Escape"){e.preventDefault();resetDraft();closeEditor();editTrigger.focus();}
     });
     save.addEventListener("click",async()=>{
-      const value=clean(mainInput.value),extras=draftExtras.map(clean).filter(Boolean);
+      const value=clean(mainInput.value);
       if(!value){error.setText("请先填写本月方向。");mainInput.focus();return;}
-      if(extras.length>2||new Set([value,...extras]).size!==extras.length+1){
-        error.setText("本月提醒最多两条，且不能与本月方向或彼此重复。");return;
-      }
       save.disabled=true;cancel.disabled=true;
       try{
         const raw=await app.vault.read(monthGoalFile);
         const current=parseMonthlyGoal(list(raw,"月度目标"),monthKey);
-        if(current.main!==goals.main||JSON.stringify(current.extras)!==JSON.stringify(goals.extras)){
-          throw Error("计划已由其他设备修改，请刷新首页后重新编辑。");
-        }
-        const next=rewriteMonthGoals(raw,monthKey,value,extras);
+        if(current.main!==goals.main)throw Error("计划已由其他设备修改，请刷新首页后重新编辑。");
+        const next=rewriteMonthGoals(raw,monthKey,value);
         if(next!==raw)await app.vault.modify(monthGoalFile,next);
         await render();
       }catch(e){
