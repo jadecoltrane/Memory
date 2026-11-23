@@ -698,24 +698,20 @@ async function render(){
   const todayRows=dayTasks.filter(r=>r[0]===nowDate);
   const weekRows=weekTasks.filter(r=>r[0]===weekMonday&&r.length>=3&&r.slice(2).some(Boolean));
   const todayEvents=todayRows.map(r=>r.slice(1).join("｜")).filter(Boolean);
+  const weekEvents=weekRows.map(r=>r.slice(2).join("｜")).filter(Boolean);
 
-  // 今日计划只展示真正排到今天的确定日期事项；周重点只在编辑器里作为候选池出现。
+  // 今日计划只负责当天明确安排；本周重点是持续一整周的方向，不要求分配到某一天。
   const todayPreview=todayPlan.createEl("div",{cls:"wb-today-plan-preview",attr:{
     role:"button",tabindex:"0","aria-label":"编辑今日计划","aria-expanded":"false"
   }});
   if(todayEvents.length)todayEvents.forEach(x=>row(todayPreview,"",x));
-  else todayPreview.createEl("div",{cls:"wb-today-plan-empty",text:"今天暂无确定日期的安排"});
+  else todayPreview.createEl("div",{cls:"wb-today-plan-empty",text:"今天没有单独安排"});
 
   const todayEdit=todayPlan.createEl("div",{cls:"wb-month-inline-edit wb-today-inline-edit"});
   todayEdit.hidden=true;
   const todayList=todayEdit.createEl("div",{cls:"wb-today-edit-list"});
   const todayAdd=todayEdit.createEl("button",{cls:"wb-month-add-direction wb-today-add",text:"＋ 添加"});
   todayAdd.type="button";
-
-  const weekPool=todayEdit.createEl("div",{cls:"wb-month-inline-directions wb-today-week-pool"});
-  weekPool.createEl("div",{cls:"wb-today-week-title",text:"本周想做"});
-  const weekPoolList=weekPool.createEl("div",{cls:"wb-month-inline-extra-list"});
-
   const todayError=todayEdit.createEl("div",{cls:"wb-month-edit-error",attr:{"aria-live":"polite"}});
   const todayActions=todayEdit.createEl("div",{cls:"wb-month-inline-actions"});
   const todayCancel=todayActions.createEl("button",{cls:"wb-month-cancel",text:"取消"});
@@ -723,7 +719,6 @@ async function render(){
   todayCancel.type="button";todaySave.type="button";
 
   let todayDraft=todayRows.map(r=>({text:r.slice(1).join("｜")}));
-  let weekDraft=weekRows.map(r=>({category:r[1]||"",text:r.slice(2).join("｜")}));
   const cleanPlanText=value=>String(value||"").trim().replace(/[|\r\n]+/g,"；").slice(0,120);
 
   const drawTodayDraft=()=>{
@@ -744,28 +739,9 @@ async function render(){
         drawTodayDraft();
       });
     }
-
-    weekPoolList.empty();
-    weekPool.hidden=!weekDraft.length;
-    for(const item of weekDraft){
-      const wrap=weekPoolList.createEl("div",{cls:"wb-month-inline-extra-row wb-today-week-row"});
-      const field=wrap.createEl("div",{cls:"wb-today-week-item"});
-      field.createEl("div",{cls:"wb-today-week-text",text:item.text});
-      const schedule=wrap.createEl("button",{cls:"wb-month-inline-remove wb-today-schedule",text:"排到今天"});
-      schedule.type="button";
-      schedule.addEventListener("click",()=>{
-        const at=weekDraft.indexOf(item);
-        if(at>=0)weekDraft.splice(at,1);
-        if(!todayDraft.some(x=>cleanPlanText(x.text)===cleanPlanText(item.text)))todayDraft.push({text:item.text});
-        drawTodayDraft();
-        const inputs=todayList.querySelectorAll("input");
-        inputs[inputs.length-1]?.focus();
-      });
-    }
   };
   const resetTodayDraft=()=>{
     todayDraft=todayRows.map(r=>({text:r.slice(1).join("｜")}));
-    weekDraft=weekRows.map(r=>({category:r[1]||"",text:r.slice(2).join("｜")}));
     todayError.setText("");
     drawTodayDraft();
   };
@@ -798,23 +774,17 @@ async function render(){
   });
   todaySave.addEventListener("click",async()=>{
     const nextToday=[...new Set(todayDraft.map(x=>cleanPlanText(x.text)).filter(Boolean))];
-    const nextWeek=weekDraft.map(x=>({category:x.category,text:cleanPlanText(x.text)})).filter(x=>x.text);
     todaySave.disabled=true;todayCancel.disabled=true;
     try{
       const raw=await app.vault.read(weekFile);
       const liveToday=list(raw,"确定日期").filter(r=>r[0]===nowDate);
-      const liveWeek=list(raw,"周重点").filter(r=>r[0]===weekMonday&&r.length>=3&&r.slice(2).some(Boolean));
-      if(JSON.stringify(liveToday)!==JSON.stringify(todayRows)||JSON.stringify(liveWeek)!==JSON.stringify(weekRows)){
+      if(JSON.stringify(liveToday)!==JSON.stringify(todayRows)){
         throw Error("计划已由其他设备修改，请刷新首页后重新编辑。");
       }
       const allFixed=list(raw,"确定日期");
-      const allWeek=list(raw,"周重点");
       const fixedReplacement=nextToday.map(text=>[nowDate,text]);
-      const weekReplacement=nextWeek.map(x=>[weekMonday,x.category,x.text]);
-      let next=rewritePlanRows(raw,"确定日期",
+      const next=rewritePlanRows(raw,"确定日期",
         replaceMatchingRows(allFixed,r=>r[0]===nowDate,fixedReplacement));
-      next=rewritePlanRows(next,"周重点",
-        replaceMatchingRows(allWeek,r=>r[0]===weekMonday,weekReplacement));
       if(next!==raw)await app.vault.modify(weekFile,next);
       await render();
     }catch(e){
@@ -823,6 +793,16 @@ async function render(){
       todaySave.disabled=false;todayCancel.disabled=false;
     }
   });
+
+  const weekFocus=todayPlan.createEl("section",{cls:"wb-week-focus"});
+  weekFocus.createEl("div",{cls:"wb-week-focus-title",text:"本周重点"});
+  if(weekEvents.length){
+    const list=weekFocus.createEl("div",{cls:"wb-week-focus-list"});
+    weekEvents.forEach(text=>list.createEl("div",{cls:"wb-week-focus-item",text}));
+  }else{
+    weekFocus.createEl("div",{cls:"wb-week-focus-empty",text:"本周暂无重点"});
+  }
+
   // 今日计划主视觉区底部：训练建议与当前餐食只作为文字辅助信息。
   const todayMeta=todayPlan.createEl("div",{cls:"wb-today-meta"});
   // 训练建议只受今天已确定的运动安排影响，不受本周其他日期或未定日期事项影响。
