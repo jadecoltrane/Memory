@@ -2507,7 +2507,7 @@ body.is-mobile .workbench .wb-life-core {
 }
 .workbench .wb-feed-native > summary > p > strong:first-child,
 .workbench .wb-feed-native > summary > p > br { display: none; }
-/* 简讯只显示中文标题与纯文字媒体来源；无「原文」外链列。
+/* 简讯折叠态只显示中文标题；展开后正文末尾显示可点击的原文链接。
    点击整行标题仍由原生 details 展开正文。 */
 .workbench .wb-feed-native > p {
   /* 不按字数封顶：宽窗充分利用空间，窄窗按容器自然换行。 */

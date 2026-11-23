@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""简讯体检：Home 只显示新闻原文标题、中文标题和纯文本媒体名，严禁外链。
+"""简讯体检：Home 中文标题不带媒体来源，正文末尾必须有可点击的原报道链接。
 
-固定 RSS 候选清单仍在日更内部保存 URL，供阅读全文；
-用(原文标题, 媒体名)匹配候选行、核验中国组与跨日去重，
+固定 RSS 候选清单保存 URL，用(原文标题, 原报道 URL)匹配候选行，
+核验中国组与跨日去重；网页实际可打开与文章匹配的检查在发布前执行，
 同时校验新闻位置、版式、影响段和汽车内容上限。
 
 用法：python3 Meta/scripts/check_news_brief.py
@@ -22,7 +22,7 @@ CANDIDATES = ROOT / ".news-candidates.md"
 
 TITLE_RE = re.compile(r"^> \[!feed\][+-]? 简讯\s*$")
 REUNION_RE = re.compile(r"^```dataviewjs\n// 随机重逢", re.M)
-SOURCE_RE = re.compile(r"^(.+?) · 来源：([^·\[\]<>]+?)\s*$")
+ARTICLE_LINK_RE = re.compile(r"^原文：\[查看原文\]\((https://[^)\s]+)\)$")
 LINK_RE = re.compile(r"https?://|www\.|\[[^\]]+\]\([^)]+\)")
 EMPTY_MARK = "今日未抓到"
 MAX_ITEMS = 4
@@ -30,7 +30,7 @@ CAR_RE = re.compile(r"汽车|车企|车市|车机|车型|电动车|新能源车|
 
 
 def candidate_entries(pool: str) -> tuple[set[tuple[str, str]], set[tuple[str, str]]]:
-    """读取固定 RSS 候选清单，返回 (全部候选, 中国组) 的标题与媒体名组合。"""
+    """读取固定 RSS 候选清单，返回 (全部候选, 中国组) 的标题与文章 URL 组合。"""
     all_entries: set[tuple[str, str]] = set()
     china_entries: set[tuple[str, str]] = set()
     group = ""
@@ -47,7 +47,7 @@ def candidate_entries(pool: str) -> tuple[set[tuple[str, str]], set[tuple[str, s
         source, title, url = (part.strip() for part in fields[1:4])
         if not source or not title or not url.startswith(("https://", "http://")):
             continue
-        entry = (title, source)
+        entry = (title, url)
         all_entries.add(entry)
         if group == "中国":
             china_entries.add(entry)
@@ -82,26 +82,38 @@ def split_items(body: list[str]) -> list[list[str]]:
 
 def check_item(n: int, item: list[str]) -> list[str]:
     errs = []
-    lines = [l for l in item]
+    lines = list(item)
     while lines and not lines[0].strip():
         lines.pop(0)
-    if len(lines) < 2:
-        return [f"第 {n} 条太短:至少要有粗体原文标题行和「中文标题 · 来源：媒体名」行"]
+    if len(lines) < 4:
+        return [f"第 {n} 条太短:须有原文标题、中文标题、正文和原文链接"]
     if not re.fullmatch(r"\*\*[^*].*\*\*\s*", lines[0]):
-        errs.append(f"第 {n} 条第一行不是 **粗体标题**:{lines[0][:40]}")
-    if not SOURCE_RE.fullmatch(lines[1]):
-        errs.append(f"第 {n} 条第二行不是「中文标题 · 来源：媒体名」:{lines[1][:60]}")
-    if LINK_RE.search("\n".join(lines)):
-        errs.append(f"第 {n} 条含外链或网址（简讯不显示外链）")
-    paras = "\n".join(lines[2:]).split("\n\n")
-    paras = [p.strip() for p in paras if p.strip()]
-    if not paras:
-        errs.append(f"第 {n} 条没有正文段")
+        errs.append(f"第 {n} 条第一行不是 **粗体原文标题**:{lines[0][:40]}")
+    if not lines[1].strip() or "来源：" in lines[1] or "来源:" in lines[1] or LINK_RE.search(lines[1]):
+        errs.append(f"第 {n} 条第二行必须是中文标题，不得附来源或网址:{lines[1][:60]}")
+    meaningful = [line.strip() for line in lines[2:] if line.strip()]
+    if not meaningful:
+        errs.append(f"第 {n} 条没有正文和原文链接")
+        return errs
+    match = ARTICLE_LINK_RE.fullmatch(meaningful[-1])
+    if not match:
+        errs.append(f"第 {n} 条末行须为「原文：[查看原文](https://对应文章网址)」")
     else:
-        if any(p.startswith("**") for p in paras):
-            errs.append(f"第 {n} 条正文段不能以粗体开头(CSS 会把它当成标题行)")
-        if not re.search(r"影响[::]", "\n".join(paras)):
-            errs.append(f"第 {n} 条正文里没有「影响:」那句(这事会带来什么变化)")
+        url = match.group(1)
+        if not re.match(r"^https://[^/]+\.[^/]+/.+", url):
+            errs.append(f"第 {n} 条链接不是具体文章页面:{url[:75]}")
+    body_end = lines.index(meaningful[-1]) if match else len(lines)
+    other = "\n".join(lines[:body_end])
+    if LINK_RE.search(other):
+        errs.append(f"第 {n} 条在正文末行以外还有外链：每条只能有一个原文链接")
+    body = "\n".join(lines[2:body_end]).strip()
+    if not body:
+        errs.append(f"第 {n} 条没有正文")
+    else:
+        if any(p.strip().startswith("**") for p in body.split("\n\n") if p.strip()):
+            errs.append(f"第 {n} 条正文不能以粗体开头（CSS 会将其识别为标题）")
+        if not re.search(r"影响[::]", body):
+            errs.append(f"第 {n} 条正文缺少「影响:」")
     return errs
 
 
@@ -119,12 +131,12 @@ def original_title(item: list[str]) -> str:
     return match.group(1).strip() if match else ""
 
 
-def item_source(item: list[str]) -> str:
+def item_url(item: list[str]) -> str:
     lines = [line.strip() for line in item if line.strip()]
-    if len(lines) < 2:
+    if not lines:
         return ""
-    match = SOURCE_RE.fullmatch(lines[1])
-    return match.group(2).strip() if match else ""
+    match = ARTICLE_LINK_RE.fullmatch(lines[-1])
+    return match.group(1) if match else ""
 
 
 def previous_titles(text: str) -> set[str]:
@@ -179,7 +191,7 @@ def main() -> int:
             print(f"⚠ 简讯只有 {len(items)} 条(平时 4 条);搜不到就少写是对的,别硬凑")
 
         titles = [original_title(it) for it in items]
-        entries = {(original_title(it), item_source(it)) for it in items}
+        entries = {(original_title(it), item_url(it)) for it in items}
         duplicates = sorted({title for title in titles if title and titles.count(title) > 1})
         if duplicates:
             errs.append(f"重复的新闻原文标题:{duplicates}")
@@ -187,7 +199,7 @@ def main() -> int:
             all_candidates, china = candidate_entries(CANDIDATES.read_text(encoding="utf-8"))
             outside = sorted(entry for entry in entries if entry not in all_candidates)
             if outside:
-                errs.append(f"新闻原文标题或媒体名不在候选清单中:{outside}")
+                errs.append(f"新闻原文标题或文章 URL 不在候选清单中:{outside}")
             if china and not (china & entries):
                 errs.append("没有中国的新闻:候选清单「## 中国」有候选,须选至少一条")
         elif os.environ.get("GITHUB_ACTIONS") == "true":

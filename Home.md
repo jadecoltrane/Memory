@@ -1183,27 +1183,35 @@ void render().catch(e=>{
 
 > [!feed] 简讯
 > **China opposes US FCC ban on Chinese telecoms' direct access to US phone numbers**
-> 中国反对美方限制中国电信企业使用美国电话号码 · 来源：路透社
+> 中国反对美方限制中国电信企业使用美国电话号码
 >
 > 据路透社报道，中国商务部表示反对美国联邦通信委员会（FCC）限制中国移动、中国电信和中国联通等企业直接获得美国电话号码的决定。FCC是美国负责监管广播和通信的机构；这项决定针对相关企业在美国的号码接入资格，不等于所有中美电话立刻被切断。美方以国家安全等理由推动限制，中方要求撤回，并称必要时会采取反制措施。影响:(推论)通信领域的市场准入摩擦可能继续加大，两国企业提供跨境通信服务时面临更多规则不确定性。
 >
+> 原文：[查看原文](https://www.reuters.com/world/china-opposes-us-fcc-ban-chinese-telecoms-direct-access-us-phone-numbers-2026-11-22/)
+>
 > ---
 > **Nio Firefly debuts Haven special edition in Oslo, plans spring 2027 launch in Europe**
-> 蔚来萤火虫在奥斯陆展示Haven特别版 · 来源：CnEVPost
+> 蔚来萤火虫在奥斯陆展示Haven特别版
 >
 > 据CnEVPost报道，蔚来旗下小型纯电品牌萤火虫在挪威奥斯陆展示Haven特别版，并计划于2027年春季在欧洲推出。特别版主要在外观配色、内饰面料和细节上做区别，而不是宣布一种全新的电池技术；相关车型此前已经在中国亮相。报道还提到，萤火虫10月交付量达到7,738辆。影响:(推论)中国电动车品牌进入欧洲时，正尝试通过小型车和针对当地审美的特别版扩大知名度，但发布计划不等于实际销量已经兑现。
 >
+> 原文：[查看原文](https://cnevpost.com/2026/11/22/nio-firefly-debuts-haven-edition-oslo-spring-2027-launch-europe/)
+>
 > ---
 > **COP31 climate talks collapse as EU and others reject deal**
-> COP31全球气候谈判未能达成总协议 · 来源：路透社
+> COP31全球气候谈判未能达成总协议
 >
 > 据路透社报道，在土耳其举行的COP31联合国气候大会结束时，各国没能通过一份共同的最终政治协议。COP是各国每年商议减排与气候合作的会议；争议集中在是否明确减少使用煤、油、气等化石燃料，以及发达国家该怎样帮助较贫困国家应对气候变化。欧盟等方面认为拟议文本力度不足，联合国秘书长对此表示失望。影响:(推论)各国单独承诺仍可能继续推进，但缺少共同文件会让后续国际协调和责任划分更加困难。
 >
+> 原文：[查看原文](https://www.reuters.com/sustainability/cop/cop31-climate-talks-close-final-deal-says-summit-president-2026-11-21/)
+>
 > ---
 > **Dollar edges off 19-month high after market rout; yen softens**
-> 美元从19个月高位回落，市场重新估算美国加息幅度 · 来源：路透社
+> 美元从19个月高位回落，市场重新估算美国加息幅度
 >
 > 据路透社报道，周一亚洲早盘美元从约19个月来的高位略有回落，因为前一周金融市场下跌后，投资者重新判断美联储12月可能加息多少。美联储是美国的中央银行，加息是提高基准借钱成本，通常会吸引资金持有美元；市场目前仍偏向预期小幅加息，但更大幅加息的押注减少。影响:(推论)利率预期改变会影响美元汇率，也会传导到跨国借贷和国际资本流动；这些仍是市场预期，不代表美联储已经宣布决定。
+>
+> 原文：[查看原文](https://www.reuters.com/world/middle-east/dollar-edges-off-19-month-high-after-market-rout-yen-softens-2026-11-22/)
 
 ```dataviewjs
 // 随机重逢:选中的笔记存 localStorage,重开页面保持不变,只有点↻才换一篇(存的那篇被删/改名则退回随机一篇)
