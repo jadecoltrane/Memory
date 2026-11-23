@@ -865,7 +865,7 @@ async function render(){
       trainingAction?.classList.add("wb-meta-action","wb-meta-icon-action");
       trainingAction?.setAttribute("aria-label","查看训练详情");
     }
-    const fitnessValue=fitnessRow.createEl("div",{cls:"wb-meta-value"});
+    const fitnessValue=fitnessRow.createEl("div",{cls:"wb-meta-value wb-training-value"});
     fitnessValue.createEl("span",{cls:"wb-training-task",text:todayFitness.task});
     if(todayFitness.duration!=="无需训练"){
       fitnessValue.createEl("span",{cls:"wb-training-separator",text:" · "});
