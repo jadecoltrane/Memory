@@ -1003,9 +1003,7 @@ async function render(){
   const editor=plansArea.createEl("div",{cls:"wb-growth-moment-editor wb-life-quick-panel"});
   editor.hidden=true;
   const relatedLinks=plansArea.createEl("nav",{cls:"wb-life-related-links",attr:{"aria-label":"相关页面"}});
-  openNote(relatedLinks,"年度地图",MONTH_GOAL_SOURCE);
   openNote(relatedLinks,"月度看板","Profile/月度生活看板.md");
-  openNote(relatedLinks,"轨迹",RHYTHM);
   const setQuickOpen=(toggle,panel,open)=>{
     panel.hidden=!open;
     toggle.setAttribute("aria-expanded",String(open));
