@@ -3484,83 +3484,152 @@ body.is-mobile.theme-dark .workbench .wb-life-primary-card .wb-today-meta > .wb-
 }
 
 
-/* 本周持续事项：推进胶囊下方提供明确的「完成」轻文字入口。 */
+/* 本周重点：每天的推进始终是唯一常驻动作，结项藏在任务标题二级操作里。 */
 .workbench .wb-life-support-panel .wb-week-focus-actions {
   grid-column:2;
   align-self:start;
   display:flex;
   flex-direction:column;
   align-items:flex-end;
-  gap:2px;
   min-width:0;
 }
 .workbench .wb-life-support-panel .wb-week-focus-actions > .wb-week-progress {
   grid-column:auto;
 }
-.workbench .wb-life-support-panel .wb-week-finish {
-  display:inline-flex;
-  align-items:center;
-  justify-content:flex-end;
+.workbench .wb-life-support-panel .wb-week-focus-toggle {
+  display:block;
   box-sizing:border-box;
-  min-height:20px;
-  margin:0;
-  padding:1px 6px;
-  border:0 !important;
-  border-radius:4px;
-  background:transparent !important;
-  box-shadow:none !important;
-  color:var(--text-muted);
-  font-family:var(--font-interface);
-  font-size:.70em;
-  font-weight:400;
-  line-height:1.4;
-  cursor:pointer;
-}
-.workbench .wb-life-support-panel .wb-week-finish:not(:disabled):hover,
-.workbench .wb-life-support-panel .wb-week-finish:focus-visible {
-  color:var(--wb-accent-text);
-}
-.workbench .wb-life-support-panel .wb-week-finish:focus-visible,
-.workbench .wb-life-primary-card .wb-today-progress-finish:focus-visible {
-  outline:2px solid var(--wb-accent-line);
-  outline-offset:2px;
-}
-.workbench .wb-life-support-panel .wb-week-finish:disabled {
-  opacity:.5;
-}
-/* 已推进事项的「今日进展」也能标记真正完成，完成状态可当日撤销。 */
-.workbench .wb-life-primary-card .wb-today-progress-actions {
-  display:inline-flex;
-  grid-column:2;
-  justify-self:end;
-  align-items:baseline;
-  gap:10px;
-}
-.workbench .wb-life-primary-card .wb-today-progress-finish {
-  display:inline-flex;
-  align-items:center;
-  box-sizing:border-box;
+  width:100%;
+  min-height:0;
   margin:0;
   padding:0;
   border:0 !important;
+  border-radius:0;
+  background:transparent !important;
+  box-shadow:none !important;
+  color:var(--text-normal);
+  text-align:left;
+  font:inherit;
+  line-height:inherit;
+  white-space:normal;
+  cursor:pointer;
+}
+.workbench .wb-life-support-panel .wb-week-focus-toggle:not(:disabled):hover {
+  color:var(--wb-accent-text);
+}
+.workbench .wb-life-support-panel .wb-week-focus-toggle:focus-visible,
+.workbench .wb-life-support-panel .wb-week-inline-ops > button:focus-visible,
+.workbench .wb-life-support-panel .wb-week-completed-toggle:focus-visible,
+.workbench .wb-life-support-panel .wb-week-undo:focus-visible {
+  outline:2px solid var(--wb-accent-line);
+  outline-offset:2px;
+}
+.workbench .wb-life-support-panel .wb-week-inline-ops {
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  gap:12px;
+  margin:4px 0 0;
+  padding:2px 0;
+}
+.workbench .wb-life-support-panel .wb-week-inline-ops[hidden],
+.workbench .wb-life-support-panel .wb-week-completed[hidden],
+.workbench .wb-life-support-panel .wb-week-completed-list[hidden],
+.workbench .wb-life-support-panel .wb-week-completed-toggle[hidden],
+.workbench .wb-life-support-panel .wb-week-focus-actions > button[hidden] {
+  display:none !important;
+}
+.workbench .wb-life-support-panel .wb-week-inline-ops > button {
+  display:inline-flex;
+  margin:0;
+  padding:2px 0;
+  border:0 !important;
+  border-radius:0;
   background:transparent !important;
   box-shadow:none !important;
   color:var(--text-muted);
   font-family:var(--font-interface);
   font-size:.72em;
-  font-weight:500;
+  font-weight:450;
+  line-height:1.5;
+  white-space:nowrap;
+  cursor:pointer;
+}
+.workbench .wb-life-support-panel .wb-week-inline-ops > button:not(:disabled):hover {
+  color:var(--wb-accent-text);
+}
+/* 点过推进：保留进度点和事项行，右侧灰态提示今天已经做过。 */
+.workbench .wb-life-support-panel .wb-week-progress.is-recorded:disabled {
+  opacity:1;
+  color:var(--text-muted) !important;
+  background:var(--wb-surface) !important;
+  border-color:var(--wb-hairline) !important;
+  cursor:default;
+}
+/* 已完成项沉底：一项直接显示，超过一项仅显示折叠汇总。 */
+.workbench .wb-life-support-panel .wb-week-completed {
+  margin-top:5px;
+  border-top:1px solid var(--wb-hairline);
+}
+.workbench .wb-life-support-panel .wb-week-completed-toggle {
+  display:block;
+  width:100%;
+  margin:0;
+  padding:10px 0 2px;
+  border:0 !important;
+  border-radius:0;
+  background:transparent !important;
+  box-shadow:none !important;
+  color:var(--text-muted);
+  text-align:left;
+  font-family:var(--font-interface);
+  font-size:.76em;
+  font-weight:450;
+  line-height:1.5;
+  cursor:pointer;
+}
+.workbench .wb-life-support-panel .wb-week-completed-list {
+  display:grid;
+  gap:0;
+}
+.workbench .wb-life-support-panel .wb-week-completed-list .wb-week-focus-item {
+  padding:9px 0;
+  border-bottom:0;
+}
+.workbench .wb-life-support-panel .wb-week-focus-item.is-completed .wb-week-focus-text {
+  color:var(--text-muted);
+  text-decoration:line-through;
+  text-decoration-color:var(--text-faint);
+  opacity:.78;
+}
+.workbench .wb-life-support-panel .wb-week-focus-item.is-completed .wb-week-focus-meta {
+  opacity:.65;
+}
+.workbench .wb-life-support-panel .wb-week-undo {
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  margin:0;
+  padding:3px 0;
+  border:0 !important;
+  border-radius:0;
+  background:transparent !important;
+  box-shadow:none !important;
+  color:var(--text-muted);
+  font-family:var(--font-interface);
+  font-size:.72em;
   line-height:1.4;
   white-space:nowrap;
   cursor:pointer;
 }
-.workbench .wb-life-primary-card .wb-today-progress-finish:not(:disabled):hover,
-.workbench .wb-life-primary-card .wb-today-progress-finish:focus-visible {
+.workbench .wb-life-support-panel .wb-week-undo:not(:disabled):hover {
   color:var(--wb-accent-text);
 }
-.workbench .wb-life-primary-card .wb-today-progress-finish:disabled {
-  opacity:.55;
+/* 让手机端二级操作有足够触控区域，但不增加常驻按钮。 */
+body.is-mobile .workbench .wb-life-support-panel .wb-week-inline-ops > button {
+  min-height:30px;
+  padding:5px 0;
 }
-
 
 /* Home mobile finishing: greeting on one line, exploration in independent white cards. */
 /* 时钟按真实内容占宽，不再固定占用 52vw 挤断中文问候。 */
