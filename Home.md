@@ -665,30 +665,6 @@ function rewriteMonthGoals(text,key,main,extras){
  const inserted=[rowFor([key,"主线",main]),...extras.map(t=>rowFor([key,"补充",t]))];
  return lines.slice(0,start+1).concat(kept,["",...inserted,""],lines.slice(end)).join("\n");
 }
-function changeGrowthMoment(raw,mode,id,content,date){
-  const lines=raw.split(/\r?\n/),start=lines.findIndex(s=>s.trim()==="## 成长瞬间");
-  if(start<0)throw Error("Missing 成长瞬间");
-  let end=start+1;while(end<lines.length&&!/^##\s/.test(lines[end]))end++;
-  const inside=lines.slice(start+1,end);
-  const rowAt=inside.findIndex(line=>/^\s*-\s+/.test(line)&&line.replace(/^\s*-\s+/,"").split("|")[0].trim()===id);
-  if(mode==="add"){
-    if(rowAt>=0||!date||!content)throw Error("Duplicate or empty growth moment");
-    while(inside.length&&!inside[inside.length-1].trim())inside.pop();
-    inside.push("",rowFor([id,date,content]),"");
-  }else{
-    if(rowAt<0)throw Error("Growth moment was edited elsewhere");
-    if(mode==="delete")inside.splice(rowAt,1);
-    else if(mode==="edit"){
-      if(!content)throw Error("Empty growth moment");
-      const originalDate=inside[rowAt].replace(/^\s*-\s+/,"").split("|")[1].trim();
-      inside[rowAt]=rowFor([id,originalDate,content]);
-    }else throw Error("Unknown growth moment change");
-  }
-  return lines.slice(0,start+1).concat(inside,lines.slice(end)).join("\n");
-}
-function cleanGrowthText(value){
-  return String(value||"").trim().replace(/\r?\n+/g,"；").replace(/\|/g,"｜").slice(0,500);
-}
 async function render(){
   const thisRender=++renderSerial;
   if(!rhythmActive())return;
@@ -761,7 +737,7 @@ async function render(){
   const diaryEditor=diaryForm.createEl("div",{cls:"wb-diary-editor wb-life-quick-panel"});
   diaryEditor.hidden=true;
   const diaryInput=diaryEditor.createEl("textarea",{attr:{
-    rows:"3",placeholder:"今天发生了什么？也可以记下今天的一点「火苗」。","aria-label":"今日日记"
+    rows:"3",placeholder:"今天发生了什么？有什么心情、发现或变化？","aria-label":"今日日记"
   }});
   const diaryActions=diaryEditor.createEl("div",{cls:"wb-diary-actions"});
   const diarySave=diaryActions.createEl("button",{cls:"wb-diary-save",text:"保存日记"});
@@ -997,58 +973,20 @@ async function render(){
     choose(0);
     swap.addEventListener("click",()=>choose(index+1));
   }
-  // 两个记录入口保留在右侧月份信息下方；每日提示已移到顶部时钟下方。
-  const growthShortcuts=plansArea.createEl("div",{cls:"wb-life-actions wb-life-quick wb-growth-shortcuts wb-action-row"});
-  growthShortcuts.appendChild(diaryForm);
-  const compose=growthShortcuts.createEl("div",{cls:"wb-growth-compose wb-growth-moment-compose"});
-  const growthToggle=compose.createEl("button",{cls:"wb-life-quick-trigger",text:"记录瞬间"});
-  growthToggle.type="button";growthToggle.setAttribute("aria-expanded","false");
-  // 两个输入面板紧跟文字操作行；不再在底部重复放页面导航。
-  // 都属于月度辅助列，左右与月度主线对齐，不再跨到生活区最外层。
+  // 单一生活记录入口：日记承载日常、感受与成长发现；成长轨迹仅保留历史后台数据。
+  const diaryShortcuts=plansArea.createEl("div",{cls:"wb-life-actions wb-life-quick wb-action-row"});
+  diaryShortcuts.appendChild(diaryForm);
   plansArea.appendChild(diaryEditor);
-  const editor=plansArea.createEl("div",{cls:"wb-growth-moment-editor wb-life-quick-panel"});
-  editor.hidden=true;
-  const setQuickOpen=(toggle,panel,open)=>{
-    panel.hidden=!open;
-    toggle.setAttribute("aria-expanded",String(open));
-  };
   diaryToggle.addEventListener("click",()=>{
     const open=diaryEditor.hidden;
-    setQuickOpen(growthToggle,editor,false);
-    setQuickOpen(diaryToggle,diaryEditor,open);
+    diaryEditor.hidden=!open;
+    diaryToggle.setAttribute("aria-expanded",String(open));
   });
-  growthToggle.addEventListener("click",()=>{
-    const open=editor.hidden;
-    setQuickOpen(diaryToggle,diaryEditor,false);
-    setQuickOpen(growthToggle,editor,open);
-  });
-  for(const [toggle,panel] of [[diaryToggle,diaryEditor],[growthToggle,editor]]){
-    panel.addEventListener("keydown",e=>{
-      if(e.key==="Escape"){setQuickOpen(toggle,panel,false);toggle.focus();}
-    });
-  }
-  const textarea=editor.createEl("textarea",{attr:{"aria-label":"记录成长瞬间",maxlength:"500",
-    placeholder:"今天尝试了什么？发现了什么？或者哪种想法发生了变化？"}});
-  textarea.rows=3;
-  const save=editor.createEl("button",{cls:"wb-growth-moment-create-save",text:"保存这次经历"});save.type="button";
-  save.addEventListener("click",async()=>{
-    const words=cleanGrowthText(textarea.value);
-    if(!words)return;
-    save.disabled=true;
-    try{
-      if(!file)throw Error("Missing growth file");
-      const timestamp="m-"+Date.now().toString(36)+"-"+Math.floor(Math.random()*1000000).toString(36);
-      const today=Object.fromEntries(new Intl.DateTimeFormat("en-US",
-        {timeZone:"Asia/Shanghai",year:"numeric",month:"2-digit",day:"2-digit"})
-        .formatToParts(new Date()).filter(p=>p.type!=="literal").map(p=>[p.type,p.value]));
-      const dayKey=[today.year,today.month,today.day].join("-");
-      const fresh=await app.vault.read(file);
-      const next=changeGrowthMoment(fresh,"add",timestamp,words,dayKey);
-      await app.vault.modify(file,next);
-      await render();
-    }catch(e){
-      save.disabled=false;
-      editor.createEl("div",{cls:"wb-growth-error",text:"保存失败，请检查同步后重试。"});
+  diaryEditor.addEventListener("keydown",e=>{
+    if(e.key==="Escape"){
+      diaryEditor.hidden=true;
+      diaryToggle.setAttribute("aria-expanded","false");
+      diaryToggle.focus();
     }
   });
 
