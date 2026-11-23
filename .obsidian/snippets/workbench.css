@@ -3677,33 +3677,7 @@ body.is-mobile .workbench .wb-daily-painting-img {
   line-height: 1.6;
   overflow-wrap: anywhere;
 }
-/* 月度预览：保留主线视觉权重，补充方向仅作为下方两行轻文字。 */
-.workbench .wb-life-support-panel .wb-month-preview[hidden] {
-  display: none !important;
-}
-.workbench .wb-life-support-panel .wb-month-extras {
-  display: grid;
-  gap: 4px;
-  min-width: 0;
-  margin-top: 9px;
-}
-.workbench .wb-life-support-panel .wb-month-extra {
-  display: flex;
-  align-items: baseline;
-  gap: 8px;
-  min-width: 0;
-  color: var(--text-muted);
-  font-family: var(--font-text);
-  font-size: .86em;
-  font-weight: 400;
-  line-height: 1.55;
-  overflow-wrap: anywhere;
-}
-.workbench .wb-life-support-panel .wb-month-extra::before {
-  content: "·";
-  flex: 0 0 auto;
-  color: var(--text-faint);
-}
+.workbench .wb-life-support-panel .wb-month-preview[hidden] { display:none !important; }
 .workbench .wb-life-support-panel .wb-growth-empty {
   color: var(--text-muted);
   font-size: .86em;
@@ -4261,41 +4235,6 @@ body.is-mobile .workbench .wb-life-support-panel > .wb-life-related-links {
   color:var(--text-muted);
   font-size:.84em;
 }
-.workbench .wb-today-inline-edit .wb-today-week-pool {
-  gap:4px;
-  margin-top:4px;
-  padding-top:11px;
-  border-top:1px solid var(--wb-hairline);
-}
-.workbench .wb-today-inline-edit .wb-today-week-title {
-  color:var(--text-muted);
-  font-size:.8em;
-  font-weight:560;
-  line-height:1.5;
-}
-.workbench .wb-today-inline-edit .wb-today-week-row {
-  grid-template-columns:minmax(0,1fr) auto;
-  align-items:center;
-  gap:10px;
-  padding:6px 0;
-}
-.workbench .wb-today-inline-edit .wb-today-week-item { min-width:0; }
-.workbench .wb-today-inline-edit .wb-today-week-text {
-  min-width:0;
-  color:var(--text-normal);
-  font-family:var(--font-text);
-  font-size:.94em;
-  font-weight:400;
-  line-height:1.5;
-  overflow-wrap:anywhere;
-}
-.workbench .wb-today-inline-edit .wb-today-schedule {
-  min-height:28px;
-  padding:2px 0;
-  color:var(--wb-accent-text);
-  font-size:.8em;
-  white-space:nowrap;
-}
 .workbench .wb-today-inline-edit .wb-month-inline-actions {
   justify-content:flex-end;
   gap:14px;
@@ -4320,461 +4259,63 @@ body.is-mobile .workbench .wb-life-support-panel > .wb-life-related-links {
   .workbench .wb-today-inline-edit .wb-today-remove:hover { color:var(--text-normal); }
 }
 
-/* 月度层级精简：Home 只显示一条本月方向，提醒留在月度看板。 */
-.workbench .wb-life-support-panel .wb-month-direction-line {
-  display:flex;
-  align-items:baseline;
-  gap:10px;
-  min-width:0;
-}
-.workbench .wb-life-support-panel .wb-month-direction-label {
-  flex:0 0 auto;
-  color:var(--text-faint);
-  font-family:var(--font-interface);
-  font-size:.76em;
-  font-weight:500;
-  line-height:1.5;
-  white-space:nowrap;
-}
-.workbench .wb-life-support-panel .wb-month-direction-line .wb-month-main {
-  flex:1 1 auto;
-  min-width:0;
-  max-width:none;
-  padding:0;
-  font-size:.98em;
-  font-weight:400;
-  line-height:1.55;
-}
-.workbench .wb-life-support-panel .wb-month-preview > .wb-month-extras {
-  display:none !important;
-}
+/* HOME FINAL · 2026-11-23
+   Single authoritative override for the current EVERYDAY layout. */
 
-
-/* 2026-11-23 计划主卡排版优化：今日轻、本周主、辅助信息收底。 */
-.workbench .wb-life-primary-card > .wb-today-plan {
-  padding: 20px 22px 21px;
-}
-.workbench .wb-life-primary-card .wb-today-plan-heading {
-  margin: 0 0 10px;
-  color: var(--text-faint);
-  font-size: .74em;
-  font-weight: 560;
-  letter-spacing: .08em;
-}
-.workbench .wb-life-primary-card .wb-today-plan-preview {
-  min-height: 0;
-}
-.workbench .wb-life-primary-card .wb-today-plan-empty {
-  margin: 0 !important;
-  color: var(--text-muted);
-  font-size: .86em;
-  font-weight: 400;
-  line-height: 1.5;
-}
-.workbench .wb-life-primary-card .wb-today-plan-preview .wb-rhythm-row {
-  margin: 0 0 7px !important;
-}
-.workbench .wb-life-primary-card .wb-today-plan-preview .wb-rhythm-row-value {
-  font-size: .98em;
-  font-weight: 450;
-  line-height: 1.55;
-}
-.workbench .wb-life-primary-card .wb-week-focus {
-  box-sizing: border-box;
-  width: 100%;
-  margin-top: 18px;
-  padding-top: 15px;
-  border-top: 1px solid var(--wb-hairline);
-}
-.workbench .wb-life-primary-card .wb-week-focus-head {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 12px;
-  margin-bottom: 10px;
-}
-.workbench .wb-life-primary-card .wb-week-focus-title {
-  color: var(--text-muted);
-  font-family: var(--font-interface);
-  font-size: .76em;
-  font-weight: 600;
-  line-height: 1.4;
-  letter-spacing: .06em;
-}
-.workbench .wb-life-primary-card .wb-week-focus-range {
-  flex: 0 0 auto;
-  color: var(--text-faint);
-  font-family: var(--font-interface);
-  font-size: .68em;
-  font-weight: 450;
-  line-height: 1.4;
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-}
-.workbench .wb-life-primary-card .wb-week-focus-list {
-  display: grid;
-  gap: 8px;
-}
-.workbench .wb-life-primary-card .wb-week-focus-item {
-  position: relative;
-  min-width: 0;
-  padding-left: 14px;
-  color: var(--text-normal);
-  font-family: var(--font-text);
-  font-size: 1em;
-  font-weight: 450;
-  line-height: 1.55;
-  overflow-wrap: anywhere;
-}
-.workbench .wb-life-primary-card .wb-week-focus-item::before {
-  content: "";
-  position: absolute;
-  left: 1px;
-  top: .72em;
-  width: 4px;
-  height: 4px;
-  border-radius: 50%;
-  background: color-mix(in srgb, var(--wb-accent-text) 55%, var(--text-faint));
-}
-.workbench .wb-life-primary-card .wb-week-focus-empty {
-  color: var(--text-muted);
-  font-size: .86em;
-  line-height: 1.5;
-}
-.workbench .wb-life-primary-card .wb-today-plan > .wb-today-meta {
-  box-sizing: border-box;
-  width: 100%;
-  margin-top: 19px;
-  padding-top: 16px;
-  border-top: 1px solid var(--wb-hairline);
-}
-.workbench .wb-life-primary-card .wb-meta-title {
-  color: var(--text-faint);
-  font-size: .74em;
-  font-weight: 520;
-}
-.workbench .wb-life-primary-card .wb-meta-value {
-  font-size: .94em;
-  font-weight: 420;
-  line-height: 1.5;
-}
-.workbench .wb-life-primary-card .wb-meta-action {
-  color: var(--text-faint);
-  font-size: .7em;
-}
-.workbench .wb-life-support-panel .wb-month-inline-head {
-  margin-bottom: 10px;
-}
-.workbench .wb-life-support-panel .wb-month-label-number {
-  font-size: 2.05em;
-}
-.workbench .wb-life-support-panel .wb-month-direction-line {
-  gap: 9px;
-  align-items: baseline;
-}
-.workbench .wb-life-support-panel .wb-month-direction-label {
-  font-size: .72em;
-  color: var(--text-faint);
-}
-.workbench .wb-life-support-panel .wb-month-direction-line .wb-month-main {
-  font-size: .94em;
-  font-weight: 400;
-  line-height: 1.5;
-}
-.workbench .wb-life-support-panel > .wb-life-actions {
-  min-height: 36px;
-  margin-top: 14px;
-}
-body.is-mobile .workbench .wb-life-primary-card > .wb-today-plan {
-  padding: 19px 20px 20px;
-}
-body.is-mobile .workbench .wb-life-primary-card .wb-week-focus-list {
-  gap: 9px;
-}
-body.is-mobile .workbench .wb-life-primary-card .wb-week-focus-item {
-  padding-left: 13px;
-  font-size: .98em;
-  line-height: 1.56;
-}
-body.is-mobile .workbench .wb-life-primary-card .wb-today-plan > .wb-today-meta {
-  gap: 13px;
-  margin-top: 18px;
-  padding-top: 15px;
-}
-
-/* 2026-11-23 本周重点与月度方向最终排版：标题统一、无圆点、正文同辅助正文。 */
-.workbench .wb-life-primary-card .wb-week-focus-head,
-.workbench .wb-life-primary-card .wb-week-focus-range {
-  display: none !important;
-}
-.workbench .wb-life-primary-card .wb-week-focus-title {
-  margin: 0 0 8px;
-  color: var(--text-faint);
-  font-family: var(--font-interface);
-  font-size: .74em;
-  font-weight: 520;
-  line-height: 1.4;
-  letter-spacing: 0;
-}
-.workbench .wb-life-primary-card .wb-week-focus-list {
-  display: grid;
-  gap: 7px;
-}
-.workbench .wb-life-primary-card .wb-week-focus-item {
-  position: static;
-  min-width: 0;
-  padding-left: 0;
-  color: var(--text-normal);
-  font-family: var(--font-text);
-  font-size: .94em;
-  font-weight: 400;
-  line-height: 1.5;
-  overflow-wrap: anywhere;
-}
-.workbench .wb-life-primary-card .wb-week-focus-item::before {
-  content: none !important;
-  display: none !important;
-}
-body.is-mobile .workbench .wb-life-primary-card .wb-week-focus-item {
-  padding-left: 0;
-  font-size: .94em;
-  font-weight: 400;
-  line-height: 1.5;
-}
-.workbench .wb-life-support-panel .wb-month-direction-line {
-  display: block;
-}
-.workbench .wb-life-support-panel .wb-month-direction-label {
-  display: none !important;
-}
-.workbench .wb-life-support-panel .wb-month-preview > .wb-month-main,
-.workbench .wb-life-support-panel .wb-month-preview > .wb-growth-empty {
-  display: block;
-  width: 100%;
-  max-width: none;
-  margin: 0;
-  padding: 0;
-  color: var(--text-normal);
-  font-family: var(--font-text);
-  font-size: .94em;
-  font-weight: 400;
-  line-height: 1.5;
-}
-
-/* 2026-11-23 EVERYDAY 双栏重排：左今天+日记，右本周+本月。 */
 @container (min-width: 820px) {
   body:not(.is-mobile) .workbench .wb-life-core.wb-life-mockup-layout {
-    grid-template-columns: minmax(0, 1.65fr) minmax(280px, .95fr);
-    align-items: stretch;
-    gap: clamp(24px, 3vw, 42px);
-  }
-  body:not(.is-mobile) .workbench .wb-life-core.wb-life-mockup-layout > .wb-life-primary-card,
-  body:not(.is-mobile) .workbench .wb-life-core.wb-life-mockup-layout > .wb-life-support-panel {
-    min-width: 0;
-  }
-}
-.workbench .wb-life-support-panel > .wb-side-week-focus {
-  box-sizing: border-box;
-  width: 100%;
-  margin: 0;
-  padding: 0 0 18px;
-  border: 0;
-  border-bottom: 1px solid var(--wb-hairline);
-}
-.workbench .wb-life-support-panel > .wb-side-week-focus .wb-week-focus-title {
-  margin: 0 0 10px;
-  color: var(--text-faint);
-  font-family: var(--font-interface);
-  font-size: .74em;
-  font-weight: 520;
-  line-height: 1.4;
-  letter-spacing: 0;
-}
-.workbench .wb-life-support-panel > .wb-side-week-focus .wb-week-focus-list {
-  display: grid;
-  gap: 7px;
-}
-.workbench .wb-life-support-panel > .wb-side-week-focus .wb-week-focus-item {
-  position: static;
-  min-width: 0;
-  padding: 0;
-  color: var(--text-normal);
-  font-family: var(--font-text);
-  font-size: .94em;
-  font-weight: 400;
-  line-height: 1.5;
-  overflow-wrap: anywhere;
-}
-.workbench .wb-life-support-panel > .wb-side-week-focus .wb-week-focus-item::before {
-  content: none !important;
-  display: none !important;
-}
-.workbench .wb-life-support-panel > .wb-side-week-focus .wb-week-focus-empty {
-  color: var(--text-muted);
-  font-size: .86em;
-  font-weight: 400;
-  line-height: 1.5;
-}
-.workbench .wb-life-support-panel > .wb-month-goals {
-  margin-top: 18px;
-}
-.workbench .wb-life-primary-card .wb-today-diary {
-  box-sizing: border-box;
-  width: 100%;
-  min-width: 0;
-  margin-top: 17px;
-  padding-top: 14px;
-  border-top: 1px solid var(--wb-hairline);
-}
-.workbench .wb-life-primary-card .wb-today-diary > .wb-life-quick-trigger {
-  min-height: 0;
-  margin: 0;
-  padding: 2px 0;
-  border: 0;
-  border-radius: 0;
-  background: transparent;
-  box-shadow: none;
-  color: var(--text-muted);
-  font-family: var(--font-interface);
-  font-size: .78em;
-  font-weight: 500;
-  line-height: 1.45;
-}
-.workbench .wb-life-primary-card .wb-today-diary > .wb-life-quick-trigger:hover {
-  color: var(--text-normal);
-}
-.workbench .wb-life-primary-card .wb-today-diary > .wb-diary-editor {
-  box-sizing: border-box;
-  width: 100%;
-  margin-top: 8px;
-  padding-top: 0;
-}
-.workbench .wb-life-primary-card .wb-today-diary > .wb-diary-editor[hidden] {
-  display: none !important;
-}
-@container (max-width: 819px) {
-  .workbench .wb-life-support-panel > .wb-side-week-focus {
-    padding-bottom: 16px;
-  }
-  .workbench .wb-life-support-panel > .wb-month-goals {
-    margin-top: 16px;
+    grid-template-columns:minmax(0,1.65fr) minmax(280px,.95fr);
+    align-items:stretch;
+    gap:clamp(24px,3vw,42px);
   }
 }
 
-/* 2026-11-23 EVERYDAY 右栏顺序与日记入口微调：月上周下，日记在训练前，无中线。 */
-.workbench .wb-life-support-panel > .wb-month-goals {
-  order: 1;
-  margin-top: 0;
-  padding-bottom: 0;
+/* Typography */
+.workbench .wb-life-primary-card .wb-today-plan-heading {
+  margin:0 0 12px;
+  color:var(--text-normal);
+  font-family:var(--font-interface);
+  font-size:1.04em;
+  font-weight:560;
+  line-height:1.45;
+  letter-spacing:0;
 }
-.workbench .wb-life-support-panel > .wb-side-week-focus {
-  order: 2;
-  margin: 20px 0 0;
-  padding: 17px 0 0;
-  border-top: 1px solid var(--wb-hairline);
-  border-bottom: 0;
-}
-.workbench .wb-life-primary-card .wb-today-plan > .wb-today-meta {
-  margin-top: 14px;
-  padding-top: 0;
-  border-top: 0 !important;
-}
-.workbench .wb-life-primary-card .wb-today-diary {
-  box-sizing: border-box;
-  width: 100%;
-  min-width: 0;
-  margin: 16px 0 0;
-  padding: 0;
-  border: 0;
-  background: transparent;
-}
-.workbench .wb-life-primary-card .wb-today-diary > .wb-life-quick-trigger {
-  display: flex;
-  align-items: center;
-  justify-content: flex-start;
-  box-sizing: border-box;
-  width: 100%;
-  min-height: 38px;
-  margin: 0;
-  padding: 9px 12px;
-  border: 1px solid color-mix(in srgb, var(--wb-hairline) 88%, transparent);
-  border-radius: 10px;
-  background: color-mix(in srgb, var(--background-secondary) 58%, transparent);
-  box-shadow: none;
-  color: var(--text-muted);
-  font-family: var(--font-interface);
-  font-size: .82em;
-  font-weight: 500;
-  line-height: 1.4;
-  text-align: left;
-}
-.workbench .wb-life-primary-card .wb-today-diary > .wb-life-quick-trigger:hover {
-  border-color: color-mix(in srgb, var(--interactive-accent) 34%, var(--wb-hairline));
-  background: color-mix(in srgb, var(--background-secondary) 76%, transparent);
-  color: var(--text-normal);
-}
-.workbench .wb-life-primary-card .wb-today-diary > .wb-diary-editor {
-  box-sizing: border-box;
-  width: 100%;
-  margin: 9px 0 0;
-  padding: 0;
-}
-.workbench .wb-life-primary-card .wb-today-diary > .wb-diary-editor[hidden] {
-  display: none !important;
-}
-@container (max-width: 819px) {
-  .workbench .wb-life-support-panel > .wb-side-week-focus {
-    margin-top: 17px;
-    padding-top: 15px;
-  }
-  .workbench .wb-life-primary-card .wb-today-diary {
-    margin-top: 14px;
-  }
-}
-
-/* 2026-11-23 本周实际推进：轻量事实按钮，不作为完成勾选。 */
-.workbench .wb-life-support-panel .wb-week-focus-item {
-  display:grid;
-  grid-template-columns:minmax(0,1fr) auto;
-  align-items:start;
-  gap:10px;
-}
+.workbench .wb-life-primary-card .wb-today-check-text,
+.workbench .wb-life-primary-card .wb-today-plan-empty,
+.workbench .wb-life-primary-card .wb-meta-value,
+.workbench .wb-life-primary-card .wb-meal-dish,
+.workbench .wb-life-support-panel .wb-month-preview > .wb-month-main,
+.workbench .wb-life-support-panel .wb-month-preview > .wb-growth-empty,
 .workbench .wb-life-support-panel .wb-week-focus-text {
-  min-width:0;
   color:var(--text-normal);
   font-family:var(--font-text);
   font-size:.94em;
   font-weight:400;
   line-height:1.5;
-  overflow-wrap:anywhere;
 }
-.workbench .wb-life-support-panel .wb-week-progress {
-  min-height:26px;
-  margin:0;
-  padding:1px 0;
-  border:0;
-  border-radius:0;
-  background:transparent;
-  box-shadow:none;
+.workbench .wb-life-primary-card .wb-today-plan-empty {
+  margin:0 !important;
+  color:var(--text-muted);
+}
+.workbench .wb-life-primary-card .wb-meta-title,
+.workbench .wb-life-primary-card .wb-meal-mobile-label,
+.workbench .wb-life-support-panel .wb-week-focus-title {
   color:var(--text-faint);
   font-family:var(--font-interface);
-  font-size:.7em;
+  font-size:.76em;
   font-weight:500;
-  line-height:1.45;
-  white-space:nowrap;
-}
-.workbench .wb-life-support-panel .wb-week-progress:not(:disabled):hover {
-  color:var(--interactive-accent);
-}
-.workbench .wb-life-support-panel .wb-week-progress.is-recorded {
-  color:var(--text-faint);
-  opacity:.72;
-}
-body.is-mobile .workbench .wb-life-support-panel .wb-week-focus-item {
-  gap:8px;
+  line-height:1.4;
+  letter-spacing:0;
 }
 
-/* 2026-11-23 今日计划 checkbox：勾选即写入今日完成事实。 */
+/* Today card */
+.workbench .wb-life-primary-card .wb-today-plan > .wb-today-meta {
+  box-sizing:border-box;
+  width:100%;
+  margin-top:14px;
+  padding-top:0;
+  border-top:0 !important;
+}
 .workbench .wb-life-primary-card .wb-today-plan-preview .wb-today-check-row {
   display:grid;
   grid-template-columns:18px minmax(0,1fr);
@@ -4783,9 +4324,7 @@ body.is-mobile .workbench .wb-life-support-panel .wb-week-focus-item {
   min-width:0;
   margin:0 0 7px;
 }
-.workbench .wb-life-primary-card .wb-today-plan-preview .wb-today-check-row:last-child {
-  margin-bottom:0;
-}
+.workbench .wb-life-primary-card .wb-today-plan-preview .wb-today-check-row:last-child { margin-bottom:0; }
 .workbench .wb-life-primary-card .wb-today-check {
   width:15px;
   height:15px;
@@ -4793,149 +4332,175 @@ body.is-mobile .workbench .wb-life-support-panel .wb-week-focus-item {
   accent-color:var(--interactive-accent);
   cursor:pointer;
 }
-.workbench .wb-life-primary-card .wb-today-check-text {
-  min-width:0;
-  color:var(--text-normal);
-  font-family:var(--font-text);
-  font-size:.94em;
-  font-weight:400;
-  line-height:1.5;
-  overflow-wrap:anywhere;
-}
 .workbench .wb-life-primary-card .wb-today-check-row.is-completed .wb-today-check-text {
   color:var(--text-muted);
 }
 
-/* 2026-11-23 EVERYDAY 手机视觉收轻 */
+/* All lightweight actions: same as “训练详情 ↗”, right aligned, icon after text. */
+.workbench .wb-life-primary-card .wb-meta-action,
+.workbench .wb-life-primary-card .wb-meal-heading-swap,
+.workbench .wb-life-primary-card .wb-today-diary > .wb-life-quick-trigger,
+.workbench .wb-life-support-panel .wb-month-inline-head > .wb-month-board-link,
+.workbench .wb-life-support-panel .wb-week-progress {
+  color:var(--text-faint);
+  font-family:var(--font-interface);
+  font-size:.72em !important;
+  font-weight:400 !important;
+  line-height:1.4 !important;
+  white-space:nowrap;
+}
+.workbench .wb-life-primary-card .wb-meta-action,
+.workbench .wb-life-primary-card .wb-meal-heading-swap,
+.workbench .wb-life-support-panel .wb-month-inline-head > .wb-month-board-link {
+  margin-left:auto !important;
+  text-align:right;
+  justify-content:flex-end;
+}
+.workbench .wb-life-primary-card .wb-meta-action:hover,
+.workbench .wb-life-primary-card .wb-meal-heading-swap:hover,
+.workbench .wb-life-primary-card .wb-today-diary > .wb-life-quick-trigger:hover,
+.workbench .wb-life-support-panel .wb-month-inline-head > .wb-month-board-link:hover,
+.workbench .wb-life-support-panel .wb-week-progress:not(:disabled):hover {
+  color:var(--text-normal);
+}
+
+/* Diary: action at right, editor full width below. */
 .workbench .wb-life-primary-card .wb-today-diary {
-  margin:14px 0 0;
+  display:grid;
+  grid-template-columns:minmax(0,1fr) auto;
+  align-items:start;
+  box-sizing:border-box;
+  width:100%;
+  margin:12px 0 0;
   padding:0;
   border:0;
   background:transparent;
 }
 .workbench .wb-life-primary-card .wb-today-diary > .wb-life-quick-trigger {
-  display:flex;
+  grid-column:2;
+  justify-self:end;
+  display:inline-flex;
   align-items:center;
-  justify-content:space-between;
-  gap:12px;
-  width:100%;
-  min-height:34px;
-  margin:0;
-  padding:4px 0;
-  border:0;
-  border-radius:0;
+  justify-content:flex-end;
+  width:auto;
+  min-width:0;
+  min-height:0 !important;
+  margin:0 !important;
+  padding:0 !important;
+  border:0 !important;
+  border-radius:0 !important;
   background:transparent !important;
   box-shadow:none !important;
-  color:var(--text-muted);
-  text-align:left;
+  text-align:right;
 }
-.workbench .wb-life-primary-card .wb-diary-trigger-main {
-  font-family:var(--font-interface);
-  font-size:.78em;
-  font-weight:500;
-  line-height:1.45;
+.workbench .wb-life-primary-card .wb-today-diary > .wb-life-quick-trigger .wb-diary-trigger-main { font:inherit; }
+.workbench .wb-life-primary-card .wb-today-diary > .wb-diary-editor {
+  grid-column:1 / -1;
+  box-sizing:border-box;
+  width:100%;
+  margin-top:9px;
 }
-.workbench .wb-life-primary-card .wb-diary-trigger-hint {
-  color:var(--text-faint);
-  font-family:var(--font-interface);
-  font-size:.68em;
-  font-weight:450;
-  line-height:1.4;
-  white-space:nowrap;
+.workbench .wb-life-primary-card .wb-today-diary > .wb-diary-editor[hidden] { display:none !important; }
+
+/* Month then week; no divider between them. */
+.workbench .wb-life-core.wb-life-mockup-layout > .wb-life-support-panel {
+  display:flex;
+  flex-direction:column;
+  box-sizing:border-box;
+  width:100%;
+  min-width:0;
+  gap:0;
+  border:0;
+  background:transparent;
+  box-shadow:none;
 }
-.workbench .wb-life-primary-card .wb-today-diary > .wb-life-quick-trigger:hover .wb-diary-trigger-main {
-  color:var(--text-normal);
+.workbench .wb-life-support-panel > .wb-month-goals {
+  order:1;
+  box-sizing:border-box;
+  width:100%;
+  min-width:0;
+  margin:0;
+  padding:0;
+  border:0;
+  background:transparent;
 }
+.workbench .wb-life-support-panel .wb-month-inline-head {
+  display:flex;
+  align-items:baseline;
+  justify-content:space-between;
+  gap:12px;
+  margin:0 0 10px;
+}
+.workbench .wb-life-support-panel .wb-month-inline-head > .wb-month-board-link {
+  display:inline-flex;
+  align-items:center;
+  min-height:0;
+  margin-left:auto !important;
+  padding:0;
+  text-decoration:none;
+}
+.workbench .wb-life-support-panel .wb-month-preview > .wb-month-main,
+.workbench .wb-life-support-panel .wb-month-preview > .wb-growth-empty {
+  display:block;
+  width:100%;
+  max-width:none;
+  margin:0;
+  padding:0;
+}
+.workbench .wb-life-support-panel .wb-month-direction-label,
+.workbench .wb-life-support-panel .wb-month-preview > .wb-month-extras {
+  display:none !important;
+}
+.workbench .wb-life-support-panel > .wb-side-week-focus {
+  order:2;
+  box-sizing:border-box;
+  width:100%;
+  min-width:0;
+  margin:20px 0 0;
+  padding:0;
+  border:0;
+}
+.workbench .wb-life-support-panel > .wb-side-week-focus .wb-week-focus-title { margin:0 0 12px; }
 .workbench .wb-life-support-panel > .wb-side-week-focus .wb-week-focus-list {
-  gap:13px;
+  display:grid;
+  gap:14px;
 }
 .workbench .wb-life-support-panel .wb-week-focus-item {
-  align-items:end;
+  display:grid;
+  grid-template-columns:minmax(0,1fr) auto;
+  align-items:baseline;
   column-gap:12px;
-  row-gap:3px;
+  row-gap:0;
+  min-width:0;
+  padding:0;
+}
+.workbench .wb-life-support-panel .wb-week-focus-text {
+  grid-column:1;
+  min-width:0;
+  overflow-wrap:anywhere;
 }
 .workbench .wb-life-support-panel .wb-week-progress {
+  grid-column:2;
+  justify-self:end;
+  align-self:baseline;
   min-height:0;
-  padding:0 0 1px;
-  color:var(--text-faint);
-  font-size:.67em;
-  font-weight:450;
-  line-height:1.35;
-  opacity:.82;
-}
-.workbench .wb-life-support-panel .wb-week-progress.is-recorded {
-  opacity:.55;
-}
-
-body.is-mobile .workbench .wb-life-core.wb-life-mockup-layout {
-  display:block;
-  padding:0;
+  margin:0 !important;
+  padding:0 !important;
   border:0;
   border-radius:0;
   background:transparent;
   box-shadow:none;
+  text-align:right;
 }
-body.is-mobile .workbench .wb-life-core.wb-life-mockup-layout > .wb-life-primary-card {
-  display:block;
-  width:100%;
-}
-body.is-mobile .workbench .wb-life-primary-card > .wb-today-plan {
-  border-radius:20px;
-  padding:20px 21px;
-}
-body.is-mobile .workbench .wb-life-support-panel {
-  box-sizing:border-box;
-  width:100%;
-  margin:18px 0 0;
-  padding:0 3px;
-  border:0;
-  background:transparent;
-  box-shadow:none;
-}
-body.is-mobile .workbench .wb-life-support-panel > .wb-month-goals {
-  margin:0;
-  padding:0 0 16px;
-}
-body.is-mobile .workbench .wb-life-support-panel > .wb-side-week-focus {
-  margin:0;
-  padding:16px 0 0;
-  border-top:1px solid color-mix(in srgb,var(--wb-hairline) 72%,transparent);
-  border-bottom:0;
-}
-body.is-mobile .workbench .wb-life-support-panel .wb-week-focus-item {
-  display:grid;
-  grid-template-columns:minmax(0,1fr);
-  gap:3px;
-  padding:0;
-}
-body.is-mobile .workbench .wb-life-support-panel .wb-week-progress {
-  justify-self:start;
-  padding:0;
-  font-size:.67em;
-}
-body.is-mobile .workbench .wb-life-support-panel .wb-week-progress::before {
-  content:"↳ ";
-}
-body.is-mobile .workbench .wb-life-support-panel .wb-week-focus-text {
-  font-size:.94em;
-  line-height:1.5;
-}
-body.is-mobile .workbench .wb-life-support-panel > .wb-side-week-focus .wb-week-focus-title {
-  margin-bottom:12px;
-}
-body.is-mobile .workbench .wb-life-support-panel .wb-month-inline-head {
-  margin-bottom:8px;
-}
-body.is-mobile .workbench .wb-life-support-panel .wb-month-label-number {
-  font-size:1.9em;
-}
-body.is-mobile .workbench .wb-life-support-panel .wb-month-preview > .wb-month-main,
-body.is-mobile .workbench .wb-life-support-panel .wb-month-preview > .wb-growth-empty {
-  font-size:.92em;
+.workbench .wb-life-support-panel .wb-week-progress.is-recorded { opacity:.62; }
+.workbench .wb-life-support-panel .wb-week-focus-empty {
+  color:var(--text-muted);
+  font-size:.86em;
+  font-weight:400;
   line-height:1.5;
 }
 
-/* 2026-11-23 手机恢复大卡套小卡整体感 */
+/* Mobile outer card. The ONLY section divider is above “11月”. */
 body.is-mobile .workbench .wb-life-core.wb-life-mockup-layout {
   display:grid;
   grid-template-columns:minmax(0,1fr);
@@ -4956,422 +4521,41 @@ body.is-mobile .workbench .wb-life-core.wb-life-mockup-layout > .wb-life-primary
 }
 body.is-mobile .workbench .wb-life-primary-card > .wb-today-plan {
   width:100%;
-  border-radius:22px;
+  min-height:0;
   padding:20px 21px;
+  border-radius:22px;
 }
-body.is-mobile .workbench .wb-life-support-panel {
-  box-sizing:border-box;
-  width:100%;
-  margin:0;
-  padding:18px 12px 14px;
-  border:0;
-  background:transparent;
-  box-shadow:none;
-}
-body.is-mobile .workbench .wb-life-support-panel > .wb-month-goals {
-  margin:0;
-  padding:0 0 16px;
-}
-body.is-mobile .workbench .wb-life-support-panel > .wb-side-week-focus {
-  margin:0;
-  padding:16px 0 0;
-  border-top:1px solid color-mix(in srgb,var(--wb-hairline) 72%,transparent);
-  border-bottom:0;
-}
-
-/* 2026-11-23 EVERYDAY 字体与手机双栏最终收口 */
-/* 两档标题：今日计划稍大；其他辅助标题统一。 */
-.workbench .wb-life-primary-card .wb-today-plan-heading {
-  margin:0 0 12px;
-  color:var(--text-normal);
-  font-family:var(--font-interface);
-  font-size:1.04em;
-  font-weight:560;
-  line-height:1.45;
-  letter-spacing:0;
-}
-.workbench .wb-life-primary-card .wb-meta-title,
-.workbench .wb-life-primary-card .wb-meal-mobile-label,
-.workbench .wb-life-support-panel > .wb-side-week-focus .wb-week-focus-title {
-  color:var(--text-faint);
-  font-family:var(--font-interface);
-  font-size:.76em;
-  font-weight:500;
-  line-height:1.4;
-  letter-spacing:0;
-}
-
-/* 所有主要正文统一为训练建议正文的字体系统。 */
-.workbench .wb-life-primary-card .wb-today-check-text,
-.workbench .wb-life-primary-card .wb-today-plan-empty,
-.workbench .wb-life-primary-card .wb-meta-value,
-.workbench .wb-life-primary-card .wb-meal-dish,
-.workbench .wb-life-support-panel .wb-month-preview > .wb-month-main,
-.workbench .wb-life-support-panel .wb-month-preview > .wb-growth-empty,
-.workbench .wb-life-support-panel .wb-week-focus-text {
-  color:var(--text-normal);
-  font-family:var(--font-text);
-  font-size:.94em;
-  font-weight:400;
-  line-height:1.5;
-}
-.workbench .wb-life-primary-card .wb-today-plan-empty {
-  margin:0 !important;
-  color:var(--text-muted);
-}
-
-/* 写日记：真正的小按钮，放在今日计划正文之后的右侧；编辑器仍全宽展开。 */
-.workbench .wb-life-primary-card .wb-today-diary {
-  display:block;
-  box-sizing:border-box;
-  width:100%;
-  margin:12px 0 0;
-  padding:0;
-  border:0;
-  background:transparent;
-}
-.workbench .wb-life-primary-card .wb-today-diary > .wb-life-quick-trigger {
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  width:auto;
-  min-width:0;
-  min-height:30px;
-  margin:0 0 0 auto;
-  padding:5px 10px;
-  border:1px solid color-mix(in srgb,var(--wb-hairline) 86%,transparent);
-  border-radius:8px;
-  background:color-mix(in srgb,var(--background-secondary) 46%,transparent) !important;
-  box-shadow:none !important;
-  color:var(--text-muted);
-  font-family:var(--font-interface);
-  font-size:.74em;
-  font-weight:500;
-  line-height:1.35;
-  text-align:center;
-}
-.workbench .wb-life-primary-card .wb-today-diary > .wb-life-quick-trigger:hover {
-  border-color:color-mix(in srgb,var(--interactive-accent) 30%,var(--wb-hairline));
-  color:var(--text-normal);
-  background:color-mix(in srgb,var(--background-secondary) 68%,transparent) !important;
-}
-.workbench .wb-life-primary-card .wb-diary-trigger-main {
-  font:inherit;
-}
-.workbench .wb-life-primary-card .wb-diary-trigger-hint {
-  display:none !important;
-}
-.workbench .wb-life-primary-card .wb-today-diary > .wb-diary-editor {
-  width:100%;
-  margin-top:9px;
-}
-
-/* 手机：保留大卡套小卡；总卡下半部改成“月度左 / 本周右”，避免纵向拉太长。 */
-body.is-mobile .workbench .wb-life-core.wb-life-mockup-layout {
-  display:grid;
-  grid-template-columns:minmax(0,1fr);
-  gap:10px;
-}
-body.is-mobile .workbench .wb-life-support-panel {
-  display:grid;
-  grid-template-columns:minmax(0,.82fr) minmax(0,1.18fr);
-  align-items:start;
-  column-gap:18px;
-  row-gap:0;
-  box-sizing:border-box;
-  width:100%;
-  margin:0;
-  padding:14px 12px 16px;
-}
-body.is-mobile .workbench .wb-life-support-panel > .wb-month-goals {
-  grid-column:1;
-  order:initial;
-  min-width:0;
-  margin:0;
-  padding:0;
-}
-body.is-mobile .workbench .wb-life-support-panel > .wb-side-week-focus {
-  grid-column:2;
-  order:initial;
-  min-width:0;
-  margin:0;
-  padding:0 0 0 16px;
-  border-top:0;
-  border-left:1px solid color-mix(in srgb,var(--wb-hairline) 72%,transparent);
-}
-body.is-mobile .workbench .wb-life-core.wb-life-mockup-layout > .wb-life-support-panel::before {
-  display:none !important;
-  content:none !important;
-}
-body.is-mobile .workbench .wb-life-support-panel .wb-month-inline-head {
-  align-items:baseline;
-  gap:8px;
-  margin-bottom:10px;
-}
-body.is-mobile .workbench .wb-life-support-panel .wb-month-inline-head > .wb-month-board-link {
-  font-size:.68em;
-}
-body.is-mobile .workbench .wb-life-support-panel .wb-month-label-number {
-  font-size:1.85em;
-}
-body.is-mobile .workbench .wb-life-support-panel > .wb-side-week-focus .wb-week-focus-title {
-  margin:2px 0 10px;
-}
-body.is-mobile .workbench .wb-life-support-panel .wb-week-focus-list {
-  gap:12px;
-}
-body.is-mobile .workbench .wb-life-support-panel .wb-week-focus-item {
-  display:grid;
-  grid-template-columns:minmax(0,1fr);
-  gap:3px;
-}
-body.is-mobile .workbench .wb-life-support-panel .wb-week-progress {
-  justify-self:start;
-  padding:0;
-  font-size:.66em;
-}
-body.is-mobile .workbench .wb-life-support-panel .wb-week-progress::before {
-  content:"↳ ";
-}
-
-/* 2026-11-23 EVERYDAY 手机布局回调：月上周下、横线分隔、进度右置、日记原按钮感 */
-/* 写日记：保留右对齐位置，但恢复之前的圆角有底色按钮感。 */
-.workbench .wb-life-primary-card .wb-today-diary {
-  display:block;
-  box-sizing:border-box;
-  width:100%;
-  margin:12px 0 0;
-  padding:0;
-  border:0;
-  background:transparent;
-}
-.workbench .wb-life-primary-card .wb-today-diary > .wb-life-quick-trigger {
-  display:inline-flex;
-  align-items:center;
-  justify-content:center;
-  width:auto;
-  min-width:0;
-  min-height:36px;
-  margin:0 0 0 auto;
-  padding:8px 12px;
-  border:1px solid color-mix(in srgb,var(--wb-hairline) 88%,transparent);
-  border-radius:10px;
-  background:color-mix(in srgb,var(--background-secondary) 58%,transparent) !important;
-  box-shadow:none !important;
-  color:var(--text-muted);
-  font-family:var(--font-interface);
-  font-size:.78em;
-  font-weight:500;
-  line-height:1.4;
-  text-align:center;
-}
-.workbench .wb-life-primary-card .wb-today-diary > .wb-life-quick-trigger:hover {
-  border-color:color-mix(in srgb,var(--interactive-accent) 34%,var(--wb-hairline));
-  background:color-mix(in srgb,var(--background-secondary) 76%,transparent) !important;
-  color:var(--text-normal);
-}
-
-/* 手机端：11 月在上、本周重点在下，中间只用横线，不要竖线。 */
-body.is-mobile .workbench .wb-life-support-panel {
-  display:flex;
+body.is-mobile .workbench .wb-life-primary-card .wb-today-plan > .wb-today-meta {
   flex-direction:column;
-  align-items:stretch;
-  width:100%;
-  margin:0;
-  padding:14px 12px 16px;
-  gap:0;
+  gap:10px;
+  margin-top:16px;
 }
-body.is-mobile .workbench .wb-life-support-panel > .wb-month-goals {
-  order:1;
+body.is-mobile .workbench .wb-life-primary-card .wb-today-meta > .wb-meta-group,
+body.is-mobile .workbench .wb-life-primary-card .wb-meta-head,
+body.is-mobile .workbench .wb-life-primary-card .wb-meta-value {
+  box-sizing:border-box;
   width:100%;
+  max-width:none;
   min-width:0;
-  margin:0;
-  padding:0 0 16px;
-  border:0;
 }
-body.is-mobile .workbench .wb-life-support-panel > .wb-side-week-focus {
-  order:2;
-  width:100%;
-  min-width:0;
-  margin:0;
-  padding:16px 0 0;
-  border-left:0 !important;
-  border-right:0;
-  border-bottom:0;
+body.is-mobile .workbench .wb-life-core.wb-life-mockup-layout > .wb-life-support-panel {
+  width:auto;
+  margin:0 12px;
+  padding:18px 0 14px;
   border-top:1px solid color-mix(in srgb,var(--wb-hairline) 72%,transparent);
 }
-
-/* 每条本周重点：正文左，今天做了右；不再放到下一行。 */
-body.is-mobile .workbench .wb-life-support-panel .wb-week-focus-item {
-  display:grid;
-  grid-template-columns:minmax(0,1fr) auto;
-  align-items:start;
-  column-gap:12px;
-  row-gap:0;
+body.is-mobile .workbench .wb-life-support-panel > .wb-month-goals { padding:0; }
+body.is-mobile .workbench .wb-life-support-panel > .wb-side-week-focus {
+  margin:22px 0 0;
   padding:0;
-}
-body.is-mobile .workbench .wb-life-support-panel .wb-week-focus-text {
-  grid-column:1;
-  min-width:0;
-}
-body.is-mobile .workbench .wb-life-support-panel .wb-week-progress {
-  grid-column:2;
-  justify-self:end;
-  align-self:start;
-  min-height:0;
-  margin:2px 0 0;
-  padding:0;
-  font-size:.67em;
-  white-space:nowrap;
-}
-body.is-mobile .workbench .wb-life-support-panel .wb-week-progress::before {
-  content:none !important;
-  display:none !important;
-}
-
-/* 2026-11-23 日记按钮右对齐 + 周进度首行对齐 */
-/* 日记容器负责把按钮推到右边；展开编辑器仍然占整行。 */
-.workbench .wb-life-primary-card .wb-today-diary {
-  display:grid;
-  grid-template-columns:minmax(0,1fr) auto;
-  align-items:start;
-  width:100%;
-  margin:12px 0 0;
-  padding:0;
-}
-.workbench .wb-life-primary-card .wb-today-diary > .wb-life-quick-trigger {
-  grid-column:2;
-  justify-self:end;
-  margin:0;
-}
-.workbench .wb-life-primary-card .wb-today-diary > .wb-diary-editor {
-  grid-column:1 / -1;
-  width:100%;
-  margin-top:9px;
-}
-
-/* 本周事项正文与进度动作按第一行文字基线对齐。 */
-.workbench .wb-life-support-panel .wb-week-focus-item,
-body.is-mobile .workbench .wb-life-support-panel .wb-week-focus-item {
-  display:grid;
-  grid-template-columns:minmax(0,1fr) auto;
-  align-items:baseline;
-  column-gap:12px;
-  row-gap:0;
-}
-.workbench .wb-life-support-panel .wb-week-focus-text,
-body.is-mobile .workbench .wb-life-support-panel .wb-week-focus-text {
-  grid-column:1;
-  min-width:0;
-}
-.workbench .wb-life-support-panel .wb-week-progress,
-body.is-mobile .workbench .wb-life-support-panel .wb-week-progress {
-  grid-column:2;
-  justify-self:end;
-  align-self:baseline;
-  min-height:0;
-  margin:0;
-  padding:0;
-  line-height:1.5;
-  white-space:nowrap;
-}
-
-/* 2026-11-23 写日记操作样式与训练详情统一 */
-.workbench .wb-life-primary-card .wb-today-diary > .wb-life-quick-trigger {
-  display:inline-flex;
-  align-items:center;
-  justify-content:flex-end;
-  width:auto;
-  height:auto;
-  min-width:0;
-  min-height:0 !important;
-  max-height:24px;
-  margin:0;
-  padding:0 !important;
-  border:0 !important;
-  border-radius:0 !important;
-  background:transparent !important;
-  box-shadow:none !important;
-  color:var(--text-faint);
-  font-family:var(--font-interface);
-  font-size:.72em;
-  font-weight:400;
-  line-height:1.4;
-  text-align:right;
-  white-space:nowrap;
-}
-.workbench .wb-life-primary-card .wb-today-diary > .wb-life-quick-trigger:hover {
-  color:var(--text-normal);
-  background:transparent !important;
   border:0 !important;
 }
-.workbench .wb-life-primary-card .wb-today-diary > .wb-life-quick-trigger .wb-diary-trigger-main {
-  font:inherit;
-}
-
-/* 2026-11-23 EVERYDAY 操作控件统一：右对齐 + 训练详情字号 */
-/* 所有轻操作统一采用“训练详情 ↗”规格。 */
-.workbench .wb-life-primary-card .wb-meta-action,
-.workbench .wb-life-primary-card .wb-meal-heading-swap,
-.workbench .wb-life-primary-card .wb-today-diary > .wb-life-quick-trigger,
-.workbench .wb-life-support-panel .wb-month-inline-head > .wb-month-board-link,
-.workbench .wb-life-support-panel .wb-week-progress {
-  color:var(--text-faint);
-  font-family:var(--font-interface);
-  font-size:.72em !important;
-  font-weight:400 !important;
-  line-height:1.4 !important;
-  white-space:nowrap;
-}
-
-/* 今日卡里的右侧操作。 */
-.workbench .wb-life-primary-card .wb-meta-action,
-.workbench .wb-life-primary-card .wb-meal-heading-swap {
-  margin-left:auto !important;
-  text-align:right;
-  justify-content:flex-end;
-}
-
-/* 写日记固定在今日计划正文下面最右侧。 */
-.workbench .wb-life-primary-card .wb-today-diary {
-  display:grid;
-  grid-template-columns:minmax(0,1fr) auto;
-  width:100%;
-}
-.workbench .wb-life-primary-card .wb-today-diary > .wb-life-quick-trigger {
-  grid-column:2;
-  justify-self:end !important;
-  margin:0 !important;
-  padding:0 !important;
-  border:0 !important;
-  background:transparent !important;
-  box-shadow:none !important;
-  text-align:right;
-  justify-content:flex-end;
-}
-.workbench .wb-life-primary-card .wb-today-diary > .wb-diary-editor {
-  grid-column:1 / -1;
-}
-
-/* 月度看板固定在月份标题行最右侧。 */
-.workbench .wb-life-support-panel .wb-month-inline-head > .wb-month-board-link {
-  margin-left:auto !important;
-  text-align:right;
-  justify-content:flex-end;
-}
-
-/* 本周事实操作固定在每条正文最右侧，并与首行基线对齐。 */
-.workbench .wb-life-support-panel .wb-week-focus-item,
+body.is-mobile .workbench .wb-life-support-panel .wb-month-label-number { font-size:1.9em; }
 body.is-mobile .workbench .wb-life-support-panel .wb-week-focus-item {
   grid-template-columns:minmax(0,1fr) auto;
   align-items:baseline;
 }
-.workbench .wb-life-support-panel .wb-week-progress,
 body.is-mobile .workbench .wb-life-support-panel .wb-week-progress {
-  grid-column:2;
-  justify-self:end !important;
+  justify-self:end;
   align-self:baseline;
-  margin:0 !important;
-  padding:0 !important;
-  text-align:right;
 }

@@ -844,7 +844,7 @@ async function render(){
     weekEvents.forEach(text=>{
       const item=list.createEl("div",{cls:"wb-week-focus-item"});
       item.createEl("div",{cls:"wb-week-focus-text",text});
-      const done=item.createEl("button",{cls:"wb-week-progress",text:"✓ 今天做了",attr:{
+      const done=item.createEl("button",{cls:"wb-week-progress",text:"今天做了 ✓",attr:{
         type:"button","aria-label":"记录今天实际推进："+text
       }});
       done.type="button";
@@ -853,7 +853,7 @@ async function render(){
         done.disabled=true;
         try{
           const result=await recordWeeklyProgress(text);
-          done.setText("✓ 今天已记");
+          done.setText("今天已记 ✓");
           done.classList.add("is-recorded");
           done.setAttribute("aria-label","今天已记录："+text);
         }catch(e){
@@ -869,7 +869,7 @@ async function render(){
   const diaryForm=todayPlan.createEl("div",{cls:"wb-diary-compose wb-today-diary"});
   todayPlan.insertBefore(diaryForm,todayMeta);
   const diaryToggle=diaryForm.createEl("button",{cls:"wb-life-quick-trigger"});
-  diaryToggle.createEl("span",{cls:"wb-diary-trigger-main",text:"✎ 写日记"});
+  diaryToggle.createEl("span",{cls:"wb-diary-trigger-main",text:"写日记 ✎"});
   diaryToggle.type="button";diaryToggle.setAttribute("aria-expanded","false");
   const diaryEditor=diaryForm.createEl("div",{cls:"wb-diary-editor wb-life-quick-panel"});
   diaryEditor.hidden=true;
@@ -1008,7 +1008,7 @@ async function render(){
     const lines=new Set(raw.slice(start,end).split(/\r?\n/).map(x=>x.trim()));
     for(const item of progressButtons){
       if(lines.has(progressEntry(item.text))){
-        item.button.setText("✓ 今天已记");
+        item.button.setText("今天已记 ✓");
         item.button.disabled=true;
         item.button.classList.add("is-recorded");
         item.button.setAttribute("aria-label","今天已记录："+item.text);
