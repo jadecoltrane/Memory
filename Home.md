@@ -1257,6 +1257,7 @@ async function render(){
     console.warn("今日"+kind+"灵感未就绪",e);
   }
   if(currentChoices.length!==3){
+    mealArea.classList.add("is-empty");
     dish.setText("暂无建议");
   }else{
     const swap=mealHead.createEl("button",{cls:"wb-meta-action wb-meta-icon-action",text:"↻",
