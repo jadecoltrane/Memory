@@ -701,8 +701,32 @@ async function render(){
   const todayPreview=todayPlan.createEl("div",{cls:"wb-today-plan-preview",attr:{
     role:"button",tabindex:"0","aria-label":"编辑今日计划","aria-expanded":"false"
   }});
-  if(todayEvents.length)todayEvents.forEach(x=>row(todayPreview,"",x));
-  else todayPreview.createEl("div",{cls:"wb-today-plan-empty",text:"今天没有单独安排"});
+  const todayCheckItems=[];
+  if(todayEvents.length){
+    todayEvents.forEach(text=>{
+      const line=todayPreview.createEl("div",{cls:"wb-today-check-row"});
+      const check=line.createEl("input",{cls:"wb-today-check",attr:{
+        type:"checkbox","aria-label":"标记今日计划已完成："+text
+      }});
+      const value=line.createEl("span",{cls:"wb-today-check-text",text});
+      todayCheckItems.push({text,check,line,value});
+      check.addEventListener("click",e=>e.stopPropagation());
+      check.addEventListener("keydown",e=>e.stopPropagation());
+      check.addEventListener("change",async e=>{
+        e.stopPropagation();
+        const wanted=check.checked;
+        check.disabled=true;
+        try{
+          await toggleTodayCompletion(text,wanted);
+          line.classList.toggle("is-completed",wanted);
+        }catch(err){
+          check.checked=!wanted;
+          line.classList.toggle("is-completed",check.checked);
+          new Notice("完成状态保存失败，请检查同步后重试。");
+        }finally{check.disabled=false;}
+      });
+    });
+  }else todayPreview.createEl("div",{cls:"wb-today-plan-empty",text:"今天没有单独安排"});
 
   const todayEdit=todayPlan.createEl("div",{cls:"wb-month-inline-edit wb-today-inline-edit"});
   todayEdit.hidden=true;
@@ -914,6 +938,56 @@ async function render(){
     }else await app.vault.process(file,write);
     return {state,path};
   };
+  const removeDiaryEntry=async(date,entry)=>{
+    if(typeof app.vault.process!=="function")throw Error("Vault.process unavailable");
+    const {path}=diaryPathFor(date),file=app.vault.getAbstractFileByPath(path);
+    if(!file)return "missing";
+    let removed=false;
+    await app.vault.process(file,raw=>{
+      const heading="## "+date;
+      const found=new RegExp("^## "+date+"[ \\t]*$","m").exec(raw);
+      if(!found)return raw;
+      const dates=/^## (\d{4}-\d{2}-\d{2})[ \t]*$/gm;
+      const start=found.index+found[0].length;dates.lastIndex=start;
+      const next=dates.exec(raw),end=next?next.index:raw.length;
+      const target=entry.trim();
+      const section=raw.slice(start,end);
+      const lines=section.split(/\r?\n/);
+      const kept=lines.filter(line=>{
+        if(line.trim()===target){removed=true;return false;}
+        return true;
+      });
+      if(!removed)return raw;
+      return raw.slice(0,start)+kept.join("\n")+raw.slice(end);
+    });
+    return removed?"removed":"missing";
+  };
+  const completionEntry=text=>"- 今日完成："+String(text||"").trim().replace(/[\r\n]+/g," ").slice(0,160);
+  const toggleTodayCompletion=async(text,checked)=>{
+    const date=beijingDay(),entry=completionEntry(text);
+    if(checked){
+      const {state}=await ensureDiaryFile(date,entry);
+      return state;
+    }
+    return await removeDiaryEntry(date,entry);
+  };
+  const syncTodayCompletionChecks=async()=>{
+    if(!todayCheckItems.length)return;
+    const date=beijingDay(),{path}=diaryPathFor(date),file=app.vault.getAbstractFileByPath(path);
+    if(!file)return;
+    let raw="";try{raw=await app.vault.read(file);}catch(e){return;}
+    const heading=new RegExp("^## "+date+"[ \\t]*$","m").exec(raw);
+    if(!heading)return;
+    const dates=/^## (\d{4}-\d{2}-\d{2})[ \t]*$/gm;
+    const start=heading.index+heading[0].length;dates.lastIndex=start;
+    const next=dates.exec(raw),end=next?next.index:raw.length;
+    const lines=new Set(raw.slice(start,end).split(/\r?\n/).map(x=>x.trim()));
+    for(const item of todayCheckItems){
+      const checked=lines.has(completionEntry(item.text));
+      item.check.checked=checked;
+      item.line.classList.toggle("is-completed",checked);
+    }
+  };
   const progressEntry=text=>"- 实际推进："+String(text||"").trim().replace(/[\r\n]+/g," ").slice(0,160);
   const recordWeeklyProgress=async text=>{
     const date=beijingDay(),entry=progressEntry(text);
@@ -940,6 +1014,7 @@ async function render(){
       }
     }
   };
+  syncTodayCompletionChecks();
   syncProgressButtons();
   diarySave.addEventListener("click",async()=>{
     const entry=diaryInput.value;

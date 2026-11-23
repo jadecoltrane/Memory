@@ -4773,3 +4773,35 @@ body.is-mobile .workbench .wb-life-primary-card .wb-week-focus-item {
 body.is-mobile .workbench .wb-life-support-panel .wb-week-focus-item {
   gap:8px;
 }
+
+/* 2026-11-23 今日计划 checkbox：勾选即写入今日完成事实。 */
+.workbench .wb-life-primary-card .wb-today-plan-preview .wb-today-check-row {
+  display:grid;
+  grid-template-columns:18px minmax(0,1fr);
+  align-items:center;
+  gap:8px;
+  min-width:0;
+  margin:0 0 7px;
+}
+.workbench .wb-life-primary-card .wb-today-plan-preview .wb-today-check-row:last-child {
+  margin-bottom:0;
+}
+.workbench .wb-life-primary-card .wb-today-check {
+  width:15px;
+  height:15px;
+  margin:0;
+  accent-color:var(--interactive-accent);
+  cursor:pointer;
+}
+.workbench .wb-life-primary-card .wb-today-check-text {
+  min-width:0;
+  color:var(--text-normal);
+  font-family:var(--font-text);
+  font-size:.94em;
+  font-weight:400;
+  line-height:1.5;
+  overflow-wrap:anywhere;
+}
+.workbench .wb-life-primary-card .wb-today-check-row.is-completed .wb-today-check-text {
+  color:var(--text-muted);
+}
