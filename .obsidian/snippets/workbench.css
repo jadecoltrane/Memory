@@ -3404,6 +3404,10 @@ body.is-mobile.theme-dark .workbench .wb-life-primary-card .wb-today-meta > .wb-
     margin-top:20px;
     padding-top:0;
   }
+  /* 仅今天没有待办时增加呼吸间距；填入待办即恢复 20px。 */
+  body:not(.is-mobile) .workbench .wb-life-primary-card .wb-today-plan:has(.wb-today-plan-empty) > .wb-today-meta {
+    margin-top:32px;
+  }
 
   /* 与手机端统一：纯白轻卡、运动项目/时长分两行。 */
   body:not(.is-mobile) .workbench .wb-life-primary-card .wb-today-meta > .wb-meta-group {
