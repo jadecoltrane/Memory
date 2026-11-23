@@ -792,10 +792,7 @@ async function render(){
   });
 
   const weekFocus=todayPlan.createEl("section",{cls:"wb-week-focus"});
-  const weekFocusHead=weekFocus.createEl("div",{cls:"wb-week-focus-head"});
-  weekFocusHead.createEl("div",{cls:"wb-week-focus-title",text:"本周重点"});
-  const weekEnd=new Date(Date.parse(weekMonday+"T00:00:00Z")+6*86400000).toISOString().slice(0,10);
-  weekFocusHead.createEl("div",{cls:"wb-week-focus-range",text:weekMonday.slice(5)+" – "+weekEnd.slice(5)});
+  weekFocus.createEl("div",{cls:"wb-week-focus-title",text:"本周重点"});
   if(weekEvents.length){
     const list=weekFocus.createEl("div",{cls:"wb-week-focus-list"});
     weekEvents.forEach(text=>list.createEl("div",{cls:"wb-week-focus-item",text}));
@@ -919,9 +916,7 @@ async function render(){
     app.workspace.openLinkText("Profile/月度生活看板.md","",false);
   });
   const monthPreview=goalArea.createEl("div",{cls:"wb-month-preview"});
-  const directionLine=monthPreview.createEl("div",{cls:"wb-month-direction-line"});
-  directionLine.createEl("span",{cls:"wb-month-direction-label",text:"本月方向"});
-  directionLine.createEl("span",{cls:goals.main?"wb-month-main":"wb-growth-empty",
+  monthPreview.createEl("div",{cls:goals.main?"wb-month-main":"wb-growth-empty",
     text:goals.main|| (readable?"这个月还没有设定方向，可以留白。":"月度方向数据暂时无法读取。")});
 
   if(readable){

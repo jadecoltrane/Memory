@@ -4501,3 +4501,62 @@ body.is-mobile .workbench .wb-life-primary-card .wb-today-plan > .wb-today-meta 
   margin-top: 18px;
   padding-top: 15px;
 }
+
+/* 2026-11-23 本周重点与月度方向最终排版：标题统一、无圆点、正文同辅助正文。 */
+.workbench .wb-life-primary-card .wb-week-focus-head,
+.workbench .wb-life-primary-card .wb-week-focus-range {
+  display: none !important;
+}
+.workbench .wb-life-primary-card .wb-week-focus-title {
+  margin: 0 0 8px;
+  color: var(--text-faint);
+  font-family: var(--font-interface);
+  font-size: .74em;
+  font-weight: 520;
+  line-height: 1.4;
+  letter-spacing: 0;
+}
+.workbench .wb-life-primary-card .wb-week-focus-list {
+  display: grid;
+  gap: 7px;
+}
+.workbench .wb-life-primary-card .wb-week-focus-item {
+  position: static;
+  min-width: 0;
+  padding-left: 0;
+  color: var(--text-normal);
+  font-family: var(--font-text);
+  font-size: .94em;
+  font-weight: 400;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.workbench .wb-life-primary-card .wb-week-focus-item::before {
+  content: none !important;
+  display: none !important;
+}
+body.is-mobile .workbench .wb-life-primary-card .wb-week-focus-item {
+  padding-left: 0;
+  font-size: .94em;
+  font-weight: 400;
+  line-height: 1.5;
+}
+.workbench .wb-life-support-panel .wb-month-direction-line {
+  display: block;
+}
+.workbench .wb-life-support-panel .wb-month-direction-label {
+  display: none !important;
+}
+.workbench .wb-life-support-panel .wb-month-preview > .wb-month-main,
+.workbench .wb-life-support-panel .wb-month-preview > .wb-growth-empty {
+  display: block;
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  padding: 0;
+  color: var(--text-normal);
+  font-family: var(--font-text);
+  font-size: .94em;
+  font-weight: 400;
+  line-height: 1.5;
+}
