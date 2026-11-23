@@ -5308,3 +5308,70 @@ body.is-mobile .workbench .wb-life-support-panel .wb-week-progress {
 .workbench .wb-life-primary-card .wb-today-diary > .wb-life-quick-trigger .wb-diary-trigger-main {
   font:inherit;
 }
+
+/* 2026-11-23 EVERYDAY 操作控件统一：右对齐 + 训练详情字号 */
+/* 所有轻操作统一采用“训练详情 ↗”规格。 */
+.workbench .wb-life-primary-card .wb-meta-action,
+.workbench .wb-life-primary-card .wb-meal-heading-swap,
+.workbench .wb-life-primary-card .wb-today-diary > .wb-life-quick-trigger,
+.workbench .wb-life-support-panel .wb-month-inline-head > .wb-month-board-link,
+.workbench .wb-life-support-panel .wb-week-progress {
+  color:var(--text-faint);
+  font-family:var(--font-interface);
+  font-size:.72em !important;
+  font-weight:400 !important;
+  line-height:1.4 !important;
+  white-space:nowrap;
+}
+
+/* 今日卡里的右侧操作。 */
+.workbench .wb-life-primary-card .wb-meta-action,
+.workbench .wb-life-primary-card .wb-meal-heading-swap {
+  margin-left:auto !important;
+  text-align:right;
+  justify-content:flex-end;
+}
+
+/* 写日记固定在今日计划正文下面最右侧。 */
+.workbench .wb-life-primary-card .wb-today-diary {
+  display:grid;
+  grid-template-columns:minmax(0,1fr) auto;
+  width:100%;
+}
+.workbench .wb-life-primary-card .wb-today-diary > .wb-life-quick-trigger {
+  grid-column:2;
+  justify-self:end !important;
+  margin:0 !important;
+  padding:0 !important;
+  border:0 !important;
+  background:transparent !important;
+  box-shadow:none !important;
+  text-align:right;
+  justify-content:flex-end;
+}
+.workbench .wb-life-primary-card .wb-today-diary > .wb-diary-editor {
+  grid-column:1 / -1;
+}
+
+/* 月度看板固定在月份标题行最右侧。 */
+.workbench .wb-life-support-panel .wb-month-inline-head > .wb-month-board-link {
+  margin-left:auto !important;
+  text-align:right;
+  justify-content:flex-end;
+}
+
+/* 本周事实操作固定在每条正文最右侧，并与首行基线对齐。 */
+.workbench .wb-life-support-panel .wb-week-focus-item,
+body.is-mobile .workbench .wb-life-support-panel .wb-week-focus-item {
+  grid-template-columns:minmax(0,1fr) auto;
+  align-items:baseline;
+}
+.workbench .wb-life-support-panel .wb-week-progress,
+body.is-mobile .workbench .wb-life-support-panel .wb-week-progress {
+  grid-column:2;
+  justify-self:end !important;
+  align-self:baseline;
+  margin:0 !important;
+  padding:0 !important;
+  text-align:right;
+}
