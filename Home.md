@@ -695,7 +695,14 @@ async function render(){
   const todayRows=dayTasks.filter(r=>r[0]===nowDate);
   const weekRows=weekTasks.filter(r=>r[0]===weekMonday&&r.length>=3&&r.slice(2).some(Boolean));
   const todayEvents=todayRows.map(r=>r.slice(1).join("｜")).filter(Boolean);
-  const weekEvents=weekRows.map(r=>r.slice(2).join("｜")).filter(Boolean);
+  const weekItems=weekRows.map(r=>{
+    const typed=["持续","一次"].includes(r[1]);
+    return {
+      type:typed?r[1]:"持续",
+      text:(typed?(r[2]||""):r.slice(2).join("｜")).trim(),
+      note:(typed?r.slice(3).join("｜"):"").trim()
+    };
+  }).filter(x=>x.text);
 
   // 今日计划只负责当天明确安排；本周重点是持续一整周的方向，不要求分配到某一天。
   const todayPreview=todayPlan.createEl("div",{cls:"wb-today-plan-preview",attr:{
@@ -726,7 +733,9 @@ async function render(){
         }finally{check.disabled=false;}
       });
     });
-  }else todayPreview.createEl("div",{cls:"wb-today-plan-empty",text:"今天没有单独安排"});
+  }else todayPreview.createEl("div",{cls:"wb-today-plan-empty",text:"今天没有提前安排"});
+  const todayProgress=todayPlan.createEl("section",{cls:"wb-today-progress"});
+  todayProgress.hidden=true;
 
   const todayEdit=todayPlan.createEl("div",{cls:"wb-month-inline-edit wb-today-inline-edit"});
   todayEdit.hidden=true;
@@ -839,23 +848,25 @@ async function render(){
   const weekFocus=plansArea.createEl("section",{cls:"wb-week-focus wb-side-week-focus"});
   weekFocus.createEl("div",{cls:"wb-week-focus-title",text:"本周重点"});
   const progressButtons=[];
-  if(weekEvents.length){
+  if(weekItems.length){
     const list=weekFocus.createEl("div",{cls:"wb-week-focus-list"});
-    weekEvents.forEach(text=>{
+    weekItems.forEach(itemData=>{
       const item=list.createEl("div",{cls:"wb-week-focus-item"});
-      item.createEl("div",{cls:"wb-week-focus-text",text});
-      const done=item.createEl("button",{cls:"wb-week-progress",text:"今天做了 ✓",attr:{
-        type:"button","aria-label":"记录今天实际推进："+text
+      const copy=item.createEl("div",{cls:"wb-week-focus-copy"});
+      copy.createEl("div",{cls:"wb-week-focus-text",text:itemData.text});
+      const meta=copy.createEl("div",{cls:"wb-week-focus-meta"});
+      const done=item.createEl("button",{cls:"wb-week-progress",text:itemData.type==="一次"?"完成":"打卡",attr:{
+        type:"button","aria-label":itemData.type==="一次"?"标记事项完成："+itemData.text:"记录今天推进："+itemData.text
       }});
       done.type="button";
-      progressButtons.push({text,button:done});
+      progressButtons.push({item:itemData,button:done,meta});
       done.addEventListener("click",async()=>{
         done.disabled=true;
         try{
-          const result=await recordWeeklyProgress(text);
-          done.setText("今天已记 ✓");
-          done.classList.add("is-recorded");
-          done.setAttribute("aria-label","今天已记录："+text);
+          if(itemData.type==="一次")await recordWeeklyCompletion(itemData.text);
+          else await recordWeeklyProgress(itemData.text);
+          await syncWeeklyActivity();
+          await syncTodayProgressSummary();
         }catch(e){
           done.disabled=false;
           new Notice("记录失败，请检查同步后重试。");
@@ -990,33 +1001,76 @@ async function render(){
     }
   };
   const progressEntry=text=>"- 实际推进："+String(text||"").trim().replace(/[\r\n]+/g," ").slice(0,160);
+  const weekDoneEntry=text=>"- 周事项完成："+String(text||"").trim().replace(/[\r\n]+/g," ").slice(0,160);
+  const readDiaryDayLines=async date=>{
+    const {path}=diaryPathFor(date),file=app.vault.getAbstractFileByPath(path);
+    if(!file)return new Set();
+    let raw="";try{raw=await app.vault.read(file);}catch(e){return new Set();}
+    const heading=new RegExp("^## "+date+"[ \\t]*$","m").exec(raw);
+    if(!heading)return new Set();
+    const dates=/^## (\d{4}-\d{2}-\d{2})[ \t]*$/gm;
+    const start=heading.index+heading[0].length;dates.lastIndex=start;
+    const next=dates.exec(raw),end=next?next.index:raw.length;
+    return new Set(raw.slice(start,end).split(/\r?\n/).map(x=>x.trim()).filter(Boolean));
+  };
   const recordWeeklyProgress=async text=>{
     const date=beijingDay(),entry=progressEntry(text);
     const {state}=await ensureDiaryFile(date,entry);
     return state;
   };
-  const syncProgressButtons=async()=>{
+  const recordWeeklyCompletion=async text=>{
+    const date=beijingDay(),entry=weekDoneEntry(text);
+    const {state}=await ensureDiaryFile(date,entry);
+    return state;
+  };
+  const weekDates=Array.from({length:7},(_,i)=>
+    new Date(Date.parse(weekMonday+"T00:00:00Z")+i*86400000).toISOString().slice(0,10)
+  );
+  const syncWeeklyActivity=async()=>{
     if(!progressButtons.length)return;
-    const date=beijingDay(),{path}=diaryPathFor(date),file=app.vault.getAbstractFileByPath(path);
-    if(!file)return;
-    let raw="";try{raw=await app.vault.read(file);}catch(e){return;}
-    const heading=new RegExp("^## "+date+"[ \\t]*$","m").exec(raw);
-    if(!heading)return;
-    const dates=/^## (\d{4}-\d{2}-\d{2})[ \t]*$/gm;
-    const start=heading.index+heading[0].length;dates.lastIndex=start;
-    const next=dates.exec(raw),end=next?next.index:raw.length;
-    const lines=new Set(raw.slice(start,end).split(/\r?\n/).map(x=>x.trim()));
-    for(const item of progressButtons){
-      if(lines.has(progressEntry(item.text))){
-        item.button.setText("今天已记 ✓");
-        item.button.disabled=true;
-        item.button.classList.add("is-recorded");
-        item.button.setAttribute("aria-label","今天已记录："+item.text);
+    const lineSets=await Promise.all(weekDates.map(readDiaryDayLines));
+    const todayLines=lineSets[weekDates.indexOf(beijingDay())]||new Set();
+    for(const entry of progressButtons){
+      const {item,button,meta}=entry;
+      if(item.type==="一次"){
+        const completed=lineSets.some(lines=>lines.has(weekDoneEntry(item.text)));
+        meta.setText([item.note,"一次性事项"].filter(Boolean).join(" · "));
+        button.setText(completed?"已完成 ✓":"完成");
+        button.classList.toggle("is-completed",completed);
+        button.disabled=completed;
+        button.setAttribute("aria-label",completed?"已完成："+item.text:"标记事项完成："+item.text);
+      }else{
+        const count=lineSets.filter(lines=>lines.has(progressEntry(item.text))).length;
+        const todayRecorded=todayLines.has(progressEntry(item.text));
+        meta.setText([item.note,"本周 "+count+" 天"].filter(Boolean).join(" · "));
+        button.setText(todayRecorded?"已打卡 ✓":"打卡");
+        button.classList.toggle("is-recorded",todayRecorded);
+        button.disabled=todayRecorded;
+        button.setAttribute("aria-label",todayRecorded?"今天已打卡："+item.text:"记录今天推进："+item.text);
       }
     }
   };
+  const syncTodayProgressSummary=async()=>{
+    const lines=await readDiaryDayLines(beijingDay());
+    const actual=weekItems.flatMap(item=>{
+      if(item.type==="一次"&&lines.has(weekDoneEntry(item.text)))return [{text:item.text,state:"已完成 ✓"}];
+      if(item.type!=="一次"&&lines.has(progressEntry(item.text)))return [{text:item.text,state:"已打卡 ✓"}];
+      return [];
+    });
+    todayProgress.empty();
+    if(!actual.length){todayProgress.hidden=true;return;}
+    todayProgress.hidden=false;
+    todayProgress.createEl("div",{cls:"wb-today-progress-title",text:"今日进展"});
+    const list=todayProgress.createEl("div",{cls:"wb-today-progress-list"});
+    actual.forEach(x=>{
+      const row=list.createEl("div",{cls:"wb-today-progress-row"});
+      row.createEl("span",{cls:"wb-today-progress-text",text:x.text});
+      row.createEl("span",{cls:"wb-today-progress-state",text:x.state});
+    });
+  };
   syncTodayCompletionChecks();
-  syncProgressButtons();
+  syncWeeklyActivity();
+  syncTodayProgressSummary();
   diarySave.addEventListener("click",async()=>{
     const entry=diaryInput.value;
     if(!entry.trim())return;

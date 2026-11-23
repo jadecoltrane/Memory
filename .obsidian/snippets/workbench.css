@@ -1982,11 +1982,21 @@ body:not(.is-mobile) .workbench:not(.wb-editorial-mobile)
   color: var(--text-muted);
   min-width: 3em;
 }
+.wb-week-plan .wb-week-plan-item-copy {
+  flex:1 1 150px;
+  display:grid;
+  gap:2px;
+  min-width:0;
+}
 .wb-week-plan .wb-week-plan-item-text {
-  flex: 1 1 150px;
-  min-width: 0;
-  overflow-wrap: anywhere;
-  line-height: 1.5;
+  min-width:0;
+  overflow-wrap:anywhere;
+  line-height:1.5;
+}
+.wb-week-plan .wb-week-plan-item-note {
+  color:var(--text-muted);
+  font-size:.82em;
+  line-height:1.45;
 }
 .wb-week-plan .wb-week-plan-actions {
   display: inline-flex;
@@ -2015,7 +2025,19 @@ body:not(.is-mobile) .workbench:not(.wb-editorial-mobile)
   margin-top: 12px;
 }
 .wb-week-plan .wb-week-plan-wish-form {
-  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-columns: minmax(82px, 96px) minmax(0, 1fr) auto;
+}
+.wb-week-plan .wb-week-plan-type {
+  box-sizing:border-box;
+  width:100%;
+  height:42px;
+  margin:0;
+  padding:7px 8px;
+  border:1px solid var(--background-modifier-border);
+  border-radius:9px;
+  background:var(--background-secondary);
+  color:var(--text-normal);
+  font:inherit;
 }
 .wb-week-plan .wb-week-plan-input {
   box-sizing: border-box;
@@ -2068,10 +2090,10 @@ body:not(.is-mobile) .workbench:not(.wb-editorial-mobile)
   }
   /* 周重点不用分类：输入独占整行，添加按钮保持右对齐。 */
   .wb-week-plan .wb-week-plan-wish-form {
-    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-columns: minmax(82px,96px) minmax(0,1fr) auto;
   }
   .wb-week-plan .wb-week-plan-wish-form > input[type="text"] {
-    grid-column: 1 / -1;
+    grid-column: 2 / -1;
   }
   .wb-week-plan .wb-week-plan-add {
     grid-column: 2;
@@ -2834,7 +2856,7 @@ body.is-mobile .workbench .wb-life-primary-card .wb-today-meta > .wb-meta-group 
 .workbench .wb-life-primary-card .wb-today-plan > .wb-today-meta {
   box-sizing:border-box;
   width:100%;
-  margin-top:14px;
+  margin-top:24px;
   padding-top:0;
   border-top:0 !important;
 }
@@ -2856,6 +2878,46 @@ body.is-mobile .workbench .wb-life-primary-card .wb-today-meta > .wb-meta-group 
 }
 .workbench .wb-life-primary-card .wb-today-check-row.is-completed .wb-today-check-text {
   color:var(--text-muted);
+}
+
+/* Today's real weekly activity flows back into the today card without becoming a plan. */
+.workbench .wb-life-primary-card .wb-today-progress {
+  margin-top:18px;
+}
+.workbench .wb-life-primary-card .wb-today-progress[hidden] { display:none !important; }
+.workbench .wb-life-primary-card .wb-today-progress-title {
+  margin:0 0 9px;
+  color:var(--text-faint);
+  font-family:var(--font-interface);
+  font-size:.76em;
+  font-weight:500;
+  line-height:1.4;
+}
+.workbench .wb-life-primary-card .wb-today-progress-list {
+  display:grid;
+  gap:10px;
+}
+.workbench .wb-life-primary-card .wb-today-progress-row {
+  display:grid;
+  grid-template-columns:minmax(0,1fr) auto;
+  align-items:baseline;
+  column-gap:12px;
+}
+.workbench .wb-life-primary-card .wb-today-progress-text {
+  min-width:0;
+  color:var(--text-normal);
+  font-family:var(--font-text);
+  font-size:.94em;
+  font-weight:400;
+  line-height:1.5;
+}
+.workbench .wb-life-primary-card .wb-today-progress-state {
+  color:var(--wb-accent-text);
+  font-family:var(--font-interface);
+  font-size:.72em;
+  font-weight:500;
+  line-height:1.4;
+  white-space:nowrap;
 }
 
 /* All lightweight actions: same as “训练详情 ↗”, right aligned, icon after text. */
@@ -2978,43 +3040,66 @@ body.is-mobile .workbench .wb-life-primary-card .wb-today-meta > .wb-meta-group 
   box-sizing:border-box;
   width:100%;
   min-width:0;
-  margin:20px 0 0;
+  margin:24px 0 0;
   padding:0;
   border:0;
 }
 .workbench .wb-life-support-panel > .wb-side-week-focus .wb-week-focus-title { margin:0 0 12px; }
 .workbench .wb-life-support-panel > .wb-side-week-focus .wb-week-focus-list {
   display:grid;
-  gap:14px;
+  gap:16px;
 }
 .workbench .wb-life-support-panel .wb-week-focus-item {
   display:grid;
   grid-template-columns:minmax(0,1fr) auto;
-  align-items:baseline;
+  align-items:start;
   column-gap:12px;
   row-gap:0;
   min-width:0;
   padding:0;
 }
-.workbench .wb-life-support-panel .wb-week-focus-text {
+.workbench .wb-life-support-panel .wb-week-focus-copy {
   grid-column:1;
+  display:grid;
+  gap:3px;
   min-width:0;
+}
+.workbench .wb-life-support-panel .wb-week-focus-text {
+  min-width:0;
+  overflow-wrap:anywhere;
+}
+.workbench .wb-life-support-panel .wb-week-focus-meta {
+  min-width:0;
+  color:var(--text-faint);
+  font-family:var(--font-interface);
+  font-size:.70em;
+  font-weight:400;
+  line-height:1.4;
   overflow-wrap:anywhere;
 }
 .workbench .wb-life-support-panel .wb-week-progress {
   grid-column:2;
   justify-self:end;
-  align-self:baseline;
+  align-self:start;
   min-height:0;
-  margin:0 !important;
-  padding:0 !important;
-  border:0;
-  border-radius:0;
+  margin:1px 0 0 !important;
+  padding:3px 8px !important;
+  border:1px solid color-mix(in srgb,var(--text-faint) 34%,transparent);
+  border-radius:999px;
   background:transparent;
   box-shadow:none;
   text-align:right;
 }
-.workbench .wb-life-support-panel .wb-week-progress.is-recorded { opacity:.62; }
+.workbench .wb-life-support-panel .wb-week-progress.is-recorded,
+.workbench .wb-life-support-panel .wb-week-progress.is-completed {
+  color:var(--wb-accent-text) !important;
+  border-color:color-mix(in srgb,var(--wb-accent-text) 44%,transparent);
+  background:var(--wb-accent-soft);
+  opacity:1;
+}
+.workbench .wb-life-support-panel .wb-week-progress:disabled {
+  cursor:default;
+}
 .workbench .wb-life-support-panel .wb-week-focus-empty {
   color:var(--text-muted);
   font-size:.86em;
@@ -3076,9 +3161,9 @@ body.is-mobile .workbench .wb-life-support-panel > .wb-side-week-focus {
 body.is-mobile .workbench .wb-life-support-panel .wb-month-label-number { font-size:1.9em; }
 body.is-mobile .workbench .wb-life-support-panel .wb-week-focus-item {
   grid-template-columns:minmax(0,1fr) auto;
-  align-items:baseline;
+  align-items:start;
 }
 body.is-mobile .workbench .wb-life-support-panel .wb-week-progress {
   justify-self:end;
-  align-self:baseline;
+  align-self:start;
 }
