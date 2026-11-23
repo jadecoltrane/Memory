@@ -3395,18 +3395,19 @@ body.is-mobile.theme-dark .workbench .wb-life-primary-card .wb-today-meta > .wb-
 
 /* Desktop EVERYDAY polish: keep the established 1.65/.95 columns; mobile stays as shipped. */
 @container (min-width: 820px) {
-  /* 把左卡多余高度留在底部，而不是在今日安排与建议之间撑开空洞。 */
+  /* 左卡高度由今日待办、进展和辅助小卡内容自然撑开，不再随右栏等高拉伸。 */
+  body:not(.is-mobile) .workbench .wb-life-core.wb-life-mockup-layout > .wb-life-primary-card {
+    align-self:start;
+  }
   body:not(.is-mobile) .workbench .wb-life-primary-card > .wb-today-plan {
+    min-height:0;
+    height:auto;
     justify-content:flex-start;
     background:#F6F4FB;
   }
   body:not(.is-mobile) .workbench .wb-life-primary-card .wb-today-plan > .wb-today-meta {
     margin-top:20px;
     padding-top:0;
-  }
-  /* 仅今天没有待办时增加呼吸间距；填入待办即恢复 20px。 */
-  body:not(.is-mobile) .workbench .wb-life-primary-card .wb-today-plan:has(.wb-today-plan-empty) > .wb-today-meta {
-    margin-top:32px;
   }
 
   /* 与手机端统一：纯白轻卡、运动项目/时长分两行。 */
