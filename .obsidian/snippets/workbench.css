@@ -3560,3 +3560,62 @@ body.is-mobile.theme-dark .workbench .wb-life-primary-card .wb-today-meta > .wb-
 .workbench .wb-life-primary-card .wb-today-progress-finish:disabled {
   opacity:.55;
 }
+
+
+/* Home mobile finishing: greeting on one line, exploration in independent white cards. */
+/* 时钟按真实内容占宽，不再固定占用 52vw 挤断中文问候。 */
+body.is-mobile .workbench .wb-infobar,
+.workbench.wb-editorial-mobile .wb-infobar {
+  grid-template-columns:minmax(0,1fr) max-content;
+  column-gap:8px;
+}
+body.is-mobile .workbench .wb-infobar .wb-greet,
+.workbench.wb-editorial-mobile .wb-infobar .wb-greet {
+  font-size:clamp(1.25em,4.7vw,1.7em);
+  letter-spacing:-.015em;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
+body.is-mobile .workbench .wb-infobar .wb-clock-stack,
+.workbench.wb-editorial-mobile .wb-infobar .wb-clock-stack {
+  width:auto;
+  max-width:none;
+  min-width:0;
+}
+body.is-mobile .workbench .wb-infobar .wb-clock,
+.workbench.wb-editorial-mobile .wb-infobar .wb-clock {
+  width:auto;
+  font-size:clamp(1.4em,5vw,1.85em);
+}
+
+/* 探索区四条内容在手机上各自承托为白卡，保留现有原生折叠/点击与桌面阅读分栏。 */
+:is(body.is-mobile .workbench, .workbench.wb-editorial-mobile) .wb-explore .wb-reunion,
+:is(body.is-mobile .workbench, .workbench.wb-editorial-mobile) .callout:is([data-callout="draw"],[data-callout="seed"],[data-callout="read"]) {
+  box-sizing:border-box;
+  width:100%;
+  min-width:0;
+  margin:0;
+  padding:14px 16px 16px;
+  border:1px solid color-mix(in srgb,var(--wb-hairline) 76%,transparent);
+  border-radius:20px;
+  background:var(--wb-surface);
+  box-shadow:var(--wb-shadow-flat);
+}
+:is(body.is-mobile .workbench, .workbench.wb-editorial-mobile) .wb-explore .wb-reunion:hover,
+:is(body.is-mobile .workbench, .workbench.wb-editorial-mobile) .callout:is([data-callout="draw"],[data-callout="seed"],[data-callout="read"]):hover {
+  box-shadow:var(--wb-shadow-flat);
+}
+/* 引文在白卡内部用更浅的紫灰层次，防止与页面底色黏在一起。 */
+:is(body.is-mobile .workbench, .workbench.wb-editorial-mobile) .callout[data-callout="read"] .callout[data-callout="note"] {
+  padding:12px 14px;
+  border:1px solid color-mix(in srgb,var(--wb-hairline) 75%,transparent);
+  border-radius:12px;
+  background:color-mix(in srgb,var(--wb-accent) 5%,var(--wb-surface));
+  box-shadow:none;
+}
+/* 触屏的阅读全文是操作入口，颜色与工作台的轻紫链接统一。 */
+:is(body.is-mobile .workbench, .workbench.wb-editorial-mobile) .wb-explore-native > summary,
+:is(body.is-mobile .workbench, .workbench.wb-editorial-mobile) .callout:is([data-callout="seed"],[data-callout="read"]):not(.wb-explore-entry) > .callout-title::after {
+  color:var(--wb-accent-text);
+}

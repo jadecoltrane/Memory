@@ -18,7 +18,7 @@ const clockEl = clockStack.createEl("div", { cls: "wb-clock" });
 const wd = ["周日", "周一", "周二", "周三", "周四", "周五", "周六"];
 const tick = () => {
   const d = new Date(), h = d.getHours();
-  greetEl.setText(h < 5 ? "夜深了,Jade" : h < 11 ? "早安,Jade" : h < 13 ? "午安,Jade" : h < 18 ? "下午好,Jade" : "晚上好,Jade");
+  greetEl.setText(h < 5 ? "夜深了，Jade" : h < 11 ? "早安，Jade" : h < 13 ? "午安，Jade" : h < 18 ? "下午好，Jade" : "晚上好，Jade");
   dateEl.setText(`${d.getFullYear()} 年 ${d.getMonth() + 1} 月 ${d.getDate()} 日 · ${wd[d.getDay()]}`);
   clockEl.setText(`${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`);
 };
