@@ -886,13 +886,19 @@ async function render(){
       const copy=item.createEl("div",{cls:"wb-week-focus-copy"});
       copy.createEl("div",{cls:"wb-week-focus-text",text:itemData.text});
       const meta=copy.createEl("div",{cls:"wb-week-focus-meta"});
-      const done=item.createEl("button",{cls:"wb-week-progress",text:itemData.type==="一次"?"完成 ✓":"推进 →",attr:{
+      const controls=item.createEl("div",{cls:"wb-week-focus-actions"});
+      const done=controls.createEl("button",{cls:"wb-week-progress",text:itemData.type==="一次"?"完成 ✓":"推进 →",attr:{
         type:"button","aria-label":itemData.type==="一次"?"标记事项完成："+itemData.text:"记录今天推进："+itemData.text
       }});
       done.type="button";
-      progressButtons.push({item:itemData,button:done,meta,row:item});
+      // 「持续」也允许真正结束事项，而不是只能每天记录推进。
+      const finish=itemData.type==="一次"?null:controls.createEl("button",{cls:"wb-week-finish",text:"完成 ✓",attr:{
+        type:"button","aria-label":"将持续事项标记为完成："+itemData.text
+      }});
+      progressButtons.push({item:itemData,button:done,finish,meta,row:item});
       done.addEventListener("click",async()=>{
         done.disabled=true;
+        if(finish)finish.disabled=true;
         try{
           if(itemData.type==="一次")await recordWeeklyCompletion(itemData.text);
           else await recordWeeklyProgress(itemData.text);
@@ -900,7 +906,21 @@ async function render(){
           await syncTodayProgressSummary();
         }catch(e){
           done.disabled=false;
+          if(finish)finish.disabled=false;
           new Notice("记录失败，请检查同步后重试。");
+        }
+      });
+      finish?.addEventListener("click",async()=>{
+        done.disabled=true;
+        finish.disabled=true;
+        try{
+          await recordWeeklyCompletion(itemData.text);
+          await syncWeeklyActivity();
+          await syncTodayProgressSummary();
+        }catch(e){
+          done.disabled=false;
+          finish.disabled=false;
+          new Notice("完成状态保存失败，请检查同步后重试。");
         }
       });
     });
@@ -1056,9 +1076,9 @@ async function render(){
   const weekDates=Array.from({length:7},(_,i)=>
     new Date(Date.parse(weekMonday+"T00:00:00Z")+i*86400000).toISOString().slice(0,10)
   );
-  const undoWeeklyActivity=async item=>{
+  const undoWeeklyActivity=async (item,completed=false)=>{
     const date=beijingDay();
-    if(item.type==="一次")return await removeDiaryEntry(date,weekDoneEntry(item.text));
+    if(completed||item.type==="一次")return await removeDiaryEntry(date,weekDoneEntry(item.text));
     return await removeDiaryEntry(date,progressEntry(item.text));
   };
   const syncWeeklyActivity=async()=>{
@@ -1068,7 +1088,7 @@ async function render(){
     const todayIndex=weekDates.indexOf(today);
     const todayLines=todayIndex>=0?lineSets[todayIndex]:await readDiaryDayLines(today);
     for(const entry of progressButtons){
-      const {item,button,meta,row}=entry;
+      const {item,button,finish,meta,row}=entry;
       if(item.type==="一次"){
         const completed=lineSets.some(lines=>lines.has(weekDoneEntry(item.text)));
         meta.setText([item.note,"一次性事项"].filter(Boolean).join(" · "));
@@ -1078,6 +1098,7 @@ async function render(){
         button.disabled=false;
         button.setAttribute("aria-label","标记事项完成："+item.text);
       }else{
+        const completed=lineSets.some(lines=>lines.has(weekDoneEntry(item.text)));
         const count=lineSets.filter(lines=>lines.has(progressEntry(item.text))).length;
         const todayRecorded=todayLines.has(progressEntry(item.text));
         meta.empty();
@@ -1090,10 +1111,11 @@ async function render(){
           dots.createEl("span",{cls:"wb-week-dot"+(active?" is-active":"")+(date>beijingDay()?" is-future":""),
             attr:{"aria-hidden":"true"}});
         });
-        row.hidden=todayRecorded;
+        row.hidden=completed||todayRecorded;
         button.setText("推进 →");
         button.classList.remove("is-recorded");
         button.disabled=false;
+        if(finish)finish.disabled=completed;
         button.setAttribute("aria-label","记录今天推进："+item.text);
       }
     }
@@ -1101,8 +1123,8 @@ async function render(){
   const syncTodayProgressSummary=async()=>{
     const lines=await readDiaryDayLines(beijingDay());
     const actual=weekItems.flatMap(item=>{
-      if(item.type==="一次"&&lines.has(weekDoneEntry(item.text)))return [{item,state:"已完成 ↶"}];
-      if(item.type!=="一次"&&lines.has(progressEntry(item.text)))return [{item,state:"已推进 ↶"}];
+      if(lines.has(weekDoneEntry(item.text)))return [{item,state:"已完成 ↶",completed:true}];
+      if(item.type!=="一次"&&lines.has(progressEntry(item.text)))return [{item,state:"已推进 ↶",completed:false}];
       return [];
     });
     todayProgress.empty();
@@ -1110,18 +1132,36 @@ async function render(){
     todayProgress.hidden=false;
     todayProgress.createEl("div",{cls:"wb-today-progress-title",text:"今日进展"});
     const list=todayProgress.createEl("div",{cls:"wb-today-progress-list"});
-    actual.forEach(({item,state})=>{
+    actual.forEach(({item,state,completed})=>{
       const row=list.createEl("div",{cls:"wb-today-progress-row"});
       row.createEl("span",{cls:"wb-today-progress-text",text:item.text});
-      const undo=row.createEl("button",{cls:"wb-today-progress-state",text:state,attr:{
-        type:"button","aria-label":"撤销"+(item.type==="一次"?"完成":"推进")+"："+item.text,
+      const actions=row.createEl("span",{cls:"wb-today-progress-actions"});
+      // 当天已经点过「推进」的持续事项仍可直接结束，不必等到明天。
+      if(item.type!=="一次"&&!completed){
+        const finish=actions.createEl("button",{cls:"wb-today-progress-finish",text:"完成 ✓",attr:{
+          type:"button","aria-label":"标记本周事项已完成："+item.text
+        }});
+        finish.addEventListener("click",async()=>{
+          finish.disabled=true;
+          try{
+            await recordWeeklyCompletion(item.text);
+            await syncWeeklyActivity();
+            await syncTodayProgressSummary();
+          }catch(e){
+            finish.disabled=false;
+            new Notice("完成状态保存失败，请检查同步后重试。");
+          }
+        });
+      }
+      const undo=actions.createEl("button",{cls:"wb-today-progress-state",text:state,attr:{
+        type:"button","aria-label":"撤销"+(completed?"完成":"推进")+"："+item.text,
         title:"点击撤销"
       }});
       undo.type="button";
       undo.addEventListener("click",async()=>{
         undo.disabled=true;
         try{
-          await undoWeeklyActivity(item);
+          await undoWeeklyActivity(item,completed);
           await syncWeeklyActivity();
           await syncTodayProgressSummary();
         }catch(e){

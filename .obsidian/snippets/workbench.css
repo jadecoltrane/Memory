@@ -3482,3 +3482,81 @@ body.is-mobile.theme-dark .workbench .wb-life-primary-card .wb-today-meta > .wb-
     color:var(--text-muted);
   }
 }
+
+
+/* 本周持续事项：推进胶囊下方提供明确的「完成」轻文字入口。 */
+.workbench .wb-life-support-panel .wb-week-focus-actions {
+  grid-column:2;
+  align-self:start;
+  display:flex;
+  flex-direction:column;
+  align-items:flex-end;
+  gap:2px;
+  min-width:0;
+}
+.workbench .wb-life-support-panel .wb-week-focus-actions > .wb-week-progress {
+  grid-column:auto;
+}
+.workbench .wb-life-support-panel .wb-week-finish {
+  display:inline-flex;
+  align-items:center;
+  justify-content:flex-end;
+  box-sizing:border-box;
+  min-height:20px;
+  margin:0;
+  padding:1px 6px;
+  border:0 !important;
+  border-radius:4px;
+  background:transparent !important;
+  box-shadow:none !important;
+  color:var(--text-muted);
+  font-family:var(--font-interface);
+  font-size:.70em;
+  font-weight:400;
+  line-height:1.4;
+  cursor:pointer;
+}
+.workbench .wb-life-support-panel .wb-week-finish:not(:disabled):hover,
+.workbench .wb-life-support-panel .wb-week-finish:focus-visible {
+  color:var(--wb-accent-text);
+}
+.workbench .wb-life-support-panel .wb-week-finish:focus-visible,
+.workbench .wb-life-primary-card .wb-today-progress-finish:focus-visible {
+  outline:2px solid var(--wb-accent-line);
+  outline-offset:2px;
+}
+.workbench .wb-life-support-panel .wb-week-finish:disabled {
+  opacity:.5;
+}
+/* 已推进事项的「今日进展」也能标记真正完成，完成状态可当日撤销。 */
+.workbench .wb-life-primary-card .wb-today-progress-actions {
+  display:inline-flex;
+  grid-column:2;
+  justify-self:end;
+  align-items:baseline;
+  gap:10px;
+}
+.workbench .wb-life-primary-card .wb-today-progress-finish {
+  display:inline-flex;
+  align-items:center;
+  box-sizing:border-box;
+  margin:0;
+  padding:0;
+  border:0 !important;
+  background:transparent !important;
+  box-shadow:none !important;
+  color:var(--text-muted);
+  font-family:var(--font-interface);
+  font-size:.72em;
+  font-weight:500;
+  line-height:1.4;
+  white-space:nowrap;
+  cursor:pointer;
+}
+.workbench .wb-life-primary-card .wb-today-progress-finish:not(:disabled):hover,
+.workbench .wb-life-primary-card .wb-today-progress-finish:focus-visible {
+  color:var(--wb-accent-text);
+}
+.workbench .wb-life-primary-card .wb-today-progress-finish:disabled {
+  opacity:.55;
+}
