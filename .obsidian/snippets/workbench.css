@@ -3024,6 +3024,7 @@ body.is-mobile .workbench .wb-life-primary-card .wb-today-meta > .wb-meta-group 
 
 /* Mobile outer card. The ONLY section divider is above “11月”. */
 body.is-mobile .workbench .wb-life-core.wb-life-mockup-layout {
+  --wb-life-mobile-content-inset:21px;
   display:grid;
   grid-template-columns:minmax(0,1fr);
   gap:10px;
@@ -3044,7 +3045,7 @@ body.is-mobile .workbench .wb-life-core.wb-life-mockup-layout > .wb-life-primary
 body.is-mobile .workbench .wb-life-primary-card > .wb-today-plan {
   width:100%;
   min-height:0;
-  padding:20px 21px;
+  padding:20px var(--wb-life-mobile-content-inset);
   border-radius:22px;
 }
 body.is-mobile .workbench .wb-life-primary-card .wb-today-plan > .wb-today-meta {
@@ -3062,7 +3063,7 @@ body.is-mobile .workbench .wb-life-primary-card .wb-meta-value {
 }
 body.is-mobile .workbench .wb-life-core.wb-life-mockup-layout > .wb-life-support-panel {
   width:auto;
-  margin:0 12px;
+  margin:0 var(--wb-life-mobile-content-inset);
   padding:18px 0 14px;
   border-top:1px solid color-mix(in srgb,var(--wb-hairline) 72%,transparent);
 }
