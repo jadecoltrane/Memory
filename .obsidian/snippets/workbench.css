@@ -4560,3 +4560,103 @@ body.is-mobile .workbench .wb-life-primary-card .wb-week-focus-item {
   font-weight: 400;
   line-height: 1.5;
 }
+
+/* 2026-11-23 EVERYDAY 双栏重排：左今天+日记，右本周+本月。 */
+@container (min-width: 820px) {
+  body:not(.is-mobile) .workbench .wb-life-core.wb-life-mockup-layout {
+    grid-template-columns: minmax(0, 1.65fr) minmax(280px, .95fr);
+    align-items: stretch;
+    gap: clamp(24px, 3vw, 42px);
+  }
+  body:not(.is-mobile) .workbench .wb-life-core.wb-life-mockup-layout > .wb-life-primary-card,
+  body:not(.is-mobile) .workbench .wb-life-core.wb-life-mockup-layout > .wb-life-support-panel {
+    min-width: 0;
+  }
+}
+.workbench .wb-life-support-panel > .wb-side-week-focus {
+  box-sizing: border-box;
+  width: 100%;
+  margin: 0;
+  padding: 0 0 18px;
+  border: 0;
+  border-bottom: 1px solid var(--wb-hairline);
+}
+.workbench .wb-life-support-panel > .wb-side-week-focus .wb-week-focus-title {
+  margin: 0 0 10px;
+  color: var(--text-faint);
+  font-family: var(--font-interface);
+  font-size: .74em;
+  font-weight: 520;
+  line-height: 1.4;
+  letter-spacing: 0;
+}
+.workbench .wb-life-support-panel > .wb-side-week-focus .wb-week-focus-list {
+  display: grid;
+  gap: 7px;
+}
+.workbench .wb-life-support-panel > .wb-side-week-focus .wb-week-focus-item {
+  position: static;
+  min-width: 0;
+  padding: 0;
+  color: var(--text-normal);
+  font-family: var(--font-text);
+  font-size: .94em;
+  font-weight: 400;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.workbench .wb-life-support-panel > .wb-side-week-focus .wb-week-focus-item::before {
+  content: none !important;
+  display: none !important;
+}
+.workbench .wb-life-support-panel > .wb-side-week-focus .wb-week-focus-empty {
+  color: var(--text-muted);
+  font-size: .86em;
+  font-weight: 400;
+  line-height: 1.5;
+}
+.workbench .wb-life-support-panel > .wb-month-goals {
+  margin-top: 18px;
+}
+.workbench .wb-life-primary-card .wb-today-diary {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  margin-top: 17px;
+  padding-top: 14px;
+  border-top: 1px solid var(--wb-hairline);
+}
+.workbench .wb-life-primary-card .wb-today-diary > .wb-life-quick-trigger {
+  min-height: 0;
+  margin: 0;
+  padding: 2px 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  color: var(--text-muted);
+  font-family: var(--font-interface);
+  font-size: .78em;
+  font-weight: 500;
+  line-height: 1.45;
+}
+.workbench .wb-life-primary-card .wb-today-diary > .wb-life-quick-trigger:hover {
+  color: var(--text-normal);
+}
+.workbench .wb-life-primary-card .wb-today-diary > .wb-diary-editor {
+  box-sizing: border-box;
+  width: 100%;
+  margin-top: 8px;
+  padding-top: 0;
+}
+.workbench .wb-life-primary-card .wb-today-diary > .wb-diary-editor[hidden] {
+  display: none !important;
+}
+@container (max-width: 819px) {
+  .workbench .wb-life-support-panel > .wb-side-week-focus {
+    padding-bottom: 16px;
+  }
+  .workbench .wb-life-support-panel > .wb-month-goals {
+    margin-top: 16px;
+  }
+}
