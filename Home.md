@@ -895,7 +895,7 @@ async function render(){
       diaryStatus.setText("保存失败，文字仍在输入框。请检查同步后重试。");
     }finally{diarySave.disabled=false;}
   });
-  // 月度主线由本人决定，最多两条补充；只在这里编辑年度地图的数据。
+  // 月度层只决定一条主方向；最多两条提醒保留在月度看板和编辑器中。
   const monthKey=nowDate.slice(0,7);
   let goals={main:"",extras:[]},facts=[],readable=false;
   if(monthGoalFile){
@@ -913,7 +913,7 @@ async function render(){
   if(thisRender!==renderSerial||!rhythmActive())return;
   const goalArea=plansArea.createEl("section",{cls:"wb-life-plan-month wb-month-goals"});
   plansArea.prepend(goalArea);
-  // 本月主线独立成块，固定置于右侧栏顶部。
+  // 本月方向固定置于右侧栏顶部，首页只显示一条。
   const monthHead=goalArea.createEl("div",{cls:"wb-month-inline-head"});
   const monthLabel=monthHead.createEl("div",{cls:"wb-life-subheading",attr:{"aria-label":Number(cn.month)+"月"}});
   monthLabel.createEl("span",{cls:"wb-month-label-number",text:String(Number(cn.month))});
@@ -924,34 +924,29 @@ async function render(){
     e.preventDefault();e.stopPropagation();
     app.workspace.openLinkText("Profile/月度生活看板.md","",false);
   });
-  // 默认预览同时呈现主线与本人已保存的补充方向；编辑时一并隐藏。
+  // 首页只展示一条本月方向；补充提醒保留数据，只在月度看板和编辑器中出现。
   const monthPreview=goalArea.createEl("div",{cls:"wb-month-preview"});
-  monthPreview.createEl("div",{cls:goals.main?"wb-month-main":"wb-growth-empty",
-    text:goals.main|| (readable?"本月还没有设定主线，可以留白。":"月度目标数据暂时无法读取。")});
-  if(goals.extras.length){
-    const extrasPreview=monthPreview.createEl("div",{cls:"wb-month-extras",
-      attr:{"aria-label":"本月补充方向",role:"list"}});
-    for(const extra of goals.extras){
-      extrasPreview.createEl("div",{cls:"wb-month-extra",text:extra,attr:{role:"listitem"}});
-    }
-  }
+  const directionLine=monthPreview.createEl("div",{cls:"wb-month-direction-line"});
+  directionLine.createEl("span",{cls:"wb-month-direction-label",text:"本月方向"});
+  directionLine.createEl("span",{cls:goals.main?"wb-month-main":"wb-growth-empty",
+    text:goals.main|| (readable?"这个月还没有设定方向，可以留白。":"月度方向数据暂时无法读取。")});
   // 整张贴条作为编辑入口；主线与最多两条补充方向共用本地草稿，取消时不写文件。
   if(readable){
     goalArea.classList.add("wb-month-goals-clickable");
     const editTrigger=goalArea.createEl("button",{cls:"wb-month-sticker-trigger",attr:{
-      "aria-label":"编辑"+Number(cn.month)+"月主线","aria-expanded":"false"}});
+      "aria-label":"编辑"+Number(cn.month)+"月方向","aria-expanded":"false"}});
     editTrigger.type="button";
     const editForm=goalArea.createEl("div",{cls:"wb-month-inline-edit"});
     editForm.hidden=true;
-    editForm.createEl("div",{cls:"wb-month-inline-title",text:"编辑本月计划"});
+    editForm.createEl("div",{cls:"wb-month-inline-title",text:"编辑本月方向"});
     const mainLabel=editForm.createEl("label",{cls:"wb-month-inline-field"});
-    mainLabel.createEl("span",{text:"主线"});
+    mainLabel.createEl("span",{text:"本月方向"});
     const mainInput=mainLabel.createEl("input",{cls:"wb-month-goal-input",attr:{
-      type:"text",maxlength:"100",placeholder:"这个月最想推进的一件事","aria-label":"本月主线"}});
+      type:"text",maxlength:"100",placeholder:"这个月主要往哪里走","aria-label":"本月方向"}});
     mainInput.value=goals.main;
     const extraSection=editForm.createEl("div",{cls:"wb-month-inline-directions"});
     const extraList=extraSection.createEl("div",{cls:"wb-month-inline-extra-list"});
-    const addDirection=extraSection.createEl("button",{cls:"wb-month-add-direction",text:"＋ 添加方向"});
+    const addDirection=extraSection.createEl("button",{cls:"wb-month-add-direction",text:"＋ 添加提醒"});
     addDirection.type="button";
     const error=editForm.createEl("div",{cls:"wb-month-edit-error",attr:{"aria-live":"polite"}});
     const actions=editForm.createEl("div",{cls:"wb-month-inline-actions"});
@@ -965,10 +960,10 @@ async function render(){
       draftExtras.forEach((value,i)=>{
         const field=extraList.createEl("div",{cls:"wb-month-inline-extra-row"});
         const label=field.createEl("label",{cls:"wb-month-inline-field"});
-        label.createEl("span",{text:"补充方向 "+(i+1)});
+        label.createEl("span",{text:"本月提醒 "+(i+1)});
         const input=label.createEl("input",{cls:"wb-month-goal-input",attr:{
-          type:"text",maxlength:"100",placeholder:"另一个想保留空间的方向",
-          "aria-label":"补充方向 "+(i+1)}});
+          type:"text",maxlength:"100",placeholder:"想保留在月度层的一句提醒",
+          "aria-label":"本月提醒 "+(i+1)}});
         input.value=value;
         input.addEventListener("input",()=>{draftExtras[i]=input.value;error.setText("");});
         const remove=field.createEl("button",{cls:"wb-month-inline-remove",text:"移除"});
@@ -1006,9 +1001,9 @@ async function render(){
     });
     save.addEventListener("click",async()=>{
       const value=clean(mainInput.value),extras=draftExtras.map(clean).filter(Boolean);
-      if(!value){error.setText("请先填写本月主线。");mainInput.focus();return;}
+      if(!value){error.setText("请先填写本月方向。");mainInput.focus();return;}
       if(extras.length>2||new Set([value,...extras]).size!==extras.length+1){
-        error.setText("补充方向最多两条，且不能与主线或彼此重复。");return;
+        error.setText("本月提醒最多两条，且不能与本月方向或彼此重复。");return;
       }
       save.disabled=true;cancel.disabled=true;
       try{

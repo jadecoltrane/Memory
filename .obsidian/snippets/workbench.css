@@ -4319,3 +4319,32 @@ body.is-mobile .workbench .wb-life-support-panel > .wb-life-related-links {
   .workbench .wb-today-inline-edit :is(.wb-today-schedule,.wb-month-save):hover { color:var(--interactive-accent); }
   .workbench .wb-today-inline-edit .wb-today-remove:hover { color:var(--text-normal); }
 }
+
+/* 月度层级精简：Home 只显示一条本月方向，提醒留在月度看板。 */
+.workbench .wb-life-support-panel .wb-month-direction-line {
+  display:flex;
+  align-items:baseline;
+  gap:10px;
+  min-width:0;
+}
+.workbench .wb-life-support-panel .wb-month-direction-label {
+  flex:0 0 auto;
+  color:var(--text-faint);
+  font-family:var(--font-interface);
+  font-size:.76em;
+  font-weight:500;
+  line-height:1.5;
+  white-space:nowrap;
+}
+.workbench .wb-life-support-panel .wb-month-direction-line .wb-month-main {
+  flex:1 1 auto;
+  min-width:0;
+  max-width:none;
+  padding:0;
+  font-size:.98em;
+  font-weight:400;
+  line-height:1.55;
+}
+.workbench .wb-life-support-panel .wb-month-preview > .wb-month-extras {
+  display:none !important;
+}
