@@ -3337,6 +3337,28 @@ body.is-mobile .workbench .wb-life-support-panel .wb-week-focus-item:last-child 
 body.is-mobile .workbench .wb-life-support-panel .wb-week-progress {
   justify-self:end;
   align-self:start;
+  box-sizing:border-box;
+  height:30px;
+  min-height:30px !important;
+  max-height:30px;
+  margin:-1px 0 0 !important;
+  padding:5px 10px !important;
+}
+/* 运动项目与时长拆行，仅影响窄屏；区间数字不从连字符处断开。 */
+body.is-mobile .workbench .wb-life-primary-card .wb-training-value > .wb-training-separator {
+  display:none;
+}
+body.is-mobile .workbench .wb-life-primary-card .wb-training-value > .wb-training-duration {
+  display:block;
+  margin-top:3px;
+  color:var(--text-muted);
+  font-size:.86em;
+  line-height:1.4;
+  white-space:nowrap;
+}
+/* 「暂无建议」为空状态，弱于真实训练和餐食内容。 */
+body.is-mobile .workbench .wb-life-primary-card .wb-today-meta > .wb-meal-group.is-empty .wb-meta-value {
+  color:#9A9AA8;
 }
 /* 暗色端沿用主题中性色，不把浅色卡片硬套进暗色界面。 */
 body.is-mobile.theme-dark .workbench .wb-life-primary-card > .wb-today-plan,
@@ -3350,4 +3372,9 @@ body.is-mobile.theme-dark .workbench .wb-life-primary-card .wb-today-meta > .wb-
 body.is-mobile.theme-dark .workbench .wb-life-primary-card .wb-today-meta > .wb-meal-group.is-empty,
 .theme-dark body.is-mobile .workbench .wb-life-primary-card .wb-today-meta > .wb-meal-group.is-empty {
   border-color:var(--wb-hairline);
+}
+
+body.is-mobile.theme-dark .workbench .wb-life-primary-card .wb-today-meta > .wb-meal-group.is-empty .wb-meta-value,
+.theme-dark body.is-mobile .workbench .wb-life-primary-card .wb-today-meta > .wb-meal-group.is-empty .wb-meta-value {
+  color:var(--text-muted);
 }

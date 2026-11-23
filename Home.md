@@ -856,7 +856,6 @@ async function render(){
   const weekday=["周日","周一","周二","周三","周四","周五","周六"][day];
   const todayFitness=!ownFitness&&fitnessText?dailyFitness(fitnessText,weekday):null;
   if(todayFitness){
-    const schedule=todayFitness.duration==="无需训练"?todayFitness.task:todayFitness.task+" · "+todayFitness.duration;
     const fitnessRow=todayMeta.createEl("section",{cls:"wb-meta-group wb-training-group"});
     const fitnessHead=fitnessRow.createEl("div",{cls:"wb-meta-head"});
     fitnessHead.createEl("span",{cls:"wb-meta-title",text:"训练建议"});
@@ -866,7 +865,12 @@ async function render(){
       trainingAction?.classList.add("wb-meta-action","wb-meta-icon-action");
       trainingAction?.setAttribute("aria-label","查看训练详情");
     }
-    fitnessRow.createEl("div",{cls:"wb-meta-value",text:schedule});
+    const fitnessValue=fitnessRow.createEl("div",{cls:"wb-meta-value"});
+    fitnessValue.createEl("span",{cls:"wb-training-task",text:todayFitness.task});
+    if(todayFitness.duration!=="无需训练"){
+      fitnessValue.createEl("span",{cls:"wb-training-separator",text:" · "});
+      fitnessValue.createEl("span",{cls:"wb-training-duration",text:todayFitness.duration});
+    }
   }
   // 饮食是单独的灵感，不把菜式当成今天已确定的计划。
   const mealArea=todayMeta.createEl("section",{cls:"wb-meta-group wb-meal-group"});
