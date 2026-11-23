@@ -5228,3 +5228,50 @@ body.is-mobile .workbench .wb-life-support-panel .wb-week-progress::before {
   content:none !important;
   display:none !important;
 }
+
+/* 2026-11-23 日记按钮右对齐 + 周进度首行对齐 */
+/* 日记容器负责把按钮推到右边；展开编辑器仍然占整行。 */
+.workbench .wb-life-primary-card .wb-today-diary {
+  display:grid;
+  grid-template-columns:minmax(0,1fr) auto;
+  align-items:start;
+  width:100%;
+  margin:12px 0 0;
+  padding:0;
+}
+.workbench .wb-life-primary-card .wb-today-diary > .wb-life-quick-trigger {
+  grid-column:2;
+  justify-self:end;
+  margin:0;
+}
+.workbench .wb-life-primary-card .wb-today-diary > .wb-diary-editor {
+  grid-column:1 / -1;
+  width:100%;
+  margin-top:9px;
+}
+
+/* 本周事项正文与进度动作按第一行文字基线对齐。 */
+.workbench .wb-life-support-panel .wb-week-focus-item,
+body.is-mobile .workbench .wb-life-support-panel .wb-week-focus-item {
+  display:grid;
+  grid-template-columns:minmax(0,1fr) auto;
+  align-items:baseline;
+  column-gap:12px;
+  row-gap:0;
+}
+.workbench .wb-life-support-panel .wb-week-focus-text,
+body.is-mobile .workbench .wb-life-support-panel .wb-week-focus-text {
+  grid-column:1;
+  min-width:0;
+}
+.workbench .wb-life-support-panel .wb-week-progress,
+body.is-mobile .workbench .wb-life-support-panel .wb-week-progress {
+  grid-column:2;
+  justify-self:end;
+  align-self:baseline;
+  min-height:0;
+  margin:0;
+  padding:0;
+  line-height:1.5;
+  white-space:nowrap;
+}
