@@ -5133,3 +5133,98 @@ body.is-mobile .workbench .wb-life-support-panel .wb-week-progress {
 body.is-mobile .workbench .wb-life-support-panel .wb-week-progress::before {
   content:"↳ ";
 }
+
+/* 2026-11-23 EVERYDAY 手机布局回调：月上周下、横线分隔、进度右置、日记原按钮感 */
+/* 写日记：保留右对齐位置，但恢复之前的圆角有底色按钮感。 */
+.workbench .wb-life-primary-card .wb-today-diary {
+  display:block;
+  box-sizing:border-box;
+  width:100%;
+  margin:12px 0 0;
+  padding:0;
+  border:0;
+  background:transparent;
+}
+.workbench .wb-life-primary-card .wb-today-diary > .wb-life-quick-trigger {
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  width:auto;
+  min-width:0;
+  min-height:36px;
+  margin:0 0 0 auto;
+  padding:8px 12px;
+  border:1px solid color-mix(in srgb,var(--wb-hairline) 88%,transparent);
+  border-radius:10px;
+  background:color-mix(in srgb,var(--background-secondary) 58%,transparent) !important;
+  box-shadow:none !important;
+  color:var(--text-muted);
+  font-family:var(--font-interface);
+  font-size:.78em;
+  font-weight:500;
+  line-height:1.4;
+  text-align:center;
+}
+.workbench .wb-life-primary-card .wb-today-diary > .wb-life-quick-trigger:hover {
+  border-color:color-mix(in srgb,var(--interactive-accent) 34%,var(--wb-hairline));
+  background:color-mix(in srgb,var(--background-secondary) 76%,transparent) !important;
+  color:var(--text-normal);
+}
+
+/* 手机端：11 月在上、本周重点在下，中间只用横线，不要竖线。 */
+body.is-mobile .workbench .wb-life-support-panel {
+  display:flex;
+  flex-direction:column;
+  align-items:stretch;
+  width:100%;
+  margin:0;
+  padding:14px 12px 16px;
+  gap:0;
+}
+body.is-mobile .workbench .wb-life-support-panel > .wb-month-goals {
+  order:1;
+  width:100%;
+  min-width:0;
+  margin:0;
+  padding:0 0 16px;
+  border:0;
+}
+body.is-mobile .workbench .wb-life-support-panel > .wb-side-week-focus {
+  order:2;
+  width:100%;
+  min-width:0;
+  margin:0;
+  padding:16px 0 0;
+  border-left:0 !important;
+  border-right:0;
+  border-bottom:0;
+  border-top:1px solid color-mix(in srgb,var(--wb-hairline) 72%,transparent);
+}
+
+/* 每条本周重点：正文左，今天做了右；不再放到下一行。 */
+body.is-mobile .workbench .wb-life-support-panel .wb-week-focus-item {
+  display:grid;
+  grid-template-columns:minmax(0,1fr) auto;
+  align-items:start;
+  column-gap:12px;
+  row-gap:0;
+  padding:0;
+}
+body.is-mobile .workbench .wb-life-support-panel .wb-week-focus-text {
+  grid-column:1;
+  min-width:0;
+}
+body.is-mobile .workbench .wb-life-support-panel .wb-week-progress {
+  grid-column:2;
+  justify-self:end;
+  align-self:start;
+  min-height:0;
+  margin:2px 0 0;
+  padding:0;
+  font-size:.67em;
+  white-space:nowrap;
+}
+body.is-mobile .workbench .wb-life-support-panel .wb-week-progress::before {
+  content:none !important;
+  display:none !important;
+}
