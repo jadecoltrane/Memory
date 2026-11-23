@@ -4805,3 +4805,132 @@ body.is-mobile .workbench .wb-life-support-panel .wb-week-focus-item {
 .workbench .wb-life-primary-card .wb-today-check-row.is-completed .wb-today-check-text {
   color:var(--text-muted);
 }
+
+/* 2026-11-23 EVERYDAY 手机视觉收轻 */
+.workbench .wb-life-primary-card .wb-today-diary {
+  margin:14px 0 0;
+  padding:0;
+  border:0;
+  background:transparent;
+}
+.workbench .wb-life-primary-card .wb-today-diary > .wb-life-quick-trigger {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  width:100%;
+  min-height:34px;
+  margin:0;
+  padding:4px 0;
+  border:0;
+  border-radius:0;
+  background:transparent !important;
+  box-shadow:none !important;
+  color:var(--text-muted);
+  text-align:left;
+}
+.workbench .wb-life-primary-card .wb-diary-trigger-main {
+  font-family:var(--font-interface);
+  font-size:.78em;
+  font-weight:500;
+  line-height:1.45;
+}
+.workbench .wb-life-primary-card .wb-diary-trigger-hint {
+  color:var(--text-faint);
+  font-family:var(--font-interface);
+  font-size:.68em;
+  font-weight:450;
+  line-height:1.4;
+  white-space:nowrap;
+}
+.workbench .wb-life-primary-card .wb-today-diary > .wb-life-quick-trigger:hover .wb-diary-trigger-main {
+  color:var(--text-normal);
+}
+.workbench .wb-life-support-panel > .wb-side-week-focus .wb-week-focus-list {
+  gap:13px;
+}
+.workbench .wb-life-support-panel .wb-week-focus-item {
+  align-items:end;
+  column-gap:12px;
+  row-gap:3px;
+}
+.workbench .wb-life-support-panel .wb-week-progress {
+  min-height:0;
+  padding:0 0 1px;
+  color:var(--text-faint);
+  font-size:.67em;
+  font-weight:450;
+  line-height:1.35;
+  opacity:.82;
+}
+.workbench .wb-life-support-panel .wb-week-progress.is-recorded {
+  opacity:.55;
+}
+
+body.is-mobile .workbench .wb-life-core.wb-life-mockup-layout {
+  display:block;
+  padding:0;
+  border:0;
+  border-radius:0;
+  background:transparent;
+  box-shadow:none;
+}
+body.is-mobile .workbench .wb-life-core.wb-life-mockup-layout > .wb-life-primary-card {
+  display:block;
+  width:100%;
+}
+body.is-mobile .workbench .wb-life-primary-card > .wb-today-plan {
+  border-radius:20px;
+  padding:20px 21px;
+}
+body.is-mobile .workbench .wb-life-support-panel {
+  box-sizing:border-box;
+  width:100%;
+  margin:18px 0 0;
+  padding:0 3px;
+  border:0;
+  background:transparent;
+  box-shadow:none;
+}
+body.is-mobile .workbench .wb-life-support-panel > .wb-month-goals {
+  margin:0;
+  padding:0 0 16px;
+}
+body.is-mobile .workbench .wb-life-support-panel > .wb-side-week-focus {
+  margin:0;
+  padding:16px 0 0;
+  border-top:1px solid color-mix(in srgb,var(--wb-hairline) 72%,transparent);
+  border-bottom:0;
+}
+body.is-mobile .workbench .wb-life-support-panel .wb-week-focus-item {
+  display:grid;
+  grid-template-columns:minmax(0,1fr);
+  gap:3px;
+  padding:0;
+}
+body.is-mobile .workbench .wb-life-support-panel .wb-week-progress {
+  justify-self:start;
+  padding:0;
+  font-size:.67em;
+}
+body.is-mobile .workbench .wb-life-support-panel .wb-week-progress::before {
+  content:"↳ ";
+}
+body.is-mobile .workbench .wb-life-support-panel .wb-week-focus-text {
+  font-size:.94em;
+  line-height:1.5;
+}
+body.is-mobile .workbench .wb-life-support-panel > .wb-side-week-focus .wb-week-focus-title {
+  margin-bottom:12px;
+}
+body.is-mobile .workbench .wb-life-support-panel .wb-month-inline-head {
+  margin-bottom:8px;
+}
+body.is-mobile .workbench .wb-life-support-panel .wb-month-label-number {
+  font-size:1.9em;
+}
+body.is-mobile .workbench .wb-life-support-panel .wb-month-preview > .wb-month-main,
+body.is-mobile .workbench .wb-life-support-panel .wb-month-preview > .wb-growth-empty {
+  font-size:.92em;
+  line-height:1.5;
+}

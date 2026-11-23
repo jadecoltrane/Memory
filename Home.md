@@ -868,7 +868,9 @@ async function render(){
   // 保留当日日记写入逻辑，完成布局后移动到底部快捷操作行。
   const diaryForm=todayPlan.createEl("div",{cls:"wb-diary-compose wb-today-diary"});
   todayPlan.insertBefore(diaryForm,todayMeta);
-  const diaryToggle=diaryForm.createEl("button",{cls:"wb-life-quick-trigger",text:"写日记"});
+  const diaryToggle=diaryForm.createEl("button",{cls:"wb-life-quick-trigger"});
+  diaryToggle.createEl("span",{cls:"wb-diary-trigger-main",text:"✎ 写日记"});
+  diaryToggle.createEl("span",{cls:"wb-diary-trigger-hint",text:"记录今天"});
   diaryToggle.type="button";diaryToggle.setAttribute("aria-expanded","false");
   const diaryEditor=diaryForm.createEl("div",{cls:"wb-diary-editor wb-life-quick-panel"});
   diaryEditor.hidden=true;
