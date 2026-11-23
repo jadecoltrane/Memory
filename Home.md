@@ -870,7 +870,6 @@ async function render(){
   todayPlan.insertBefore(diaryForm,todayMeta);
   const diaryToggle=diaryForm.createEl("button",{cls:"wb-life-quick-trigger"});
   diaryToggle.createEl("span",{cls:"wb-diary-trigger-main",text:"✎ 写日记"});
-  diaryToggle.createEl("span",{cls:"wb-diary-trigger-hint",text:"记录今天"});
   diaryToggle.type="button";diaryToggle.setAttribute("aria-expanded","false");
   const diaryEditor=diaryForm.createEl("div",{cls:"wb-diary-editor wb-life-quick-panel"});
   diaryEditor.hidden=true;
