@@ -3256,16 +3256,16 @@ body.is-mobile .workbench .wb-life-primary-card .wb-today-meta > .wb-meta-group 
   line-height:1.5;
 }
 
-/* Mobile outer card. The ONLY section divider is above “11月”. */
+/* 手机端画中画：白色外卡、均匀浅紫灰主卡、白色辅助双列。桌面端保持原样。 */
 body.is-mobile .workbench .wb-life-core.wb-life-mockup-layout {
-  --wb-life-mobile-content-inset:21px;
+  --wb-life-mobile-content-inset:16px;
   display:grid;
   grid-template-columns:minmax(0,1fr);
-  gap:10px;
+  gap:8px;
   box-sizing:border-box;
   width:100%;
   min-width:0;
-  padding:10px;
+  padding:8px;
   border:1px solid color-mix(in srgb,var(--wb-hairline) 76%,transparent);
   border-radius:28px;
   background:var(--wb-surface);
@@ -3279,14 +3279,16 @@ body.is-mobile .workbench .wb-life-core.wb-life-mockup-layout > .wb-life-primary
 body.is-mobile .workbench .wb-life-primary-card > .wb-today-plan {
   width:100%;
   min-height:0;
-  padding:20px var(--wb-life-mobile-content-inset);
-  border-radius:22px;
+  padding:18px var(--wb-life-mobile-content-inset) 20px;
+  border-radius:20px;
+  background:#F6F4FB;
 }
 body.is-mobile .workbench .wb-life-primary-card .wb-today-plan > .wb-today-meta {
   display:grid !important;
   grid-template-columns:repeat(2,minmax(0,1fr));
-  gap:10px;
-  margin-top:18px;
+  align-items:stretch;
+  gap:8px;
+  margin-top:16px;
 }
 body.is-mobile .workbench .wb-life-primary-card .wb-today-meta > .wb-meta-group,
 body.is-mobile .workbench .wb-life-primary-card .wb-meta-head,
@@ -3296,15 +3298,28 @@ body.is-mobile .workbench .wb-life-primary-card .wb-meta-value {
   max-width:none;
   min-width:0;
 }
+/* 双列缩窄横向留白，纯白色块不再和主卡背景融成一体。 */
+body.is-mobile .workbench .wb-life-primary-card .wb-today-meta > .wb-meta-group {
+  padding:11px 10px 12px;
+  border:1px solid transparent;
+  border-radius:12px;
+  background:#FFFFFF;
+  box-shadow:none;
+}
+/* 仅空状态保留轻虚线语义，同时维持白色底色。 */
+body.is-mobile .workbench .wb-life-primary-card .wb-today-meta > .wb-meal-group.is-empty {
+  border:1px dashed #DCDCE6;
+  background:#FFFFFF;
+}
 body.is-mobile .workbench .wb-life-core.wb-life-mockup-layout > .wb-life-support-panel {
   width:auto;
   margin:0 var(--wb-life-mobile-content-inset);
-  padding:18px 0 14px;
+  padding:14px 0 12px;
   border-top:1px solid color-mix(in srgb,var(--wb-hairline) 72%,transparent);
 }
 body.is-mobile .workbench .wb-life-support-panel > .wb-month-goals { padding:0; }
 body.is-mobile .workbench .wb-life-support-panel > .wb-side-week-focus {
-  margin:22px 0 0;
+  margin:18px 0 0;
   padding:0;
   border:0 !important;
 }
@@ -3312,8 +3327,27 @@ body.is-mobile .workbench .wb-life-support-panel .wb-month-label-number { font-s
 body.is-mobile .workbench .wb-life-support-panel .wb-week-focus-item {
   grid-template-columns:minmax(0,1fr) auto;
   align-items:start;
+  column-gap:12px;
+  margin:0;
+  padding:11px 0;
+}
+body.is-mobile .workbench .wb-life-support-panel .wb-week-focus-item:last-child {
+  padding-bottom:0;
 }
 body.is-mobile .workbench .wb-life-support-panel .wb-week-progress {
   justify-self:end;
   align-self:start;
+}
+/* 暗色端沿用主题中性色，不把浅色卡片硬套进暗色界面。 */
+body.is-mobile.theme-dark .workbench .wb-life-primary-card > .wb-today-plan,
+.theme-dark body.is-mobile .workbench .wb-life-primary-card > .wb-today-plan {
+  background:var(--background-secondary);
+}
+body.is-mobile.theme-dark .workbench .wb-life-primary-card .wb-today-meta > .wb-meta-group,
+.theme-dark body.is-mobile .workbench .wb-life-primary-card .wb-today-meta > .wb-meta-group {
+  background:var(--background-primary);
+}
+body.is-mobile.theme-dark .workbench .wb-life-primary-card .wb-today-meta > .wb-meal-group.is-empty,
+.theme-dark body.is-mobile .workbench .wb-life-primary-card .wb-today-meta > .wb-meal-group.is-empty {
+  border-color:var(--wb-hairline);
 }
