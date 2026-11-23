@@ -335,7 +335,7 @@ const enhanceFeed=()=>{
     if(groups.length!==4)continue; // 等 Markdown 完全渲染好再按四条独立分组。
     for(const group of groups){
       const det=content.createEl("details",{cls:"wb-feed-native"});
-      const summary=det.createEl("summary",{cls:"wb-feed-native-head"});
+      const summary=det.createEl("summary",{cls:"wb-feed-native-head",attr:{"aria-label":"展开或收起简讯"}});
       summary.appendChild(group.heading);
       for(const el of group.body)det.appendChild(el);
     }
@@ -456,20 +456,42 @@ const registerExploreClick=()=>{
   exploreClickHost=host;
   host.addEventListener("click",handleExploreTitleClick);
 };
-// 仅做两次有上限的延迟初始化，不监听 DOM 或重复扫描整个 workspace。
-let editorialDisposed=false;
+// Callout 与 DataviewJS 在手机端可能异步完成；简讯用当前 Home leaf 内的短生命周期 observer
+// 等到 4 条 Markdown 都出现后立即增强并断开，不扫描其他 workspace，也不常驻监听。
+let editorialDisposed=false,feedObserver=null,feedObserverTimer=null;
+const feedReady=()=>{
+  try{enhanceFeed();}catch(e){console.warn("Home feed 初始化失败",e);}
+  const feeds=[...editorialRoot().querySelectorAll('.callout[data-callout="feed"]')];
+  return feeds.length>0&&feeds.every(feed=>feed.classList.contains("wb-feed-native-mode"));
+};
+const stopFeedObserver=()=>{
+  feedObserver?.disconnect();feedObserver=null;
+  if(feedObserverTimer){window.clearTimeout(feedObserverTimer);feedObserverTimer=null;}
+};
+const ensureFeedObserver=()=>{
+  if(editorialDisposed||feedReady()){stopFeedObserver();return;}
+  const host=editorialRoot();
+  if(host===dv.container||feedObserver)return;
+  feedObserver=new MutationObserver(()=>{
+    if(editorialDisposed){stopFeedObserver();return;}
+    if(feedReady())stopFeedObserver();
+  });
+  feedObserver.observe(host,{childList:true,subtree:true});
+  feedObserverTimer=window.setTimeout(stopFeedObserver,8000);
+};
 const mountEditorialOnce=()=>{
   if(editorialDisposed)return;
   try{setEditorialPlatform();}catch(e){console.warn("Home 平台样式初始化失败",e);}
   try{registerExploreClick();}catch(e){console.warn("Home 展开入口注册失败",e);}
-  for(const [name,fn] of [["feed",enhanceFeed],["explore",enhanceExplore]]){
-    try{fn();}catch(e){console.warn("Home "+name+" 初始化失败",e);}
-  }
+  ensureFeedObserver();
+  try{enhanceExplore();}catch(e){console.warn("Home explore 初始化失败",e);}
 };
+mountEditorialOnce();
 const editorialTimers=[450,1200].map(delay=>window.setTimeout(mountEditorialOnce,delay));
 dv.component?.register?.(()=>{
   editorialDisposed=true;
   editorialTimers.forEach(timer=>window.clearTimeout(timer));
+  stopFeedObserver();
   exploreClickHost?.removeEventListener("click",handleExploreTitleClick);
   exploreClickHost=null;
 });
@@ -691,7 +713,10 @@ async function render(){
   const lifeCore=root.createEl("div",{cls:"wb-life-core wb-life-mockup-layout"});
   const todayArea=lifeCore.createEl("section",{cls:"wb-life-section wb-life-today wb-life-primary-card"});
   const todayPlan=todayArea.createEl("section",{cls:"wb-today-plan"});
-  todayPlan.createEl("div",{cls:"wb-life-subheading wb-today-plan-heading",text:"今日计划"});
+  const todayHead=todayPlan.createEl("div",{cls:"wb-today-head"});
+  const todayTitle=todayHead.createEl("div",{cls:"wb-today-title-group"});
+  todayTitle.createEl("div",{cls:"wb-life-subheading wb-today-plan-heading",text:"今日计划"});
+  todayTitle.createEl("span",{cls:"wb-today-date",text:String(Number(cn.day)),attr:{"aria-label":String(Number(cn.day))+"日"}});
   const todayRows=dayTasks.filter(r=>r[0]===nowDate);
   const weekRows=weekTasks.filter(r=>r[0]===weekMonday&&r.length>=3&&r.slice(2).some(Boolean));
   const todayEvents=todayRows.map(r=>r.slice(1).join("｜")).filter(Boolean);
@@ -836,8 +861,10 @@ async function render(){
     const fitnessHead=fitnessRow.createEl("div",{cls:"wb-meta-head"});
     fitnessHead.createEl("span",{cls:"wb-meta-title",text:"训练建议"});
     if(fitnessFile){
-      openNote(fitnessHead,"训练详情 ↗",FITNESS_NOTE);
-      fitnessHead.querySelector(".wb-rhythm-link")?.classList.add("wb-meta-action");
+      openNote(fitnessHead,"↗",FITNESS_NOTE);
+      const trainingAction=fitnessHead.querySelector(".wb-rhythm-link");
+      trainingAction?.classList.add("wb-meta-action","wb-meta-icon-action");
+      trainingAction?.setAttribute("aria-label","查看训练详情");
     }
     fitnessRow.createEl("div",{cls:"wb-meta-value",text:schedule});
   }
@@ -876,9 +903,8 @@ async function render(){
   }else{
     weekFocus.createEl("div",{cls:"wb-week-focus-empty",text:"本周暂无重点"});
   }
-  // 保留当日日记写入逻辑，完成布局后移动到底部快捷操作行。
-  const diaryForm=todayPlan.createEl("div",{cls:"wb-diary-compose wb-today-diary"});
-  todayPlan.insertBefore(diaryForm,todayMeta);
+  // 日记入口固定在今日计划标题行；编辑器仍在标题下方全宽展开。
+  const diaryForm=todayHead.createEl("div",{cls:"wb-diary-compose wb-today-diary"});
   const diaryToggle=diaryForm.createEl("button",{cls:"wb-life-quick-trigger"});
   diaryToggle.createEl("span",{cls:"wb-diary-trigger-main",text:"写日记 ✎"});
   diaryToggle.type="button";diaryToggle.setAttribute("aria-expanded","false");
@@ -1050,7 +1076,16 @@ async function render(){
       }else{
         const count=lineSets.filter(lines=>lines.has(progressEntry(item.text))).length;
         const todayRecorded=todayLines.has(progressEntry(item.text));
-        meta.setText([item.note,"本周 "+count+" 天"].filter(Boolean).join(" · "));
+        meta.empty();
+        if(item.note)meta.createEl("span",{cls:"wb-week-focus-note",text:item.note});
+        const dots=meta.createEl("span",{cls:"wb-week-dots",attr:{
+          "aria-label":"本周已推进 "+count+" 天",title:"本周已推进 "+count+" 天"
+        }});
+        weekDates.forEach((date,i)=>{
+          const active=lineSets[i]?.has(progressEntry(item.text));
+          dots.createEl("span",{cls:"wb-week-dot"+(active?" is-active":"")+(date>beijingDay()?" is-future":""),
+            attr:{"aria-hidden":"true"}});
+        });
         row.hidden=todayRecorded;
         button.setText("推进 →");
         button.classList.remove("is-recorded");
@@ -1224,7 +1259,7 @@ async function render(){
   if(currentChoices.length!==3){
     dish.setText("暂无建议");
   }else{
-    const swap=mealHead.createEl("button",{cls:"wb-meta-action",text:"换一换 ↻",
+    const swap=mealHead.createEl("button",{cls:"wb-meta-action wb-meta-icon-action",text:"↻",
       attr:{type:"button","aria-label":"换一道"+kind+"灵感"}});
     let index=0;
     const choose=n=>{

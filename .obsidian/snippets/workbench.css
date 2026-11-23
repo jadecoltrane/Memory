@@ -2815,14 +2815,35 @@ body.is-mobile .workbench .wb-life-primary-card .wb-today-meta > .wb-meta-group 
 }
 
 /* Typography */
+.workbench .wb-life-primary-card .wb-today-head {
+  display:grid;
+  grid-template-columns:minmax(0,1fr) auto;
+  align-items:center;
+  gap:12px;
+  width:100%;
+}
+.workbench .wb-life-primary-card .wb-today-title-group {
+  display:flex;
+  align-items:baseline;
+  gap:9px;
+  min-width:0;
+}
 .workbench .wb-life-primary-card .wb-today-plan-heading {
-  margin:0 0 12px;
+  margin:0;
   color:var(--text-normal);
   font-family:var(--font-interface);
   font-size:1.04em;
   font-weight:560;
   line-height:1.45;
   letter-spacing:0;
+}
+.workbench .wb-life-primary-card .wb-today-date {
+  color:var(--wb-accent-text);
+  font-family:Georgia,"Times New Roman",serif;
+  font-size:1.34em;
+  font-weight:500;
+  line-height:1;
+  font-variant-numeric:lining-nums tabular-nums;
 }
 .workbench .wb-life-primary-card .wb-today-check-text,
 .workbench .wb-life-primary-card .wb-today-plan-empty,
@@ -2853,12 +2874,64 @@ body.is-mobile .workbench .wb-life-primary-card .wb-today-meta > .wb-meta-group 
 }
 
 /* Today card */
+.workbench .wb-life-primary-card .wb-today-plan-preview {
+  margin-top:16px;
+}
 .workbench .wb-life-primary-card .wb-today-plan > .wb-today-meta {
+  display:grid !important;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  align-items:stretch;
+  gap:12px;
   box-sizing:border-box;
   width:100%;
-  margin-top:24px;
+  margin-top:20px;
   padding-top:0;
   border-top:0 !important;
+}
+.workbench .wb-life-primary-card .wb-today-meta > .wb-meta-group {
+  box-sizing:border-box;
+  min-width:0;
+  margin:0;
+  padding:13px 14px 14px;
+  border:1px solid color-mix(in srgb,var(--wb-hairline) 54%,transparent);
+  border-radius:14px;
+  background:color-mix(in srgb,var(--background-secondary) 72%,transparent);
+}
+.workbench .wb-life-primary-card .wb-today-meta > .wb-training-group {
+  background:color-mix(in srgb,var(--wb-accent) 5%,var(--background-secondary));
+}
+.workbench .wb-life-primary-card .wb-today-meta > .wb-meta-group:only-child {
+  grid-column:1 / -1;
+}
+.workbench .wb-life-primary-card .wb-meta-head {
+  display:flex;
+  align-items:center;
+  gap:8px;
+  width:100%;
+  margin:0 0 8px;
+}
+.workbench .wb-life-primary-card .wb-meta-icon-action {
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  flex:0 0 auto;
+  width:28px;
+  min-width:28px;
+  height:28px;
+  min-height:28px;
+  margin-left:auto !important;
+  padding:0 !important;
+  border:0 !important;
+  border-radius:8px;
+  background:transparent !important;
+  color:var(--text-muted);
+  font-size:.9em !important;
+  line-height:1 !important;
+  text-decoration:none;
+}
+.workbench .wb-life-primary-card .wb-meta-icon-action:hover {
+  background:color-mix(in srgb,var(--wb-accent) 7%,transparent) !important;
+  color:var(--wb-accent-text);
 }
 .workbench .wb-life-primary-card .wb-today-plan-preview .wb-today-check-row {
   display:grid;
@@ -2960,46 +3033,40 @@ body.is-mobile .workbench .wb-life-primary-card .wb-today-meta > .wb-meta-group 
 .workbench .wb-life-support-panel .wb-week-progress:not(:disabled):hover {
   color:var(--text-normal);
 }
-.workbench .wb-life-primary-card .wb-today-diary > .wb-life-quick-trigger:hover {
-  color:var(--interactive-accent) !important;
-}
 
 /* Diary: action at right, editor full width below. */
 .workbench .wb-life-primary-card .wb-today-diary {
-  display:grid;
-  grid-template-columns:minmax(0,1fr) auto;
-  align-items:start;
-  box-sizing:border-box;
-  width:100%;
-  margin:12px 0 0;
-  padding:0;
-  border:0;
-  background:transparent;
+  display:contents;
 }
 .workbench .wb-life-primary-card .wb-today-diary > .wb-life-quick-trigger {
   grid-column:2;
+  grid-row:1;
   justify-self:end;
   display:inline-flex;
   align-items:center;
-  justify-content:flex-end;
+  justify-content:center;
   width:auto;
   min-width:0;
-  min-height:0 !important;
+  min-height:30px !important;
   margin:0 !important;
-  padding:0 !important;
-  border:0 !important;
-  border-radius:0 !important;
-  background:transparent !important;
+  padding:5px 10px !important;
+  border:1px solid color-mix(in srgb,var(--wb-accent-text) 20%,transparent) !important;
+  border-radius:999px !important;
+  background:color-mix(in srgb,var(--wb-accent) 8%,transparent) !important;
   box-shadow:none !important;
   color:var(--wb-accent-text) !important;
-  text-align:right;
+  text-align:center;
+}
+.workbench .wb-life-primary-card .wb-today-diary > .wb-life-quick-trigger:hover {
+  background:color-mix(in srgb,var(--wb-accent) 12%,transparent) !important;
 }
 .workbench .wb-life-primary-card .wb-today-diary > .wb-life-quick-trigger .wb-diary-trigger-main { font:inherit; }
 .workbench .wb-life-primary-card .wb-today-diary > .wb-diary-editor {
   grid-column:1 / -1;
+  grid-row:2;
   box-sizing:border-box;
   width:100%;
-  margin-top:9px;
+  margin-top:12px;
 }
 .workbench .wb-life-primary-card .wb-today-diary > .wb-diary-editor[hidden] { display:none !important; }
 
@@ -3064,16 +3131,23 @@ body.is-mobile .workbench .wb-life-primary-card .wb-today-meta > .wb-meta-group 
 .workbench .wb-life-support-panel > .wb-side-week-focus .wb-week-focus-title { margin:0 0 12px; }
 .workbench .wb-life-support-panel > .wb-side-week-focus .wb-week-focus-list {
   display:grid;
-  gap:16px;
+  gap:0;
 }
 .workbench .wb-life-support-panel .wb-week-focus-item {
   display:grid;
   grid-template-columns:minmax(0,1fr) auto;
   align-items:start;
-  column-gap:12px;
+  column-gap:16px;
   row-gap:0;
   min-width:0;
-  padding:0;
+  margin:0 0 14px;
+  padding:0 0 14px;
+  border-bottom:1px solid color-mix(in srgb,var(--wb-hairline) 58%,transparent);
+}
+.workbench .wb-life-support-panel .wb-week-focus-item:last-child {
+  margin-bottom:0;
+  padding-bottom:0;
+  border-bottom:0;
 }
 .workbench .wb-life-support-panel .wb-week-focus-copy {
   grid-column:1;
@@ -3086,6 +3160,10 @@ body.is-mobile .workbench .wb-life-primary-card .wb-today-meta > .wb-meta-group 
   overflow-wrap:anywhere;
 }
 .workbench .wb-life-support-panel .wb-week-focus-meta {
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  gap:7px;
   min-width:0;
   color:var(--text-faint);
   font-family:var(--font-interface);
@@ -3094,22 +3172,43 @@ body.is-mobile .workbench .wb-life-primary-card .wb-today-meta > .wb-meta-group 
   line-height:1.4;
   overflow-wrap:anywhere;
 }
+.workbench .wb-life-support-panel .wb-week-focus-note {
+  min-width:0;
+}
+.workbench .wb-life-support-panel .wb-week-dots {
+  display:inline-flex;
+  align-items:center;
+  gap:4px;
+  flex:0 0 auto;
+}
+.workbench .wb-life-support-panel .wb-week-dot {
+  width:5px;
+  height:5px;
+  border-radius:50%;
+  background:color-mix(in srgb,var(--text-faint) 28%,transparent);
+}
+.workbench .wb-life-support-panel .wb-week-dot.is-active {
+  background:var(--wb-accent-text);
+}
+.workbench .wb-life-support-panel .wb-week-dot.is-future {
+  opacity:.45;
+}
 .workbench .wb-life-support-panel .wb-week-focus-item[hidden] { display:none !important; }
 .workbench .wb-life-support-panel .wb-week-progress {
   grid-column:2;
   justify-self:end;
   align-self:start;
-  min-height:0;
-  margin:1px 0 0 !important;
-  padding:0 !important;
+  min-height:32px;
+  margin:-4px 0 0 !important;
+  padding:0 2px !important;
   border:0 !important;
   border-radius:0 !important;
   background:transparent !important;
   box-shadow:none !important;
-  color:var(--text-faint);
+  color:var(--wb-accent-text);
   text-align:right;
   font-size:.72em !important;
-  font-weight:400 !important;
+  font-weight:500 !important;
   line-height:1.5 !important;
 }
 .workbench .wb-life-support-panel .wb-week-progress:hover {
@@ -3150,9 +3249,10 @@ body.is-mobile .workbench .wb-life-primary-card > .wb-today-plan {
   border-radius:22px;
 }
 body.is-mobile .workbench .wb-life-primary-card .wb-today-plan > .wb-today-meta {
-  flex-direction:column;
+  display:grid !important;
+  grid-template-columns:repeat(2,minmax(0,1fr));
   gap:10px;
-  margin-top:16px;
+  margin-top:18px;
 }
 body.is-mobile .workbench .wb-life-primary-card .wb-today-meta > .wb-meta-group,
 body.is-mobile .workbench .wb-life-primary-card .wb-meta-head,
