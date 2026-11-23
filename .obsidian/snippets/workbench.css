@@ -4178,7 +4178,23 @@ body.is-mobile .workbench .wb-life-support-panel > .wb-life-related-links {
 
 
 /* 今日计划：正文点击后原地轻量编辑，不使用“卡片套卡片”。 */
+.workbench .wb-life-primary-card,
+.workbench .wb-life-today,
+.workbench .wb-life-today > .wb-today-plan,
+.workbench .wb-today-plan-preview,
 .workbench .wb-today-inline-edit {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: none;
+  min-width: 0;
+  justify-self: stretch;
+}
+.workbench .wb-today-inline-edit[hidden],
+.workbench .wb-today-plan-preview[hidden] {
+  display: none !important;
+}
+.workbench .wb-today-inline-edit:not([hidden]) {
+  display: grid;
   gap: 9px;
   margin: 8px 0 0;
   padding: 11px 0 0;
