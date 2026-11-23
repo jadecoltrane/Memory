@@ -4175,3 +4175,116 @@ body.is-mobile .workbench .wb-life-support-panel .wb-month-extras {
 body.is-mobile .workbench .wb-life-support-panel > .wb-life-related-links {
   margin-top: 4px;
 }
+
+
+/* 今日计划：正文点击后原地轻量编辑，不使用“卡片套卡片”。 */
+.workbench .wb-today-inline-edit {
+  gap: 9px;
+  margin: 8px 0 0;
+  padding: 11px 0 0;
+  border: 0;
+  border-top: 1px solid var(--wb-hairline);
+  border-radius: 0;
+  background: transparent;
+}
+.workbench .wb-today-inline-edit .wb-today-edit-list { display:grid; gap:3px; }
+.workbench .wb-today-inline-edit .wb-today-edit-row {
+  grid-template-columns:minmax(0,1fr) auto;
+  align-items:center;
+  gap:8px;
+  padding:0;
+}
+.workbench .wb-today-inline-edit .wb-today-edit-field { display:block; min-width:0; }
+.workbench .wb-today-inline-edit .wb-today-edit-input {
+  width:100%;
+  max-width:none;
+  margin:0;
+  padding:8px 1px 7px;
+  border:0;
+  border-bottom:1px solid var(--wb-hairline);
+  border-radius:0;
+  background:transparent;
+  box-shadow:none;
+  color:var(--text-normal);
+  font-family:var(--font-text);
+  font-size:1em;
+  font-weight:400;
+  line-height:1.5;
+}
+.workbench .wb-today-inline-edit .wb-today-edit-input:focus {
+  border-bottom-color:color-mix(in srgb,var(--interactive-accent) 68%,var(--wb-hairline));
+  box-shadow:none;
+  outline:none;
+}
+.workbench .wb-today-inline-edit .wb-today-remove {
+  min-width:28px;
+  min-height:28px;
+  padding:0;
+  color:var(--text-faint);
+  font-size:1.15em;
+}
+.workbench .wb-today-inline-edit .wb-today-add {
+  min-height:28px;
+  margin-top:1px;
+  padding:2px 0;
+  color:var(--text-muted);
+  font-size:.84em;
+}
+.workbench .wb-today-inline-edit .wb-today-week-pool {
+  gap:4px;
+  margin-top:4px;
+  padding-top:11px;
+  border-top:1px solid var(--wb-hairline);
+}
+.workbench .wb-today-inline-edit .wb-today-week-title {
+  color:var(--text-muted);
+  font-size:.8em;
+  font-weight:560;
+  line-height:1.5;
+}
+.workbench .wb-today-inline-edit .wb-today-week-row {
+  grid-template-columns:minmax(0,1fr) auto;
+  align-items:center;
+  gap:10px;
+  padding:6px 0;
+}
+.workbench .wb-today-inline-edit .wb-today-week-item { min-width:0; }
+.workbench .wb-today-inline-edit .wb-today-week-text {
+  min-width:0;
+  color:var(--text-normal);
+  font-family:var(--font-text);
+  font-size:.94em;
+  font-weight:400;
+  line-height:1.5;
+  overflow-wrap:anywhere;
+}
+.workbench .wb-today-inline-edit .wb-today-schedule {
+  min-height:28px;
+  padding:2px 0;
+  color:var(--wb-accent-text);
+  font-size:.8em;
+  white-space:nowrap;
+}
+.workbench .wb-today-inline-edit .wb-month-inline-actions {
+  justify-content:flex-end;
+  gap:14px;
+  margin-top:2px;
+}
+.workbench .wb-today-inline-edit .wb-month-cancel,
+.workbench .wb-today-inline-edit .wb-month-save {
+  min-height:28px;
+  padding:2px 0;
+  border:0;
+  border-radius:0;
+  background:transparent;
+  box-shadow:none;
+  font:inherit;
+  font-size:.82em;
+  font-weight:500;
+}
+.workbench .wb-today-inline-edit .wb-month-cancel { color:var(--text-muted); }
+.workbench .wb-today-inline-edit .wb-month-save { color:var(--wb-accent-text); }
+@media (hover:hover) and (pointer:fine) {
+  .workbench .wb-today-inline-edit :is(.wb-today-schedule,.wb-month-save):hover { color:var(--interactive-accent); }
+  .workbench .wb-today-inline-edit .wb-today-remove:hover { color:var(--text-normal); }
+}

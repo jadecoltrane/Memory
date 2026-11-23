@@ -708,13 +708,12 @@ async function render(){
 
   const todayEdit=todayPlan.createEl("div",{cls:"wb-month-inline-edit wb-today-inline-edit"});
   todayEdit.hidden=true;
-  todayEdit.createEl("div",{cls:"wb-month-inline-title",text:"编辑今日计划"});
   const todayList=todayEdit.createEl("div",{cls:"wb-today-edit-list"});
-  const todayAdd=todayEdit.createEl("button",{cls:"wb-month-add-direction",text:"＋ 添加今天事项"});
+  const todayAdd=todayEdit.createEl("button",{cls:"wb-month-add-direction wb-today-add",text:"＋ 添加"});
   todayAdd.type="button";
 
   const weekPool=todayEdit.createEl("div",{cls:"wb-month-inline-directions wb-today-week-pool"});
-  weekPool.createEl("div",{cls:"wb-month-inline-title",text:"本周想做"});
+  weekPool.createEl("div",{cls:"wb-today-week-title",text:"本周想做"});
   const weekPoolList=weekPool.createEl("div",{cls:"wb-month-inline-extra-list"});
 
   const todayError=todayEdit.createEl("div",{cls:"wb-month-edit-error",attr:{"aria-live":"polite"}});
@@ -731,14 +730,13 @@ async function render(){
     todayList.empty();
     for(const item of todayDraft){
       const wrap=todayList.createEl("div",{cls:"wb-month-inline-extra-row wb-today-edit-row"});
-      const field=wrap.createEl("label",{cls:"wb-month-inline-field"});
-      field.createEl("span",{text:"今天"});
-      const input=field.createEl("input",{cls:"wb-month-goal-input",attr:{
+      const field=wrap.createEl("label",{cls:"wb-today-edit-field"});
+      const input=field.createEl("input",{cls:"wb-month-goal-input wb-today-edit-input",attr:{
         type:"text",maxlength:"120","aria-label":"今天事项"
       }});
       input.value=item.text;
       input.addEventListener("input",()=>{item.text=input.value;todayError.setText("");});
-      const remove=wrap.createEl("button",{cls:"wb-month-inline-remove",text:"移除"});
+      const remove=wrap.createEl("button",{cls:"wb-month-inline-remove wb-today-remove",text:"×",attr:{"aria-label":"移除今天事项"}});
       remove.type="button";
       remove.addEventListener("click",()=>{
         const at=todayDraft.indexOf(item);
@@ -751,10 +749,9 @@ async function render(){
     weekPool.hidden=!weekDraft.length;
     for(const item of weekDraft){
       const wrap=weekPoolList.createEl("div",{cls:"wb-month-inline-extra-row wb-today-week-row"});
-      const field=wrap.createEl("div",{cls:"wb-month-inline-field"});
-      field.createEl("span",{text:"本周"});
-      field.createEl("div",{cls:"wb-month-goal-input wb-today-week-text",text:item.text});
-      const schedule=wrap.createEl("button",{cls:"wb-month-inline-remove",text:"排到今天"});
+      const field=wrap.createEl("div",{cls:"wb-today-week-item"});
+      field.createEl("div",{cls:"wb-today-week-text",text:item.text});
+      const schedule=wrap.createEl("button",{cls:"wb-month-inline-remove wb-today-schedule",text:"排到今天"});
       schedule.type="button";
       schedule.addEventListener("click",()=>{
         const at=weekDraft.indexOf(item);
