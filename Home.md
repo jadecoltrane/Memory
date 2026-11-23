@@ -1,9 +1,6 @@
 ---
 cssclasses: workbench
 generated: 2026-11-23
-almanac-day: "2026-11-23"
-almanac-yi: "出门走十五分钟"
-almanac-ji: "睡前反复刷手机"
 painting-url: "https://commons.wikimedia.org/wiki/Special:FilePath/Lady%20with%20an%20Ermine%20-%20Leonardo%20da%20Vinci%20-%20Google%20Art%20Project.jpg?width=1280"
 painting-title: "列奥纳多·达·芬奇《抱银鼠的女子》(约1489—1490年、文艺复兴)"
 painting-intro: "黑色背景前，一位年轻女子侧身望向画面外，双手轻抱一只白鼬。她的目光、动物转向的头与被光照亮的手，像是在回应画外刚发生的一件事。"
@@ -11,37 +8,22 @@ painting-guide: "背景:列奥纳多约在1489—1490年的米兰绘制此肖像
 ---
 
 ```dataviewjs
-// 信息条：左侧问候／日期，右侧时钟；YES / NO 只显示北京时间今天的数据。
+// 信息条：左侧问候／日期，右侧时钟。
 const bar = dv.container.createEl("div", { cls: "wb-infobar" });
 const left = bar.createEl("div", { cls: "wb-info-left" });
 const greetEl = left.createEl("div", { cls: "wb-greet" });
 const dateEl = left.createEl("div", { cls: "wb-date" });
 const clockStack = bar.createEl("div", { cls: "wb-clock-stack" });
 const clockEl = clockStack.createEl("div", { cls: "wb-clock" });
-const topData=dv.current()||{};
-const postedDay=String(topData["almanac-day"]??"").slice(0,10);
-const yi=String(topData["almanac-yi"]??"").trim();
-const ji=String(topData["almanac-ji"]??"").trim();
-const topAlmanac=clockStack.createEl("div",{cls:"wb-mini-almanac wb-top-almanac",attr:{"aria-label":"今日 YES / NO"}});
-for(const [kind,words] of [["YES",yi],["NO",ji]]){
-  const item=topAlmanac.createEl("div",{cls:"wb-almanac-item"});
-  item.createEl("span",{cls:"wb-almanac-label",text:kind});
-  item.createEl("span",{cls:"wb-almanac-text",text:words});
-}
 const wd = ["周日", "周一", "周二", "周三", "周四", "周五", "周六"];
 const tick = () => {
   const d = new Date(), h = d.getHours();
   greetEl.setText(h < 5 ? "夜深了,Jade" : h < 11 ? "早安,Jade" : h < 13 ? "午安,Jade" : h < 18 ? "下午好,Jade" : "晚上好,Jade");
   dateEl.setText(`${d.getFullYear()} 年 ${d.getMonth() + 1} 月 ${d.getDate()} 日 · ${wd[d.getDay()]}`);
   clockEl.setText(`${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`);
-  const p=Object.fromEntries(new Intl.DateTimeFormat("en-US",{
-    timeZone:"Asia/Shanghai",year:"numeric",month:"2-digit",day:"2-digit"
-  }).formatToParts(d).filter(x=>x.type!=="literal").map(x=>[x.type,x.value]));
-  const todayCN=[p.year,p.month,p.day].join("-");
-  topAlmanac.hidden=!(postedDay===todayCN&&yi&&ji);
 };
 tick();
-// 15 秒更新顶部时间、日期与 YES / NO 的当日有效性。
+// 15 秒更新顶部时间和日期。
 dv.component.registerInterval(setInterval(tick, 15000));
 ```
 
@@ -716,18 +698,13 @@ async function render(){
   const todayRows=dayTasks.filter(r=>r[0]===nowDate);
   const weekRows=weekTasks.filter(r=>r[0]===weekMonday&&r.length>=3&&r.slice(2).some(Boolean));
   const todayEvents=todayRows.map(r=>r.slice(1).join("｜")).filter(Boolean);
-  const undatedWeekItems=weekRows.map(r=>r.slice(2).join("｜")).filter(Boolean);
 
-  // 和月计划一致：正文就是编辑入口，默认只读，点击后原地切换为编辑器。
+  // 今日计划只展示真正排到今天的确定日期事项；周重点只在编辑器里作为候选池出现。
   const todayPreview=todayPlan.createEl("div",{cls:"wb-today-plan-preview",attr:{
     role:"button",tabindex:"0","aria-label":"编辑今日计划","aria-expanded":"false"
   }});
-  if(todayEvents.length||undatedWeekItems.length){
-    todayEvents.forEach(x=>row(todayPreview,"",x));
-    undatedWeekItems.forEach(x=>row(todayPreview,"",x));
-  }else{
-    todayPreview.createEl("div",{cls:"wb-today-plan-empty",text:"今天暂无确定日期的安排"});
-  }
+  if(todayEvents.length)todayEvents.forEach(x=>row(todayPreview,"",x));
+  else todayPreview.createEl("div",{cls:"wb-today-plan-empty",text:"今天暂无确定日期的安排"});
 
   const todayEdit=todayPlan.createEl("div",{cls:"wb-month-inline-edit wb-today-inline-edit"});
   todayEdit.hidden=true;
@@ -735,43 +712,63 @@ async function render(){
   const todayList=todayEdit.createEl("div",{cls:"wb-today-edit-list"});
   const todayAdd=todayEdit.createEl("button",{cls:"wb-month-add-direction",text:"＋ 添加今天事项"});
   todayAdd.type="button";
+
+  const weekPool=todayEdit.createEl("div",{cls:"wb-month-inline-directions wb-today-week-pool"});
+  weekPool.createEl("div",{cls:"wb-month-inline-title",text:"本周想做"});
+  const weekPoolList=weekPool.createEl("div",{cls:"wb-month-inline-extra-list"});
+
   const todayError=todayEdit.createEl("div",{cls:"wb-month-edit-error",attr:{"aria-live":"polite"}});
   const todayActions=todayEdit.createEl("div",{cls:"wb-month-inline-actions"});
   const todayCancel=todayActions.createEl("button",{cls:"wb-month-cancel",text:"取消"});
   const todaySave=todayActions.createEl("button",{cls:"wb-month-save",text:"保存"});
   todayCancel.type="button";todaySave.type="button";
 
-  let todayDraft=todayRows.map(r=>({kind:"today",category:"",text:r.slice(1).join("｜")}));
-  let weekDraft=weekRows.map(r=>({kind:"week",category:r[1]||"",text:r.slice(2).join("｜")}));
+  let todayDraft=todayRows.map(r=>({text:r.slice(1).join("｜")}));
+  let weekDraft=weekRows.map(r=>({category:r[1]||"",text:r.slice(2).join("｜")}));
   const cleanPlanText=value=>String(value||"").trim().replace(/[|\r\n]+/g,"；").slice(0,120);
+
   const drawTodayDraft=()=>{
     todayList.empty();
-    const drafts=[...todayDraft,...weekDraft];
-    drafts.forEach((item,index)=>{
+    for(const item of todayDraft){
       const wrap=todayList.createEl("div",{cls:"wb-month-inline-extra-row wb-today-edit-row"});
       const field=wrap.createEl("label",{cls:"wb-month-inline-field"});
-      field.createEl("span",{text:item.kind==="today"?"今天":"本周"});
+      field.createEl("span",{text:"今天"});
       const input=field.createEl("input",{cls:"wb-month-goal-input",attr:{
-        type:"text",maxlength:"120","aria-label":item.kind==="today"?"今天事项":"本周重点"
+        type:"text",maxlength:"120","aria-label":"今天事项"
       }});
       input.value=item.text;
-      input.addEventListener("input",()=>{
-        item.text=input.value;
-        todayError.setText("");
-      });
+      input.addEventListener("input",()=>{item.text=input.value;todayError.setText("");});
       const remove=wrap.createEl("button",{cls:"wb-month-inline-remove",text:"移除"});
       remove.type="button";
       remove.addEventListener("click",()=>{
-        const target=item.kind==="today"?todayDraft:weekDraft;
-        const at=target.indexOf(item);
-        if(at>=0)target.splice(at,1);
+        const at=todayDraft.indexOf(item);
+        if(at>=0)todayDraft.splice(at,1);
         drawTodayDraft();
       });
-    });
+    }
+
+    weekPoolList.empty();
+    weekPool.hidden=!weekDraft.length;
+    for(const item of weekDraft){
+      const wrap=weekPoolList.createEl("div",{cls:"wb-month-inline-extra-row wb-today-week-row"});
+      const field=wrap.createEl("div",{cls:"wb-month-inline-field"});
+      field.createEl("span",{text:"本周"});
+      field.createEl("div",{cls:"wb-month-goal-input wb-today-week-text",text:item.text});
+      const schedule=wrap.createEl("button",{cls:"wb-month-inline-remove",text:"排到今天"});
+      schedule.type="button";
+      schedule.addEventListener("click",()=>{
+        const at=weekDraft.indexOf(item);
+        if(at>=0)weekDraft.splice(at,1);
+        if(!todayDraft.some(x=>cleanPlanText(x.text)===cleanPlanText(item.text)))todayDraft.push({text:item.text});
+        drawTodayDraft();
+        const inputs=todayList.querySelectorAll("input");
+        inputs[inputs.length-1]?.focus();
+      });
+    }
   };
   const resetTodayDraft=()=>{
-    todayDraft=todayRows.map(r=>({kind:"today",category:"",text:r.slice(1).join("｜")}));
-    weekDraft=weekRows.map(r=>({kind:"week",category:r[1]||"",text:r.slice(2).join("｜")}));
+    todayDraft=todayRows.map(r=>({text:r.slice(1).join("｜")}));
+    weekDraft=weekRows.map(r=>({category:r[1]||"",text:r.slice(2).join("｜")}));
     todayError.setText("");
     drawTodayDraft();
   };
@@ -793,19 +790,17 @@ async function render(){
     if(e.key==="Enter"||e.key===" "){e.preventDefault();openTodayEditor();}
   });
   todayAdd.addEventListener("click",()=>{
-    todayDraft.push({kind:"today",category:"",text:""});
+    todayDraft.push({text:""});
     drawTodayDraft();
     const inputs=todayList.querySelectorAll("input");
     inputs[inputs.length-1]?.focus();
   });
-  todayCancel.addEventListener("click",()=>{
-    resetTodayDraft();closeTodayEditor();todayPreview.focus();
-  });
+  todayCancel.addEventListener("click",()=>{resetTodayDraft();closeTodayEditor();todayPreview.focus();});
   todayEdit.addEventListener("keydown",e=>{
     if(e.key==="Escape"){e.preventDefault();resetTodayDraft();closeTodayEditor();todayPreview.focus();}
   });
   todaySave.addEventListener("click",async()=>{
-    const nextToday=todayDraft.map(x=>cleanPlanText(x.text)).filter(Boolean);
+    const nextToday=[...new Set(todayDraft.map(x=>cleanPlanText(x.text)).filter(Boolean))];
     const nextWeek=weekDraft.map(x=>({category:x.category,text:cleanPlanText(x.text)})).filter(x=>x.text);
     todaySave.disabled=true;todayCancel.disabled=true;
     try{
