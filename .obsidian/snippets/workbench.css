@@ -4348,3 +4348,156 @@ body.is-mobile .workbench .wb-life-support-panel > .wb-life-related-links {
 .workbench .wb-life-support-panel .wb-month-preview > .wb-month-extras {
   display:none !important;
 }
+
+
+/* 2026-11-23 计划主卡排版优化：今日轻、本周主、辅助信息收底。 */
+.workbench .wb-life-primary-card > .wb-today-plan {
+  padding: 20px 22px 21px;
+}
+.workbench .wb-life-primary-card .wb-today-plan-heading {
+  margin: 0 0 10px;
+  color: var(--text-faint);
+  font-size: .74em;
+  font-weight: 560;
+  letter-spacing: .08em;
+}
+.workbench .wb-life-primary-card .wb-today-plan-preview {
+  min-height: 0;
+}
+.workbench .wb-life-primary-card .wb-today-plan-empty {
+  margin: 0 !important;
+  color: var(--text-muted);
+  font-size: .86em;
+  font-weight: 400;
+  line-height: 1.5;
+}
+.workbench .wb-life-primary-card .wb-today-plan-preview .wb-rhythm-row {
+  margin: 0 0 7px !important;
+}
+.workbench .wb-life-primary-card .wb-today-plan-preview .wb-rhythm-row-value {
+  font-size: .98em;
+  font-weight: 450;
+  line-height: 1.55;
+}
+.workbench .wb-life-primary-card .wb-week-focus {
+  box-sizing: border-box;
+  width: 100%;
+  margin-top: 18px;
+  padding-top: 15px;
+  border-top: 1px solid var(--wb-hairline);
+}
+.workbench .wb-life-primary-card .wb-week-focus-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+.workbench .wb-life-primary-card .wb-week-focus-title {
+  color: var(--text-muted);
+  font-family: var(--font-interface);
+  font-size: .76em;
+  font-weight: 600;
+  line-height: 1.4;
+  letter-spacing: .06em;
+}
+.workbench .wb-life-primary-card .wb-week-focus-range {
+  flex: 0 0 auto;
+  color: var(--text-faint);
+  font-family: var(--font-interface);
+  font-size: .68em;
+  font-weight: 450;
+  line-height: 1.4;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.workbench .wb-life-primary-card .wb-week-focus-list {
+  display: grid;
+  gap: 8px;
+}
+.workbench .wb-life-primary-card .wb-week-focus-item {
+  position: relative;
+  min-width: 0;
+  padding-left: 14px;
+  color: var(--text-normal);
+  font-family: var(--font-text);
+  font-size: 1em;
+  font-weight: 450;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+.workbench .wb-life-primary-card .wb-week-focus-item::before {
+  content: "";
+  position: absolute;
+  left: 1px;
+  top: .72em;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--wb-accent-text) 55%, var(--text-faint));
+}
+.workbench .wb-life-primary-card .wb-week-focus-empty {
+  color: var(--text-muted);
+  font-size: .86em;
+  line-height: 1.5;
+}
+.workbench .wb-life-primary-card .wb-today-plan > .wb-today-meta {
+  box-sizing: border-box;
+  width: 100%;
+  margin-top: 19px;
+  padding-top: 16px;
+  border-top: 1px solid var(--wb-hairline);
+}
+.workbench .wb-life-primary-card .wb-meta-title {
+  color: var(--text-faint);
+  font-size: .74em;
+  font-weight: 520;
+}
+.workbench .wb-life-primary-card .wb-meta-value {
+  font-size: .94em;
+  font-weight: 420;
+  line-height: 1.5;
+}
+.workbench .wb-life-primary-card .wb-meta-action {
+  color: var(--text-faint);
+  font-size: .7em;
+}
+.workbench .wb-life-support-panel .wb-month-inline-head {
+  margin-bottom: 10px;
+}
+.workbench .wb-life-support-panel .wb-month-label-number {
+  font-size: 2.05em;
+}
+.workbench .wb-life-support-panel .wb-month-direction-line {
+  gap: 9px;
+  align-items: baseline;
+}
+.workbench .wb-life-support-panel .wb-month-direction-label {
+  font-size: .72em;
+  color: var(--text-faint);
+}
+.workbench .wb-life-support-panel .wb-month-direction-line .wb-month-main {
+  font-size: .94em;
+  font-weight: 400;
+  line-height: 1.5;
+}
+.workbench .wb-life-support-panel > .wb-life-actions {
+  min-height: 36px;
+  margin-top: 14px;
+}
+body.is-mobile .workbench .wb-life-primary-card > .wb-today-plan {
+  padding: 19px 20px 20px;
+}
+body.is-mobile .workbench .wb-life-primary-card .wb-week-focus-list {
+  gap: 9px;
+}
+body.is-mobile .workbench .wb-life-primary-card .wb-week-focus-item {
+  padding-left: 13px;
+  font-size: .98em;
+  line-height: 1.56;
+}
+body.is-mobile .workbench .wb-life-primary-card .wb-today-plan > .wb-today-meta {
+  gap: 13px;
+  margin-top: 18px;
+  padding-top: 15px;
+}

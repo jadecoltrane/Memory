@@ -795,7 +795,10 @@ async function render(){
   });
 
   const weekFocus=todayPlan.createEl("section",{cls:"wb-week-focus"});
-  weekFocus.createEl("div",{cls:"wb-week-focus-title",text:"本周重点"});
+  const weekFocusHead=weekFocus.createEl("div",{cls:"wb-week-focus-head"});
+  weekFocusHead.createEl("div",{cls:"wb-week-focus-title",text:"本周重点"});
+  const weekEnd=iso(Date.parse(weekMonday+"T00:00:00Z")+6*86400000);
+  weekFocusHead.createEl("div",{cls:"wb-week-focus-range",text:weekMonday.slice(5)+" – "+weekEnd.slice(5)});
   if(weekEvents.length){
     const list=weekFocus.createEl("div",{cls:"wb-week-focus-list"});
     weekEvents.forEach(text=>list.createEl("div",{cls:"wb-week-focus-item",text}));
