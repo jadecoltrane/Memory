@@ -855,11 +855,11 @@ async function render(){
       const copy=item.createEl("div",{cls:"wb-week-focus-copy"});
       copy.createEl("div",{cls:"wb-week-focus-text",text:itemData.text});
       const meta=copy.createEl("div",{cls:"wb-week-focus-meta"});
-      const done=item.createEl("button",{cls:"wb-week-progress",text:itemData.type==="一次"?"完成":"打卡",attr:{
+      const done=item.createEl("button",{cls:"wb-week-progress",text:itemData.type==="一次"?"完成":"推进",attr:{
         type:"button","aria-label":itemData.type==="一次"?"标记事项完成："+itemData.text:"记录今天推进："+itemData.text
       }});
       done.type="button";
-      progressButtons.push({item:itemData,button:done,meta});
+      progressButtons.push({item:itemData,button:done,meta,row:item});
       done.addEventListener("click",async()=>{
         done.disabled=true;
         try{
@@ -1026,35 +1026,44 @@ async function render(){
   const weekDates=Array.from({length:7},(_,i)=>
     new Date(Date.parse(weekMonday+"T00:00:00Z")+i*86400000).toISOString().slice(0,10)
   );
+  const undoWeeklyActivity=async item=>{
+    const date=beijingDay();
+    if(item.type==="一次")return await removeDiaryEntry(date,weekDoneEntry(item.text));
+    return await removeDiaryEntry(date,progressEntry(item.text));
+  };
   const syncWeeklyActivity=async()=>{
     if(!progressButtons.length)return;
     const lineSets=await Promise.all(weekDates.map(readDiaryDayLines));
-    const todayLines=lineSets[weekDates.indexOf(beijingDay())]||new Set();
+    const today=beijingDay();
+    const todayIndex=weekDates.indexOf(today);
+    const todayLines=todayIndex>=0?lineSets[todayIndex]:await readDiaryDayLines(today);
     for(const entry of progressButtons){
-      const {item,button,meta}=entry;
+      const {item,button,meta,row}=entry;
       if(item.type==="一次"){
         const completed=lineSets.some(lines=>lines.has(weekDoneEntry(item.text)));
         meta.setText([item.note,"一次性事项"].filter(Boolean).join(" · "));
-        button.setText(completed?"已完成 ✓":"完成");
-        button.classList.toggle("is-completed",completed);
-        button.disabled=completed;
-        button.setAttribute("aria-label",completed?"已完成："+item.text:"标记事项完成："+item.text);
+        row.hidden=completed;
+        button.setText("完成");
+        button.classList.remove("is-completed");
+        button.disabled=false;
+        button.setAttribute("aria-label","标记事项完成："+item.text);
       }else{
         const count=lineSets.filter(lines=>lines.has(progressEntry(item.text))).length;
         const todayRecorded=todayLines.has(progressEntry(item.text));
         meta.setText([item.note,"本周 "+count+" 天"].filter(Boolean).join(" · "));
-        button.setText(todayRecorded?"已打卡 ✓":"打卡");
-        button.classList.toggle("is-recorded",todayRecorded);
-        button.disabled=todayRecorded;
-        button.setAttribute("aria-label",todayRecorded?"今天已打卡："+item.text:"记录今天推进："+item.text);
+        row.hidden=todayRecorded;
+        button.setText("推进");
+        button.classList.remove("is-recorded");
+        button.disabled=false;
+        button.setAttribute("aria-label","记录今天推进："+item.text);
       }
     }
   };
   const syncTodayProgressSummary=async()=>{
     const lines=await readDiaryDayLines(beijingDay());
     const actual=weekItems.flatMap(item=>{
-      if(item.type==="一次"&&lines.has(weekDoneEntry(item.text)))return [{text:item.text,state:"已完成 ✓"}];
-      if(item.type!=="一次"&&lines.has(progressEntry(item.text)))return [{text:item.text,state:"已打卡 ✓"}];
+      if(item.type==="一次"&&lines.has(weekDoneEntry(item.text)))return [{item,state:"已完成 ✓"}];
+      if(item.type!=="一次"&&lines.has(progressEntry(item.text)))return [{item,state:"已推进 ✓"}];
       return [];
     });
     todayProgress.empty();
@@ -1062,10 +1071,25 @@ async function render(){
     todayProgress.hidden=false;
     todayProgress.createEl("div",{cls:"wb-today-progress-title",text:"今日进展"});
     const list=todayProgress.createEl("div",{cls:"wb-today-progress-list"});
-    actual.forEach(x=>{
+    actual.forEach(({item,state})=>{
       const row=list.createEl("div",{cls:"wb-today-progress-row"});
-      row.createEl("span",{cls:"wb-today-progress-text",text:x.text});
-      row.createEl("span",{cls:"wb-today-progress-state",text:x.state});
+      row.createEl("span",{cls:"wb-today-progress-text",text:item.text});
+      const undo=row.createEl("button",{cls:"wb-today-progress-state",text:state,attr:{
+        type:"button","aria-label":"撤销"+(item.type==="一次"?"完成":"推进")+"："+item.text,
+        title:"点击撤销"
+      }});
+      undo.type="button";
+      undo.addEventListener("click",async()=>{
+        undo.disabled=true;
+        try{
+          await undoWeeklyActivity(item);
+          await syncWeeklyActivity();
+          await syncTodayProgressSummary();
+        }catch(e){
+          undo.disabled=false;
+          new Notice("撤销失败，请检查同步后重试。");
+        }
+      });
     });
   };
   syncTodayCompletionChecks();

@@ -2912,12 +2912,27 @@ body.is-mobile .workbench .wb-life-primary-card .wb-today-meta > .wb-meta-group 
   line-height:1.5;
 }
 .workbench .wb-life-primary-card .wb-today-progress-state {
+  justify-self:end;
+  align-self:baseline;
+  margin:0;
+  padding:0;
+  border:0;
+  border-radius:0;
+  background:transparent;
+  box-shadow:none;
   color:var(--wb-accent-text);
   font-family:var(--font-interface);
   font-size:.72em;
   font-weight:500;
   line-height:1.4;
   white-space:nowrap;
+}
+.workbench .wb-life-primary-card .wb-today-progress-state:hover {
+  color:var(--interactive-accent);
+  text-decoration:underline;
+}
+.workbench .wb-life-primary-card .wb-today-progress-state:disabled {
+  opacity:.55;
 }
 
 /* All lightweight actions: same as “训练详情 ↗”, right aligned, icon after text. */
@@ -3077,29 +3092,22 @@ body.is-mobile .workbench .wb-life-primary-card .wb-today-meta > .wb-meta-group 
   line-height:1.4;
   overflow-wrap:anywhere;
 }
+.workbench .wb-life-support-panel .wb-week-focus-item[hidden] { display:none !important; }
 .workbench .wb-life-support-panel .wb-week-progress {
   grid-column:2;
   justify-self:end;
   align-self:start;
   min-height:0;
-  margin:1px 0 0 !important;
-  padding:3px 8px !important;
-  border:1px solid color-mix(in srgb,var(--text-faint) 34%,transparent);
-  border-radius:999px;
+  margin:2px 0 0 !important;
+  padding:1px 5px !important;
+  border:1px solid color-mix(in srgb,var(--text-faint) 28%,transparent);
+  border-radius:7px;
   background:transparent;
   box-shadow:none;
   text-align:right;
+  font-size:.68em !important;
 }
-.workbench .wb-life-support-panel .wb-week-progress.is-recorded,
-.workbench .wb-life-support-panel .wb-week-progress.is-completed {
-  color:var(--wb-accent-text) !important;
-  border-color:color-mix(in srgb,var(--wb-accent-text) 44%,transparent);
-  background:var(--wb-accent-soft);
-  opacity:1;
-}
-.workbench .wb-life-support-panel .wb-week-progress:disabled {
-  cursor:default;
-}
+.workbench .wb-life-support-panel .wb-week-progress:disabled { cursor:default; }
 .workbench .wb-life-support-panel .wb-week-focus-empty {
   color:var(--text-muted);
   font-size:.86em;
