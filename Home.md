@@ -848,6 +848,12 @@ async function render(){
   const monthLabel=monthHead.createEl("div",{cls:"wb-life-subheading",attr:{"aria-label":Number(cn.month)+"月"}});
   monthLabel.createEl("span",{cls:"wb-month-label-number",text:String(Number(cn.month))});
   monthLabel.createEl("span",{cls:"wb-month-label-unit",text:"月"});
+  const monthBoardLink=monthHead.createEl("a",{cls:"wb-month-board-link",text:"月度看板 ↗",attr:{
+    href:"#","aria-label":"打开"+Number(cn.month)+"月月度看板"}});
+  monthBoardLink.addEventListener("click",e=>{
+    e.preventDefault();e.stopPropagation();
+    app.workspace.openLinkText("Profile/月度生活看板.md","",false);
+  });
   // 默认预览同时呈现主线与本人已保存的补充方向；编辑时一并隐藏。
   const monthPreview=goalArea.createEl("div",{cls:"wb-month-preview"});
   monthPreview.createEl("div",{cls:goals.main?"wb-month-main":"wb-growth-empty",
@@ -997,13 +1003,11 @@ async function render(){
   const compose=growthShortcuts.createEl("div",{cls:"wb-growth-compose wb-growth-moment-compose"});
   const growthToggle=compose.createEl("button",{cls:"wb-life-quick-trigger",text:"记录瞬间"});
   growthToggle.type="button";growthToggle.setAttribute("aria-expanded","false");
-  // 两个输入面板紧跟文字操作行，放在「相关页面」导航之前；
+  // 两个输入面板紧跟文字操作行；不再在底部重复放页面导航。
   // 都属于月度辅助列，左右与月度主线对齐，不再跨到生活区最外层。
   plansArea.appendChild(diaryEditor);
   const editor=plansArea.createEl("div",{cls:"wb-growth-moment-editor wb-life-quick-panel"});
   editor.hidden=true;
-  const relatedLinks=plansArea.createEl("nav",{cls:"wb-life-related-links",attr:{"aria-label":"相关页面"}});
-  openNote(relatedLinks,"月度看板","Profile/月度生活看板.md");
   const setQuickOpen=(toggle,panel,open)=>{
     panel.hidden=!open;
     toggle.setAttribute("aria-expanded",String(open));

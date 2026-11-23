@@ -3609,9 +3609,9 @@ body.is-mobile .workbench .wb-daily-painting-img {
 .workbench .wb-life-support-panel .wb-month-inline-head {
   display: flex;
   align-items: baseline;
-  justify-content: flex-start;
+  justify-content: space-between;
   min-height: 0;
-  gap: 0;
+  gap: 12px;
   margin: 0 0 18px;
 }
 .workbench .wb-life-support-panel .wb-month-inline-head > .wb-life-subheading {
@@ -3622,6 +3622,31 @@ body.is-mobile .workbench .wb-daily-painting-img {
   padding: 0;
   border: 0;
   background: transparent;
+}
+.workbench .wb-life-support-panel .wb-month-inline-head > .wb-month-board-link {
+  position: relative;
+  z-index: 2;
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  min-height: 32px;
+  margin: 0;
+  padding: 4px 0;
+  color: var(--text-faint);
+  font-family: var(--font-interface);
+  font-size: .74em;
+  font-weight: 450;
+  line-height: 1.4;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.workbench .wb-life-support-panel .wb-month-inline-head > .wb-month-board-link:hover {
+  color: var(--text-normal);
+}
+.workbench .wb-life-support-panel .wb-month-inline-head > .wb-month-board-link:focus-visible {
+  outline: 2px solid var(--interactive-accent);
+  outline-offset: 2px;
 }
 .workbench .wb-life-support-panel .wb-month-label-number {
   color: var(--wb-accent-text);
@@ -3687,7 +3712,7 @@ body.is-mobile .workbench .wb-daily-painting-img {
   box-shadow: none;
 }
 
-/* 本月主线下方是无框文字操作行：展开面板就在下方，导航仍最后一行。 */
+/* 本月主线下方是无框文字操作行；月度看板入口已并入月份标题行。 */
 .workbench .wb-life-support-panel > .wb-life-actions {
   display: flex;
   align-items: center;
@@ -4131,7 +4156,11 @@ body.is-mobile .workbench .wb-life-core.wb-life-mockup-layout > .wb-life-support
   margin: 0 0 13px;
 }
 body.is-mobile .workbench .wb-life-support-panel .wb-month-inline-head {
+  gap: 10px;
   margin-bottom: 12px;
+}
+body.is-mobile .workbench .wb-life-support-panel .wb-month-inline-head > .wb-month-board-link {
+  font-size: .72em;
 }
 body.is-mobile .workbench .wb-life-support-panel .wb-month-label-number {
   font-size: 2.2em;
