@@ -3343,6 +3343,20 @@ body.is-mobile .workbench .wb-life-support-panel .wb-week-progress {
   max-height:30px;
   margin:-1px 0 0 !important;
   padding:5px 10px !important;
+  color:var(--text-muted);
+  background:var(--wb-surface) !important;
+  border-color:color-mix(in srgb,var(--wb-hairline) 90%,transparent) !important;
+}
+/* 手机无悬停：轻灰常驻，仅实际按下或键盘聚焦时提升为紫色。 */
+body.is-mobile .workbench .wb-life-support-panel .wb-week-progress:not(:disabled):active,
+body.is-mobile .workbench .wb-life-support-panel .wb-week-progress:focus-visible {
+  color:var(--wb-accent-text);
+  background:color-mix(in srgb,var(--wb-accent) 10%,var(--wb-surface)) !important;
+  border-color:var(--wb-accent-line) !important;
+}
+/* 「今日计划」无安排与「暂无建议」使用同档灰态。 */
+body.is-mobile .workbench .wb-life-primary-card .wb-today-plan-empty {
+  color:#9A9AA8;
 }
 /* 运动项目与时长拆行，仅影响窄屏；区间数字不从连字符处断开。 */
 body.is-mobile .workbench .wb-life-primary-card .wb-training-value > .wb-training-separator {
