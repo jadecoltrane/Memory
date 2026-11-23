@@ -855,7 +855,7 @@ async function render(){
       const copy=item.createEl("div",{cls:"wb-week-focus-copy"});
       copy.createEl("div",{cls:"wb-week-focus-text",text:itemData.text});
       const meta=copy.createEl("div",{cls:"wb-week-focus-meta"});
-      const done=item.createEl("button",{cls:"wb-week-progress",text:itemData.type==="一次"?"完成":"推进",attr:{
+      const done=item.createEl("button",{cls:"wb-week-progress",text:itemData.type==="一次"?"完成 ✓":"推进 →",attr:{
         type:"button","aria-label":itemData.type==="一次"?"标记事项完成："+itemData.text:"记录今天推进："+itemData.text
       }});
       done.type="button";
@@ -1043,7 +1043,7 @@ async function render(){
         const completed=lineSets.some(lines=>lines.has(weekDoneEntry(item.text)));
         meta.setText([item.note,"一次性事项"].filter(Boolean).join(" · "));
         row.hidden=completed;
-        button.setText("完成");
+        button.setText("完成 ✓");
         button.classList.remove("is-completed");
         button.disabled=false;
         button.setAttribute("aria-label","标记事项完成："+item.text);
@@ -1052,7 +1052,7 @@ async function render(){
         const todayRecorded=todayLines.has(progressEntry(item.text));
         meta.setText([item.note,"本周 "+count+" 天"].filter(Boolean).join(" · "));
         row.hidden=todayRecorded;
-        button.setText("推进");
+        button.setText("推进 →");
         button.classList.remove("is-recorded");
         button.disabled=false;
         button.setAttribute("aria-label","记录今天推进："+item.text);
@@ -1062,8 +1062,8 @@ async function render(){
   const syncTodayProgressSummary=async()=>{
     const lines=await readDiaryDayLines(beijingDay());
     const actual=weekItems.flatMap(item=>{
-      if(item.type==="一次"&&lines.has(weekDoneEntry(item.text)))return [{item,state:"已完成 ✓"}];
-      if(item.type!=="一次"&&lines.has(progressEntry(item.text)))return [{item,state:"已推进 ✓"}];
+      if(item.type==="一次"&&lines.has(weekDoneEntry(item.text)))return [{item,state:"已完成 ↶"}];
+      if(item.type!=="一次"&&lines.has(progressEntry(item.text)))return [{item,state:"已推进 ↶"}];
       return [];
     });
     todayProgress.empty();
