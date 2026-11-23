@@ -615,6 +615,20 @@ function rowFor(parts){
   if(parts.some(x=>String(x).includes("|")))throw Error("Unescaped field separator");
   return "- "+parts.join(" | ");
 }
+function rewritePlanRows(text,section,nextRows){
+  const lines=text.split(/\r?\n/),start=lines.findIndex(s=>s.trim()==="## "+section);
+  if(start<0)throw Error("Missing "+section);
+  let end=start+1;while(end<lines.length&&!/^##\s/.test(lines[end]))end++;
+  const inside=lines.slice(start+1,end);
+  if(inside.some(s=>s.trim()&&!/^\s*-\s+/.test(s)))throw Error("Unexpected "+section+" content");
+  return lines.slice(0,start+1).concat([""],nextRows.map(rowFor),[""],lines.slice(end)).join("\n");
+}
+function replaceMatchingRows(rows,predicate,replacements){
+  const first=rows.findIndex(predicate);
+  const kept=rows.filter(r=>!predicate(r));
+  const at=first<0?kept.length:Math.min(first,kept.length);
+  return kept.slice(0,at).concat(replacements,kept.slice(at));
+}
 function openNote(parent,text,path){
   if(!path||!app.vault.getAbstractFileByPath(path))return;
   const link=parent.createEl("a",{cls:"wb-rhythm-link",text});
@@ -700,15 +714,123 @@ async function render(){
   const todayPlan=todayArea.createEl("section",{cls:"wb-today-plan"});
   todayPlan.createEl("div",{cls:"wb-life-subheading wb-today-plan-heading",text:"今日计划"});
   const todayRows=dayTasks.filter(r=>r[0]===nowDate);
+  const weekRows=weekTasks.filter(r=>r[0]===weekMonday&&r.length>=3&&r.slice(2).some(Boolean));
   const todayEvents=todayRows.map(r=>r.slice(1).join("｜")).filter(Boolean);
-  const undatedWeekItems=weekTasks.filter(r=>r[0]===weekMonday&&r.length>=3&&r.slice(2).some(Boolean))
-    .map(r=>r.slice(2).join("｜")).filter(Boolean);
+  const undatedWeekItems=weekRows.map(r=>r.slice(2).join("｜")).filter(Boolean);
+
+  // 和月计划一致：正文就是编辑入口，默认只读，点击后原地切换为编辑器。
+  const todayPreview=todayPlan.createEl("div",{cls:"wb-today-plan-preview",attr:{
+    role:"button",tabindex:"0","aria-label":"编辑今日计划","aria-expanded":"false"
+  }});
   if(todayEvents.length||undatedWeekItems.length){
-    todayEvents.forEach(x=>row(todayPlan,"",x));
-    undatedWeekItems.forEach(x=>row(todayPlan,"",x));
+    todayEvents.forEach(x=>row(todayPreview,"",x));
+    undatedWeekItems.forEach(x=>row(todayPreview,"",x));
   }else{
-    todayPlan.createEl("div",{cls:"wb-today-plan-empty",text:"今天暂无确定日期的安排"});
+    todayPreview.createEl("div",{cls:"wb-today-plan-empty",text:"今天暂无确定日期的安排"});
   }
+
+  const todayEdit=todayPlan.createEl("div",{cls:"wb-month-inline-edit wb-today-inline-edit"});
+  todayEdit.hidden=true;
+  todayEdit.createEl("div",{cls:"wb-month-inline-title",text:"编辑今日计划"});
+  const todayList=todayEdit.createEl("div",{cls:"wb-today-edit-list"});
+  const todayAdd=todayEdit.createEl("button",{cls:"wb-month-add-direction",text:"＋ 添加今天事项"});
+  todayAdd.type="button";
+  const todayError=todayEdit.createEl("div",{cls:"wb-month-edit-error",attr:{"aria-live":"polite"}});
+  const todayActions=todayEdit.createEl("div",{cls:"wb-month-inline-actions"});
+  const todayCancel=todayActions.createEl("button",{cls:"wb-month-cancel",text:"取消"});
+  const todaySave=todayActions.createEl("button",{cls:"wb-month-save",text:"保存"});
+  todayCancel.type="button";todaySave.type="button";
+
+  let todayDraft=todayRows.map(r=>({kind:"today",category:"",text:r.slice(1).join("｜")}));
+  let weekDraft=weekRows.map(r=>({kind:"week",category:r[1]||"",text:r.slice(2).join("｜")}));
+  const cleanPlanText=value=>String(value||"").trim().replace(/[|\r\n]+/g,"；").slice(0,120);
+  const drawTodayDraft=()=>{
+    todayList.empty();
+    const drafts=[...todayDraft,...weekDraft];
+    drafts.forEach((item,index)=>{
+      const wrap=todayList.createEl("div",{cls:"wb-month-inline-extra-row wb-today-edit-row"});
+      const field=wrap.createEl("label",{cls:"wb-month-inline-field"});
+      field.createEl("span",{text:item.kind==="today"?"今天":"本周"});
+      const input=field.createEl("input",{cls:"wb-month-goal-input",attr:{
+        type:"text",maxlength:"120","aria-label":item.kind==="today"?"今天事项":"本周重点"
+      }});
+      input.value=item.text;
+      input.addEventListener("input",()=>{
+        item.text=input.value;
+        todayError.setText("");
+      });
+      const remove=wrap.createEl("button",{cls:"wb-month-inline-remove",text:"移除"});
+      remove.type="button";
+      remove.addEventListener("click",()=>{
+        const target=item.kind==="today"?todayDraft:weekDraft;
+        const at=target.indexOf(item);
+        if(at>=0)target.splice(at,1);
+        drawTodayDraft();
+      });
+    });
+  };
+  const resetTodayDraft=()=>{
+    todayDraft=todayRows.map(r=>({kind:"today",category:"",text:r.slice(1).join("｜")}));
+    weekDraft=weekRows.map(r=>({kind:"week",category:r[1]||"",text:r.slice(2).join("｜")}));
+    todayError.setText("");
+    drawTodayDraft();
+  };
+  const openTodayEditor=()=>{
+    if(!todayEdit.hidden)return;
+    todayEdit.hidden=false;
+    todayPreview.hidden=true;
+    todayPreview.setAttribute("aria-expanded","true");
+    drawTodayDraft();
+    todayEdit.querySelector("input")?.focus();
+  };
+  const closeTodayEditor=()=>{
+    todayEdit.hidden=true;
+    todayPreview.hidden=false;
+    todayPreview.setAttribute("aria-expanded","false");
+  };
+  todayPreview.addEventListener("click",openTodayEditor);
+  todayPreview.addEventListener("keydown",e=>{
+    if(e.key==="Enter"||e.key===" "){e.preventDefault();openTodayEditor();}
+  });
+  todayAdd.addEventListener("click",()=>{
+    todayDraft.push({kind:"today",category:"",text:""});
+    drawTodayDraft();
+    const inputs=todayList.querySelectorAll("input");
+    inputs[inputs.length-1]?.focus();
+  });
+  todayCancel.addEventListener("click",()=>{
+    resetTodayDraft();closeTodayEditor();todayPreview.focus();
+  });
+  todayEdit.addEventListener("keydown",e=>{
+    if(e.key==="Escape"){e.preventDefault();resetTodayDraft();closeTodayEditor();todayPreview.focus();}
+  });
+  todaySave.addEventListener("click",async()=>{
+    const nextToday=todayDraft.map(x=>cleanPlanText(x.text)).filter(Boolean);
+    const nextWeek=weekDraft.map(x=>({category:x.category,text:cleanPlanText(x.text)})).filter(x=>x.text);
+    todaySave.disabled=true;todayCancel.disabled=true;
+    try{
+      const raw=await app.vault.read(weekFile);
+      const liveToday=list(raw,"确定日期").filter(r=>r[0]===nowDate);
+      const liveWeek=list(raw,"周重点").filter(r=>r[0]===weekMonday&&r.length>=3&&r.slice(2).some(Boolean));
+      if(JSON.stringify(liveToday)!==JSON.stringify(todayRows)||JSON.stringify(liveWeek)!==JSON.stringify(weekRows)){
+        throw Error("计划已由其他设备修改，请刷新首页后重新编辑。");
+      }
+      const allFixed=list(raw,"确定日期");
+      const allWeek=list(raw,"周重点");
+      const fixedReplacement=nextToday.map(text=>[nowDate,text]);
+      const weekReplacement=nextWeek.map(x=>[weekMonday,x.category,x.text]);
+      let next=rewritePlanRows(raw,"确定日期",
+        replaceMatchingRows(allFixed,r=>r[0]===nowDate,fixedReplacement));
+      next=rewritePlanRows(next,"周重点",
+        replaceMatchingRows(allWeek,r=>r[0]===weekMonday,weekReplacement));
+      if(next!==raw)await app.vault.modify(weekFile,next);
+      await render();
+    }catch(e){
+      todayError.setText(e.message?.startsWith("计划已由其他设备修改")?e.message:"保存失败，请检查同步后重试。");
+    }finally{
+      todaySave.disabled=false;todayCancel.disabled=false;
+    }
+  });
   // 今日计划主视觉区底部：训练建议与当前餐食只作为文字辅助信息。
   const todayMeta=todayPlan.createEl("div",{cls:"wb-today-meta"});
   // 训练建议只受今天已确定的运动安排影响，不受本周其他日期或未定日期事项影响。
