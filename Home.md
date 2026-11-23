@@ -822,6 +822,7 @@ async function render(){
   }
   // 保留当日日记写入逻辑，完成布局后移动到底部快捷操作行。
   const diaryForm=todayPlan.createEl("div",{cls:"wb-diary-compose wb-today-diary"});
+  todayPlan.insertBefore(diaryForm,todayMeta);
   const diaryToggle=diaryForm.createEl("button",{cls:"wb-life-quick-trigger",text:"写日记"});
   diaryToggle.type="button";diaryToggle.setAttribute("aria-expanded","false");
   const diaryEditor=diaryForm.createEl("div",{cls:"wb-diary-editor wb-life-quick-panel"});
@@ -903,6 +904,7 @@ async function render(){
   }
   if(thisRender!==renderSerial||!rhythmActive())return;
   const goalArea=plansArea.createEl("section",{cls:"wb-life-plan-month wb-month-goals"});
+  plansArea.insertBefore(goalArea,weekFocus);
 
   const monthHead=goalArea.createEl("div",{cls:"wb-month-inline-head"});
   const monthLabel=monthHead.createEl("div",{cls:"wb-life-subheading",attr:{"aria-label":Number(cn.month)+"月"}});
