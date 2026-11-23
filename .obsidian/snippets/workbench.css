@@ -4934,3 +4934,47 @@ body.is-mobile .workbench .wb-life-support-panel .wb-month-preview > .wb-growth-
   font-size:.92em;
   line-height:1.5;
 }
+
+/* 2026-11-23 手机恢复大卡套小卡整体感 */
+body.is-mobile .workbench .wb-life-core.wb-life-mockup-layout {
+  display:grid;
+  grid-template-columns:minmax(0,1fr);
+  gap:10px;
+  box-sizing:border-box;
+  width:100%;
+  min-width:0;
+  padding:10px;
+  border:1px solid color-mix(in srgb,var(--wb-hairline) 76%,transparent);
+  border-radius:28px;
+  background:var(--wb-surface);
+  box-shadow:var(--wb-shadow-flat);
+}
+body.is-mobile .workbench .wb-life-core.wb-life-mockup-layout > .wb-life-primary-card {
+  display:flex;
+  width:100%;
+  min-width:0;
+}
+body.is-mobile .workbench .wb-life-primary-card > .wb-today-plan {
+  width:100%;
+  border-radius:22px;
+  padding:20px 21px;
+}
+body.is-mobile .workbench .wb-life-support-panel {
+  box-sizing:border-box;
+  width:100%;
+  margin:0;
+  padding:18px 12px 14px;
+  border:0;
+  background:transparent;
+  box-shadow:none;
+}
+body.is-mobile .workbench .wb-life-support-panel > .wb-month-goals {
+  margin:0;
+  padding:0 0 16px;
+}
+body.is-mobile .workbench .wb-life-support-panel > .wb-side-week-focus {
+  margin:0;
+  padding:16px 0 0;
+  border-top:1px solid color-mix(in srgb,var(--wb-hairline) 72%,transparent);
+  border-bottom:0;
+}
