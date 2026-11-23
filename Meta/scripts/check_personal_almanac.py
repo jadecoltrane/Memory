@@ -55,7 +55,7 @@ def check():
 
     # 对比本次日更前的 HEAD：隔日不能整对复用；同日重试可以原文保留。
     old = subprocess.run(
-        ["git", "show", "HEAD:Home.md"],
+        ["git", "-c", "core.quotepath=false", "show", "HEAD:Home.md"],
         capture_output=True, text=True, encoding="utf-8", check=False,
     )
     if old.returncode == 0:
