@@ -814,9 +814,30 @@ async function render(){
   const plansArea=lifeCore.createEl("section",{cls:"wb-life-section wb-life-plan wb-life-support-panel"});
   const weekFocus=plansArea.createEl("section",{cls:"wb-week-focus wb-side-week-focus"});
   weekFocus.createEl("div",{cls:"wb-week-focus-title",text:"本周重点"});
+  const progressButtons=[];
   if(weekEvents.length){
     const list=weekFocus.createEl("div",{cls:"wb-week-focus-list"});
-    weekEvents.forEach(text=>list.createEl("div",{cls:"wb-week-focus-item",text}));
+    weekEvents.forEach(text=>{
+      const item=list.createEl("div",{cls:"wb-week-focus-item"});
+      item.createEl("div",{cls:"wb-week-focus-text",text});
+      const done=item.createEl("button",{cls:"wb-week-progress",text:"今天做了",attr:{
+        type:"button","aria-label":"记录今天实际推进："+text
+      }});
+      done.type="button";
+      progressButtons.push({text,button:done});
+      done.addEventListener("click",async()=>{
+        done.disabled=true;
+        try{
+          const result=await recordWeeklyProgress(text);
+          done.setText(result==="exists"?"今天已记":"今天已记");
+          done.classList.add("is-recorded");
+          done.setAttribute("aria-label","今天已记录："+text);
+        }catch(e){
+          done.disabled=false;
+          new Notice("记录失败，请检查同步后重试。");
+        }
+      });
+    });
   }else{
     weekFocus.createEl("div",{cls:"wb-week-focus-empty",text:"本周暂无重点"});
   }
@@ -861,27 +882,72 @@ async function render(){
     const before=raw.replace(/\n*$/,"");
     return before+(before?"\n\n":"")+heading+"\n\n"+entry+"\n";
   };
+  const diaryPathFor=date=>({folder:"Diary/"+date.slice(0,4),path:"Diary/"+date.slice(0,4)+"/"+date.slice(0,7)+".md"});
+  const ensureDiaryFile=async(date,entry)=>{
+    if(typeof app.vault.process!=="function")throw Error("Vault.process unavailable");
+    const {folder,path}=diaryPathFor(date);
+    if(!app.vault.getAbstractFileByPath(folder)){
+      try{await app.vault.createFolder(folder);}
+      catch(e){if(!app.vault.getAbstractFileByPath(folder))throw e;}
+    }
+    let file=app.vault.getAbstractFileByPath(path),state="added";
+    const write=raw=>{
+      const heading="## "+date;
+      const found=new RegExp("^## "+date+"[ \\t]*$","m").exec(raw);
+      if(found){
+        const dates=/^## (\d{4}-\d{2}-\d{2})[ \t]*$/gm;
+        const start=found.index+found[0].length;dates.lastIndex=start;
+        const next=dates.exec(raw),end=next?next.index:raw.length;
+        const section=raw.slice(start,end);
+        if(section.split(/\r?\n/).some(line=>line.trim()===entry.trim())){
+          state="exists";return raw;
+        }
+      }
+      return insertDiary(raw,date,entry);
+    };
+    if(!file){
+      try{file=await app.vault.create(path,write(""));}catch(e){
+        file=app.vault.getAbstractFileByPath(path);
+        if(!file)throw e;
+        await app.vault.process(file,write);
+      }
+    }else await app.vault.process(file,write);
+    return {state,path};
+  };
+  const progressEntry=text=>"- 实际推进："+String(text||"").trim().replace(/[\r\n]+/g," ").slice(0,160);
+  const recordWeeklyProgress=async text=>{
+    const date=beijingDay(),entry=progressEntry(text);
+    const {state}=await ensureDiaryFile(date,entry);
+    return state;
+  };
+  const syncProgressButtons=async()=>{
+    if(!progressButtons.length)return;
+    const date=beijingDay(),{path}=diaryPathFor(date),file=app.vault.getAbstractFileByPath(path);
+    if(!file)return;
+    let raw="";try{raw=await app.vault.read(file);}catch(e){return;}
+    const heading=new RegExp("^## "+date+"[ \\t]*$","m").exec(raw);
+    if(!heading)return;
+    const dates=/^## (\d{4}-\d{2}-\d{2})[ \t]*$/gm;
+    const start=heading.index+heading[0].length;dates.lastIndex=start;
+    const next=dates.exec(raw),end=next?next.index:raw.length;
+    const lines=new Set(raw.slice(start,end).split(/\r?\n/).map(x=>x.trim()));
+    for(const item of progressButtons){
+      if(lines.has(progressEntry(item.text))){
+        item.button.setText("今天已记");
+        item.button.disabled=true;
+        item.button.classList.add("is-recorded");
+        item.button.setAttribute("aria-label","今天已记录："+item.text);
+      }
+    }
+  };
+  syncProgressButtons();
   diarySave.addEventListener("click",async()=>{
     const entry=diaryInput.value;
     if(!entry.trim())return;
     diarySave.disabled=true;diaryStatus.setText("");
     try{
-      if(typeof app.vault.process!=="function")throw Error("Vault.process unavailable");
-      const date=beijingDay(),year=date.slice(0,4),month=date.slice(0,7);
-      const folder="Diary/"+year,path=folder+"/"+month+".md";
-      if(!app.vault.getAbstractFileByPath(folder)){
-        try{await app.vault.createFolder(folder);}
-        catch(e){if(!app.vault.getAbstractFileByPath(folder))throw e;}
-      }
-      let file=app.vault.getAbstractFileByPath(path);
-      if(!file){
-        try{file=await app.vault.create(path,insertDiary("",date,entry));}
-        catch(e){
-          file=app.vault.getAbstractFileByPath(path);
-          if(!file)throw e;
-          await app.vault.process(file,raw=>insertDiary(raw,date,entry));
-        }
-      }else await app.vault.process(file,raw=>insertDiary(raw,date,entry));
+      const date=beijingDay();
+      const {path}=await ensureDiaryFile(date,entry);
       diaryInput.value="";
       diaryStatus.setText("已保存至 "+date+"，可继续写。");
       const old=diaryActions.querySelector(".wb-diary-open");

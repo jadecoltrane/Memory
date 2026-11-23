@@ -4731,3 +4731,45 @@ body.is-mobile .workbench .wb-life-primary-card .wb-week-focus-item {
     margin-top: 14px;
   }
 }
+
+/* 2026-11-23 本周实际推进：轻量事实按钮，不作为完成勾选。 */
+.workbench .wb-life-support-panel .wb-week-focus-item {
+  display:grid;
+  grid-template-columns:minmax(0,1fr) auto;
+  align-items:start;
+  gap:10px;
+}
+.workbench .wb-life-support-panel .wb-week-focus-text {
+  min-width:0;
+  color:var(--text-normal);
+  font-family:var(--font-text);
+  font-size:.94em;
+  font-weight:400;
+  line-height:1.5;
+  overflow-wrap:anywhere;
+}
+.workbench .wb-life-support-panel .wb-week-progress {
+  min-height:26px;
+  margin:0;
+  padding:1px 0;
+  border:0;
+  border-radius:0;
+  background:transparent;
+  box-shadow:none;
+  color:var(--text-faint);
+  font-family:var(--font-interface);
+  font-size:.7em;
+  font-weight:500;
+  line-height:1.45;
+  white-space:nowrap;
+}
+.workbench .wb-life-support-panel .wb-week-progress:not(:disabled):hover {
+  color:var(--interactive-accent);
+}
+.workbench .wb-life-support-panel .wb-week-progress.is-recorded {
+  color:var(--text-faint);
+  opacity:.72;
+}
+body.is-mobile .workbench .wb-life-support-panel .wb-week-focus-item {
+  gap:8px;
+}
