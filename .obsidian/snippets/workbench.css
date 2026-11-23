@@ -2172,10 +2172,11 @@ body.is-mobile .workbench .wb-life-core {
 }
 .workbench .wb-life-today > .wb-today-plan:has(.wb-today-plan-empty) {
   display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 5px 14px;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: flex-start;
+  flex-wrap: nowrap;
+  gap: 0;
 }
 .workbench .wb-life-today .wb-today-plan-heading {
   margin: 0;
@@ -4006,6 +4007,9 @@ body.is-mobile .workbench .wb-life-core.wb-life-mockup-layout > .wb-life-support
   flex-direction: row;
   align-items: flex-start;
   justify-content: flex-start;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: none;
   gap: 28px;
   min-width: 0;
   margin-top: 22px;
@@ -4025,6 +4029,9 @@ body.is-mobile .workbench .wb-life-core.wb-life-mockup-layout > .wb-life-support
   flex-direction: column;
   align-items: stretch;
   justify-content: flex-start;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: none;
   gap: 8px;
   min-width: 0;
   min-height: 0;
@@ -4120,9 +4127,17 @@ body.is-mobile .workbench .wb-life-primary-card .wb-today-plan > .wb-today-meta 
   gap: 14px;
   margin-top: 20px;
 }
+body.is-mobile .workbench .wb-life-primary-card .wb-today-plan > .wb-today-meta,
+body.is-mobile .workbench .wb-life-primary-card .wb-today-meta > .wb-meta-group,
+body.is-mobile .workbench .wb-life-primary-card .wb-meta-head,
+body.is-mobile .workbench .wb-life-primary-card .wb-meta-value {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: none;
+  min-width: 0;
+}
 body.is-mobile .workbench .wb-life-primary-card .wb-today-meta > .wb-meta-group {
   flex: none;
-  width: 100%;
 }
 
 /* wb-mobile-everyday-compact: 只压缩手机生活区的留白，不改变数据、文字字号与操作触控面积。 */
