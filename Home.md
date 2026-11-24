@@ -221,7 +221,7 @@ const recentPanel = (host) => {
     return;
   }
   renderRows(host, editedToday, (pg) => hhmm(mtimeOf(pg)));
-  host.createEl("div", { cls: "wb-panel-caption", text: `🕘 今天编辑过 ${editedToday.length} 条` });
+  host.createEl("div", { cls: "wb-panel-caption wb-icon-label wb-icon-clock", text: `今天编辑过 ${editedToday.length} 条` });
 };
 
 // 最近浏览读 Obsidian 自己的最近打开列表(每台设备各记各的),不另存任何文件。
@@ -264,8 +264,9 @@ const addTab = (icon, num, lbl, render, host = bar, style = "wb-card") => {
   card.setAttribute("role", "button");card.tabIndex = 0;
   card.setAttribute("aria-expanded", "false");
   const number=card.createEl("span",{cls:"wb-num"});
-  // 四张统计卡只显示数字；近期入口保留原生彩色 Emoji。
-  number.setText(style==="wb-card"?String(num):icon);
+  // 统计只显示数字；近期入口使用线性图标。
+  if(style==="wb-card") number.setText(String(num));
+  else { number.classList.add("wb-home-icon","wb-icon-"+icon); number.setAttribute("aria-hidden","true"); }
   card.createEl("span", { cls: "wb-lbl", text: lbl });
   if (style === "wb-recent-link") card.createEl("span", { cls: "wb-recent-arrow", text: "›", attr: { "aria-hidden": "true" } });
   const toggle = () => {
@@ -300,8 +301,8 @@ linksCard.onclick = openGraph;
 linksCard.addEventListener("keydown", e => {if (e.key === "Enter" || e.key === " ") {e.preventDefault();openGraph();}});
 
 addTab("", editedToday.length, "今日编辑", recentPanel);
-addTab("🌱", "", "最新笔记", latestPanel, recentLinks, "wb-recent-link");
-addTab("👀", "", "最近浏览", viewedPanel, recentLinks, "wb-recent-link");
+addTab("file", "", "最新笔记", latestPanel, recentLinks, "wb-recent-link");
+addTab("eye", "", "最近浏览", viewedPanel, recentLinks, "wb-recent-link");
 
 
 ```
@@ -401,7 +402,7 @@ function list(text,section){
   return lines.slice(start+1,end).filter(s=>/^\s*-\s+/.test(s)).map(s=>s.replace(/^\s*-\s+/,"").split("|").map(x=>x.trim()));
 }
 function label(parent,text){
-  const div=parent.createEl("div",{text});div.style.cssText="padding:5px 0;line-height:1.5;";return div;
+  const div=parent.createEl("div",{cls:"wb-home-row-copy",text});return div;
 }
 function row(parent,name,value){
   const line=parent.createEl("div",{cls:"wb-habit wb-rhythm-row"});
@@ -666,7 +667,7 @@ async function render(){
   if(todayFitness){
     const fitnessRow=todayMeta.createEl("section",{cls:"wb-meta-group wb-training-group"});
     const fitnessHead=fitnessRow.createEl("div",{cls:"wb-meta-head"});
-    fitnessHead.createEl("span",{cls:"wb-meta-title",text:"🩰 训练建议"});
+    fitnessHead.createEl("span",{cls:"wb-meta-title wb-icon-label wb-icon-training",text:"训练建议"});
     if(fitnessFile){
       openNote(fitnessHead,"↗",FITNESS_NOTE);
       const trainingAction=fitnessHead.querySelector(".wb-rhythm-link");
@@ -1158,8 +1159,7 @@ async function render(){
   // 今天尚未生成时不沿用昨天，正文显示「暂无建议」，并隐藏「换一换」。
   const hour=Number(cn.hour),kind=hour<10?"早餐":hour<16?"午餐":"晚餐";
   const mealHead=mealArea.createEl("div",{cls:"wb-meta-head"});
-  const mealEmoji={早餐:"🥐",午餐:"🍚",晚餐:"🍲"}[kind]||"🍽️";
-  mealHead.createEl("span",{cls:"wb-meta-title",text:mealEmoji+" "+kind+"灵感"});
+  mealHead.createEl("span",{cls:"wb-meta-title wb-icon-label wb-icon-meal",text:kind+"灵感"});
   const dish=mealArea.createEl("div",{cls:"wb-meta-value"});
   let currentChoices=[];
   try{
@@ -1597,14 +1597,14 @@ const enhanceExplore=()=>{
       const title=card.querySelector(":scope > .callout-title"),content=card.querySelector(":scope > .callout-content");
       if(!title||!content)continue;
       try{
-      if(kind==="read"){
-        const label=title.querySelector(".callout-title-inner");
-        if(label){
-          const visible="📖 今日一读";
-          if(label.textContent!==visible)label.textContent=visible;
-          label.setAttribute("aria-label",visible);
-          label.classList.add("wb-read-label-ready");
-        }
+      // 保留日更源 Markdown 标题协议；渲染时改为单色图标和纯文字。
+      const label=title.querySelector(".callout-title-inner");
+      if(label){
+        const visible={draw:"今日抽卡",seed:"今日延伸",read:"今日一读"}[kind];
+        if(label.textContent!==visible)label.textContent=visible;
+        label.setAttribute("aria-label",visible);
+        label.classList.add("wb-home-label-ready","wb-icon-label","wb-icon-"+kind);
+        if(kind==="read")label.classList.add("wb-read-label-ready");
       }
       if(kind==="draw"){
         enhanceDraw(card,title,content);
@@ -1798,7 +1798,7 @@ const renderReunion = async (container, forceNew = false) => {
     window.localStorage.setItem(REUNION_KEY, pick.file.path);
   }
   const head = container.createEl("div", { cls: "wb-reunion-head" });
-  head.createEl("span", { cls: "wb-reunion-tag", text: "🎲 随机重逢" });
+  head.createEl("span", { cls: "wb-reunion-tag wb-icon-label wb-icon-dice", text: "随机重逢" });
   const reroll = head.createEl("button", { cls: "wb-reunion-reroll", attr: { type: "button", "aria-label": "换一篇随机重逢" } });
   const rerollGlyph = reroll.createSpan({ cls: "wb-reroll-glyph", attr: { "aria-hidden": "true" } });
   container.createEl("div", { cls: "wb-reunion-title", text: pick.file.name });
