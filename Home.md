@@ -1704,13 +1704,71 @@ const enhanceExplore=()=>{
 // 有关四个模块的结构变化，合并到下一帧；处理自身 DOM 变更时暂停观察，避免自激循环。
 let editorialDisposed=false,editorialHost=null,editorialObserver=null,editorialFrame=0;
 const editorialOwner=Symbol.for("jade.home.editorial.controller");
+// 两列仍由原有 flex 容器承载；各自第二项紧随本列第一项。
+// 不移动宿主管理的 Callout 节点，不复制内容，不改变手机源顺序。
+const explorationColumnOffsets=(leftBottom,rightBottom)=>{
+  const end=Math.max(leftBottom,rightBottom);
+  return [end-leftBottom,end-rightBottom];
+};
+let explorationColumns=null,explorationResize=null,explorationFrame=0;
+const resetExplorationColumns=()=>{
+  if(explorationFrame)window.cancelAnimationFrame(explorationFrame);
+  explorationFrame=0;
+  explorationResize?.disconnect();explorationResize=null;
+  for(const node of explorationColumns?.slice(3)||[])node.style.removeProperty("--wb-explore-column-offset");
+  explorationColumns=null;
+};
+const measureExplorationColumns=()=>{
+  explorationFrame=0;
+  if(editorialDisposed||!explorationColumns)return;
+  const [sizer,left,right,seed,read]=explorationColumns;
+  if(!explorationColumns.every(node=>node.isConnected))return;
+  let offsets=[0,0];
+  const a=left.getBoundingClientRect(),b=right.getBoundingClientRect();
+  // 只有真实宽屏两列且首行确实同排时才启用；窄窗、编辑态、隐藏视图均安全回退。
+  if(!editorialMobile()&&sizer.clientWidth>=768&&a.width>0&&b.width>0&&
+    b.left>=a.right-1&&Math.abs(a.top-b.top)<=4){
+    const bottom=(node,rect)=>rect.bottom+(parseFloat(getComputedStyle(node).marginBottom)||0);
+    offsets=explorationColumnOffsets(bottom(left,a),bottom(right,b));
+  }
+  [seed,read].forEach((node,i)=>{
+    const value=Math.round(offsets[i]*4)/4+"px";
+    if(node.style.getPropertyValue("--wb-explore-column-offset")!==value)node.style.setProperty("--wb-explore-column-offset",value);
+  });
+};
+const queueExplorationMeasure=()=>{
+  if(!editorialDisposed&&!explorationFrame)explorationFrame=window.requestAnimationFrame(measureExplorationColumns);
+};
+const syncExplorationColumns=()=>{
+  if(editorialMobile()){resetExplorationColumns();return;}
+  const reunion=editorialRoot().querySelector(".wb-explore");
+  const sizer=reunion?.closest(".markdown-preview-sizer");
+  if(!sizer){resetExplorationColumns();return;}
+  const roots=["draw","seed","read"].map(kind=>sizer.querySelector('.callout[data-callout="'+kind+'"]'));
+  const direct=node=>[...sizer.children].find(child=>node&&child.contains(node));
+  const blocks=[reunion,...roots].map(direct);
+  if(blocks.some(node=>!node)||new Set(blocks).size!==4){resetExplorationColumns();return;}
+  const positions=blocks.map(node=>Array.prototype.indexOf.call(sizer.children,node));
+  if(positions.some((position,i)=>i>0&&position<=positions[i-1])){resetExplorationColumns();return;}
+  const next=[sizer,...blocks];
+  if(!explorationColumns||next.some((node,i)=>node!==explorationColumns[i])){
+    resetExplorationColumns();
+    explorationColumns=next;
+    if(typeof ResizeObserver==="function"){
+      explorationResize=new ResizeObserver(queueExplorationMeasure);
+      // 仅测量容器和本列第一项，第二项偏移不影响第一项尺寸。
+      [sizer,blocks[0],blocks[1]].forEach(node=>explorationResize.observe(node));
+    }
+  }
+  queueExplorationMeasure();
+};
 const isEditorialMutation=record=>{
   const target=record.target.nodeType===1?record.target:record.target.parentElement;
   // 分页数字、折叠控件和生成的内容的正常交互不触发重新初始化。
   if(target?.closest(".wb-feed-track,.wb-feed-pagination,.wb-feed-counter,.wb-explore-native,.wb-draw-answer-toggle,.wb-seed-sources,.wb-draw-answer-panel"))return false;
   if(target?.closest(editorialSelector))return true;
   return [...record.addedNodes,...record.removedNodes].some(node=>node.nodeType===1&&
-    (node.matches(editorialSelector)||node.querySelector(editorialSelector)));
+    (node.matches(editorialSelector+",.wb-explore")||node.querySelector(editorialSelector+",.wb-explore")));
 };
 const handleExploreTitleClick=event=>{
   const card=event.target?.closest?.(editorialSelector);
@@ -1740,6 +1798,7 @@ const queueEditorial=()=>{
   editorialFrame=window.requestAnimationFrame(()=>{editorialFrame=0;mountEditorialOnce();});
 };
 const detachEditorialHost=()=>{
+  resetExplorationColumns();
   editorialObserver?.disconnect();editorialObserver=null;
   if(editorialHost){
     editorialHost.removeEventListener("click",handleExploreTitleClick);
@@ -1775,6 +1834,7 @@ const mountEditorialOnce=()=>{
     try{setEditorialPlatform();}catch(e){console.warn("Home 平台样式初始化失败",e);}
     try{enhanceFeed();}catch(e){console.warn("Home feed 初始化失败",e);}
     try{enhanceExplore();}catch(e){console.warn("Home explore 初始化失败",e);}
+    try{syncExplorationColumns();}catch(e){console.warn("Home exploration layout failed",e);resetExplorationColumns();}
   }finally{
     if(!editorialDisposed&&editorialHost?.isConnected)editorialObserver?.observe(editorialHost,{childList:true,subtree:true,characterData:true});
   }
@@ -1861,6 +1921,7 @@ const explore = dv.container.createEl("section", { cls: "wb-explore" });
 explore.createEl("div", { cls: "wb-explore-heading", text: "TODAY'S EXPLORATION" });
 const reunionEl = explore.createEl("div", { cls: "wb-reunion" });
 renderReunion(reunionEl);
+queueEditorial();
 ```
 
 > [!draw] 🎴 今日抽卡

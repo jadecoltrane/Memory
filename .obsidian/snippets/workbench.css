@@ -17,6 +17,7 @@
   --wb-news-index-width: 24px;
   --wb-news-index-gap: 12px;
   /* NEWS 与 EVERYDAY 共用标题和正文的字号、字重。 */
+  --wb-editorial-serif: "Songti SC", "STSong", "Noto Serif CJK SC", "Source Han Serif SC", "Noto Serif SC", "SimSun", serif;
   --wb-editorial-title-size: 1.04em;
   --wb-editorial-title-weight: 560;
   --wb-editorial-body-size: .94em;
@@ -3899,6 +3900,7 @@ body.is-mobile .workbench .wb-explore-native > summary:focus-visible,
 .workbench .wb-explore .wb-reunion-title,
 .workbench .callout.wb-explore-entry > .callout-content > h4,
 .workbench .callout.wb-explore-draw > .callout-content > ol > li:first-child {
+  font-family:var(--wb-editorial-serif) !important;
   color:var(--text-normal) !important;
   font-size:1.04em !important;
   font-weight:600 !important;
@@ -4175,8 +4177,8 @@ body.is-mobile .workbench .wb-action-pill:not(:disabled):active,
   scroll-snap-stop:normal;
   background:var(--wb-feed-paper);
   border:0;
-  border-radius:18px;
-  box-shadow:0 4px 16px rgba(110,92,82,.05);
+  border-radius:14px;
+  box-shadow:0 3px 20px rgba(110,92,82,.025);
   cursor:pointer;
   transition:background-color 150ms ease,transform 150ms ease;
 }
@@ -4279,7 +4281,7 @@ body.is-mobile .workbench .wb-action-pill:not(:disabled):active,
 }
 .workbench .wb-feed-carousel-mode .wb-feed-headline {
   color:var(--wb-feed-ink);
-  font-family:var(--font-interface);
+  font-family:var(--wb-editorial-serif);
   font-size:var(--wb-feed-headline-size) !important;
   font-weight:600;
   line-height:1.42;
@@ -4903,9 +4905,11 @@ body.is-mobile .workbench .wb-life-support-panel .wb-week-progress.wb-action-pil
   body:not(.is-mobile) .workbench:not(.wb-editorial-mobile) .wb-feed-carousel-mode .wb-feed-counter-total::before { content:" / 2"; font-size:13px; white-space:pre; }
 }
 @container (min-width:768px) {
-  /* 外层 flex 原生 gap 为 16px/20px；左栏额外 16px，第二行额外 8px。 */
+  /* 两列独立纵向节奏：保留宿主节点及 32px 列距，各列首项自然高度。
+     控制器仅提供第二项相对共用 flex 行的高度差，窄屏不使用该值。 */
   body:not(.is-mobile) .workbench:not(.wb-editorial-mobile) .markdown-preview-sizer > :is(*:has(.wb-explore),*:has(.callout[data-callout="draw"]),*:has(.callout[data-callout="seed"]),*:has(.callout[data-callout="read"])) {
     flex:0 0 calc(50% - 16px);
+    align-self:flex-start;
     box-sizing:border-box;
     min-width:0;
     border:0 !important;
@@ -4915,11 +4919,11 @@ body.is-mobile .workbench .wb-life-support-panel .wb-week-progress.wb-action-pil
     margin-right:16px;
   }
   body:not(.is-mobile) .workbench:not(.wb-editorial-mobile) .markdown-preview-sizer > :is(*:has(.callout[data-callout="seed"]),*:has(.callout[data-callout="read"])) {
-    margin-top:8px;
+    margin-top:calc(8px - var(--wb-explore-column-offset,0px));
   }
   body:not(.is-mobile) .workbench:not(.wb-editorial-mobile) .markdown-preview-sizer > *:has(.wb-explore)::after { content:none; }
   body:not(.is-mobile) .workbench:not(.wb-editorial-mobile) .wb-explore { display:flow-root; }
-  body:not(.is-mobile) .workbench:not(.wb-editorial-mobile) :is(.wb-explore .wb-reunion,.callout[data-callout="draw"],.callout[data-callout="seed"],.callout[data-callout="read"]) {
+  body:not(.is-mobile) .workbench:not(.wb-editorial-mobile) :is(.wb-explore .wb-reunion,.callout[data-callout="seed"],.callout[data-callout="read"]) {
     border:0 !important;
     padding-block:0 !important;
     box-shadow:none !important;
@@ -4945,7 +4949,7 @@ body.is-mobile .workbench .wb-life-support-panel .wb-week-progress.wb-action-pil
   body:not(.is-mobile) .workbench:not(.wb-editorial-mobile) .callout[data-callout="draw"] > .callout-content > ol > li:first-child {
     margin-top:0 !important;
     padding-top:0 !important;
-    font-family:var(--font-text) !important;
+    font-family:var(--wb-editorial-serif) !important;
     font-size:calc(var(--font-text-size,15px) * 1.04) !important;
     font-weight:600 !important;
     line-height:1.45 !important;
@@ -4974,5 +4978,22 @@ body.is-mobile .workbench .wb-life-support-panel .wb-week-progress.wb-action-pil
     overflow:hidden;
     white-space:nowrap;
     text-overflow:ellipsis;
+  }
+}
+
+/* 抽卡独立微暖纸面：仅抽卡有轻边框，无投影；主题和暗色自动联动。 */
+.workbench .callout[data-callout="draw"],
+:is(body.is-mobile .workbench,.workbench.wb-editorial-mobile) .callout[data-callout="draw"] {
+  box-sizing:border-box;
+  background:color-mix(in srgb,var(--wb-surface) 58%,var(--wb-accent-soft)) !important;
+  border:1px solid var(--wb-hairline) !important;
+  border-radius:var(--wb-radius-sm) !important;
+  padding:12px 14px !important;
+  box-shadow:none !important;
+}
+@container wb-home-content (min-width:768px) {
+  /* 纸面顶部内距由原有眉题占位吸收，抽卡与随机重逢 Header 仍共用基线。 */
+  body:not(.is-mobile) .workbench:not(.wb-editorial-mobile) .markdown-preview-sizer > *:has(.callout[data-callout="draw"]) {
+    padding-top:max(0px,calc(1.185em + var(--wb-editorial-section-gap) - 13px));
   }
 }
