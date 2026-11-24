@@ -329,21 +329,20 @@ const feedCategory=node=>{
 const mountFeedLeadMeta=item=>{
   const head=item.querySelector(":scope > .wb-feed-head");
   if(!head)return;
-  // 还原旧渲染节点中强制粘连的末尾字，速览由浏览器自然换行。
+  // 清除旧版编号、分类及末尾字包装；新闻标题保持自然排版。
   const title=head.querySelector(":scope > .wb-feed-headline");
-  if(!item.classList.contains("is-lead")&&title?.querySelector(".wb-feed-title-tail"))title.textContent=title.textContent;
+  if(title?.querySelector(".wb-feed-title-tail"))title.textContent=title.textContent;
+  for(const decoration of head.querySelectorAll(".wb-feed-index,.wb-feed-category,.wb-feed-category-icon"))decoration.remove();
+  if(title)head.setAttribute("aria-label",title.textContent.trim());
   if(!item.classList.contains("is-lead"))return;
   let row=head.querySelector(":scope > .wb-feed-lead-meta");
   if(!row){
-    const index=head.querySelector(":scope > .wb-feed-index");if(!index)return;
     row=document.createElement("span");row.className="wb-feed-lead-meta";
-    head.insertBefore(row,index);
-    const left=row.createEl("span",{cls:"wb-feed-focus-group"});
-    left.appendChild(index);
-    left.createEl("span",{cls:"wb-feed-focus-label",text:"· 今日焦点"});
+    head.prepend(row);
   }
-  // 移除旧渲染留下的分类文字与 Emoji，不显示新的分类入口。
-  for(const badge of row.querySelectorAll(".wb-feed-category,.wb-feed-category-icon"))badge.remove();
+  let label=row.querySelector(".wb-feed-focus-label");
+  if(!label)label=row.createEl("span",{cls:"wb-feed-focus-label",text:"今日焦点"});
+  if(label.textContent!=="今日焦点")label.textContent="今日焦点";
   const paragraph=[...item.querySelectorAll(".wb-feed-detail-body > p")].find(p=>{
     const text=(p.textContent||"").trim();
     return text&&!feedCategory(p)&&!/^原文[:：]/.test(text);
@@ -355,7 +354,7 @@ const mountFeedLeadMeta=item=>{
     if(preview.textContent!==text)preview.textContent=text;
   }else if(preview)preview.remove();
 };
-// NEWS 保持原 Markdown 数据；渲染层重组为「1 大 + 3 小」晨报头版手风琴。
+// NEWS 保持原 Markdown 数据及单开手风琴；以无框、无编号的 Editorial Digest 呈现。
 const enhanceFeed=()=>{
   // 同一 leaf 的 Live Preview/阅读视图可能各自有一个 Callout，逐张增强。
   for(const feed of editorialRoot().querySelectorAll('.callout[data-callout="feed"]')){
@@ -413,15 +412,14 @@ const enhanceFeed=()=>{
     groups.forEach((group,index)=>{
       const item=content.createEl("section",{cls:"wb-feed-item"+(index===0?" is-lead":"")});
       const head=item.createEl("button",{cls:"wb-feed-head",attr:{
-        type:"button","aria-expanded":"false","aria-label":"展开或收起简讯 "+String(index+1).padStart(2,"0")
+        type:"button","aria-expanded":"false"
       }});
-      head.createEl("span",{cls:"wb-feed-index",text:String(index+1).padStart(2,"0"),attr:{"aria-hidden":"true"}});
       const headingCopy=group.heading.cloneNode(true);
       headingCopy.querySelector("strong")?.remove();
       headingCopy.querySelectorAll("br").forEach(node=>node.remove());
       const headline=(headingCopy.textContent||"").replace(/\s+/g," ").trim();
       head.createEl("span",{cls:"wb-feed-headline",text:headline});
-      head.setAttribute("aria-label",String(index+1).padStart(2,"0")+" "+headline);
+      head.setAttribute("aria-label",headline);
 
       const detail=item.createEl("div",{cls:"wb-feed-detail",attr:{"aria-hidden":"true"}});
       const inner=detail.createEl("div",{cls:"wb-feed-detail-inner",attr:{inert:""}});

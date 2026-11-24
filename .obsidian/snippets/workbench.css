@@ -4132,8 +4132,8 @@ body.is-mobile .workbench .wb-action-pill:not(:disabled):active,
   white-space:nowrap !important;
 }
 
-/* ===== NEWS · COMPACT SINGLE-CARD MORNING BRIEF =====
-   单张白色晨报卡：头条两行原文预览，余下三条紧凑速览。 */
+/* ===== NEWS · EDITORIAL DIGEST =====
+   开放式简报：统一左缘、无卡片和编号，焦点与速览仅靠原有字体层级及留白区分。 */
 .workbench .callout[data-callout="feed"] {
   box-sizing:border-box !important;
   margin:0 !important;
@@ -4151,12 +4151,12 @@ body.is-mobile .workbench .wb-action-pill:not(:disabled):active,
   width:100%;
   min-width:0;
   margin:0;
-  padding:18px 18px 14px !important;
-  background:var(--wb-surface) !important;
+  padding:0 var(--wb-editorial-section-inline) !important;
+  background:transparent !important;
   background-image:none !important;
-  border:1px solid color-mix(in srgb,var(--wb-hairline) 76%,transparent) !important;
-  border-radius:var(--wb-editorial-card-radius) !important;
-  box-shadow:var(--wb-shadow-flat) !important;
+  border:0 !important;
+  border-radius:0 !important;
+  box-shadow:none !important;
   overflow:visible;
 }
 .workbench .callout[data-callout="feed"].wb-feed-frontpage-mode > .callout-content { display:block; }
@@ -4196,12 +4196,9 @@ body.is-mobile .workbench .wb-action-pill:not(:disabled):active,
 }
 .workbench .callout[data-callout="feed"] .wb-feed-head::before,
 .workbench .callout[data-callout="feed"] .wb-feed-head::after { content:none !important; display:none !important; }
-.workbench .wb-feed-index {
-  font-size:16px;
-  line-height:1.2;
-  letter-spacing:0;
-  white-space:nowrap;
-  opacity:1 !important;
+/* 旧渲染节点兜底，避免同步时短暂露出装饰编号。 */
+.workbench .callout[data-callout="feed"] .wb-feed-index {
+  display:none !important;
 }
 .workbench .wb-feed-headline {
   display:block;
@@ -4214,14 +4211,10 @@ body.is-mobile .workbench .wb-action-pill:not(:disabled):active,
   white-space:normal;
   text-align:left;
 }
-.workbench .callout[data-callout="feed"] .wb-feed-item.is-open .wb-feed-index {
-  color:color-mix(in srgb,var(--wb-date-number-color) 82%,var(--text-normal)) !important;
-}
-
-/* 01：无底色头条，靠元信息、标题与两行摘要建立层次。 */
+/* 今日焦点：仅保留眉题、标题与原文两行摘要。点击区含整段垂直留白。 */
 .workbench .callout[data-callout="feed"] .wb-feed-item.is-lead {
-  margin:0 0 6px;
-  padding:0 0 14px;
+  margin:0;
+  padding:0;
   border-bottom:1px solid var(--wb-hairline);
   border-radius:0;
   background:transparent !important;
@@ -4233,7 +4226,7 @@ body.is-mobile .workbench .wb-action-pill:not(:disabled):active,
   align-items:flex-start !important;
   justify-content:flex-start !important;
   gap:0 !important;
-  padding:0 !important;
+  padding:4px 0 14px !important;
   border-radius:0;
 }
 .workbench .wb-feed-title-tail {
@@ -4261,12 +4254,6 @@ body.is-mobile .workbench .wb-action-pill:not(:disabled):active,
 .workbench .wb-feed-item.is-lead.is-open .wb-feed-preview {
   display:none !important;
 }
-.workbench .wb-feed-item.is-lead .wb-feed-index {
-  display:block;
-  margin:0 0 6px !important;
-  padding:0 !important;
-  line-height:1.2 !important;
-}
 .workbench .wb-feed-item.is-lead .wb-feed-headline {
   width:100%;
   font-family:var(--font-interface);
@@ -4275,20 +4262,17 @@ body.is-mobile .workbench .wb-action-pill:not(:disabled):active,
   line-height:1.45;
   text-wrap:pretty;
 }
-/* 02–04：与头条共用外卡内边距，编号和间距决定标题/详情的缩进。 */
+/* 三条纯文字速览：全宽按钮、统一左缘，仅靠垂直间距分组。 */
 .workbench .wb-feed-item:not(.is-lead) > .wb-feed-head {
   display:flex !important;
-  align-items:baseline !important;
+  align-items:flex-start !important;
   justify-content:flex-start !important;
-  gap:var(--wb-news-index-gap) !important;
-  padding:10px 0 !important;
+  gap:0 !important;
+  padding:9px 0 !important;
   border-radius:0;
 }
-.workbench .wb-feed-item:not(.is-lead) .wb-feed-index {
-  flex:0 0 var(--wb-news-index-width);
-  padding:0 !important;
-  margin:0 !important;
-  line-height:1.2 !important;
+.workbench .wb-feed-item.is-lead + .wb-feed-item > .wb-feed-head {
+  padding-top:14px !important;
 }
 .workbench .wb-feed-item:not(.is-lead) .wb-feed-headline {
   flex:1 1 0%;
@@ -4301,16 +4285,6 @@ body.is-mobile .workbench .wb-action-pill:not(:disabled):active,
   font-weight:var(--wb-editorial-body-weight);
   line-height:1.5;
   text-wrap:auto;
-}
-.workbench .wb-feed-item:not(.is-lead):not(:last-child)::after {
-  content:"";
-  position:absolute;
-  inset-inline-start:calc(var(--wb-news-index-width) + var(--wb-news-index-gap));
-  inset-inline-end:0;
-  bottom:0;
-  height:1px;
-  background:color-mix(in srgb,var(--wb-hairline) 58%,transparent);
-  pointer-events:none;
 }
 .workbench .callout[data-callout="feed"] .wb-feed-item:not(.is-lead).is-open {
   background:transparent;
@@ -4350,11 +4324,9 @@ body.is-mobile .workbench .wb-action-pill:not(:disabled):active,
   line-height:1.65;
   overflow-wrap:anywhere;
 }
-.workbench .wb-feed-item.is-lead .wb-feed-detail-body {
-  padding:9px 0 0;
-}
+.workbench .wb-feed-item.is-lead .wb-feed-detail-body,
 .workbench .wb-feed-item:not(.is-lead) .wb-feed-detail-body {
-  padding:0 0 10px calc(var(--wb-news-index-width) + var(--wb-news-index-gap));
+  padding:0 0 14px;
 }
 .workbench .wb-feed-detail-body > p {
   margin:0 0 10px;
@@ -4397,7 +4369,8 @@ body.is-mobile .workbench .wb-action-pill:not(:disabled):active,
   border-radius:6px;
 }
 @media (prefers-reduced-motion:reduce) {
-  .workbench .wb-feed-detail { transition:none !important; }
+  .workbench .wb-feed-detail,
+  .workbench .callout[data-callout="feed"] .wb-feed-head { transition:none !important; }
 }
 
 /* 渲染尚未完成时保留旧安全回退；完成后才启用手风琴。 */
@@ -4407,12 +4380,11 @@ body.is-mobile .workbench .wb-action-pill:not(:disabled):active,
 }
 
 /* ===== HOME DESIGN TOKENS · 2026-11-24 ===== */
-/* 计数、时钟、日期和新闻序号统一同一正文字体、字重、实色、OpenType数字特性。
+/* 计数、时钟、日期统一同一正文字体、字重、实色、OpenType数字特性。
    24/11 的原字号及基线规则不变；字号大小仍随各自层级而定。 */
 .workbench .wb-card .wb-num,
 .workbench .wb-infobar .wb-clock,
-.workbench .wb-date-number,
-.workbench .wb-feed-index {
+.workbench .wb-date-number {
   font-family:var(--wb-date-number-font) !important;
   color:var(--wb-date-number-color) !important;
   font-weight:var(--wb-date-number-weight) !important;
@@ -4620,12 +4592,12 @@ body.is-mobile .workbench .wb-life-support-panel .wb-week-progress.wb-action-pil
   }
 }
 
-/* NEWS 01：精致元信息与纯 Emoji 分类；不使用文字胶囊。 */
+/* NEWS 焦点眉题：保留现有字体、字重、行高、字间距与主题颜色。 */
 .workbench .wb-feed-item.is-lead .wb-feed-lead-meta {
   display:flex;
-  justify-content:space-between;
+  justify-content:flex-start;
   align-items:center;
-  gap:8px;
+  gap:0;
   width:100%;
   margin:0 0 6px;
   min-width:0;
@@ -4635,12 +4607,6 @@ body.is-mobile .workbench .wb-life-support-panel .wb-week-progress.wb-action-pil
   align-items:center;
   gap:6px;
   min-width:0;
-}
-.workbench .wb-feed-item.is-lead .wb-feed-lead-meta .wb-feed-index {
-  margin:0 !important;
-  padding:0 !important;
-  font-size:16px;
-  line-height:1.2 !important;
 }
 .workbench .wb-feed-focus-label {
   color:var(--wb-date-number-color);
