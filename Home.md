@@ -297,12 +297,12 @@ addTab("🌿", concepts.length, "概念", conceptsPanel);
 // 双链不展开页内面板,直接跳转 Obsidian 原生图谱——图谱是独立可视化,塞进小面板意义不大
 const linksCard = bar.createEl("div", { cls: "wb-card" });
 linksCard.setAttribute("role", "button");linksCard.tabIndex = 0;
-linksCard.createEl("span",{cls:"wb-num",text:"🕸️ "+edges});
+linksCard.createEl("span",{cls:"wb-num",text:"🫧 "+edges});
 linksCard.createEl("span", { cls: "wb-lbl", text: "双链" });
 linksCard.onclick = openGraph;
 linksCard.addEventListener("keydown", e => {if (e.key === "Enter" || e.key === " ") {e.preventDefault();openGraph();}});
 
-addTab("🕘", editedToday.length, "今日编辑", recentPanel);
+addTab("✨", editedToday.length, "今日编辑", recentPanel);
 addTab("🌱", "", "最新笔记", latestPanel, recentLinks, "wb-recent-link");
 addTab("👀", "", "最近浏览", viewedPanel, recentLinks, "wb-recent-link");
 
@@ -873,7 +873,7 @@ async function render(){
   if(todayFitness){
     const fitnessRow=todayMeta.createEl("section",{cls:"wb-meta-group wb-training-group"});
     const fitnessHead=fitnessRow.createEl("div",{cls:"wb-meta-head"});
-    fitnessHead.createEl("span",{cls:"wb-meta-title",text:"训练建议"});
+    fitnessHead.createEl("span",{cls:"wb-meta-title",text:"🩰 训练建议"});
     if(fitnessFile){
       openNote(fitnessHead,"↗",FITNESS_NOTE);
       const trainingAction=fitnessHead.querySelector(".wb-rhythm-link");
@@ -934,7 +934,7 @@ async function render(){
         edit.addEventListener("click",()=>app.workspace.openLinkText(WEEK_PLAN,"",false));
       }
       const controls=item.createEl("div",{cls:"wb-week-focus-actions"});
-      const done=controls.createEl("button",{cls:"wb-week-progress",text:ongoing?"推进 →":"完成 ✓",attr:{
+      const done=controls.createEl("button",{cls:"wb-week-progress"+(ongoing?"":" wb-week-complete-action"),text:ongoing?"推进 →":"✓ 完成",attr:{
         type:"button","aria-label":ongoing?"记录今天推进："+itemData.text:"标记事项完成："+itemData.text
       }});
       const undo=controls.createEl("button",{cls:"wb-week-undo",text:"撤销 ↶",attr:{
@@ -1348,7 +1348,8 @@ async function render(){
   const mealOrder=["早餐","午餐","晚餐"];
   const hour=Number(cn.hour),kind=hour<10?"早餐":hour<16?"午餐":"晚餐";
   const mealHead=mealArea.createEl("div",{cls:"wb-meta-head"});
-  mealHead.createEl("span",{cls:"wb-meta-title",text:kind+"灵感"});
+  const mealEmoji={早餐:"🥐",午餐:"🍙",晚餐:"🍲"}[kind]||"🍽️";
+  mealHead.createEl("span",{cls:"wb-meta-title",text:mealEmoji+" "+kind+"灵感"});
   const dish=mealArea.createEl("div",{cls:"wb-meta-value"});
   let currentChoices=[];
   try{
