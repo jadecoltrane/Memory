@@ -2,8 +2,8 @@
   /* 工作台直接使用 Obsidian 正文字体，独立于 Border Reading / Clean Reading 的启用状态。 */
   /* 与 Obsidian 原生属性标签使用同一字号，随主题标签设置变化。 */
   --wb-pill-font-size: var(--tag-size, var(--font-ui-small, 13px));
-  /* Home 保留紫灰页面和白色卡片，强调色统一来自 Obsidian 当前主题。 */
-  --wb-tint: var(--jade-tint, var(--interactive-accent, var(--color-accent, #8b5cf6)));
+  /* Home 的强调色直接跟随 Obsidian 当前主题；不再优先读取固定的 jade tint。 */
+  --wb-tint: var(--text-accent, var(--color-accent-1, var(--interactive-accent, var(--color-accent, #8b5cf6))));
   --wb-accent: var(--wb-tint);
   --wb-accent-soft: color-mix(in srgb, var(--wb-accent) 9%, white);
   --wb-accent-line: color-mix(in srgb, var(--wb-accent) 38%, transparent);
@@ -2392,8 +2392,8 @@ body.is-mobile .workbench .wb-daily-painting-img {
   background:
     radial-gradient(circle at 82% 16%, color-mix(in srgb, var(--wb-accent) 8%, transparent) 0, transparent 33%),
     linear-gradient(160deg,
-      color-mix(in srgb, var(--wb-accent) 5%, var(--background-secondary)) 0%,
-      color-mix(in srgb, var(--wb-surface) 90%, var(--background-secondary)) 48%,
+      color-mix(in srgb, var(--wb-accent) 6%, var(--background-primary)) 0%,
+      color-mix(in srgb, var(--wb-accent) 2.5%, var(--background-primary)) 48%,
       var(--wb-surface) 72%,
       var(--wb-surface) 100%);
 }
@@ -2932,7 +2932,7 @@ body.is-mobile .workbench .wb-life-primary-card .wb-today-meta > .wb-meta-group 
   background:color-mix(in srgb,var(--background-secondary) 72%,transparent);
 }
 .workbench .wb-life-primary-card .wb-today-meta > .wb-training-group {
-  background:color-mix(in srgb,var(--wb-accent) 5%,var(--background-secondary));
+  background:color-mix(in srgb,var(--wb-accent) 4%,var(--background-primary));
 }
 /* 空状态使用虚线边框，不用额外的实心底色。 */
 .workbench .wb-life-primary-card .wb-today-meta > .wb-meal-group.is-empty {
