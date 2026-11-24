@@ -594,121 +594,64 @@ body.is-mobile .workbench .wb-infobar .wb-date {
   overflow-wrap: anywhere;
   font-family:var(--wb-editorial-title);
 }
-/* 宽正文：左边四个胶囊，右边纵向两条阅读入口。 */
+/* 六个紧凑图标入口：保留四项统计及两个近期面板，双端同一行。 */
 .workbench .wb-quicknav {
-  display: grid; grid-template-columns: minmax(0, 1fr) minmax(156px, 208px);
-  align-items: center; column-gap: 18px;
-  width: 100%; max-width: none; box-sizing: border-box; margin: 0 auto 20px;
+  display:grid;
+  grid-template-columns:minmax(0,1fr) auto;
+  align-items:stretch;
+  gap:8px;
+  width:100%; max-width:none; box-sizing:border-box; margin:0 auto 20px;
 }
 .workbench .wb-cards {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 9px;
-  margin: 0;
-  padding: 0;
-}
-.workbench .wb-card {
-  
-  gap: 4px;
-  width: 100%;
-  min-height: 65px;
-  box-sizing: border-box;
-  margin: 0;
-  padding: 9px 4px;
-  background: var(--wb-surface);
-  border: 1px solid var(--wb-hairline);
-  border-radius: 15px;
-  box-shadow: var(--wb-shadow);
-  cursor: pointer;
-  transition: box-shadow .25s var(--wb-ease), transform .25s var(--wb-ease);
-}
-.workbench .wb-card .wb-num {
-  color: var(--wb-accent);
-  white-space: nowrap;
-}
-.workbench .wb-card .wb-lbl {
-  color: var(--text-muted);
-  white-space: nowrap;
-  font-family:var(--wb-editorial-ui);
+  display:grid; grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:8px; margin:0; padding:0; min-width:0;
 }
 .workbench .wb-recent-tools {
-  display: grid; grid-template-columns: minmax(0, 1fr);
-  gap: 4px; align-self: center;
+  display:grid; grid-template-columns:repeat(2,44px); gap:8px; align-self:stretch;
 }
-.workbench .wb-recent-link {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  min-width: 0;
-  min-height: 44px;
-  box-sizing: border-box;
-  padding: 7px 3px;
-  background: transparent;
-  border: 0;
-  border-radius: 0;
-  box-shadow: none;
-  color: var(--text-muted);
-  cursor: pointer;
+.workbench .wb-card,.workbench .wb-recent-link {
+  display:flex; align-items:center; justify-content:center; gap:6px;
+  min-width:0; min-height:44px; box-sizing:border-box;
+  margin:0; padding:8px 4px; background:var(--wb-surface);
+  border:1px solid var(--wb-hairline); border-radius:13px;
+  box-shadow:var(--wb-shadow-flat); color:var(--text-muted); cursor:pointer;
+  transition:box-shadow .25s var(--wb-ease),transform .25s var(--wb-ease);
 }
-.workbench .wb-recent-link .wb-num { flex: none;  }
-.workbench .wb-recent-link .wb-lbl {  white-space: nowrap; min-width: 0;
-  font-weight:var(--wb-editorial-body-weight);
-  font-family:var(--wb-editorial-ui);
+.workbench .wb-card .wb-num { white-space:nowrap; }
+.workbench .wb-quick-icon {
+  display:inline-block; flex:0 0 14px; width:14px; height:14px;
+  background:var(--wb-chevron-color);
+  -webkit-mask:var(--wb-quick-mask) center / contain no-repeat;
+  mask:var(--wb-quick-mask) center / contain no-repeat;
 }
-.workbench .wb-recent-arrow { margin-left: auto;   color: var(--text-faint); }
-.workbench .wb-recent-link.is-active {
-  color: var(--wb-accent-text);
-}
-.workbench .wb-recent-link.is-active .wb-recent-arrow { color: var(--wb-accent-text); }
-.workbench .wb-card:focus-visible, .workbench .wb-recent-link:focus-visible {
-  outline: 2px solid var(--interactive-accent);
-  outline-offset: 2px;
+.workbench .wb-recent-link .wb-quick-icon { flex-basis:16px; width:16px; height:16px; }
+.workbench .wb-card:focus-visible,.workbench .wb-recent-link:focus-visible {
+  outline:2px solid var(--interactive-accent); outline-offset:2px;
 }
 @media (hover:hover) and (pointer:fine) {
-  .workbench .wb-card:hover { box-shadow: var(--wb-shadow-hover); transform: translateY(-2px); }
-  .workbench .wb-recent-link:hover { color: var(--text-normal); }
+  .workbench :is(.wb-card,.wb-recent-link):hover { box-shadow:var(--wb-shadow-hover); transform:translateY(-2px); }
 }
-.workbench .wb-card:active { box-shadow: var(--wb-shadow-flat); transform: scale(.97); }
-@container (max-width: 760px) {
-  .workbench .wb-quicknav { display: block; }
-  .workbench .wb-cards { margin-bottom: 8px; }
-  .workbench .wb-recent-tools {
-    position: relative;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 12px;
-  }
-  .workbench .wb-recent-tools::before {
-    content: "";
-    position: absolute;
-    left: 50%;
-    top: 50%;
-    width: 1px;
-    height: 22px;
-    transform: translate(-50%, -50%);
-    background: var(--wb-hairline);
-    pointer-events: none;
-  }
+.workbench :is(.wb-card,.wb-recent-link):active { box-shadow:var(--wb-shadow-flat); transform:scale(.97); }
+.workbench :is(.wb-card,.wb-recent-link).is-active {
+  background:var(--wb-accent-soft); box-shadow:var(--wb-shadow-flat);
 }
-@container (min-width: 761px) {
-  .workbench .wb-card { min-height: 82px; }
+.workbench :is(.wb-card,.wb-recent-link).is-active .wb-quick-icon { background:var(--interactive-accent); }
+@container (max-width:520px) {
+  .workbench .wb-quicknav { gap:5px; margin-bottom:14px; }
+  .workbench .wb-cards,.workbench .wb-recent-tools { gap:5px; }
+  .workbench .wb-card { flex-direction:column; gap:3px; padding:5px 2px; }
+  .workbench .wb-recent-tools { grid-template-columns:repeat(2,38px); }
 }
-@container (max-width: 520px) {
-  .workbench .wb-quicknav { margin-bottom: 14px; }
-  .workbench .wb-cards { gap: 5px; margin-bottom: 5px; }
-  .workbench .wb-card { min-height: 60px; border-radius: 13px; padding: 9px 2px; gap: 4px; }
+@container (max-width:355px) {
+  .workbench .wb-quicknav,.workbench .wb-cards,.workbench .wb-recent-tools { gap:4px; }
+  .workbench .wb-recent-tools { grid-template-columns:repeat(2,34px); }
 }
-@container (max-width: 355px) {
-  .workbench .wb-cards { gap: 4px; }
-  .workbench .wb-card { padding-inline: 1px; }
-}
-
-.workbench .wb-card.is-active {
-  background: var(--wb-stat-wash,var(--wb-accent-soft));
-  box-shadow: var(--wb-shadow-flat);
-}
-.workbench .wb-card.is-active .wb-lbl {
-  color: var(--wb-accent-text);
-}
+.workbench .wb-quick-icon-notes { --wb-quick-mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2016%2016%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.4%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M5%202.5h6l3%203v8.8H5z%20M11%202.5v3h3%20M7.5%208h4%20M7.5%2010.5h4%22%2F%3E%3Cpath%20d%3D%22M2.5%205v9.5%22%2F%3E%3C%2Fsvg%3E"); }
+.workbench .wb-quick-icon-concepts { --wb-quick-mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2016%2016%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.4%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Ccircle%20cx%3D%228%22%20cy%3D%224%22%20r%3D%222%22%2F%3E%3Ccircle%20cx%3D%223.5%22%20cy%3D%2212%22%20r%3D%222%22%2F%3E%3Ccircle%20cx%3D%2212.5%22%20cy%3D%2212%22%20r%3D%222%22%2F%3E%3Cpath%20d%3D%22m7%205.8-2.4%204.5m4.4-4.5%202.4%204.5M5.5%2012h5%22%2F%3E%3C%2Fsvg%3E"); }
+.workbench .wb-quick-icon-links { --wb-quick-mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2016%2016%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.4%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22m6.5%209.5%203-3M5.8%2010.2l-.8.8a2.5%202.5%200%200%201-3.5-3.5l3-3A2.5%202.5%200%200%201%208%204m0%208a2.5%202.5%200%200%200%203.5%200l3-3A2.5%202.5%200%200%200%2011%205.5l-.8.8%22%2F%3E%3C%2Fsvg%3E"); }
+.workbench .wb-quick-icon-edited { --wb-quick-mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2016%2016%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.4%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M8%203H3v11h11V9M7%209l.6-2.6L12.5%201.5%2015%204l-4.9%204.9L7%209z%22%2F%3E%3C%2Fsvg%3E"); }
+.workbench .wb-quick-icon-latest { --wb-quick-mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2016%2016%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.4%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M3%202.5h6.5L13%206v7.5H3zM9.5%202.5V6H13%20M6%209h4%20M8%207v4%22%2F%3E%3C%2Fsvg%3E"); }
+.workbench .wb-quick-icon-viewed { --wb-quick-mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2016%2016%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.4%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M1.5%208s2.3-4%206.5-4%206.5%204%206.5%204-2.3%204-6.5%204S1.5%208%201.5%208z%22%2F%3E%3Ccircle%20cx%3D%228%22%20cy%3D%228%22%20r%3D%221.8%22%2F%3E%3C%2Fsvg%3E"); }
 
 /* 旧底部日记按钮已迁移到生活节奏。 */
 
@@ -3508,13 +3451,6 @@ body.is-mobile .workbench .wb-infobar .wb-greet,
 /* 「阅读全文 / 收起」使用中性灰，不和正文链接的紫色争抢视觉。 */
 
 
-.workbench .wb-card .wb-num,
-.workbench .wb-recent-link .wb-num {
-  display:inline-flex;
-  align-items:center;
-  justify-content:center;
-  gap:5px;
-}
 
 
 /* Source Markdown retains the evidence labels; rendered articles show light inline chips. */
@@ -4096,7 +4032,7 @@ body.is-mobile .workbench .wb-action-pill:not(:disabled):active,
 .workbench .wb-card .wb-num,
 .workbench .wb-date-number {
   font-family:var(--wb-date-number-font) !important;
-  color:var(--wb-stat-ink,var(--wb-date-number-color)) !important;
+  color:var(--wb-date-number-color) !important;
   font-weight:var(--wb-date-number-weight) !important;
   font-variant-numeric:lining-nums tabular-nums !important;
   font-feature-settings:"lnum" 1,"tnum" 1 !important;
@@ -4106,22 +4042,8 @@ body.is-mobile .workbench .wb-action-pill:not(:disabled):active,
 }
 .workbench .wb-card .wb-num {
   display:block;
-  
   text-align:center;
-  
-}
-.workbench .wb-card {
-  display:flex;
-  flex-direction:column;
-  justify-content:center;
-  align-items:center;
-  gap:5px;
-  min-width:0;
-}
-.workbench .wb-card .wb-lbl {
-  color:var(--text-muted) !important;
-  font-weight:var(--wb-editorial-body-weight);
-  text-align:center;
+  color:var(--interactive-accent) !important;
 }
 /* 三个栏目眉题均在卡片之外，横线长度及下方留白严格共用。 */
 .workbench .wb-life-editorial-heading,
@@ -4718,8 +4640,7 @@ body.is-mobile .workbench .wb-life-support-panel .wb-week-progress.wb-action-pil
 }
 /* 次级信息采用实际辅助字号，不在较小的父级字号上重复乘比例。 */
 .workbench .wb-infobar .wb-date,
-.workbench .wb-life-primary-card .wb-training-value > .wb-training-duration,
-.workbench .wb-card .wb-lbl {
+.workbench .wb-life-primary-card .wb-training-value > .wb-training-duration {
   font-family:var(--wb-editorial-ui) !important;
   font-weight:var(--wb-editorial-body-weight) !important;
 }
@@ -4728,25 +4649,7 @@ body.is-mobile .workbench .wb-life-support-panel .wb-week-progress.wb-action-pil
   font-weight:var(--wb-editorial-body-weight) !important;
 }
 
-/* Soft Multicolor 角色映射：只给已有元素分配局部色彩，不修改结构与字号。
-   四个统计项在 Home.md 中固定为笔记、概念、双链、今日编辑。
-   NEWS 使用已有 data-category，而非位置；未识别分类安全回退。 */
-.workbench .wb-cards > .wb-card:nth-child(1) {
-  --wb-stat-ink:var(--wb-sage-ink);
-  --wb-stat-wash:var(--wb-sage-wash);
-}
-.workbench .wb-cards > .wb-card:nth-child(2) {
-  --wb-stat-ink:var(--wb-blue-ink);
-  --wb-stat-wash:var(--wb-blue-wash);
-}
-.workbench .wb-cards > .wb-card:nth-child(3) {
-  --wb-stat-ink:var(--wb-lavender-ink);
-  --wb-stat-wash:var(--wb-lavender-wash);
-}
-.workbench .wb-cards > .wb-card:nth-child(4) {
-  --wb-stat-ink:var(--wb-apricot-ink);
-  --wb-stat-wash:var(--wb-apricot-wash);
-}
+/* NEWS 分类保留柔彩映射；顶部统计数字统一主题色。 */
 .workbench .wb-feed-item[data-category="商业"] {
   --wb-category-ink:var(--wb-apricot-ink);
   --wb-category-wash:var(--wb-apricot-wash);
@@ -4856,7 +4759,6 @@ body.is-mobile .workbench .wb-life-support-panel .wb-week-progress.wb-action-pil
 .workbench .callout[data-callout="seed"] > .callout-title,
 .workbench .wb-action-pill,
 .workbench .wb-card,
-.workbench .wb-card .wb-lbl,
 .workbench .wb-cat-name,
 .workbench .wb-cat-num,
 .workbench .wb-claim-meta,
@@ -4919,10 +4821,7 @@ body.is-mobile .workbench .wb-life-support-panel .wb-week-progress.wb-action-pil
 .workbench .wb-panel-caption,
 .workbench .wb-panel-more,
 .workbench .wb-panel-row-date,
-.workbench .wb-recent-arrow,
 .workbench .wb-recent-link,
-.workbench .wb-recent-link .wb-lbl,
-.workbench .wb-recent-link .wb-num,
 .workbench .wb-reroll-glyph,
 .workbench .wb-reunion-reroll,
 .workbench .wb-reunion-tag,

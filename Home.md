@@ -249,7 +249,7 @@ const viewedPanel = (host) => {
   }
 };
 
-// 四格核心统计入口，下方是两条独立的近期阅读入口。
+// 六个图标式快捷入口：四个统计数字、两个近期阅读按钮。
 // Dataview 重新执行时，不在同一个嵌入容器重复保留快捷入口和面板。
 for(const old of dv.container.querySelectorAll(".wb-quicknav, .wb-panel"))old.remove();
 const quickNav = dv.container.createEl("div", { cls: "wb-quicknav" });
@@ -259,15 +259,18 @@ const panel = dv.container.createEl("div", { cls: "wb-panel" });
 panel.hidden = true;
 
 let activeCard = null;
+const setQuickIcon = (card, icon, lbl, num = null) => {
+  const name = num === null ? lbl : lbl + " " + String(num);
+  card.setAttribute("aria-label", name);
+  card.setAttribute("title", name);
+  card.createEl("span", { cls: "wb-quick-icon wb-quick-icon-" + icon, attr: { "aria-hidden": "true" } });
+  if (num !== null) card.createEl("span", { cls: "wb-num", text: String(num), attr: { "aria-hidden": "true" } });
+};
 const addTab = (icon, num, lbl, render, host = bar, style = "wb-card") => {
   const card = host.createEl("div", { cls: style });
   card.setAttribute("role", "button");card.tabIndex = 0;
   card.setAttribute("aria-expanded", "false");
-  const number=card.createEl("span",{cls:"wb-num"});
-  // 四张统计卡只显示数字；近期入口保留原生彩色 Emoji。
-  number.setText(style==="wb-card"?String(num):icon);
-  card.createEl("span", { cls: "wb-lbl", text: lbl });
-  if (style === "wb-recent-link") card.createEl("span", { cls: "wb-recent-arrow", text: "›", attr: { "aria-hidden": "true" } });
+  setQuickIcon(card, icon, lbl, style === "wb-card" ? num : null);
   const toggle = () => {
     panel.innerHTML = "";
     if (activeCard === card) {
@@ -288,20 +291,19 @@ const addTab = (icon, num, lbl, render, host = bar, style = "wb-card") => {
   });
 };
 
-addTab("", notes.length + works.length, "笔记", notesPanel);
-addTab("", concepts.length, "概念", conceptsPanel);
+addTab("notes", notes.length + works.length, "笔记", notesPanel);
+addTab("concepts", concepts.length, "概念", conceptsPanel);
 
 // 双链不展开页内面板,直接跳转 Obsidian 原生图谱——图谱是独立可视化,塞进小面板意义不大
 const linksCard = bar.createEl("div", { cls: "wb-card" });
 linksCard.setAttribute("role", "button");linksCard.tabIndex = 0;
-linksCard.createEl("span",{cls:"wb-num",text:String(edges)});
-linksCard.createEl("span", { cls: "wb-lbl", text: "双链" });
+setQuickIcon(linksCard, "links", "双链", edges);
 linksCard.onclick = openGraph;
 linksCard.addEventListener("keydown", e => {if (e.key === "Enter" || e.key === " ") {e.preventDefault();openGraph();}});
 
-addTab("", editedToday.length, "今日编辑", recentPanel);
-addTab("🌱", "", "最新笔记", latestPanel, recentLinks, "wb-recent-link");
-addTab("👀", "", "最近浏览", viewedPanel, recentLinks, "wb-recent-link");
+addTab("edited", editedToday.length, "今日编辑", recentPanel);
+addTab("latest", null, "最新笔记", latestPanel, recentLinks, "wb-recent-link");
+addTab("viewed", null, "最近浏览", viewedPanel, recentLinks, "wb-recent-link");
 
 
 ```
