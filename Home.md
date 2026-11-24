@@ -749,6 +749,7 @@ async function render(){
     role:"button",tabindex:"0","aria-label":"编辑今日计划","aria-expanded":"false"
   }});
   const todayCheckItems=[];
+  let todayEmpty=null;
   if(todayEvents.length){
     todayEvents.forEach(text=>{
       const line=todayPreview.createEl("div",{cls:"wb-today-check-row"});
@@ -773,7 +774,7 @@ async function render(){
         }finally{check.disabled=false;}
       });
     });
-  }else todayPreview.createEl("div",{cls:"wb-today-plan-empty",text:"今天没有提前安排"});
+  }else todayEmpty=todayPreview.createEl("div",{cls:"wb-today-plan-empty",text:"今天没有提前安排"});
   const todayProgress=todayPlan.createEl("section",{cls:"wb-today-progress"});
   todayProgress.hidden=true;
 
@@ -1210,22 +1211,28 @@ async function render(){
   const syncTodayProgressSummary=async()=>{
     const lines=await readDiaryDayLines(beijingDay());
     const actual=weekItems.flatMap(item=>{
-      if(lines.has(weekDoneEntry(item.text)))return [{item,state:"已完成 ↶",completed:true}];
-      if(item.type!=="一次"&&lines.has(progressEntry(item.text)))return [{item,state:"已推进 ↶",completed:false}];
+      if(lines.has(weekDoneEntry(item.text)))return [{item,completed:true}];
+      if(item.type!=="一次"&&lines.has(progressEntry(item.text)))return [{item,completed:false}];
       return [];
     });
     todayProgress.empty();
-    if(!actual.length){todayProgress.hidden=true;return;}
+    if(!actual.length){
+      todayProgress.hidden=true;
+      if(todayEmpty)todayEmpty.hidden=false;
+      return;
+    }
+    if(todayEmpty)todayEmpty.hidden=true;
     todayProgress.hidden=false;
-    todayProgress.createEl("div",{cls:"wb-today-progress-title",text:"今日进展"});
+    todayProgress.createEl("div",{cls:"wb-today-progress-title",text:"今日战果"});
     const list=todayProgress.createEl("div",{cls:"wb-today-progress-list"});
-    actual.forEach(({item,state,completed})=>{
+    actual.forEach(({item,completed})=>{
       const row=list.createEl("div",{cls:"wb-today-progress-row"});
+      row.createEl("span",{cls:"wb-today-progress-check",text:"✓",attr:{"aria-hidden":"true"}});
       row.createEl("span",{cls:"wb-today-progress-text",text:item.text});
-      // 今日进展只负责记录/撤销；真正结项在「本周重点」点任务标题展开。
-      const undo=row.createEl("button",{cls:"wb-today-progress-state",text:state,attr:{
+      // 今日战果只做结果回显和快速撤销；真正的周重点操作仍留在右侧「本周重点」。
+      const undo=row.createEl("button",{cls:"wb-today-progress-state",text:"↶",attr:{
         type:"button","aria-label":"撤销"+(completed?"完成":"推进")+"："+item.text,
-        title:"点击撤销"
+        title:"撤销"+(completed?"完成":"推进")
       }});
       undo.type="button";
       undo.addEventListener("click",async()=>{

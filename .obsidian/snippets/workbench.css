@@ -2979,58 +2979,84 @@ body.is-mobile .workbench .wb-life-primary-card .wb-today-meta > .wb-meta-group 
   color:var(--text-muted);
 }
 
-/* Today's real weekly activity flows back into the today card without becoming a plan. */
+/* Today wins: compact result stamps, not a second copy of the weekly task list. */
 .workbench .wb-life-primary-card .wb-today-progress {
-  margin-top:18px;
+  margin-top:16px;
 }
 .workbench .wb-life-primary-card .wb-today-progress[hidden] { display:none !important; }
 .workbench .wb-life-primary-card .wb-today-progress-title {
-  margin:0 0 9px;
+  margin:0 0 8px;
   color:var(--text-faint);
   font-family:var(--font-interface);
-  font-size:.76em;
+  font-size:.73em;
   font-weight:500;
   line-height:1.4;
+  letter-spacing:.03em;
 }
 .workbench .wb-life-primary-card .wb-today-progress-list {
-  display:grid;
-  gap:10px;
+  display:flex;
+  flex-wrap:wrap;
+  align-items:flex-start;
+  gap:7px;
 }
 .workbench .wb-life-primary-card .wb-today-progress-row {
-  display:grid;
-  grid-template-columns:minmax(0,1fr) auto;
-  align-items:baseline;
-  column-gap:12px;
+  display:inline-grid;
+  grid-template-columns:auto minmax(0,1fr) auto;
+  align-items:center;
+  gap:6px;
+  box-sizing:border-box;
+  width:fit-content;
+  max-width:100%;
+  min-width:0;
+  padding:5px 8px 5px 9px;
+  border:1px solid color-mix(in srgb,var(--wb-accent) 10%,var(--wb-hairline));
+  border-radius:999px;
+  background:color-mix(in srgb,var(--wb-accent) 4%,var(--wb-surface));
+}
+.workbench .wb-life-primary-card .wb-today-progress-check {
+  color:var(--wb-accent-text);
+  font-family:var(--font-interface);
+  font-size:.78em;
+  font-weight:650;
+  line-height:1;
 }
 .workbench .wb-life-primary-card .wb-today-progress-text {
   min-width:0;
-  color:var(--text-normal);
+  color:var(--text-muted);
   font-family:var(--font-text);
-  font-size:.94em;
+  font-size:.82em;
   font-weight:400;
-  line-height:1.5;
+  line-height:1.4;
+  overflow-wrap:anywhere;
 }
 .workbench .wb-life-primary-card .wb-today-progress-state {
-  justify-self:end;
-  align-self:baseline;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  align-self:center;
+  width:20px;
+  min-width:20px;
+  height:20px;
   margin:0;
   padding:0;
   border:0;
-  border-radius:0;
+  border-radius:999px;
   background:transparent;
   box-shadow:none;
-  color:var(--wb-accent-text);
+  color:var(--text-faint);
   font-family:var(--font-interface);
-  font-size:.72em;
+  font-size:.78em;
   font-weight:500;
-  line-height:1.4;
+  line-height:1;
   white-space:nowrap;
+  cursor:pointer;
 }
 .workbench .wb-life-primary-card .wb-today-progress-state:hover {
-  color:var(--interactive-accent);
+  background:color-mix(in srgb,var(--wb-accent) 7%,transparent);
+  color:var(--wb-accent-text);
 }
 .workbench .wb-life-primary-card .wb-today-progress-state:disabled {
-  opacity:.55;
+  opacity:.45;
 }
 
 /* All lightweight actions: same as “训练详情 ↗”, right aligned, icon after text. */
