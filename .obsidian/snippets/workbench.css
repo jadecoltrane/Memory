@@ -4922,7 +4922,7 @@ body.is-mobile .workbench .wb-life-support-panel .wb-week-progress.wb-action-pil
   }
   body:not(.is-mobile) .workbench:not(.wb-editorial-mobile) .markdown-preview-sizer > *:has(.wb-explore)::after { content:none; }
   body:not(.is-mobile) .workbench:not(.wb-editorial-mobile) .wb-explore { display:flow-root; }
-  body:not(.is-mobile) .workbench:not(.wb-editorial-mobile) :is(.wb-explore .wb-reunion,.callout[data-callout="seed"],.callout[data-callout="read"]) {
+  body:not(.is-mobile) .workbench:not(.wb-editorial-mobile) :is(.wb-explore .wb-reunion,.callout[data-callout="draw"],.callout[data-callout="seed"],.callout[data-callout="read"]) {
     border:0 !important;
     padding-block:0 !important;
     box-shadow:none !important;
@@ -4977,23 +4977,6 @@ body.is-mobile .workbench .wb-life-support-panel .wb-week-progress.wb-action-pil
     overflow:hidden;
     white-space:nowrap;
     text-overflow:ellipsis;
-  }
-}
-
-/* 抽卡独立微暖纸面：仅抽卡有轻边框，无投影；主题和暗色自动联动。 */
-.workbench .callout[data-callout="draw"],
-:is(body.is-mobile .workbench,.workbench.wb-editorial-mobile) .callout[data-callout="draw"] {
-  box-sizing:border-box;
-  background:color-mix(in srgb,var(--wb-surface) 58%,var(--wb-accent-soft)) !important;
-  border:1px solid var(--wb-hairline) !important;
-  border-radius:var(--wb-radius-sm) !important;
-  padding:12px 14px !important;
-  box-shadow:none !important;
-}
-@container wb-home-content (min-width:768px) {
-  /* 纸面顶部内距由原有眉题占位吸收，抽卡与随机重逢 Header 仍共用基线。 */
-  body:not(.is-mobile) .workbench:not(.wb-editorial-mobile) .markdown-preview-sizer > *:has(.callout[data-callout="draw"]) {
-    padding-top:max(0px,calc(1.185em + var(--wb-editorial-section-gap) - 13px));
   }
 }
 
