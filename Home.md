@@ -934,7 +934,7 @@ async function render(){
         edit.addEventListener("click",()=>app.workspace.openLinkText(WEEK_PLAN,"",false));
       }
       const controls=item.createEl("div",{cls:"wb-week-focus-actions"});
-      const done=controls.createEl("button",{cls:"wb-week-progress"+(ongoing?"":" wb-week-complete-action"),text:ongoing?"推进 →":"✓ 完成",attr:{
+      const done=controls.createEl("button",{cls:"wb-week-progress",text:ongoing?"推进 →":"完成 ✓",attr:{
         type:"button","aria-label":ongoing?"记录今天推进："+itemData.text:"标记事项完成："+itemData.text
       }});
       const undo=controls.createEl("button",{cls:"wb-week-undo",text:"撤销 ↶",attr:{
