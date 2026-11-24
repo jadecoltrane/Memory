@@ -4795,6 +4795,41 @@ body.is-mobile .workbench .wb-life-support-panel .wb-week-progress.wb-action-pil
 }
 /* NEWS：正文容器是卡宽和分页可见性的唯一断点；不等待脚本设置 class。 */
 @container wb-home-content (min-width:768px) {
+  /* 标题与双卡横轨共享完整内容宽度，分页计数固定在行内最右端。
+     使用 grid 明确三列，避免宿主 callout-title 的 flex 宽度/自动边距把页码推出右缘。 */
+  body:not(.is-mobile) .workbench:not(.wb-editorial-mobile) .callout[data-callout="feed"].wb-feed-carousel-mode > .callout-title {
+    display:grid !important;
+    grid-template-columns:max-content 48px minmax(0,1fr);
+    align-items:center !important;
+    justify-content:stretch !important;
+    box-sizing:border-box !important;
+    width:100% !important;
+    max-width:100% !important;
+    min-width:0 !important;
+    padding-inline-start:var(--wb-editorial-section-inline) !important;
+    padding-inline-end:0 !important;
+  }
+  body:not(.is-mobile) .workbench:not(.wb-editorial-mobile) .callout[data-callout="feed"].wb-feed-carousel-mode > .callout-title > .callout-title-inner {
+    grid-column:1;
+    grid-row:1;
+    min-width:0;
+    width:auto !important;
+  }
+  body:not(.is-mobile) .workbench:not(.wb-editorial-mobile) .callout[data-callout="feed"].wb-feed-carousel-mode > .callout-title::after {
+    grid-column:2;
+    grid-row:1;
+  }
+  body:not(.is-mobile) .workbench:not(.wb-editorial-mobile) .callout[data-callout="feed"].wb-feed-carousel-mode > .callout-title > .wb-feed-counter {
+    grid-column:3;
+    grid-row:1;
+    justify-self:end;
+    align-self:center;
+    position:static !important;
+    margin:0 !important;
+    padding:0 !important;
+    transform:none !important;
+    text-align:right;
+  }
   body:not(.is-mobile) .workbench:not(.wb-editorial-mobile) .wb-feed-carousel-mode .wb-feed-track {
     gap:16px;
     align-items:stretch;
