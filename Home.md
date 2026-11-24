@@ -1545,11 +1545,12 @@ const normalizeDrawButton=button=>{
   }
 };
 // 今日抽卡只展开与首页第一题对应的参考答案；不从其他问题或标题猜答案。
+const drawBindings=new WeakMap();
 const enhanceDraw=(card,title,content)=>{
-  let existing=title.querySelector(".wb-draw-answer-toggle");
+  const existing=title.querySelector(".wb-draw-answer-toggle");
   const existingPanel=content.querySelector(":scope > .wb-draw-answer-panel");
-  if(existing&&!existingPanel){existing.remove();existing=null;card.classList.remove("wb-draw-answer-open");}
-  const ol=content.querySelector(":scope > ol"),question=ol?.firstElementChild;
+  const ol=content.querySelector(":scope > ol");
+  let question=ol?.firstElementChild;
   if(!question)return;
   const source=Array.from(content.children).find(x=>x.tagName==="P"&&x.querySelector("a.internal-link[href],a[data-href]"));
   const link=source?.querySelector("a[href],a[data-href]");
@@ -1560,10 +1561,23 @@ const enhanceDraw=(card,title,content)=>{
     source.classList.add("wb-draw-original-source");
   }
   if(ol)Array.from(ol.children).slice(1).forEach(x=>{x.hidden=true;});
-  if(existing&&existingPanel){
+  const binding=existing&&drawBindings.get(existing);
+  if(existingPanel&&binding?.panel===existingPanel&&binding.question===question){
     normalizeDrawButton(existing);
     card.classList.add("wb-explore-entry","wb-explore-draw");
     return;
+  }
+  // 标题或正文单独重建时，取回旧答案、替换旧问题监听节点，确保新旧控制器不双重响应。
+  const wasOpen=Boolean(existingPanel&&card.classList.contains("wb-draw-answer-open"));
+  const restoredAnswer=existingPanel?.querySelector(".wb-draw-answer-body > p");
+  if(restoredAnswer)content.insertBefore(restoredAnswer,existingPanel);
+  existingPanel?.remove();
+  existing?.remove();
+  card.classList.remove("wb-draw-answer-open");
+  if(question.classList.contains("wb-draw-question-toggle")){
+    const cleanQuestion=question.cloneNode(true);
+    question.replaceWith(cleanQuestion);
+    question=cleanQuestion;
   }
   const answer=Array.from(content.children).find(x=>x.tagName==="P"&&/^参考答案[:：]\s*\S/.test((x.textContent||"").trim()));
   if(!answer)return;
@@ -1591,7 +1605,8 @@ const enhanceDraw=(card,title,content)=>{
   question.classList.add("wb-draw-question-toggle");
   question.addEventListener("click",event=>{if(!event.target.closest("a[href]"))toggle(event);});
   question.addEventListener("keydown",event=>{if(event.key==="Enter"||event.key===" ")toggle(event);});
-  setOpen(false);
+  drawBindings.set(button,{panel,question});
+  setOpen(wasOpen);
 };
 // 今日探索仍沿用自身原生 details；按真实 DOM 重新同步，避免迟到的正文漏掉。
 const readingSync=new WeakMap();
@@ -1645,7 +1660,7 @@ const enhanceExplore=()=>{
       }
       const previous=title.querySelector(".wb-explore-native");
       const existingSync=previous&&readingSync.get(previous);
-      if(existingSync){existingSync();continue;}
+      if(existingSync?.content===content){existingSync.sync();continue;}
       const wasOpen=Boolean(previous?.open);
       previous?.remove();
       // 桌面不设置 hidden，按容器宽度用 CSS 控制；手机沿用逐段显隐。
@@ -1679,7 +1694,7 @@ const enhanceExplore=()=>{
       });
       det.addEventListener("toggle",sync);
       card.classList.add("wb-explore-entry","wb-explore-"+kind,"wb-icons-ready");
-      readingSync.set(det,sync);
+      readingSync.set(det,{content,sync});
       sync();
       }catch(e){console.warn("Home "+kind+" native details enhancement failed",e);}
     }
