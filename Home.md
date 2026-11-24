@@ -730,10 +730,10 @@ async function render(){
   const todayPlan=todayArea.createEl("section",{cls:"wb-today-plan"});
   const todayHead=todayPlan.createEl("div",{cls:"wb-today-head"});
   const todayTitle=todayHead.createEl("div",{cls:"wb-today-title-group"});
+  todayTitle.createEl("span",{cls:"wb-today-date",text:String(Number(cn.day)),attr:{"aria-label":String(Number(cn.day))+"日"}});
   const todayTitleTrigger=todayTitle.createEl("button",{cls:"wb-life-subheading wb-today-plan-heading",text:"今日计划",attr:{
     type:"button","aria-label":"编辑今日计划","aria-expanded":"false"
   }});
-  todayTitle.createEl("span",{cls:"wb-today-date",text:String(Number(cn.day)),attr:{"aria-label":String(Number(cn.day))+"日"}});
   const todayRows=dayTasks.filter(r=>r[0]===nowDate);
   const weekRows=weekTasks.filter(r=>r[0]===weekMonday&&r.length>=3&&r.slice(2).some(Boolean));
   const todayEvents=todayRows.map(r=>r.slice(1).join("｜")).filter(Boolean);
@@ -835,7 +835,14 @@ async function render(){
     todayPreview.setAttribute("aria-expanded","false");
     todayTitleTrigger.setAttribute("aria-expanded","false");
   };
-  todayTitleTrigger.addEventListener("click",openTodayEditor);
+  todayTitleTrigger.addEventListener("click",()=>{
+    if(todayEdit.hidden)openTodayEditor();
+    else{
+      resetTodayDraft();
+      closeTodayEditor();
+      todayTitleTrigger.focus();
+    }
+  });
   todayPreview.addEventListener("click",openTodayEditor);
   todayPreview.addEventListener("keydown",e=>{
     if(e.key==="Enter"||e.key===" "){e.preventDefault();openTodayEditor();}
@@ -1290,7 +1297,11 @@ async function render(){
   plansArea.insertBefore(goalArea,weekFocus);
 
   const monthHead=goalArea.createEl("div",{cls:"wb-month-inline-head"});
-  const monthLabel=monthHead.createEl("div",{cls:"wb-life-subheading",attr:{"aria-label":Number(cn.month)+"月"}});
+  const monthLabel=readable
+    ?monthHead.createEl("button",{cls:"wb-life-subheading wb-month-label-trigger",attr:{
+      type:"button","aria-label":"编辑"+Number(cn.month)+"月方向","aria-expanded":"false"
+    }})
+    :monthHead.createEl("div",{cls:"wb-life-subheading",attr:{"aria-label":Number(cn.month)+"月"}});
   monthLabel.createEl("span",{cls:"wb-month-label-number",text:String(Number(cn.month))});
   monthLabel.createEl("span",{cls:"wb-month-label-unit",text:"月"});
   const monthBoardLink=monthHead.createEl("a",{cls:"wb-month-board-link",text:"月度看板 ↗",attr:{
@@ -1325,15 +1336,25 @@ async function render(){
     const closeEditor=()=>{
       editForm.hidden=true;monthPreview.hidden=false;editTrigger.hidden=false;
       editTrigger.setAttribute("aria-expanded","false");
+      monthLabel.setAttribute("aria-expanded","false");
     };
     const resetDraft=()=>{mainInput.value=goals.main;error.setText("");};
-    editTrigger.addEventListener("click",()=>{
-      if(editForm.hidden){
-        editForm.hidden=false;monthPreview.hidden=true;editTrigger.hidden=true;
-        editTrigger.setAttribute("aria-expanded","true");
-        mainInput.focus();
+    const openEditor=()=>{
+      editForm.hidden=false;monthPreview.hidden=true;editTrigger.hidden=true;
+      editTrigger.setAttribute("aria-expanded","true");
+      monthLabel.setAttribute("aria-expanded","true");
+      mainInput.focus();
+    };
+    const toggleEditor=()=>{
+      if(editForm.hidden)openEditor();
+      else{
+        resetDraft();
+        closeEditor();
+        monthLabel.focus();
       }
-    });
+    };
+    editTrigger.addEventListener("click",openEditor);
+    monthLabel.addEventListener("click",e=>{e.stopPropagation();toggleEditor();});
     cancel.addEventListener("click",()=>{resetDraft();closeEditor();editTrigger.focus();});
     mainInput.addEventListener("input",()=>error.setText(""));
     editForm.addEventListener("keydown",e=>{

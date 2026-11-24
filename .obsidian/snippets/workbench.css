@@ -2486,6 +2486,23 @@ body.is-mobile .workbench .wb-daily-painting-img {
   border: 0;
   background: transparent;
 }
+.workbench .wb-life-support-panel .wb-month-inline-head > .wb-month-label-trigger {
+  position:relative;
+  z-index:2;
+  appearance:none;
+  box-shadow:none;
+  font:inherit;
+  text-align:left;
+  cursor:pointer;
+}
+.workbench .wb-life-support-panel .wb-month-inline-head > .wb-month-label-trigger:is(:hover,:active,:focus,[aria-expanded="true"]) {
+  background:transparent;
+  color:inherit;
+}
+.workbench .wb-life-support-panel .wb-month-inline-head > .wb-month-label-trigger:focus-visible {
+  outline:2px solid var(--wb-accent-line);
+  outline-offset:3px;
+}
 .workbench .wb-life-support-panel .wb-month-inline-head > .wb-month-board-link {
   position: relative;
   z-index: 2;
@@ -2862,8 +2879,10 @@ body.is-mobile .workbench .wb-life-primary-card .wb-today-meta > .wb-meta-group 
   cursor:pointer;
 }
 .workbench .wb-life-primary-card .wb-today-plan-heading:hover,
+.workbench .wb-life-primary-card .wb-today-plan-heading:active,
+.workbench .wb-life-primary-card .wb-today-plan-heading:focus,
 .workbench .wb-life-primary-card .wb-today-plan-heading[aria-expanded="true"] {
-  color:var(--wb-accent-text);
+  color:var(--text-normal);
 }
 .workbench .wb-life-primary-card .wb-today-plan-heading:focus-visible {
   outline:2px solid var(--wb-accent-line);
@@ -3314,7 +3333,7 @@ body.is-mobile .workbench .wb-life-primary-card .wb-today-meta > .wb-meta-group 
   line-height:1.5;
 }
 
-/* 手机端画中画：白色外卡、均匀浅紫灰主卡、白色辅助双列。桌面端保持原样。 */
+/* 手机端画中画：白色外卡、跟随 Home 页面主题的浅色主卡、白色辅助双列。桌面端保持原样。 */
 body.is-mobile .workbench .wb-life-core.wb-life-mockup-layout {
   --wb-life-mobile-content-inset:16px;
   display:grid;
@@ -3339,7 +3358,7 @@ body.is-mobile .workbench .wb-life-primary-card > .wb-today-plan {
   min-height:0;
   padding:18px var(--wb-life-mobile-content-inset) 20px;
   border-radius:20px;
-  background:#F6F4FB;
+  background:color-mix(in srgb,var(--wb-page) 82%,var(--wb-surface));
 }
 body.is-mobile .workbench .wb-life-primary-card .wb-today-plan > .wb-today-meta {
   display:grid !important;
@@ -3453,7 +3472,7 @@ body.is-mobile.theme-dark .workbench .wb-life-primary-card .wb-today-meta > .wb-
 
 /* Desktop EVERYDAY polish: keep the established 1.65/.95 columns; mobile stays as shipped. */
 @container (min-width: 820px) {
-  /* 左卡与右栏等高，浅紫背景覆盖整列；训练/餐食卡在底部锚定。 */
+  /* 左卡与右栏等高，主卡底色跟随 Home 页面主题；训练/餐食卡在底部锚定。 */
   body:not(.is-mobile) .workbench .wb-life-core.wb-life-mockup-layout > .wb-life-primary-card {
     align-self:stretch;
   }
@@ -3461,7 +3480,7 @@ body.is-mobile.theme-dark .workbench .wb-life-primary-card .wb-today-meta > .wb-
     min-height:0;
     height:100%;
     justify-content:flex-start;
-    background:#F6F4FB;
+    background:color-mix(in srgb,var(--wb-page) 82%,var(--wb-surface));
   }
   body:not(.is-mobile) .workbench .wb-life-primary-card .wb-today-plan > .wb-today-meta {
     margin-top:auto;
@@ -3520,7 +3539,7 @@ body.is-mobile.theme-dark .workbench .wb-life-primary-card .wb-today-meta > .wb-
     border-color:var(--wb-accent-line) !important;
   }
 
-  /* 深色主题保持中性底色，避免浅色版的 #F6F4FB/#FFFFFF 突兀。 */
+  /* 深色主题保持中性底色，不把浅色页面染色硬套进暗色界面。 */
   body.theme-dark:not(.is-mobile) .workbench .wb-life-primary-card > .wb-today-plan,
   .theme-dark body:not(.is-mobile) .workbench .wb-life-primary-card > .wb-today-plan {
     background:var(--background-secondary);
