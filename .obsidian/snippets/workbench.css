@@ -4561,3 +4561,18 @@ body.is-mobile .workbench .wb-life-support-panel .wb-week-progress.wb-action-pil
     padding-top:calc(1.185em + var(--wb-editorial-section-gap));
   }
 }
+
+/* ===== MOBILE CLOCK DEDUPE · 2026-11-24 =====
+   窄屏手机隐藏 Home 大时钟，避免与系统状态栏时间重复；桌面仍保留统一衬线时钟。 */
+@media (max-width:520px) {
+  body.is-mobile .workbench .wb-infobar,
+  .workbench.wb-editorial-mobile .wb-infobar {
+    grid-template-columns:minmax(0,1fr) !important;
+    grid-template-areas:"intro" !important;
+  }
+  body.is-mobile .workbench .wb-infobar .wb-clock-stack,
+  .workbench.wb-editorial-mobile .wb-infobar .wb-clock-stack {
+    display:none !important;
+  }
+}
+
