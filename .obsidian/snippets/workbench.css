@@ -4073,20 +4073,9 @@ body.is-mobile .workbench .wb-action-pill:not(:disabled):active,
 /* 眉题的原有 NEWS 与横线在左，计数器独立靠右。 */
 .workbench .callout[data-callout="feed"].wb-feed-carousel-mode > .callout-title > .callout-title-inner { order:0; }
 .workbench .callout[data-callout="feed"].wb-feed-carousel-mode > .callout-title::after { order:1; }
-.workbench .wb-feed-carousel-mode .wb-feed-counter {
-  order:2;
-  margin-inline-start:auto;
-  flex:none;
-  font-family:var(--wb-date-number-font);
-  font-size:var(--wb-editorial-meta-size);
-  font-weight:var(--wb-date-number-weight);
-  line-height:1.4;
-  letter-spacing:0;
-  font-variant-numeric:lining-nums tabular-nums;
-  white-space:nowrap;
-}
-.workbench .wb-feed-counter-current { color:var(--wb-feed-rose); }
-.workbench .wb-feed-counter-total { color:var(--wb-feed-muted); }
+.workbench .wb-feed-carousel-mode .wb-feed-counter { display:none !important; }
+
+
 
 .workbench .wb-feed-carousel-mode .wb-feed-track {
   display:flex;
@@ -4779,8 +4768,7 @@ body.is-mobile .workbench .wb-life-support-panel .wb-week-progress.wb-action-pil
 }
 /* NEWS：正文容器是卡宽和分页可见性的唯一断点；不等待脚本设置 class。 */
 @container wb-home-content (min-width:768px) {
-  /* 标题与双卡横轨共享完整内容宽度，分页计数固定在行内最右端。
-     使用 grid 明确三列，避免宿主 callout-title 的 flex 宽度/自动边距把页码推出右缘。 */
+  /* 标题与双卡横轨共享完整内容宽度。 */
   body:not(.is-mobile) .workbench:not(.wb-editorial-mobile) .callout[data-callout="feed"].wb-feed-carousel-mode > .callout-title {
     display:grid !important;
     grid-template-columns:max-content 48px minmax(0,1fr);
@@ -4803,17 +4791,7 @@ body.is-mobile .workbench .wb-life-support-panel .wb-week-progress.wb-action-pil
     grid-column:2;
     grid-row:1;
   }
-  body:not(.is-mobile) .workbench:not(.wb-editorial-mobile) .callout[data-callout="feed"].wb-feed-carousel-mode > .callout-title > .wb-feed-counter {
-    grid-column:3;
-    grid-row:1;
-    justify-self:end;
-    align-self:center;
-    position:static !important;
-    margin:0 !important;
-    padding:0 !important;
-    transform:none !important;
-    text-align:right;
-  }
+  
   body:not(.is-mobile) .workbench:not(.wb-editorial-mobile) .wb-feed-carousel-mode .wb-feed-track {
     gap:16px;
     align-items:stretch;
@@ -4861,17 +4839,11 @@ body.is-mobile .workbench .wb-life-support-panel .wb-week-progress.wb-action-pil
     width:14px;
     background:var(--wb-feed-dot-active);
   }
-  /* 页码视觉值直接对应同一活动点；新 JS 同时维护真实文本和 aria-current。 */
-  body:not(.is-mobile) .workbench:not(.wb-editorial-mobile) .wb-feed-carousel-mode :is(.wb-feed-counter-current,.wb-feed-counter-total) { font-size:0; }
-  body:not(.is-mobile) .workbench:not(.wb-editorial-mobile) .wb-feed-carousel-mode .wb-feed-counter-current::before { content:"1"; font-size:var(--wb-editorial-meta-size);
-  font-weight:var(--wb-date-number-weight);
-  font-family:var(--wb-date-number-font);
-}
-  body:not(.is-mobile) .workbench:not(.wb-editorial-mobile) .wb-feed-carousel-mode:has(.wb-feed-page-dot:nth-child(n+3 of .wb-feed-page-dot).is-active) .wb-feed-counter-current::before { content:"2"; }
-  body:not(.is-mobile) .workbench:not(.wb-editorial-mobile) .wb-feed-carousel-mode .wb-feed-counter-total::before { content:" / 2"; font-size:var(--wb-editorial-meta-size); white-space:pre;
-  font-weight:var(--wb-date-number-weight);
-  font-family:var(--wb-date-number-font);
-}
+  
+  
+  
+  
+  
 }
 @container (min-width:768px) {
   /* 桌面固定 2×2 自然流布局：32px 列距、28px 行距，展开不换列、不做坐标测量。 */
@@ -5000,7 +4972,7 @@ body.is-mobile .workbench .wb-life-support-panel .wb-week-progress.wb-action-pil
   font-size:var(--wb-editorial-meta-size) !important;
   font-weight:var(--wb-editorial-body-weight) !important;
 }
-.workbench :is(.wb-feed-counter,.wb-feed-card-index) {
+.workbench .wb-feed-card-index {
   font-family:var(--wb-date-number-font) !important;
   font-weight:var(--wb-date-number-weight) !important;
 }
