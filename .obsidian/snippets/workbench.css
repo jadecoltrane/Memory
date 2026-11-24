@@ -1,8 +1,11 @@
 .workbench {
-  /* Home 唯一的五个固定字号令牌；不随设备或主题字号缩放。 */
+  /* Home 五档通用字号；页眉统计另设唯一展示数字令牌。不随设备或主题字号缩放。 */
   --home-tracking-text: 0;
   --home-tracking-section: .15em;
-  --home-fs-hero: 28px;
+  --home-fs-hero: 26px;
+  --home-fs-stat: 20px;
+  --wb-stat-number-font: "Baskerville", "Iowan Old Style", Georgia, "Times New Roman", serif;
+  --wb-greeting-weight: 600;
   --home-fs-section: 12px;
   --home-fs-title: 15px;
   --home-fs-body: 14px;
@@ -283,7 +286,7 @@ body.is-mobile .markdown-source-view.workbench .cm-editor > .cm-scroller {
   grid-template-areas: "intro";
   align-items: center;
   column-gap: 14px;
-  padding: 12px 4px 17px;
+  padding: 12px 4px 0;
   margin: 0;
   border-bottom: 0;
 }
@@ -294,10 +297,8 @@ body.is-mobile .markdown-source-view.workbench .cm-editor > .cm-scroller {
 
 .workbench .wb-infobar .wb-greet {
   font-family:var(--wb-editorial-title);
-  
-  font-weight: var(--wb-editorial-body-weight);
-  
-  color: var(--text-normal);
+  font-weight:var(--wb-greeting-weight);
+  color:var(--text-normal);
 }
 .workbench .wb-infobar .wb-date {
   
@@ -420,7 +421,7 @@ body.is-mobile .workbench .wb-infobar .wb-date {
   margin: 0 0 8px;
   color: var(--text-normal);
   font-family:var(--wb-editorial-title);
-  font-weight: var(--wb-editorial-body-weight);
+  font-weight:var(--wb-editorial-title-weight);
   overflow-wrap: anywhere;
 }
 .workbench .wb-daily-painting-artist {
@@ -602,22 +603,57 @@ body.is-mobile .workbench .wb-infobar .wb-date {
   overflow-wrap: anywhere;
   font-family:var(--wb-editorial-title);
 }
-/* 四个统计 Emoji 按钮独占一排；下一排为两张近期入口卡片。 */
+/* 顶部页眉：四列统计共享一张卡，两个近期入口回归透明轻导航。 */
+.workbench .markdown-preview-sizer > *:has(.wb-infobar) {
+  /* 外层行距为20px；减3px后问候区与统计卡实际间距17px。 */
+  margin-bottom:-3px;
+}
 .workbench .wb-quicknav {
   display:block;
-  width:100%; max-width:none; box-sizing:border-box; margin:0 auto 20px;
+  width:100%; max-width:none; box-sizing:border-box; margin:0 auto;
 }
 .workbench .wb-cards {
-  display:grid; grid-template-columns:repeat(4,minmax(0,1fr));
-  gap:8px; margin:0 0 8px; padding:0; min-width:0;
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:0;
+  margin:0 0 8px;
+  padding:8px 4px;
+  min-width:0;
+  box-sizing:border-box;
+  background:var(--wb-card-surface);
+  border:1px solid var(--wb-card-border);
+  border-radius:16px;
+  box-shadow:0 3px 12px color-mix(in srgb,var(--text-normal) 7%,transparent);
 }
 .workbench .wb-card {
-  display:flex; align-items:center; justify-content:center; gap:6px;
-  min-width:0; min-height:44px; box-sizing:border-box;
-  margin:0; padding:8px 4px; background:var(--wb-surface);
-  border:1px solid var(--wb-hairline); border-radius:13px;
-  box-shadow:var(--wb-shadow-flat); color:var(--wb-muted-text); cursor:pointer;
-  transition:box-shadow .25s var(--wb-ease),transform .25s var(--wb-ease);
+  position:relative;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:5px;
+  min-width:0;
+  min-height:62px;
+  box-sizing:border-box;
+  margin:0;
+  padding:6px 3px;
+  background:transparent;
+  border:0;
+  border-radius:8px;
+  box-shadow:none;
+  color:var(--wb-muted-text);
+  cursor:pointer;
+  transition:background 200ms ease;
+}
+.workbench .wb-cards > .wb-card + .wb-card::before {
+  content:"";
+  position:absolute;
+  inset-inline-start:0;
+  top:25%;
+  height:50%;
+  width:1px;
+  background:color-mix(in srgb,var(--wb-card-border) 70%,transparent);
+  pointer-events:none;
 }
 .workbench .wb-card .wb-num { white-space:nowrap; }
 .workbench .wb-quick-icon {
@@ -630,55 +666,72 @@ body.is-mobile .workbench .wb-infobar .wb-date {
   white-space:nowrap;
 }
 .workbench .wb-recent-tools {
-  display:grid; position:relative; grid-template-columns:repeat(2,minmax(0,1fr));
-  gap:8px; align-self:stretch;
+  display:grid;
+  position:relative;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:8px;
+  align-self:stretch;
+}
+.workbench .wb-recent-tools::before {
+  content:"";
+  position:absolute;
+  left:50%;
+  top:50%;
+  width:1px;
+  height:18px;
+  transform:translate(-50%,-50%);
+  background:color-mix(in srgb,var(--wb-card-border) 70%,transparent);
+  pointer-events:none;
 }
 .workbench .wb-recent-link {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  min-width: 0;
-  min-height: 44px;
-  box-sizing: border-box;
-  padding: 8px 12px;
-  background: transparent;
-  border: 0;
-  border-radius: 0;
-  box-shadow: none;
+  display:flex;
+  align-items:center;
+  gap:6px;
+  min-width:0;
+  min-height:44px;
+  box-sizing:border-box;
+  padding:7px 10px;
+  background:transparent;
+  border:0;
+  border-radius:0;
+  box-shadow:none;
   color:var(--wb-muted-text);
-  cursor: pointer;
+  cursor:pointer;
 }
-.workbench .wb-recent-link .wb-num { flex: none;  }
-.workbench .wb-recent-link .wb-lbl {  white-space: nowrap; min-width: 0;
+.workbench .wb-recent-link .wb-num {
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  flex:none;
+  font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",emoji !important;
+}
+.workbench .wb-recent-link .wb-lbl {
+  white-space:nowrap;
+  min-width:0;
+  overflow:hidden;
+  text-overflow:ellipsis;
   font-weight:var(--wb-editorial-body-weight);
   font-family:var(--wb-editorial-ui);
 }
-.workbench .wb-recent-arrow { margin-left: auto;   color:var(--wb-muted-text); }
-.workbench .wb-recent-link.is-active {
-  color: var(--wb-accent-text);
-}
-.workbench .wb-recent-link.is-active .wb-recent-arrow { color: var(--wb-accent-text); }
-.workbench .wb-recent-link .wb-num {
-  display:inline-flex; align-items:center; justify-content:center; gap:5px;
-}
+.workbench .wb-recent-arrow { margin-left:auto; flex:none; color:var(--wb-muted-text); }
+.workbench .wb-recent-link.is-active,
+.workbench .wb-recent-link.is-active .wb-recent-arrow { color:var(--interactive-accent); }
 .workbench .wb-card:focus-visible,.workbench .wb-recent-link:focus-visible {
   outline:2px solid var(--interactive-accent); outline-offset:2px;
 }
 @media (hover:hover) and (pointer:fine) {
-  .workbench .wb-card:hover { box-shadow:var(--wb-shadow-hover); transform:translateY(-2px); }
+  .workbench .wb-card:hover { background:color-mix(in srgb,var(--interactive-accent) 5%,transparent); }
   .workbench .wb-recent-link:hover { color:var(--text-normal); }
 }
-.workbench .wb-card:active { box-shadow:var(--wb-shadow-flat); transform:scale(.97); }
-.workbench .wb-card.is-active {
-  background:var(--wb-accent-soft); box-shadow:var(--wb-shadow-flat);
-}
+.workbench .wb-card:active,
+.workbench .wb-card.is-active { background:color-mix(in srgb,var(--interactive-accent) 8%,transparent); }
 @container (max-width:520px) {
-  .workbench .wb-quicknav { margin-bottom:14px; }
-  .workbench .wb-cards { gap:5px; margin-bottom:5px; }
-  .workbench .wb-card { flex-direction:column; gap:3px; padding:5px 2px; }
+  .workbench .wb-cards { padding:7px 3px; }
+  .workbench .wb-card { min-height:60px; padding:5px 2px; }
+  .workbench .wb-recent-link { padding-inline:8px; }
 }
-@container (max-width:355px) {
-  .workbench .wb-cards { gap:4px; }
+@media (prefers-reduced-motion:reduce) {
+  .workbench .wb-card { transition:none; }
 }
 
 /* 旧底部日记按钮已迁移到生活节奏。 */
@@ -4034,7 +4087,7 @@ body.is-mobile .workbench .wb-action-pill:not(:disabled):active,
 }
 
 /* ===== HOME DESIGN TOKENS · 2026-11-24 ===== */
-/* 计数、日期统一 Avenir Next 数字字体与 OpenType 数字特性；统计15px、日期14px，颜色按角色分配。 */
+/* 日期保留 Avenir Next；顶部统计仅继承等宽数字特性，字族另用等高衬线。 */
 .workbench .wb-card .wb-num,
 .workbench .wb-date-number {
   font-family:var(--wb-date-number-font) !important;
@@ -4049,6 +4102,7 @@ body.is-mobile .workbench .wb-action-pill:not(:disabled):active,
 .workbench .wb-card .wb-num {
   display:block;
   text-align:center;
+  font-family:var(--wb-stat-number-font) !important;
   color:var(--interactive-accent) !important;
 }
 /* 三个栏目眉题均在卡片之外，横线长度及下方留白严格共用。 */
@@ -4563,7 +4617,7 @@ body.is-mobile .workbench .wb-life-support-panel .wb-week-progress.wb-action-pil
 
 /* HOME typography role contract. These semantic selectors resolve inherited family/weight
    from Obsidian and older mobile rules; no layout, colour or content changes. */
-.workbench :is(.wb-life-primary-card .wb-today-plan-heading,.wb-feed-carousel-mode .wb-feed-headline,.wb-explore .wb-reunion-title,
+.workbench :is(.wb-daily-painting-name,.wb-life-primary-card .wb-today-plan-heading,.wb-feed-carousel-mode .wb-feed-headline,.wb-explore .wb-reunion-title,
   .callout:is([data-callout="seed"],[data-callout="read"]) > .callout-content > h4,
   .callout[data-callout="draw"] > .callout-content > ol > li:first-child) {
   font-family:var(--wb-editorial-title) !important;
@@ -4841,7 +4895,6 @@ body:not(.is-mobile) .workbench .wb-life-primary-card .wb-training-value > .wb-t
 .workbench .callout:is([data-callout="seed"],[data-callout="read"]) > .callout-content > h4,
 .workbench .callout[data-callout="draw"] > .callout-content > ol > li:first-child,
 .workbench .callout[data-callout="feed"] .callout-content > p > strong:first-child,
-.workbench .wb-card .wb-num,
 .workbench .wb-daily-painting-name,
 .workbench .wb-explore .wb-reunion-title,
 .workbench .wb-feed-carousel-mode .wb-feed-headline,
@@ -4856,6 +4909,10 @@ body:not(.is-mobile) .workbench .wb-life-primary-card .wb-training-value > .wb-t
   line-height:1.4 !important;
 }
 
+.workbench .wb-card .wb-num {
+  font-size:var(--home-fs-stat) !important;
+  line-height:1.4 !important;
+}
 .workbench .wb-date-number {
   font-size:var(--home-fs-body) !important;
   line-height:1.4 !important;
@@ -4895,7 +4952,7 @@ body:not(.is-mobile) .workbench .wb-life-primary-card .wb-training-value > .wb-t
 
 /* Home 卡片统一外观：恢复 0ffce169 的细边框卡片规范，不改变文字、间距与结构。
    分类胶囊、操作按钮、内嵌引用及右侧月周信息列不是独立卡片。 */
-.workbench :is(.wb-card,.wb-recent-link,.wb-panel,.wb-cat-card,.wb-daily-painting,.wb-life-core.wb-life-mockup-layout,.wb-feed-carousel-mode .wb-feed-item,.wb-explore .wb-reunion,.callout[data-callout="draw"],.callout[data-callout="seed"],.callout[data-callout="read"]),
+.workbench :is(.wb-panel,.wb-cat-card,.wb-daily-painting,.wb-life-core.wb-life-mockup-layout,.wb-feed-carousel-mode .wb-feed-item,.wb-explore .wb-reunion,.callout[data-callout="draw"],.callout[data-callout="seed"],.callout[data-callout="read"]),
 .workbench .wb-life-core.wb-life-mockup-layout > .wb-life-primary-card > .wb-today-plan,
 body.is-mobile .workbench .wb-life-core.wb-life-mockup-layout > .wb-life-primary-card > .wb-today-plan,
 .workbench .wb-life-primary-card .wb-today-meta > .wb-meta-group,
@@ -4907,15 +4964,8 @@ body:not(.is-mobile) .workbench .wb-life-primary-card .wb-today-meta > .wb-meta-
   box-shadow:none !important;
 }
 /* 页面及 EVERYDAY 背景沿用原主题配色；仅其他独立卡片统一主背景。 */
-.workbench :is(.wb-card,.wb-recent-link,.wb-panel,.wb-cat-card,.wb-daily-painting,.wb-feed-carousel-mode .wb-feed-item,.wb-explore .wb-reunion,.callout[data-callout="draw"],.callout[data-callout="seed"],.callout[data-callout="read"]) {
+.workbench :is(.wb-panel,.wb-cat-card,.wb-daily-painting,.wb-feed-carousel-mode .wb-feed-item,.wb-explore .wb-reunion,.callout[data-callout="draw"],.callout[data-callout="seed"],.callout[data-callout="read"]) {
   background:var(--wb-card-surface) !important;
-}
-.workbench :is(.wb-card,.wb-recent-link).is-active {
-  border-color:var(--interactive-accent) !important;
-}
-.workbench .wb-recent-link {
-  min-height:44px;
-  gap:8px;
 }
 
 /* 随机重逢独立板块；今日探索只有三张内容卡。标题留白复用统一栏目间距。 */
