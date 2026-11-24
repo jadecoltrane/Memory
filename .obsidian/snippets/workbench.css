@@ -226,12 +226,11 @@ body.is-mobile .markdown-source-view.workbench .cm-editor > .cm-scroller {
 }
 
 
-/* 顶部只保留问候与日期；右侧时钟相对左侧内容垂直居中。
-   私人宜忌转至 EVERYDAY 的月度主线下方。 */
+/* 顶部只保留问候与日期，不再显示时钟。 */
 .workbench .wb-infobar {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  grid-template-areas: "intro clock";
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas: "intro";
   align-items: center;
   column-gap: 14px;
   padding: 12px 4px 17px;
@@ -3215,8 +3214,10 @@ body.is-mobile .workbench .wb-life-primary-card .wb-today-meta > .wb-meta-group 
 }
 .workbench .wb-life-support-panel .wb-week-focus-copy {
   grid-column:1;
-  display:grid;
-  gap:3px;
+  display:flex;
+  flex-direction:column;
+  align-items:stretch;
+  gap:5px;
   min-width:0;
 }
 .workbench .wb-life-support-panel .wb-week-focus-text {
@@ -3544,32 +3545,34 @@ body.is-mobile.theme-dark .workbench .wb-life-primary-card .wb-today-meta > .wb-
   grid-column:auto;
 }
 .workbench .wb-life-support-panel .wb-week-focus-toggle {
-  display:block;
+  display:block !important;
   box-sizing:border-box;
   width:100%;
-  min-height:0;
+  height:auto !important;
+  min-height:0 !important;
+  max-height:none !important;
+  flex:0 0 auto;
   margin:0;
-  padding:0;
+  padding:0 !important;
   border:0 !important;
   border-radius:0;
   background:transparent !important;
   box-shadow:none !important;
   color:var(--text-normal);
   text-align:left;
-  font:inherit;
-  line-height:inherit;
-  white-space:normal;
+  font-family:var(--font-text);
+  font-size:var(--wb-editorial-body-size);
+  font-weight:var(--wb-editorial-body-weight);
+  line-height:1.5 !important;
+  white-space:normal !important;
+  overflow-wrap:anywhere;
   cursor:pointer;
 }
-/* 桌面真悬停时才高亮；移动端 WebKit 会保留模拟 hover，导致点击后文字一直紫色。 */
-@media (hover:hover) and (pointer:fine) {
-  body:not(.is-mobile) .workbench .wb-life-support-panel .wb-week-focus-toggle:not(:disabled):hover {
-    color:var(--wb-accent-text);
-  }
-}
-/* 手机点击标题展开操作条，不改变任务标题的常驻黑色。 */
-body.is-mobile .workbench .wb-life-support-panel .wb-week-focus-toggle:not(:disabled):is(:hover,:focus,:active) {
+/* 标题本身不是选中胶囊；展开、按下及模拟悬停均不改变正文色或背景。 */
+.workbench .wb-life-support-panel .wb-week-focus-toggle:not(:disabled):is(:hover,:active,:focus,[aria-expanded="true"]) {
   color:var(--text-normal) !important;
+  background:transparent !important;
+  box-shadow:none !important;
 }
 .workbench .wb-life-support-panel .wb-week-focus-toggle:focus-visible,
 .workbench .wb-life-support-panel .wb-week-inline-ops > button:focus-visible,
@@ -3689,10 +3692,10 @@ body.is-mobile .workbench .wb-life-support-panel .wb-week-inline-ops > button {
 /* 时钟按真实内容占宽，不再固定占用 52vw 挤断中文问候。 */
 body.is-mobile .workbench .wb-infobar,
 .workbench.wb-editorial-mobile .wb-infobar {
-  grid-template-columns:minmax(0,1fr) max-content;
-  column-gap:8px;
-  /* 问候与时钟的首行文字按基线对齐；日期仍自然排在下一行。 */
-  align-items:baseline;
+  grid-template-columns:minmax(0,1fr);
+  grid-template-areas:"intro";
+  column-gap:0;
+  align-items:start;
 }
 body.is-mobile .workbench .wb-infobar .wb-greet,
 .workbench.wb-editorial-mobile .wb-infobar .wb-greet {
@@ -4587,19 +4590,8 @@ body.is-mobile .workbench .wb-life-support-panel .wb-week-progress.wb-action-pil
   }
 }
 
-/* ===== MOBILE CLOCK DEDUPE · 2026-11-24 =====
-   窄屏手机隐藏 Home 大时钟，避免与系统状态栏时间重复；桌面仍保留统一正文字体时钟。 */
-@media (max-width:520px) {
-  body.is-mobile .workbench .wb-infobar,
-  .workbench.wb-editorial-mobile .wb-infobar {
-    grid-template-columns:minmax(0,1fr) !important;
-    grid-template-areas:"intro" !important;
-  }
-  body.is-mobile .workbench .wb-infobar .wb-clock-stack,
-  .workbench.wb-editorial-mobile .wb-infobar .wb-clock-stack {
-    display:none !important;
-  }
-}
+/* 旧渲染缓存兜底：双端都隐藏时钟容器，不留下第二列。 */
+.workbench .wb-infobar .wb-clock-stack { display:none !important; }
 
 /* 探索区控件：28px 扁平轻描边；局部 token 不影响周计划推进。 */
 .workbench .wb-explore,
@@ -4766,14 +4758,14 @@ body.is-mobile .workbench .wb-life-support-panel .wb-week-progress.wb-action-pil
   }
 }
 
-/* 手机延续原规则：未增强的标题仍不露出体裁；宽桌面直接显示原始动态标题。 */
-:is(body.is-mobile .workbench,.workbench.wb-editorial-mobile) .callout[data-callout="read"] > .callout-title .callout-title-inner:not(.wb-read-label-ready) {
+/* 双端未增强的标题同样只显示「📖 今日一读」，不露出体裁。 */
+.workbench .callout[data-callout="read"] > .callout-title .callout-title-inner:not(.wb-read-label-ready) {
   position:relative;
   overflow:hidden;
   white-space:nowrap;
   text-indent:-10000px;
 }
-:is(body.is-mobile .workbench,.workbench.wb-editorial-mobile) .callout[data-callout="read"] > .callout-title .callout-title-inner:not(.wb-read-label-ready)::before {
+.workbench .callout[data-callout="read"] > .callout-title .callout-title-inner:not(.wb-read-label-ready)::before {
   content:"📖 今日一读";
   display:block;
   text-indent:0;

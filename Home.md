@@ -8,22 +8,19 @@ painting-guide: "背景:克里姆特1903年开始构思，1907年完成。纽约
 ---
 
 ```dataviewjs
-// 信息条：左侧问候／日期，右侧时钟。
+// 信息条：只显示问候与日期，不再创建时钟。
 const bar = dv.container.createEl("div", { cls: "wb-infobar" });
 const left = bar.createEl("div", { cls: "wb-info-left" });
 const greetEl = left.createEl("div", { cls: "wb-greet" });
 const dateEl = left.createEl("div", { cls: "wb-date" });
-const clockStack = bar.createEl("div", { cls: "wb-clock-stack" });
-const clockEl = clockStack.createEl("div", { cls: "wb-clock" });
 const wd = ["周日", "周一", "周二", "周三", "周四", "周五", "周六"];
 const tick = () => {
   const d = new Date(), h = d.getHours();
   greetEl.setText(h < 5 ? "夜深了，Jade" : h < 11 ? "早安，Jade" : h < 13 ? "午安，Jade" : h < 18 ? "下午好，Jade" : "晚上好，Jade");
   dateEl.setText(`${d.getFullYear()} 年 ${d.getMonth() + 1} 月 ${d.getDate()} 日 · ${wd[d.getDay()]}`);
-  clockEl.setText(`${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`);
 };
 tick();
-// 15 秒更新顶部时间和日期。
+// 保留问候与日期自动更新。
 dv.component.registerInterval(setInterval(tick, 15000));
 ```
 
@@ -566,13 +563,11 @@ const enhanceDraw=(card,title,content)=>{
 const enhanceExplore=()=>{
   for(const kind of ["draw","seed","read"]){
     for(const card of editorialRoot().querySelectorAll('.callout[data-callout="'+kind+'"]')){
-      // 手机仍隐藏体裁；桌面从原始标题保留当天体裁，不写死「复核」。
+      // 双端可见标题只显示今日一读；体裁仍保留在每日 Markdown 和台账。
       if(kind==="read"){
         const label=card.querySelector(":scope > .callout-title > .callout-title-inner");
         if(label){
-          const raw=label.dataset.wbReadOriginal||label.textContent.trim();
-          label.dataset.wbReadOriginal=raw;
-          const visible=editorialMobile()?"📖 今日一读":raw.replace(/^\s*(?:📖\s*)?今日一读\s*(?:[·・]\s*)?/u,"📖 今日一读"+(raw.match(/[·・]/u)?" · ":"")).trim();
+          const visible="📖 今日一读";
           if(label.textContent!==visible)label.textContent=visible;
           label.setAttribute("aria-label",visible);
           label.classList.add("wb-read-label-ready");
