@@ -4905,8 +4905,7 @@ body.is-mobile .workbench .wb-life-support-panel .wb-week-progress.wb-action-pil
   body:not(.is-mobile) .workbench:not(.wb-editorial-mobile) .wb-feed-carousel-mode .wb-feed-counter-total::before { content:" / 2"; font-size:13px; white-space:pre; }
 }
 @container (min-width:768px) {
-  /* 两列独立纵向节奏：保留宿主节点及 32px 列距，各列首项自然高度。
-     控制器仅提供第二项相对共用 flex 行的高度差，窄屏不使用该值。 */
+  /* 未就绪或不支持 ResizeObserver 时的正常流双列回退。真正 Masonry 由下方局部布局控制。 */
   body:not(.is-mobile) .workbench:not(.wb-editorial-mobile) .markdown-preview-sizer > :is(*:has(.wb-explore),*:has(.callout[data-callout="draw"]),*:has(.callout[data-callout="seed"]),*:has(.callout[data-callout="read"])) {
     flex:0 0 calc(50% - 16px);
     align-self:flex-start;
@@ -4919,7 +4918,7 @@ body.is-mobile .workbench .wb-life-support-panel .wb-week-progress.wb-action-pil
     margin-right:16px;
   }
   body:not(.is-mobile) .workbench:not(.wb-editorial-mobile) .markdown-preview-sizer > :is(*:has(.callout[data-callout="seed"]),*:has(.callout[data-callout="read"])) {
-    margin-top:calc(8px - var(--wb-explore-column-offset,0px));
+    margin-top:8px;
   }
   body:not(.is-mobile) .workbench:not(.wb-editorial-mobile) .markdown-preview-sizer > *:has(.wb-explore)::after { content:none; }
   body:not(.is-mobile) .workbench:not(.wb-editorial-mobile) .wb-explore { display:flow-root; }
@@ -4995,5 +4994,45 @@ body.is-mobile .workbench .wb-life-support-panel .wb-week-progress.wb-action-pil
   /* 纸面顶部内距由原有眉题占位吸收，抽卡与随机重逢 Header 仍共用基线。 */
   body:not(.is-mobile) .workbench:not(.wb-editorial-mobile) .markdown-preview-sizer > *:has(.callout[data-callout="draw"]) {
     padding-top:max(0px,calc(1.185em + var(--wb-editorial-section-gap) - 13px));
+  }
+}
+
+/* 探索区 Masonry：仅当前 Home 宽正文中的四个宿主使用独立坐标。
+   不改变 DOM 顺序、NEWS 或其他 flex 子项；首个宿主在正常流中保留完整区块高度。 */
+.workbench .markdown-preview-sizer.wb-explore-masonry {
+  position:relative;
+}
+@container wb-home-content (min-width:768px) {
+  body:not(.is-mobile) .workbench:not(.wb-editorial-mobile) .markdown-preview-sizer.wb-explore-masonry > .wb-masonry-origin {
+    flex:0 0 100%;
+    width:100% !important;
+    min-height:var(--wb-masonry-reserve,0px);
+    margin-inline:0 !important;
+    padding-bottom:0 !important;
+    align-self:flex-start;
+    box-sizing:border-box;
+  }
+  body:not(.is-mobile) .workbench:not(.wb-editorial-mobile) .markdown-preview-sizer.wb-explore-masonry > .wb-masonry-origin .wb-explore {
+    width:100% !important;
+    margin:0;
+  }
+  body:not(.is-mobile) .workbench:not(.wb-editorial-mobile) .markdown-preview-sizer.wb-explore-masonry > .wb-masonry-origin .wb-reunion {
+    width:calc((100% - 32px) / 2) !important;
+    margin:0 !important;
+  }
+  body:not(.is-mobile) .workbench:not(.wb-editorial-mobile) .markdown-preview-sizer.wb-explore-masonry > .wb-masonry-item {
+    position:absolute !important;
+    inset:auto;
+    top:var(--wb-masonry-y,0px);
+    left:var(--wb-masonry-x,0px);
+    width:var(--wb-masonry-column-width,calc((100% - 32px) / 2)) !important;
+    min-width:0;
+    height:auto !important;
+    min-height:0 !important;
+    max-height:none !important;
+    margin:0 !important;
+    padding:0 !important;
+    box-sizing:border-box;
+    flex:none;
   }
 }
