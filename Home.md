@@ -330,6 +330,7 @@ const splitFeedAttribution=text=>{
 };
 
 const feedReducedMotion=()=>window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
+const feedTracks=new WeakSet();
 const enhanceFeed=()=>{
   for(const feed of editorialRoot().querySelectorAll('.callout[data-callout="feed"]')){
     const title=feed.querySelector(":scope > .callout-title");
@@ -337,15 +338,24 @@ const enhanceFeed=()=>{
     const content=feed.querySelector(":scope > .callout-content");
     if(!title||!titleInner||!content)continue;
     if(titleInner.textContent!=="NEWS")titleInner.textContent="NEWS";
-    if(feed.classList.contains("wb-feed-carousel-mode")&&content.querySelector(":scope > .wb-feed-track"))continue;
-    // 旧版已增强节点可原位迁移；保留原始详情节点和链接，移除旧按钮监听器。
-    const oldItems=[...content.querySelectorAll(":scope > .wb-feed-item")];
-    let groups=[],nodes=[];
+    const oldTrack=content.querySelector(":scope > .wb-feed-track");
+    if(oldTrack&&feedTracks.has(oldTrack))continue;
+    // 旧版横轨也必须迁移，否则只更新 CSS 后会出现双卡 + 四个分页点。
+    // 迁移原详情与原文链接（来源已分离时单独保留），不重新生成新闻。
+    const oldItems=[...(oldTrack||content).querySelectorAll(":scope > .wb-feed-item")];
+    let groups=[],nodes=[],initialIndex=0;
     if(oldItems.length===4){
+      if(oldTrack){
+        const edge=oldTrack.getBoundingClientRect().left+(parseFloat(getComputedStyle(oldTrack).paddingLeft)||0);
+        initialIndex=oldItems.reduce((best,item,i)=>Math.abs(item.getBoundingClientRect().left-edge)<Math.abs(oldItems[best].getBoundingClientRect().left-edge)?i:best,0);
+      }
       groups=oldItems.map(item=>{
         const body=item.querySelector(".wb-feed-detail-body")||item.querySelector(".wb-feed-detail-inner");
+        const sourceRow=item.querySelector(".wb-feed-source");
+        const sourceLinks=sourceRow&&!body?.contains(sourceRow)?[...sourceRow.querySelectorAll(":scope > p")]:[];
         return {headline:item.querySelector(".wb-feed-headline")?.textContent?.trim()||"",
-          category:item.dataset.category||"",body:[...(body?.children||[])]};
+          category:item.dataset.category||"",attribution:sourceRow?.querySelector(".wb-feed-attribution")?.textContent||"",
+          body:[...(body?.children||[]),...sourceLinks]};
       });
     }else{
       for(const legacy of [...content.querySelectorAll(":scope > .wb-feed-native")]){
@@ -378,9 +388,16 @@ const enhanceFeed=()=>{
     const prev=pagination.createEl("button",{cls:"wb-feed-arrow wb-feed-prev",attr:{type:"button","aria-label":"上一页新闻"},text:"‹"});
     const next=document.createElement("button");next.className="wb-feed-arrow wb-feed-next";
     next.type="button";next.setAttribute("aria-label","下一页新闻");next.textContent="›";
-    // CSS 容器查询决定分页粒度；不是 window.innerWidth，也不改变手机原有横滑。
-    const pageSize=()=>Number(getComputedStyle(track).getPropertyValue("--wb-feed-page-size"))===2?2:1;
-    let active=0,frame=0,lastWidth=0,lastSize=0;
+    // 一套状态同时决定 CSS 卡宽、分页点、页码和箭头；不从独立 CSS 变量反推。
+    const sizer=feed.closest(".markdown-preview-sizer");
+    const pageSize=()=>feed.classList.contains("wb-feed-two-up")?2:1;
+    const contentWidth=()=>{
+      if(!sizer)return 0;
+      const style=getComputedStyle(sizer);
+      return Math.max(0,sizer.clientWidth-(parseFloat(style.paddingLeft)||0)-(parseFloat(style.paddingRight)||0));
+    };
+    let active=initialIndex,frame=0,lastWidth=0,lastSize=0;
+    const syncMode=()=>feed.classList.toggle("wb-feed-two-up",!editorialMobile()&&contentWidth()>=768);
     const setOpen=(item,open)=>{
       item.classList.toggle("is-open",open);
       item.querySelector(".wb-feed-head").setAttribute("aria-expanded",String(open));
@@ -442,7 +459,9 @@ const enhanceFeed=()=>{
       const body=inner.createEl("div",{cls:"wb-feed-detail-body"});
       const sourceRow=inner.createEl("div",{cls:"wb-feed-source"});
       // 仅在纯文本段落中移出明确归属；复杂 Markdown 原样保留，避免破坏链接或强调。
-      if(source&&paragraph&&paragraph.childNodes.length===1&&paragraph.firstChild.nodeType===3){
+      if(group.attribution){
+        sourceRow.createEl("span",{cls:"wb-feed-attribution",text:group.attribution});
+      }else if(source&&paragraph&&paragraph.childNodes.length===1&&paragraph.firstChild.nodeType===3){
         paragraph.textContent=summary;
         sourceRow.createEl("span",{cls:"wb-feed-attribution",text:source});
       }
@@ -476,6 +495,19 @@ const enhanceFeed=()=>{
     content.replaceChildren(track,pagination);
     feed.classList.remove("wb-feed-native-mode");
     feed.classList.add("wb-feed-frontpage-mode","wb-feed-carousel-mode");
+    feedTracks.add(track);
+    const syncLayout=()=>{
+      if(!track.isConnected)return;
+      syncMode();
+      const width=track.clientWidth,size=pageSize();
+      if(!width)return;
+      if(width!==lastWidth||size!==lastSize){
+        lastWidth=width;lastSize=size;
+        active=Math.floor(active/size)*size;
+        go(active,true);
+        updatePage();
+      }
+    };
     track.addEventListener("scroll",()=>{if(!frame)frame=requestAnimationFrame(updatePage);},{passive:true});
     track.addEventListener("keydown",event=>{
       if(event.key==="ArrowLeft"||event.key==="ArrowRight"){event.preventDefault();go(active+(event.key==="ArrowRight"?pageSize():-pageSize()));}
@@ -485,17 +517,16 @@ const enhanceFeed=()=>{
     if(typeof ResizeObserver==="function"){
       const resize=new ResizeObserver(()=>{
         if(!track.isConnected){resize.disconnect();return;}
-        const width=track.clientWidth,size=pageSize();
-        if(width!==lastWidth||size!==lastSize){
-          lastWidth=width;lastSize=size;
-          go(active,true);
-          if(!frame)frame=requestAnimationFrame(updatePage);
-        }
+        syncLayout();
       });
       resize.observe(track);
+      if(sizer)resize.observe(sizer);
       dv.component?.register?.(()=>{resize.disconnect();if(frame)cancelAnimationFrame(frame);});
+    }else{
+      window.addEventListener("resize",syncLayout);
+      dv.component?.register?.(()=>window.removeEventListener("resize",syncLayout));
     }
-    updatePage();
+    syncLayout();
   }
 };
 // 今日抽卡：明确清除旧版可见文字，按钮内部始终只留与长文相同形状的箭头。
@@ -704,7 +735,7 @@ const feedReady=()=>{
   }
   try{enhanceExplore();}catch(e){console.warn("Home explore 初始化失败",e);}
   const readings=[...editorialRoot().querySelectorAll('.callout[data-callout="seed"],.callout[data-callout="read"]')];
-  return feeds.length>0&&feeds.every(feed=>feed.classList.contains("wb-feed-carousel-mode"))&&
+  return feeds.length>0&&feeds.every(feed=>feedTracks.has(feed.querySelector(":scope > .callout-content > .wb-feed-track")))&&
     draws.length>0&&draws.every(card=>card.classList.contains("wb-explore-draw"))&&
     readings.length>=2&&readings.every(card=>card.querySelector(".wb-explore-native"));
 };
