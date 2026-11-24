@@ -541,8 +541,13 @@ const enhanceExplore=()=>{
     for(const card of editorialRoot().querySelectorAll('.callout[data-callout="'+kind+'"]')){
       // 体裁留在 Markdown 供阅读台账校验；首页标题只显示「📖 今日一读」。
       if(kind==="read"){
-        const label=card.querySelector(":scope > .callout-title > .callout-title-inner");
-        if(label&&label.textContent!=="📖 今日一读")label.textContent="📖 今日一读";
+        const title=card.querySelector(":scope > .callout-title");
+        const label=title?.querySelector(".callout-title-inner");
+        if(label){
+          if(label.textContent!=="📖 今日一读")label.textContent="📖 今日一读";
+          label.setAttribute("aria-label","📖 今日一读");
+          label.classList.add("wb-read-label-ready");
+        }
       }
       if(kind==="draw"&&card.querySelector(".wb-draw-answer-toggle")){
         normalizeDrawButton(card.querySelector(".wb-draw-answer-toggle"));

@@ -4853,3 +4853,20 @@ body.is-mobile .workbench .wb-life-support-panel .wb-week-progress.wb-action-pil
     transition:none;
   }
 }
+
+/* 今日一读体裁仅用于源码台账校验；JS 尚未完成或旧页面缓存时也不露出副标题。
+   伪元素继承原标题字号和字重，不改变其布局，彩色 Emoji 保持。 */
+.workbench .callout[data-callout="read"] > .callout-title .callout-title-inner:not(.wb-read-label-ready) {
+  position:relative;
+  overflow:hidden;
+  white-space:nowrap;
+  text-indent:-10000px;
+}
+.workbench .callout[data-callout="read"] > .callout-title .callout-title-inner:not(.wb-read-label-ready)::before {
+  content:"📖 今日一读";
+  display:block;
+  text-indent:0;
+  font:inherit;
+  color:inherit;
+  letter-spacing:inherit;
+}
