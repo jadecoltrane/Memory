@@ -21,6 +21,7 @@
   --wb-editorial-latin: "Avenir Next", Avenir, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --wb-date-number-font: var(--wb-editorial-latin);
   --wb-date-number-color: var(--wb-accent-text);
+  --wb-diary-ink: color-mix(in srgb,var(--wb-date-number-color) 72%,var(--text-normal));
   /* Soft Multicolor：四个低饱和辅助色；仅局部数字、状态、标签与操作使用。
      小字使用较深同色墨色，淡底与主题页面独立。 */
   --wb-sage: #769985;
@@ -88,6 +89,7 @@
 }
 
 .theme-dark .workbench {
+  --wb-diary-ink: var(--text-normal);
   --wb-sage: #a1bfaa;
   --wb-blue: #9bb8db;
   --wb-lavender: #bba8d4;
@@ -3857,14 +3859,14 @@ body.is-mobile .workbench .wb-action-pill:not(:disabled):active,
   font-family:var(--wb-date-number-font);
   font-variant-numeric:lining-nums tabular-nums;
   font-weight:var(--wb-date-number-weight);
-  color:var(--wb-category-ink,var(--wb-feed-rose));
+  color:var(--wb-diary-ink);
 }
-.workbench .wb-feed-card-dot { color:var(--wb-feed-muted);  }
+.workbench .wb-feed-card-dot { color:var(--wb-diary-ink);  }
 .workbench .wb-feed-card-category {
   font-family:var(--wb-editorial-ui);
   font-weight:var(--wb-editorial-body-weight);
-  color:var(--wb-category-ink,var(--wb-feed-category-text));
-  background:var(--wb-category-wash,var(--wb-feed-category-bg));
+  color:var(--wb-diary-ink);
+  background:color-mix(in srgb,var(--wb-accent) 8%,var(--background-primary));
   padding:2px 8px;
   border-radius:999px;
   white-space:nowrap;
@@ -4083,13 +4085,13 @@ body.is-mobile .workbench .wb-life-core.wb-life-mockup-layout {
 /* 保持 24/11 主题色；写日记的文字独立加深以改善白底上的对比。 */
 .workbench .wb-life-primary-card .wb-today-diary > .wb-life-quick-trigger {
   background:rgba(255,255,255,.8) !important;
-  color:color-mix(in srgb,var(--wb-date-number-color) 72%,var(--text-normal)) !important;
+  color:var(--wb-diary-ink) !important;
   border-color:color-mix(in srgb,var(--wb-date-number-color) 20%,transparent) !important;
 }
 .workbench .wb-life-primary-card .wb-today-diary > .wb-life-quick-trigger:hover { background:#fff !important; }
 .theme-dark .workbench .wb-life-primary-card .wb-today-diary > .wb-life-quick-trigger {
   background:var(--background-primary) !important;
-  color:var(--text-normal) !important;
+  color:var(--wb-diary-ink) !important;
 }
 
 /* 探索区：卡片内侧统一对齐，桌面双列、窄屏单列保持原样。 */
@@ -4647,24 +4649,7 @@ body.is-mobile .workbench .wb-life-support-panel .wb-week-progress.wb-action-pil
   font-weight:var(--wb-editorial-body-weight) !important;
 }
 
-/* NEWS 分类保留柔彩映射；顶部统计数字统一主题色。 */
-.workbench .wb-feed-item[data-category="商业"] {
-  --wb-category-ink:var(--wb-apricot-ink);
-  --wb-category-wash:var(--wb-apricot-wash);
-}
-.workbench .wb-feed-item[data-category="汽车"] {
-  --wb-category-ink:var(--wb-blue-ink);
-  --wb-category-wash:var(--wb-blue-wash);
-}
-.workbench .wb-feed-item[data-category="国际"] {
-  --wb-category-ink:var(--wb-sage-ink);
-  --wb-category-wash:var(--wb-sage-wash);
-}
-.workbench .wb-feed-item[data-category="财经"] {
-  --wb-category-ink:var(--wb-lavender-ink);
-  --wb-category-wash:var(--wb-lavender-wash);
-}
-
+/* NEWS 序号、分隔点与分类统一复用写日记的主题墨色。 */
 
 /* ===== HOME TYPOGRAPHY: sole canonical size and leading layer ===== */
 /* 字距只分普通文字与英文栏目眉题两种；覆盖主题的段落、标题、控件及伪元素规则。 */
