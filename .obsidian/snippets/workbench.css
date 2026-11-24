@@ -5051,7 +5051,6 @@ body:not(.is-mobile) .workbench .wb-life-primary-card .wb-today-meta > .wb-meta-
 /* RANDOM REUNION · 拍立得时光便签；新专用类避开旧探索卡规则，所有颜色取主题变量。 */
 .workbench .wb-reunion-section {
   --wb-reunion-radius:16px;
-  --wb-reunion-edge:22px;
   --wb-reunion-tail:26px;
   --wb-reunion-paper:color-mix(in srgb,var(--wb-accent) 16%,var(--wb-card-surface));
   --wb-reunion-stamp-bg:color-mix(in srgb,var(--wb-accent) 9%,var(--wb-card-surface));
@@ -5069,8 +5068,8 @@ body:not(.is-mobile) .workbench .wb-life-primary-card .wb-today-meta > .wb-meta-
   width:100%;
   max-width:100%;
   overflow:visible !important;
-  /* 主卡自然撑开高度，真实背纸绝对定位到同一边界；右下留出错位空间。 */
-  padding:0 var(--wb-reunion-edge) var(--wb-reunion-tail) 0;
+  /* 主卡占满内容宽度，左右与下方卡片对齐；背纸借用页面右侧留白，仅为底部预留高度。 */
+  padding:0 0 var(--wb-reunion-tail);
 }
 .workbench .wb-reunion-section .wb-reunion-note-wrap::before {
   content:none !important;
@@ -5078,7 +5077,7 @@ body:not(.is-mobile) .workbench .wb-life-primary-card .wb-today-meta > .wb-meta-
 }
 .workbench .wb-reunion-section .wb-reunion-back-paper {
   position:absolute !important;
-  inset:0 var(--wb-reunion-edge) var(--wb-reunion-tail) 0;
+  inset:0 0 var(--wb-reunion-tail) 0;
   z-index:0;
   display:block !important;
   min-width:0;
@@ -5089,7 +5088,7 @@ body:not(.is-mobile) .workbench .wb-life-primary-card .wb-today-meta > .wb-meta-
   box-shadow:none !important;
   opacity:1 !important;
   visibility:visible !important;
-  transform:translate(15px,14px) rotate(1.35deg);
+  transform:translate(12px,14px) rotate(1.35deg);
   transform-origin:center;
   transition:transform 200ms ease;
   pointer-events:none;
