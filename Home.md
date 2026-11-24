@@ -385,9 +385,6 @@ const enhanceFeed=()=>{
     const pagination=document.createElement("div");pagination.className="wb-feed-pagination";
     pagination.setAttribute("role","group");pagination.setAttribute("aria-label","新闻分页");
     const items=[],dots=[];
-    const prev=pagination.createEl("button",{cls:"wb-feed-arrow wb-feed-prev",attr:{type:"button","aria-label":"上一页新闻"},text:"‹"});
-    const next=document.createElement("button");next.className="wb-feed-arrow wb-feed-next";
-    next.type="button";next.setAttribute("aria-label","下一页新闻");next.textContent="›";
     // CSS 正文容器查询直接控制卡宽；JS 读取实际吸附布局而不是另行判断设备/宽度。
     const sizer=feed.closest(".markdown-preview-sizer");
     const view=feed.ownerDocument.defaultView||window;
@@ -430,8 +427,6 @@ const enhanceFeed=()=>{
         dot.classList.toggle("is-active",i===active);
         if(i===active)dot.setAttribute("aria-current","true");else dot.removeAttribute("aria-current");
       });
-      prev.disabled=active===0;
-      next.disabled=active+size>=items.length;
       // 同页两卡可以任选一张展开；仅离开当前页时收起旧详情。
       for(let i=0;i<items.length;i++)if((i<active||i>=active+size)&&items[i].classList.contains("is-open"))setOpen(items[i],false);
     };
@@ -440,8 +435,6 @@ const enhanceFeed=()=>{
       const item=items[start];
       if(item)track.scrollTo({left:offset(item),behavior:instant||feedReducedMotion()?"auto":"smooth"});
     };
-    prev.addEventListener("click",()=>go(active-pageSize()));
-    next.addEventListener("click",()=>go(active+pageSize()));
     groups.forEach((group,index)=>{
       const item=track.createEl("section",{cls:"wb-feed-item"});
       const head=item.createEl("button",{cls:"wb-feed-head",attr:{type:"button","aria-expanded":"false","aria-label":group.headline}});
@@ -495,7 +488,6 @@ const enhanceFeed=()=>{
       if(index===0)dot.setAttribute("aria-current","true");
       dot.addEventListener("click",()=>go(index));dots.push(dot);
     });
-    pagination.appendChild(next);
     // 仅手机末尾补足可滚动空间；桌面两卡一页无需占位。
     track.createEl("span",{cls:"wb-feed-end-spacer",attr:{"aria-hidden":"true"}});
     content.replaceChildren(track,pagination);
