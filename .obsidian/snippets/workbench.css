@@ -8,6 +8,7 @@
   --wb-date-number-size: calc(var(--font-text-size, 15px) * 1.85);
   --wb-date-number-weight: 400;
   --wb-date-pair-gap: 8px;
+  --wb-month-number-size: calc(var(--wb-date-number-size) * .86);
   --wb-month-date-gap: 4px;
   /* Home 保留自身主题色来源；若运行环境提供 jade tint 则优先使用，否则回退到 Obsidian 强调色。 */
   --wb-tint: var(--jade-tint, var(--interactive-accent, var(--color-accent, #8b5cf6)));
@@ -2570,8 +2571,8 @@ body.is-mobile .workbench .wb-daily-painting-img {
 }
 .workbench .wb-life-support-panel .wb-month-label-number {
   flex:0 0 auto;
-  font-size:.8em !important;
-  line-height:1.2;
+  font-size:var(--wb-month-number-size) !important;
+  line-height:1;
 }
 .workbench .wb-life-support-panel .wb-month-label-unit {
   margin-left:0;
