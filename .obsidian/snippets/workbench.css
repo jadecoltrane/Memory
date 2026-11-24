@@ -1413,14 +1413,13 @@ body.is-mobile .workbench .wb-infobar .wb-top-almanac .wb-almanac-item {
 }
 .workbench .callout[data-callout="feed"]:hover { box-shadow: none; }
 .workbench .callout[data-callout="feed"] > .callout-content {
-  box-sizing: border-box;
-  width: 100%;
-  padding: 10px 14px 12px;
-  background: color-mix(in srgb, var(--wb-accent) 5%, var(--wb-surface) 95%);
-  border: 0;
-  border-inline-start: 2px solid color-mix(in srgb, var(--wb-accent) 48%, transparent);
-  border-radius: 12px;
-  box-shadow: none;
+  box-sizing:border-box;
+  width:100%;
+  padding:0 2px 2px;
+  background:transparent;
+  border:0;
+  border-radius:0;
+  box-shadow:none;
 }
 .workbench .callout[data-callout="feed"] > .callout-title {
   display: flex;
@@ -1478,49 +1477,63 @@ body.is-mobile .workbench .wb-infobar .wb-top-almanac .wb-almanac-item {
   margin: 0;
 }
 .workbench .wb-feed-native {
-  counter-increment: wbnews;
-  margin: 0;
-  border-bottom: 1px solid var(--wb-hairline);
+  position:relative;
+  counter-increment:wbnews;
+  margin:0;
+  border:0;
 }
-.workbench .wb-feed-native:last-child { border-bottom: 0; }
+.workbench .wb-feed-native:not(:last-child)::after {
+  content:"";
+  position:absolute;
+  left:48px;
+  right:10px;
+  bottom:0;
+  height:1px;
+  background:color-mix(in srgb,var(--wb-hairline) 58%,transparent);
+  pointer-events:none;
+}
 .workbench .wb-feed-native > summary {
-  position: relative;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  align-items: center;
-  gap: 14px;
-  min-height: 56px;
-  margin: 0;
-  padding: 13px 10px 13px 48px;
-  border-radius: 9px;
-  list-style: none;
-  cursor: pointer;
-  color: var(--text-normal);
-  line-height: 1.6;
-  transition: background-color .18s ease;
+  position:relative;
+  display:grid;
+  grid-template-columns:minmax(0,1fr);
+  align-items:start;
+  min-height:0;
+  margin:0;
+  padding:15px 10px 15px 48px;
+  border-radius:8px;
+  list-style:none;
+  cursor:pointer;
+  color:var(--text-normal);
+  line-height:1.55;
+  transition:color .18s ease;
 }
 .workbench .wb-feed-native > summary::-webkit-details-marker { display: none; }
 .workbench .wb-feed-native > summary::marker { content: ""; }
 .workbench .wb-feed-native > summary::before {
-  content: counter(wbnews, decimal-leading-zero);
-  position: absolute;
-  left: 8px;
-  top: 50%;
-  transform: translateY(-50%);
-  font-size: .91em;
-  font-variant-numeric: tabular-nums;
-  font-weight: 500;
-  color: var(--wb-accent-text);
+  content:counter(wbnews, decimal-leading-zero);
+  position:absolute;
+  left:8px;
+  top:15px;
+  transform:none;
+  color:var(--wb-date-number-color);
+  font-family:var(--wb-date-number-font);
+  font-size:.91em;
+  font-style:normal;
+  font-weight:var(--wb-date-number-weight);
+  font-variant-numeric:lining-nums tabular-nums;
+  font-feature-settings:"tnum" 1, "lnum" 1;
+  line-height:1.55;
+  letter-spacing:-.02em;
 }
 /* 新闻整行标题仍作为原生 details 的 summary，右侧不显示伪按钮。 */
 .workbench .wb-feed-native > summary > p {
-  min-width: 0;
-  margin: 0;
-  font-size: .97em;
-  line-height: 1.6;
-  font-weight: 530;
-  color: var(--text-normal);
-  overflow-wrap: anywhere;
+  min-width:0;
+  margin:0;
+  color:color-mix(in srgb,var(--text-normal) 90%,var(--text-muted));
+  font-size:.97em;
+  line-height:1.55;
+  font-weight:450;
+  overflow-wrap:anywhere;
 }
 .workbench .wb-feed-native > summary > p > strong:first-child,
 .workbench .wb-feed-native > summary > p > br { display: none; }
@@ -1528,34 +1541,43 @@ body.is-mobile .workbench .wb-infobar .wb-top-almanac .wb-almanac-item {
    点击整行标题仍由原生 details 展开正文。 */
 .workbench .wb-feed-native > p {
   /* 不按字数封顶：宽窗充分利用空间，窄窗按容器自然换行。 */
-  min-width: 0;
-  max-width: 100%;
-  box-sizing: border-box;
-  margin: 0 12px 18px 48px;
-  padding: 4px 0 4px 14px;
-  border-left: 2px solid var(--wb-hairline);
-  color: var(--text-muted);
-  font-size: .91em;
-  line-height: 1.8;
-  font-weight: 400;
-  overflow-wrap: anywhere;
+  min-width:0;
+  max-width:100%;
+  box-sizing:border-box;
+  margin:0 10px 18px 48px;
+  padding:3px 0 3px 14px;
+  border-left:1px solid color-mix(in srgb,var(--wb-hairline) 72%,transparent);
+  color:var(--text-muted);
+  font-size:.91em;
+  line-height:1.8;
+  font-weight:400;
+  overflow-wrap:anywhere;
 }
-@media (hover: hover) and (pointer: fine) {
-  .workbench .wb-feed-native > summary:hover {
-    background: color-mix(in srgb, var(--wb-accent) 4%, transparent);
+@media (hover:hover) and (pointer:fine) {
+  .workbench .wb-feed-native > summary:hover > p {
+    color:var(--text-normal);
   }
 }
-@container (max-width: 520px) {
+@container (max-width:520px) {
   .workbench .wb-feed-native > summary {
-    gap: 9px;
-    padding: 13px 0 13px 35px;
+    padding:14px 0 14px 35px;
   }
-  .workbench .wb-feed-native > summary::before { left: 0; }
-  .workbench .wb-feed-native > p { margin-left: 35px; margin-right: 0; }
+  .workbench .wb-feed-native > summary::before {
+    left:0;
+    top:14px;
+  }
+  .workbench .wb-feed-native:not(:last-child)::after {
+    left:35px;
+    right:0;
+  }
+  .workbench .wb-feed-native > p {
+    margin-left:35px;
+    margin-right:0;
+  }
 }
-/* 手机简讯：仅在手指按下时短暂高亮，不改默认和展开外观。 */
-:is(body.is-mobile .workbench, .workbench.wb-editorial-mobile) .wb-feed-native > summary:active {
-  background: color-mix(in srgb, var(--wb-accent) 13%, transparent);
+/* 手机按压只加深标题文字，不生成色块。 */
+:is(body.is-mobile .workbench, .workbench.wb-editorial-mobile) .wb-feed-native > summary:active > p {
+  color:var(--text-normal);
 }
 
 .workbench .wb-feed-native > summary:focus-visible,
@@ -1943,10 +1965,10 @@ body:not(.is-mobile) .workbench:not(.wb-editorial-mobile)
     flex: 1 1 100%;
   }
 }
-@container (max-width: 520px) {
-  .workbench .wb-explore .wb-reunion { padding-inline: 2px; }
-  .workbench .callout[data-callout="feed"] { padding-top: 12px; }
-  .workbench .callout[data-callout="feed"] > .callout-content { padding: 8px 10px 10px; }
+@container (max-width:520px) {
+  .workbench .wb-explore .wb-reunion { padding-inline:2px; }
+  .workbench .callout[data-callout="feed"] { padding-top:12px; }
+  .workbench .callout[data-callout="feed"] > .callout-content { padding:0 2px 2px; }
 }
 
 /* 每周计划编辑器：与 Home 生活卡分离，只处理该页面的轻量表单布局。 */
@@ -2572,11 +2594,6 @@ body.is-mobile .workbench .wb-daily-painting-img {
   background: var(--wb-surface);
 }
 .theme-dark .workbench .wb-life-primary-card > .wb-today-plan {
-  background: var(--wb-surface);
-}
-
-/* NEWS 暗色模式只改背景，保留原有左线和其他边框。 */
-.theme-dark .workbench .callout[data-callout="feed"] > .callout-content {
   background: var(--wb-surface);
 }
 
@@ -3806,24 +3823,6 @@ body.is-mobile .workbench .wb-infobar .wb-clock,
 .workbench .wb-icon-fileplus { --wb-line-mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.75%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M7%203h8l4%204v14H7a3%203%200%200%201-3-3V6a3%203%200%200%201%203-3z%22%2F%3E%3Cpath%20d%3D%22M15%203v5h5M12%2011v6M9%2014h6%22%2F%3E%3C%2Fsvg%3E"); }
 .workbench .wb-icon-eye { --wb-line-mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.75%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M2%2012s4-7%2010-7%2010%207%2010%207-4%207-10%207S2%2012%202%2012Z%22%2F%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%2212%22%20r%3D%223%22%2F%3E%3C%2Fsvg%3E"); }
 
-/* NEWS: the separate short-ended purple line no longer tapers into the card's rounded corners. */
-.workbench .callout[data-callout="feed"] > .callout-content {
-  position:relative;
-  isolation:isolate;
-  overflow:hidden;
-  border-inline-start:0;
-}
-.workbench .callout[data-callout="feed"] > .callout-content::before {
-  content:"";
-  position:absolute;
-  left:0;
-  top:10px;
-  bottom:10px;
-  width:2px;
-  background:color-mix(in srgb,var(--wb-accent) 48%,transparent);
-  border-radius:1px;
-  pointer-events:none;
-}
 /* Source Markdown retains the evidence labels; rendered articles show light inline chips. */
 .workbench .callout:is([data-callout="seed"],[data-callout="read"]) .wb-claim-badge {
   display:inline-flex;
