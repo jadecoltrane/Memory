@@ -17,9 +17,9 @@
   --font-ui-small:var(--home-fs-meta);
   --font-ui-medium:var(--home-fs-body);
   --font-ui-large:var(--home-fs-title);
-  /* Home 文字统一用系统无衬线字体，独立于普通笔记；数字字体另行保留。 */
-  /* Home 数字采用 Baskerville 衬线，系统未安装则回退 Iowan Old Style / Georgia。 */
-  --wb-date-number-font: "Baskerville", "Iowan Old Style", "Georgia", "Times New Roman", serif;
+  /* Home 中文使用苹方；英文眉题与数字使用 Avenir Next，缺失时回退系统无衬线。 */
+  --wb-editorial-latin: "Avenir Next", Avenir, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --wb-date-number-font: var(--wb-editorial-latin);
   --wb-date-number-color: var(--wb-accent-text);
   /* Soft Multicolor：四个低饱和辅助色；仅局部数字、状态、标签与操作使用。
      小字使用较深同色墨色，淡底与主题页面独立。 */
@@ -2270,6 +2270,7 @@ body.is-mobile .workbench .wb-daily-painting-img {
   color:var(--text-normal);
   font-family:var(--wb-editorial-copy) !important;
   font-weight:var(--wb-editorial-body-weight) !important;
+  gap:.25em;
   white-space:nowrap;
 }
 .workbench .wb-life-support-panel .wb-month-inline-head > .wb-month-label-trigger:is(:hover,:active,:focus,[aria-expanded="true"]) {
@@ -2574,7 +2575,7 @@ body.is-mobile .workbench .wb-life-primary-card .wb-today-meta > .wb-meta-group 
 }
 
 /* Typography */
-/* TODAY 日期数字及 baseline 规则；月度标签采用正文层。 */
+/* TODAY 与 MONTH 数字共用字族、字重、主题色、字号与 baseline；单位保留正文苹方。 */
 .workbench .wb-date-pair {
   align-items:baseline;
   gap:var(--wb-date-pair-gap);
@@ -4028,8 +4029,7 @@ body.is-mobile .workbench .wb-action-pill:not(:disabled):active,
 }
 
 /* ===== HOME DESIGN TOKENS · 2026-11-24 ===== */
-/* 计数、日期统一数字字体、字重与 OpenType 数字特性，颜色按角色分配。
-   24/11 的原字号及基线规则不变；字号大小仍随各自层级而定。 */
+/* 计数、日期统一 Avenir Next 数字字体与 OpenType 数字特性；统计15px、日期14px，颜色按角色分配。 */
 .workbench .wb-card .wb-num,
 .workbench .wb-date-number {
   font-family:var(--wb-date-number-font) !important;
@@ -4566,7 +4566,7 @@ body.is-mobile .workbench .wb-life-support-panel .wb-week-progress.wb-action-pil
   font-weight:var(--wb-editorial-title-weight) !important;
 }
 .workbench :is(.wb-life-editorial-heading,.callout[data-callout="feed"] > .callout-title > .callout-title-inner,.wb-explore-heading) {
-  font-family:var(--wb-editorial-ui) !important;
+  font-family:var(--wb-editorial-latin) !important;
   font-weight:var(--wb-editorial-title-weight) !important;
 }
 .workbench :is(.wb-explore .wb-reunion-tag,.callout:is([data-callout="draw"],[data-callout="seed"],[data-callout="read"]) > .callout-title > .callout-title-inner) {
@@ -4856,7 +4856,6 @@ body:not(.is-mobile) .workbench .wb-life-primary-card .wb-training-value > .wb-t
 .workbench .callout[data-callout="feed"] .callout-content > p > strong:first-child,
 .workbench .wb-card .wb-num,
 .workbench .wb-daily-painting-name,
-.workbench .wb-date-number,
 .workbench .wb-explore .wb-reunion-title,
 .workbench .wb-feed-carousel-mode .wb-feed-headline,
 .workbench .wb-feed-native > summary > p,
@@ -4867,6 +4866,11 @@ body:not(.is-mobile) .workbench .wb-life-primary-card .wb-training-value > .wb-t
 .workbench :is(.wb-life-primary-card .wb-today-plan-heading,.wb-feed-carousel-mode .wb-feed-headline,.wb-explore .wb-reunion-title,.callout:is([data-callout="seed"],[data-callout="read"]) > .callout-content > h4,.callout[data-callout="draw"] > .callout-content > ol > li:first-child),
 .workbench :where(h1,h2,h3,h4,h5,h6) {
   font-size:var(--home-fs-title) !important;
+  line-height:1.4 !important;
+}
+
+.workbench .wb-date-number {
+  font-size:var(--home-fs-body) !important;
   line-height:1.4 !important;
 }
 
