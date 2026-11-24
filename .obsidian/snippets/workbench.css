@@ -4857,7 +4857,32 @@ body.is-mobile .workbench .wb-life-support-panel .wb-week-progress.wb-action-pil
     padding-block:0 !important;
     box-shadow:none !important;
   }
-  body:not(.is-mobile) .workbench:not(.wb-editorial-mobile) .wb-explore .wb-reunion-title { margin-top:0; }
+  /* 四项共用 42px Header + 8px 下距；正文首行不能再叠加列表、h4 或 callout 内距。 */
+  body:not(.is-mobile) .workbench:not(.wb-editorial-mobile) :is(.wb-explore .wb-reunion-head,.callout:is([data-callout="draw"],[data-callout="seed"],[data-callout="read"]) > .callout-title) {
+    height:42px;
+    min-height:42px !important;
+    margin:0 0 8px !important;
+    padding:0 !important;
+  }
+  body:not(.is-mobile) .workbench:not(.wb-editorial-mobile) .callout:is([data-callout="draw"],[data-callout="seed"],[data-callout="read"]) > .callout-content {
+    margin-block:0 !important;
+    padding-block:0 !important;
+  }
+  body:not(.is-mobile) .workbench:not(.wb-editorial-mobile) .callout[data-callout="draw"] > .callout-content > ol,
+  body:not(.is-mobile) .workbench:not(.wb-editorial-mobile) .callout[data-callout="draw"] > .callout-content > ol > li:first-child {
+    margin:0 !important;
+    padding:0 !important;
+  }
+  body:not(.is-mobile) .workbench:not(.wb-editorial-mobile) .wb-explore .wb-reunion-title,
+  body:not(.is-mobile) .workbench:not(.wb-editorial-mobile) .callout:is([data-callout="seed"],[data-callout="read"]) > .callout-content > h4,
+  body:not(.is-mobile) .workbench:not(.wb-editorial-mobile) .callout[data-callout="draw"] > .callout-content > ol > li:first-child {
+    margin-top:0 !important;
+    padding-top:0 !important;
+    font-family:var(--font-text) !important;
+    font-size:calc(var(--font-text-size,15px) * 1.04) !important;
+    font-weight:600 !important;
+    line-height:1.45 !important;
+  }
   body:not(.is-mobile) .workbench:not(.wb-editorial-mobile) .callout[data-callout="draw"] > .callout-content > h4 { display:none; }
   body:not(.is-mobile) .workbench:not(.wb-editorial-mobile) .wb-explore-native { display:block; }
   body:not(.is-mobile) .workbench:not(.wb-editorial-mobile) .callout:is(.wb-explore-seed,.wb-explore-read):not(.wb-explore-expanded) > .callout-content > :not(h4):not(p:first-of-type):not(.wb-seed-sources) {
