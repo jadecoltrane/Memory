@@ -777,8 +777,6 @@ async function render(){
       });
     });
   }else todayEmpty=todayPreview.createEl("div",{cls:"wb-today-plan-empty",text:"今天没有提前安排"});
-  const todayProgress=todayPlan.createEl("section",{cls:"wb-today-progress"});
-  todayProgress.hidden=true;
 
   const todayEdit=todayPlan.createEl("div",{cls:"wb-month-inline-edit wb-today-inline-edit"});
   todayEdit.hidden=true;
@@ -790,6 +788,10 @@ async function render(){
   const todayCancel=todayActions.createEl("button",{cls:"wb-month-cancel",text:"取消"});
   const todaySave=todayActions.createEl("button",{cls:"wb-month-save",text:"保存"});
   todayCancel.type="button";todaySave.type="button";
+
+  // 今日战果固定在编辑块之后：打开编辑时，编辑器始终位于战果上方。
+  const todayProgress=todayPlan.createEl("section",{cls:"wb-today-progress"});
+  todayProgress.hidden=true;
 
   let todayDraft=todayRows.map(r=>({text:r.slice(1).join("｜")}));
   const cleanPlanText=value=>String(value||"").trim().replace(/[|\r\n]+/g,"；").slice(0,120);
