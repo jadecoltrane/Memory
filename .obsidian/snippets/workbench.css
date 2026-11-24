@@ -4051,3 +4051,67 @@ body.is-mobile .workbench .wb-explore-native > summary:focus-visible,
   }
 }
 
+/* ===== SHARED ACTION PILL · progress + read =====
+   「推进 / 完成」与「阅读全文 / 收起」真正共用同一视觉类，避免父级字号造成视觉漂移。 */
+.workbench .wb-action-pill {
+  box-sizing:border-box !important;
+  width:auto !important;
+  height:30px !important;
+  min-height:30px !important;
+  max-height:30px !important;
+  padding:5px 10px !important;
+  border:1px solid color-mix(in srgb,var(--wb-hairline) 90%,transparent) !important;
+  border-radius:999px !important;
+  background:var(--wb-surface) !important;
+  box-shadow:none !important;
+  color:var(--text-muted) !important;
+  font-family:var(--font-interface) !important;
+  font-size:calc(var(--font-text-size,15px) * .72) !important;
+  font-weight:500 !important;
+  line-height:1.5 !important;
+  letter-spacing:0 !important;
+  white-space:nowrap !important;
+  text-align:center !important;
+  text-decoration:none !important;
+}
+.workbench .wb-explore-native > summary.wb-action-pill {
+  display:inline-flex !important;
+  align-items:center !important;
+  justify-content:center !important;
+  margin:0 !important;
+}
+body.is-mobile .workbench .wb-action-pill:not(:disabled):active,
+.workbench.wb-editorial-mobile .wb-action-pill:not(:disabled):active,
+.workbench .wb-action-pill:focus-visible {
+  color:var(--wb-accent-text) !important;
+  background:color-mix(in srgb,var(--wb-accent) 10%,var(--wb-surface)) !important;
+  border-color:var(--wb-accent-line) !important;
+}
+@media (hover:hover) and (pointer:fine) {
+  .workbench .wb-action-pill:not(:disabled):hover {
+    color:var(--wb-accent-text) !important;
+    background:color-mix(in srgb,var(--wb-accent) 10%,var(--wb-surface)) !important;
+    border-color:var(--wb-accent-line) !important;
+  }
+}
+
+/* 渲染增强尚未完成时的伪入口也使用同一组视觉 token。 */
+:is(body.is-mobile .workbench,.workbench.wb-editorial-mobile)
+.callout:is([data-callout="seed"],[data-callout="read"]):not(.wb-explore-entry) > .callout-title::after {
+  height:30px !important;
+  min-height:30px !important;
+  max-height:30px !important;
+  padding:5px 10px !important;
+  border:1px solid color-mix(in srgb,var(--wb-hairline) 90%,transparent) !important;
+  border-radius:999px !important;
+  background:var(--wb-surface) !important;
+  box-shadow:none !important;
+  color:var(--text-muted) !important;
+  font-family:var(--font-interface) !important;
+  font-size:calc(var(--font-text-size,15px) * .72) !important;
+  font-weight:500 !important;
+  line-height:1.5 !important;
+  letter-spacing:0 !important;
+  white-space:nowrap !important;
+}
+

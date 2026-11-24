@@ -420,7 +420,7 @@ const enhanceExplore=()=>{
       // 仅手机保留原生折叠和逐段显隐。
       card.classList.remove("wb-explore-expanded");
       const det=title.createEl("details",{cls:"wb-explore-native"});
-      const summary=det.createEl("summary",{text:"阅读全文 ↓"});
+      const summary=det.createEl("summary",{cls:"wb-action-pill",text:"阅读全文 ↓"});
       summary.setAttribute("aria-label","展开或收起正文");
       // 阻止 Obsidian 标题行自身的点击处理影响原生 details 开关。
       det.addEventListener("click",event=>event.stopPropagation());
@@ -954,7 +954,7 @@ async function render(){
         edit.addEventListener("click",()=>app.workspace.openLinkText(WEEK_PLAN,"",false));
       }
       const controls=item.createEl("div",{cls:"wb-week-focus-actions"});
-      const done=controls.createEl("button",{cls:"wb-week-progress",text:ongoing?"推进 →":"完成 ✓",attr:{
+      const done=controls.createEl("button",{cls:"wb-week-progress wb-action-pill",text:ongoing?"推进 →":"完成 ✓",attr:{
         type:"button","aria-label":ongoing?"记录今天推进："+itemData.text:"标记事项完成："+itemData.text
       }});
       const undo=controls.createEl("button",{cls:"wb-week-undo",text:"撤销 ↶",attr:{
