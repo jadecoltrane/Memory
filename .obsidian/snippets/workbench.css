@@ -4290,9 +4290,10 @@ body.is-mobile .workbench .wb-action-pill:not(:disabled):active,
   margin-top:7px;
   min-height:calc(2 * 1.55em);
 }
+/* 展开只解除标题截断，不撤销两行标题预留高度；正文起点不向上跳。 */
 .workbench .wb-feed-carousel-mode .wb-feed-item.is-open .wb-feed-headline {
   display:block;
-  min-height:0;
+  min-height:calc(2 * 1.42em);
 }
 .workbench .wb-feed-carousel-mode .wb-feed-item.is-open .wb-feed-preview { display:none !important; }
 .workbench .wb-feed-carousel-mode .wb-feed-detail {
