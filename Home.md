@@ -1911,6 +1911,8 @@ const renderReunion = async (container, forceNew = false) => {
 const reunionSection = dv.container.createEl("section", { cls: "wb-explore wb-reunion-section", attr: {"aria-label":"随机重逢"} });
 reunionSection.createEl("div", { cls: "wb-explore-heading", text: "RANDOM REUNION" });
 const reunionWrap = reunionSection.createEl("div", { cls: "wb-reunion-note-wrap" });
+// 背纸是真实独立 DOM 节点，不依赖负 z-index 或主题伪元素。
+reunionWrap.createEl("div", { cls: "wb-reunion-back-paper", attr: {"aria-hidden":"true"} });
 const reunionEl = reunionWrap.createEl("article", { cls: "wb-reunion-note" });
 renderReunion(reunionEl);
 dv.container.createEl("div", { cls: "wb-explore-heading wb-explore-only-heading", text: "TODAY'S EXPLORATION" });
