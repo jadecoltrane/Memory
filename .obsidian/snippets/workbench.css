@@ -2,11 +2,11 @@
   /* 工作台直接使用 Obsidian 正文字体，独立于 Border Reading / Clean Reading 的启用状态。 */
   /* 与 Obsidian 原生属性标签使用同一字号，随主题标签设置变化。 */
   --wb-pill-font-size: var(--tag-size, var(--font-ui-small, 13px));
-  /* Home 全页强调数字及晨报/生活白卡共享视觉来源。 */
-  --wb-date-number-font: var(--font-text);
+  /* Home 数字采用 Baskerville 衬线，系统未安装则回退 Iowan Old Style / Georgia。 */
+  --wb-date-number-font: "Baskerville", "Iowan Old Style", "Georgia", "Times New Roman", serif;
   --wb-date-number-color: var(--wb-accent-text);
   --wb-date-number-size: calc(var(--font-text-size, 15px) * 1.85);
-  --wb-date-number-weight: 600;
+  --wb-date-number-weight: 500;
   --wb-date-pair-gap: 8px;
   --wb-month-number-size: calc(var(--wb-date-number-size) * .86);
   --wb-month-date-gap: 4px;
@@ -1465,7 +1465,7 @@ body.is-mobile .workbench .wb-infobar .wb-top-almanac .wb-almanac-item {
 }
 :is(body.is-mobile .workbench, .workbench.wb-editorial-mobile)
 .callout:is([data-callout="seed"], [data-callout="read"]):not(.wb-explore-entry) > .callout-title::after {
-  content: "阅读全文 ↓";
+  content: "⌄";
   display: inline-block;
   flex: 0 0 auto;
   margin-left: auto;
@@ -4611,19 +4611,21 @@ body.is-mobile .workbench .wb-life-support-panel .wb-week-progress.wb-action-pil
   letter-spacing:.04em;
   white-space:nowrap;
 }
-.workbench .wb-feed-category {
+.workbench .wb-feed-category-icon {
+  display:inline-flex;
   flex:0 0 auto;
-  color:var(--text-muted);
-  background:rgba(255,255,255,.7);
-  font-family:var(--font-interface);
-  font-size:11px;
-  font-weight:500;
-  line-height:1.4;
-  padding:2px 8px;
-  border-radius:999px;
-  white-space:nowrap;
+  align-items:center;
+  justify-content:center;
+  min-width:20px;
+  min-height:20px;
+  padding:0;
+  border:0;
+  border-radius:0;
+  background:transparent;
+  box-shadow:none;
+  font-size:17px;
+  line-height:1;
 }
-.theme-dark .workbench .wb-feed-category { background:var(--wb-surface); }
 
 /* 探索区控件：28px 扁平轻描边；局部 token 不影响周计划推进。 */
 .workbench .wb-explore,
@@ -4718,3 +4720,54 @@ body.is-mobile .workbench .wb-life-support-panel .wb-week-progress.wb-action-pil
   }
 }
 .workbench .wb-explore .wb-reunion-reroll:active { transform:none; }
+
+
+/* Exploration controls: icon-only chevrons with semantic aria-labels and titles in Home.md. */
+.workbench .callout[data-callout="draw"] > .callout-title .wb-draw-answer-toggle.wb-action-pill,
+.workbench .callout:is([data-callout="seed"],[data-callout="read"]) > .callout-title .wb-explore-native > summary.wb-action-pill {
+  display:inline-flex !important;
+  flex:0 0 28px;
+  align-items:center !important;
+  justify-content:center !important;
+  box-sizing:border-box !important;
+  width:28px !important;
+  min-width:28px !important;
+  max-width:28px !important;
+  padding:0 !important;
+  font-size:0 !important;
+}
+.workbench .callout[data-callout="draw"] > .callout-title .wb-draw-answer-toggle.wb-action-pill::before,
+.workbench .callout:is([data-callout="seed"],[data-callout="read"]) > .callout-title .wb-explore-native > summary.wb-action-pill::before {
+  content:"";
+  display:block;
+  box-sizing:border-box;
+  flex:0 0 8px;
+  width:8px;
+  height:8px;
+  margin-top:-4px;
+  border-right:1.6px solid currentColor;
+  border-bottom:1.6px solid currentColor;
+  transform:rotate(45deg);
+  transition:transform 180ms ease,margin-top 180ms ease;
+}
+.workbench .callout[data-callout="draw"].wb-draw-answer-open > .callout-title .wb-draw-answer-toggle.wb-action-pill::before,
+.workbench .callout:is([data-callout="seed"],[data-callout="read"]) > .callout-title .wb-explore-native[open] > summary.wb-action-pill::before {
+  margin-top:4px;
+  transform:rotate(225deg);
+}
+:is(body.is-mobile .workbench,.workbench.wb-editorial-mobile)
+.callout:is([data-callout="seed"],[data-callout="read"]):not(.wb-explore-entry) > .callout-title::after {
+  box-sizing:border-box !important;
+  flex:0 0 28px !important;
+  width:28px !important;
+  min-width:28px !important;
+  padding:0 !important;
+  text-align:center !important;
+  font-size:19px !important;
+}
+@media (prefers-reduced-motion:reduce) {
+  .workbench .callout[data-callout="draw"] > .callout-title .wb-draw-answer-toggle.wb-action-pill::before,
+  .workbench .callout:is([data-callout="seed"],[data-callout="read"]) > .callout-title .wb-explore-native > summary.wb-action-pill::before {
+    transition:none;
+  }
+}

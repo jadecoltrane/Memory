@@ -320,7 +320,12 @@ const setEditorialPlatform=()=>{
   for(const view of root.querySelectorAll(".workbench"))view.classList.toggle("wb-editorial-mobile",mobile);
   return mobile;
 };
-// 分类元信息独立于原题、正文及原文链接；无分类则不显示空胶囊。
+// 分类数据仍在源 Markdown 中，头版仅显示 Emoji。
+const feedCategoryEmoji={
+  "商业":"💼","汽车":"🚗","国际":"🌍","财经":"📈","科技":"💻",
+  "社会":"🏙️","政治":"🏛️","经济":"💹","文化":"🎭","教育":"🎓",
+  "能源":"⚡","气候":"🌱","健康":"🩺","军事":"🛡️"
+};
 const feedCategory=node=>{
   if(node.tagName!=="P")return "";
   return (/^(?:分类|category|tag|topic)\s*[:：]\s*([\u3400-\u9fff]{2})\s*$/i.exec((node.textContent||"").trim())||[])[1]||"";
@@ -334,7 +339,11 @@ const mountFeedLeadMeta=item=>{
   const left=row.createEl("span",{cls:"wb-feed-focus-group"});
   left.appendChild(index);
   left.createEl("span",{cls:"wb-feed-focus-label",text:"· 今日焦点"});
-  if(item.dataset.category)row.createEl("span",{cls:"wb-feed-category",text:item.dataset.category});
+  if(item.dataset.category){
+    row.createEl("span",{cls:"wb-feed-category-icon",text:feedCategoryEmoji[item.dataset.category]||"📰",attr:{
+      role:"img","aria-label":"新闻分类："+item.dataset.category,title:"分类："+item.dataset.category
+    }});
+  }
 };
 // NEWS 保持原 Markdown 数据；渲染层重组为「1 大 + 3 小」晨报头版手风琴。
 const enhanceFeed=()=>{
@@ -446,7 +455,9 @@ const enhanceDraw=(card,title,content)=>{
   card.classList.add("wb-explore-entry","wb-explore-draw");
   const answer=Array.from(content.children).find(x=>x.tagName==="P"&&/^参考答案[:：]\s*\S/.test((x.textContent||"").trim()));
   if(!question||!answer)return;
-  const button=title.createEl("button",{cls:"wb-action-pill wb-draw-answer-toggle",text:"查看答案 ↓",attr:{type:"button","aria-expanded":"false"}});
+  const button=title.createEl("button",{cls:"wb-action-pill wb-draw-answer-toggle",attr:{
+    type:"button","aria-expanded":"false","aria-label":"查看答案",title:"查看答案"
+  }});
   const panel=document.createElement("div");panel.className="wb-draw-answer-panel";panel.setAttribute("aria-hidden","true");
   const inner=panel.createEl("div",{cls:"wb-draw-answer-inner",attr:{inert:""}});
   const body=inner.createEl("div",{cls:"wb-draw-answer-body"});
@@ -455,8 +466,9 @@ const enhanceDraw=(card,title,content)=>{
   if(row)content.insertBefore(panel,row);else ol.after(panel);
   const setOpen=open=>{
     card.classList.toggle("wb-draw-answer-open",open);
-    button.setText(open?"收起答案 ↑":"查看答案 ↓");
     button.setAttribute("aria-expanded",String(open));
+    button.setAttribute("aria-label",open?"收起答案":"查看答案");
+    button.setAttribute("title",open?"收起答案":"查看答案");
     question.setAttribute("aria-expanded",String(open));
     panel.setAttribute("aria-hidden",String(!open));
     inner.toggleAttribute("inert",!open);
@@ -535,8 +547,9 @@ const enhanceExplore=()=>{
       // 仅手机保留原生折叠和逐段显隐。
       card.classList.remove("wb-explore-expanded");
       const det=title.createEl("details",{cls:"wb-explore-native"});
-      const summary=det.createEl("summary",{cls:"wb-action-pill",text:"阅读全文 ↓"});
-      summary.setAttribute("aria-label","展开或收起正文");
+      const summary=det.createEl("summary",{cls:"wb-action-pill"});
+      summary.setAttribute("aria-label","阅读全文");
+      summary.setAttribute("title","阅读全文");
       // 阻止 Obsidian 标题行自身的点击处理影响原生 details 开关。
       det.addEventListener("click",event=>event.stopPropagation());
       const children=Array.from(content.children),first=children.find(x=>x.tagName==="P");
@@ -547,7 +560,8 @@ const enhanceExplore=()=>{
           const sources=x.classList.contains("wb-seed-sources");
           x.hidden=sources?open:(!open&&!(x.tagName==="H4"||x===first));
         }
-        summary.setText(open?"收起 ↑":"阅读全文 ↓");
+        summary.setAttribute("aria-label",open?"收起正文":"阅读全文");
+        summary.setAttribute("title",open?"收起正文":"阅读全文");
         summary.setAttribute("aria-expanded",String(open));
       };
       // 显式切换 open，避免手机端嵌套在 Callout 标题内时 summary 点击被宿主吞掉。
