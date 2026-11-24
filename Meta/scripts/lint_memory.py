@@ -414,6 +414,30 @@ def check_dataviewjs_blocks(path: Path) -> None:
             )
 
 
+
+def check_home_exploration_callouts(path: Path) -> None:
+    """Home 的三个探索 Callout 必须分别成块；连续引用行会让后两张卡变成普通正文。"""
+    rel = path.relative_to(ROOT).as_posix()
+    lines = strip_markdown_code(path.read_text(encoding="utf-8")).splitlines()
+    found = {"draw": [], "seed": [], "read": []}
+    for i, line in enumerate(lines):
+        match = re.match(r"^> \[!(draw|seed|read)\](?:\s|$)", line)
+        if not match:
+            continue
+        kind = match.group(1)
+        found[kind].append(i + 1)
+        if i == 0 or lines[i - 1].strip():
+            errors.append(
+                f"{rel}:{i + 1}: [!{kind}] 前缺少完整空行——"
+                "相邻的 > 引用段会把后续 Callout 吞进上一段正文，导致折叠失效。"
+            )
+    for kind, positions in found.items():
+        if len(positions) != 1:
+            errors.append(
+                f"{rel}: 首页探索区必须恰有一个 [!{kind}]，实际找到 {len(positions)} 个。"
+            )
+
+
 def main():
     paths, basenames, aliases = collect_pages()
     concept_names = collect_concept_names()
@@ -443,6 +467,8 @@ def main():
         if p.exists():
             check_links(p, paths, basenames, aliases, archived)
             check_dataviewjs_blocks(p)
+            if name == "Home.md":
+                check_home_exploration_callouts(p)
 
     for w in warnings:
         print(f"⚠️  {w}")

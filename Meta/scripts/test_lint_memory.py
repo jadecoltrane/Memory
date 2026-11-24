@@ -105,5 +105,49 @@ class MarkdownLinkDetectionTests(unittest.TestCase):
                 self.assertEqual(lint.warnings, [])
 
 
+
+class HomeExplorationCalloutTests(unittest.TestCase):
+    def check(self, body: str) -> list[str]:
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            page = root / "Home.md"
+            page.write_text(body, encoding="utf-8")
+            with (
+                mock.patch.object(lint, "ROOT", root),
+                mock.patch.object(lint, "errors", []),
+            ):
+                lint.check_home_exploration_callouts(page)
+                return list(lint.errors)
+
+    def test_separate_callout_blocks_pass(self):
+        body = (
+            "标题\n\n"
+            "> [!draw] 🎴 今日抽卡\n> 摘要\n\n"
+            "> [!seed] 🌱 今日延伸\n> 证据\n\n"
+            "> [!read] 📖 今日一读 · 复核\n> 正文\n"
+        )
+        self.assertEqual(self.check(body), [])
+
+    def test_adjacent_quote_callouts_fail(self):
+        body = (
+            "标题\n\n"
+            "> [!draw] 🎴 今日抽卡\n> 摘要\n"
+            "> [!seed] 🌱 今日延伸\n> 证据\n"
+            "> [!read] 📖 今日一读 · 复核\n> 正文\n"
+        )
+        errors = self.check(body)
+        self.assertEqual(len(errors), 2)
+        self.assertIn("[!seed]", errors[0])
+        self.assertIn("[!read]", errors[1])
+
+    def test_does_not_count_callouts_inside_code_fences(self):
+        body = (
+            "```markdown\n> [!draw] 示例\n```\n\n"
+            "> [!draw] 🎴 今日抽卡\n> 摘要\n\n"
+            "> [!seed] 🌱 今日延伸\n> 证据\n\n"
+            "> [!read] 📖 今日一读 · 复核\n> 正文\n"
+        )
+        self.assertEqual(self.check(body), [])
+
 if __name__ == "__main__":
     unittest.main()

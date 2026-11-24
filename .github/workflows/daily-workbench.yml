@@ -75,6 +75,7 @@ jobs:
             - 改动了 Concepts/、Notes/ 或 Diary/ 就运行 python3 Meta/scripts/build_memory_index.py 重建索引(后置步骤也会跑一次,这里是双保险)
             - 控制成本:只读 Meta/index.md 和选中的少数文件;抽卡去重优先看各篇 frontmatter 的 `last-surfaced:`(没有该字段的排最前),git log 只作兜底。**抽中的每篇都要写上 `last-surfaced: 当天日期`**
             - 私人小黄历的三条 `almanac-` frontmatter 是每日允许且必须变动的例外；其他固定结构仍原样保留。
+            - **探索区 Callout 分块格式（强制）**：`> [!draw] 🎴 今日抽卡`、`> [!seed] 🌱 今日延伸`、`> [!read] 📖 今日一读 · 体裁` 三张卡各自必须独立成块，**每个 [!seed] 和 [!read] 标题之前都要留至少一行完全空白、没有 `>` 字符的空行**。不得让一张卡直接紧贴上一张的 `> 正文` 行；否则手机会直接显示 `[!read]` 原文且全文展开。写完须通过 lint_memory.py，否则重写直到通过。
             - ## 标题、所有 dataviewjs 区块(横幅、信息条、今日内容折叠壳外层结构、统计卡、🎲 随机重逢卡、✅ 每日习惯卡,含心跳报警)、callout 卡片语法全部原样保留;frontmatter 保留 cssclasses;generated 已由前置步骤写好当天日期,原样保留。改动固定展示结构或视觉风格前保持克制:非用户明确要求就保留现有结构与视觉、不要自行加回或改动既有元素(历次否决/撤销过的方案可查 git 历史)
 
             只修改工作区文件,不要自行 commit 或 push;后续步骤会统一校验、提交并推送。
