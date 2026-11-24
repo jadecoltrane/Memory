@@ -338,7 +338,7 @@ bimg.alt = String(p["painting-title"] ?? "每日画作");
 const caption = banner.createEl("div", { cls: "wb-daily-painting-side" });
 const artworkTitleText = String(p["painting-title"] ?? "").trim();
 const artworkTitleMatch = artworkTitleText.match(/^(.+?)《(.+?)》(?:\((.*?)\))?$/);
-caption.createEl("div", { cls: "wb-daily-painting-kicker", text: "今日展出" });
+caption.createEl("div", { cls: "wb-daily-painting-kicker", text: "🖼️ 今日展出" });
 if (artworkTitleMatch) {
   caption.createEl("div", { cls: "wb-daily-painting-name", text: artworkTitleMatch[2] });
   caption.createEl("div", { cls: "wb-daily-painting-artist", text: artworkTitleMatch[1] });
@@ -695,7 +695,7 @@ async function render(){
   // 右侧是同一张白色总卡里的辅助信息列，不再单独包一张卡。
   const plansArea=lifeCore.createEl("section",{cls:"wb-life-section wb-life-plan wb-life-support-panel"});
   const weekFocus=plansArea.createEl("section",{cls:"wb-week-focus wb-side-week-focus"});
-  weekFocus.createEl("div",{cls:"wb-week-focus-title",text:"本周重点"});
+  weekFocus.createEl("div",{cls:"wb-week-focus-title",text:"🎯 本周重点"});
   const progressButtons=[];
   let completedList=null,completedSection=null,completedToggle=null,completedExpanded=false,activeList=null;
   if(weekItems.length){
