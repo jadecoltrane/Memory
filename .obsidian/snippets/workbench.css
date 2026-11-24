@@ -4692,11 +4692,11 @@ body.is-mobile .workbench .wb-life-support-panel .wb-week-progress.wb-action-pil
   .workbench .wb-draw-answer-panel { transition:none; }
 }
 
-/* 探索区四个按钮严格同尺寸正圆；覆盖原生 button 的外观和主题圆角。 */
+/* 探索区四个按钮只显示图标：无框、无底色，保留28px点击区域与对齐。 */
 .workbench :is(.wb-explore .wb-reunion-head .wb-reunion-reroll,.callout[data-callout="draw"] > .callout-title .wb-draw-answer-toggle.wb-action-pill,.callout:is([data-callout="seed"],[data-callout="read"]) > .callout-title .wb-explore-native > summary.wb-action-pill),
 :is(body.is-mobile .workbench,.workbench.wb-editorial-mobile) .callout:is([data-callout="seed"],[data-callout="read"]):not(.wb-explore-entry) > .callout-title::after {
-  background:var(--wb-explore-control-bg) !important;
-  border:1px solid var(--wb-small-control-border) !important;
+  background:transparent !important;
+  border:0 !important;
   box-shadow:none !important;
   color:var(--wb-explore-control-color) !important;
   font-size:12px !important;
@@ -4714,14 +4714,7 @@ body.is-mobile .workbench .wb-life-support-panel .wb-week-progress.wb-action-pil
   min-width:28px !important;
   max-width:28px !important;
   padding:0 !important;
-  aspect-ratio:1 / 1 !important;
-  border-radius:50% !important;
-  corner-shape:round !important;
-}
-/* Obsidian/iOS 原生 button 可能仍以连续圆角绘制；明确裁剪到正圆边界。 */
-.workbench .wb-explore .wb-reunion-head button.wb-reunion-reroll,
-.workbench .callout[data-callout="draw"] > .callout-title button.wb-draw-answer-toggle.wb-action-pill {
-  clip-path:circle(50%) !important;
+  border-radius:0 !important;
 }
 .workbench .wb-explore .wb-reunion-reroll .wb-reroll-glyph {
   font-size:12px !important;
@@ -4731,15 +4724,15 @@ body.is-mobile .workbench .wb-life-support-panel .wb-week-progress.wb-action-pil
 .workbench :is(.wb-explore .wb-reunion-head .wb-reunion-reroll,.callout[data-callout="draw"] > .callout-title .wb-draw-answer-toggle.wb-action-pill,.callout:is([data-callout="seed"],[data-callout="read"]) > .callout-title .wb-explore-native > summary.wb-action-pill):active,
 .workbench :is(.wb-explore .wb-reunion-head .wb-reunion-reroll,.callout[data-callout="draw"] > .callout-title .wb-draw-answer-toggle.wb-action-pill,.callout:is([data-callout="seed"],[data-callout="read"]) > .callout-title .wb-explore-native > summary.wb-action-pill):focus-visible,
 :is(body.is-mobile .workbench,.workbench.wb-editorial-mobile) .callout:is([data-callout="seed"],[data-callout="read"]):not(.wb-explore-entry) > .callout-title:active::after {
-  background:var(--wb-explore-control-active) !important;
-  border-color:var(--wb-small-control-border) !important;
+  background:transparent !important;
+  border-color:transparent !important;
   color:var(--wb-explore-control-color) !important;
   box-shadow:none !important;
 }
 @media (hover:hover) and (pointer:fine) {
   .workbench :is(.wb-explore .wb-reunion-head .wb-reunion-reroll,.callout[data-callout="draw"] > .callout-title .wb-draw-answer-toggle.wb-action-pill,.callout:is([data-callout="seed"],[data-callout="read"]) > .callout-title .wb-explore-native > summary.wb-action-pill):not(:disabled):hover {
-    background:var(--wb-explore-control-active) !important;
-    border-color:var(--wb-small-control-border) !important;
+    background:transparent !important;
+    border-color:transparent !important;
     color:var(--wb-explore-control-color) !important;
     box-shadow:none !important;
   }
