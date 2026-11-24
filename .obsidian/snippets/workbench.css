@@ -2570,6 +2570,8 @@ body.is-mobile .workbench .wb-daily-painting-img {
 }
 .workbench .wb-life-support-panel .wb-month-label-number {
   flex:0 0 auto;
+  font-size:.8em !important;
+  line-height:1.2;
 }
 .workbench .wb-life-support-panel .wb-month-label-unit {
   margin-left:0;
