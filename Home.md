@@ -360,8 +360,9 @@ const enhanceExplore=()=>{
       const title=card.querySelector(".callout-title"),content=card.querySelector(".callout-content");
       if(!title||!content)continue;
       try{
-      // 保留 Callout 原始彩色 Emoji 标题，不覆盖「今日一读 · 核查」副标题。
-      // 仅在渲染层用徽章展示事实/推论；源文件保留原始方括号和证据文字。
+      // 保留 Callout 原始彩色 Emoji 标题，不覆盖「今日一读 · 复核」副标题。
+      // 事实/推论标签从正文行首移到浅灰元信息，避免打断阅读；源 Markdown 原样保留。
+      const claimLabels=[];
       if(kind==="seed"||kind==="read"){
         for(const p of content.querySelectorAll("p")){
           const node=p.firstChild;
@@ -369,11 +370,7 @@ const enhanceExplore=()=>{
           const m=/^\s*\[(事实，已联网核查|推论)\]\s*/.exec(node.textContent||"");
           if(!m)continue;
           node.textContent=(node.textContent||"").slice(m[0].length);
-          const badge=document.createElement("span");
-          badge.className="wb-claim-badge";
-          badge.textContent=m[1];
-          p.insertBefore(badge,node);
-          p.insertBefore(document.createTextNode(" "),node);
+          if(!claimLabels.includes(m[1]))claimLabels.push(m[1]);
         }
       }
       card.classList.add("wb-icons-ready");
@@ -403,6 +400,14 @@ const enhanceExplore=()=>{
               (original.length<=18?original:"参考资料");
             sources.appendChild(link);
           });
+        }
+      }
+      if(claimLabels.length){
+        let meta=content.querySelector(".wb-seed-sources");
+        if(!meta&&kind==="read")meta=content.createEl("div",{cls:"wb-seed-sources wb-claim-meta"});
+        if(meta&&!meta.querySelector(".wb-claim-status")){
+          const prefix=meta.childNodes.length?" · ":"";
+          meta.createEl("span",{cls:"wb-claim-status",text:prefix+"核查 · "+claimLabels.map(x=>x.replace("，已联网核查","")).join(" · ")});
         }
       }
       title.querySelector(".wb-explore-native")?.remove();
