@@ -3514,8 +3514,15 @@ body.is-mobile.theme-dark .workbench .wb-life-primary-card .wb-today-meta > .wb-
   white-space:normal;
   cursor:pointer;
 }
-.workbench .wb-life-support-panel .wb-week-focus-toggle:not(:disabled):hover {
-  color:var(--wb-accent-text);
+/* 桌面真悬停时才高亮；移动端 WebKit 会保留模拟 hover，导致点击后文字一直紫色。 */
+@media (hover:hover) and (pointer:fine) {
+  body:not(.is-mobile) .workbench .wb-life-support-panel .wb-week-focus-toggle:not(:disabled):hover {
+    color:var(--wb-accent-text);
+  }
+}
+/* 手机点击标题展开操作条，不改变任务标题的常驻黑色。 */
+body.is-mobile .workbench .wb-life-support-panel .wb-week-focus-toggle:not(:disabled):is(:hover,:focus,:active) {
+  color:var(--text-normal) !important;
 }
 .workbench .wb-life-support-panel .wb-week-focus-toggle:focus-visible,
 .workbench .wb-life-support-panel .wb-week-inline-ops > button:focus-visible,

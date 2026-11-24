@@ -267,13 +267,8 @@ const addTab = (icon, num, lbl, render, host = bar, style = "wb-card") => {
   card.setAttribute("role", "button");card.tabIndex = 0;
   card.setAttribute("aria-expanded", "false");
   const number=card.createEl("span",{cls:"wb-num"});
-  if(style==="wb-card"){
-    // 顶部四张统计卡恢复原生彩色 emoji；其它导航仍沿用单色线框图标。
-    number.setText(icon+" "+num);
-  }else{
-    number.createEl("span",{cls:"wb-line-icon wb-icon-"+icon,attr:{"aria-hidden":"true"}});
-    if(num!=="")number.createEl("span",{text:String(num)});
-  }
+  // 顶部四张统计卡与下方两条近期入口都显示原生彩色 emoji。
+  number.setText(num===""?icon:icon+" "+num);
   card.createEl("span", { cls: "wb-lbl", text: lbl });
   if (style === "wb-recent-link") card.createEl("span", { cls: "wb-recent-arrow", text: "›", attr: { "aria-hidden": "true" } });
   const toggle = () => {
@@ -308,8 +303,8 @@ linksCard.onclick = openGraph;
 linksCard.addEventListener("keydown", e => {if (e.key === "Enter" || e.key === " ") {e.preventDefault();openGraph();}});
 
 addTab("🕘", editedToday.length, "今日编辑", recentPanel);
-addTab("fileplus", "", "最新笔记", latestPanel, recentLinks, "wb-recent-link");
-addTab("eye", "", "最近浏览", viewedPanel, recentLinks, "wb-recent-link");
+addTab("🌱", "", "最新笔记", latestPanel, recentLinks, "wb-recent-link");
+addTab("👀", "", "最近浏览", viewedPanel, recentLinks, "wb-recent-link");
 
 // 只在 Home 的单次初始化中查找当前标签页，不回退到整个 document.body。
  // 不使用 DOM Observer、循环扫描或重试计时器。
