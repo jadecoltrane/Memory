@@ -1085,13 +1085,12 @@ async function render(){
   plansArea.insertBefore(goalArea,weekFocus);
 
   const monthHead=goalArea.createEl("div",{cls:"wb-month-inline-head"});
+  const monthText=Number(cn.month)+" 月";
   const monthLabel=readable
-    ?monthHead.createEl("button",{cls:"wb-life-subheading wb-month-label-trigger wb-date-pair",attr:{
+    ?monthHead.createEl("button",{cls:"wb-life-subheading wb-month-label wb-month-label-trigger",text:monthText,attr:{
       type:"button","aria-label":"编辑"+Number(cn.month)+"月方向","aria-expanded":"false"
     }})
-    :monthHead.createEl("div",{cls:"wb-life-subheading wb-date-pair",attr:{"aria-label":Number(cn.month)+"月"}});
-  monthLabel.createEl("span",{cls:"wb-month-label-number wb-date-number",text:String(Number(cn.month))});
-  monthLabel.createEl("span",{cls:"wb-month-label-unit",text:"月"});
+    :monthHead.createEl("div",{cls:"wb-life-subheading wb-month-label",text:monthText,attr:{"aria-label":Number(cn.month)+"月"}});
   const monthBoardLink=monthHead.createEl("a",{cls:"wb-month-board-link",text:"月度看板 ↗",attr:{
     href:"#","aria-label":"打开"+Number(cn.month)+"月月度看板"}});
   monthBoardLink.addEventListener("click",e=>{
