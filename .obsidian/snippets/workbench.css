@@ -4608,7 +4608,15 @@ body.is-mobile .workbench .wb-life-support-panel .wb-week-progress.wb-action-pil
   gap:6px;
   min-width:0;
 }
-.workbench .wb-feed-focus-label {
+/* CSS 与 DataviewJS 不同时刷新时，旧版组也只显示纯文字「今日焦点」。 */
+.workbench .callout[data-callout="feed"] .wb-feed-focus-group > .wb-feed-focus-label {
+  display:none !important;
+}
+.workbench .callout[data-callout="feed"] .wb-feed-focus-group::before {
+  content:"今日焦点";
+}
+.workbench .wb-feed-focus-label,
+.workbench .callout[data-callout="feed"] .wb-feed-focus-group::before {
   color:var(--wb-date-number-color);
   font-family:var(--font-interface);
   font-size:12px;

@@ -340,9 +340,12 @@ const mountFeedLeadMeta=item=>{
     row=document.createElement("span");row.className="wb-feed-lead-meta";
     head.prepend(row);
   }
-  let label=row.querySelector(".wb-feed-focus-label");
-  if(!label)label=row.createEl("span",{cls:"wb-feed-focus-label",text:"今日焦点"});
-  if(label.textContent!=="今日焦点")label.textContent="今日焦点";
+  // 旧版焦点组内曾包含「· 今日焦点」；直接规范成唯一的纯文字子节点。
+  const label=row.querySelector(":scope > .wb-feed-focus-label");
+  if(!label||row.childNodes.length!==1||label.textContent!=="今日焦点"){
+    row.replaceChildren();
+    row.createEl("span",{cls:"wb-feed-focus-label",text:"今日焦点"});
+  }
   const paragraph=[...item.querySelectorAll(".wb-feed-detail-body > p")].find(p=>{
     const text=(p.textContent||"").trim();
     return text&&!feedCategory(p)&&!/^原文[:：]/.test(text);
