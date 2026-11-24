@@ -3680,10 +3680,10 @@ body.is-mobile .workbench .wb-infobar .wb-clock,
 .workbench .callout[data-callout="read"] .callout[data-callout="note"]:hover {
   box-shadow:none !important;
 }
-/* 触屏的阅读全文是操作入口，颜色与工作台的轻紫链接统一。 */
+/* 「阅读全文 / 收起」使用中性灰，不和正文链接的紫色争抢视觉。 */
 :is(body.is-mobile .workbench, .workbench.wb-editorial-mobile) .wb-explore-native > summary,
 :is(body.is-mobile .workbench, .workbench.wb-editorial-mobile) .callout:is([data-callout="seed"],[data-callout="read"]):not(.wb-explore-entry) > .callout-title::after {
-  color:var(--wb-accent-text);
+  color:var(--text-muted);
 }
 
 
@@ -3765,8 +3765,8 @@ body.is-mobile .workbench .wb-infobar .wb-clock,
     margin-top:14px;
   }
 }
-/* 阅读链接保持浅紫互动信号，不把彩色 Emoji 重置为线框图标。 */
+/* 「阅读全文 / 收起」使用中性灰，不和正文链接的紫色争抢视觉。 */
 :is(body.is-mobile .workbench, .workbench.wb-editorial-mobile) .wb-explore-native > summary,
 :is(body.is-mobile .workbench, .workbench.wb-editorial-mobile) .callout:is([data-callout="seed"],[data-callout="read"]):not(.wb-explore-entry) > .callout-title::after {
-  color:var(--wb-accent-text);
+  color:var(--text-muted);
 }
