@@ -2980,7 +2980,7 @@ body.is-mobile .workbench .wb-life-primary-card .wb-today-meta > .wb-meta-group 
   background:color-mix(in srgb,var(--wb-accent) 4%,var(--wb-surface));
 }
 .workbench .wb-life-primary-card .wb-today-progress-check {
-  color:var(--wb-accent-text);
+  color:var(--wb-sage);
   font-family:var(--font-interface);
   font-size:.78em;
   font-weight:var(--wb-editorial-title-weight);
