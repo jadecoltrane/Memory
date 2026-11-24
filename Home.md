@@ -1432,7 +1432,6 @@ const enhanceFeed=()=>{
         left.createEl("span",{cls:"wb-feed-card-dot",text:"·",attr:{"aria-hidden":"true"}});
         left.createEl("span",{cls:"wb-feed-card-category",text:category});
       }
-      meta.createEl("span",{cls:"wb-feed-toggle",attr:{"aria-hidden":"true"}});
       head.createEl("span",{cls:"wb-feed-headline",text:group.headline});
       const paragraph=group.body.find(node=>node.tagName==="P"&&!feedCategory(node)&&!/^原文[:：]/.test((node.textContent||"").trim())&&(node.textContent||"").trim());
       const raw=(paragraph?.textContent||"").replace(/\s+/g," ").trim();
@@ -1516,7 +1515,7 @@ const enhanceFeed=()=>{
     dv.component?.register?.(()=>view.cancelAnimationFrame(initialFrame));
   }
 };
-// 今日抽卡：明确清除旧版可见文字，按钮内部始终只留与长文相同形状的箭头。
+// 今日抽卡：内部按钮保留开关状态；界面不显示独立展开箭头。
 const normalizeDrawButton=button=>{
   if(!button.matches(".wb-draw-answer-toggle"))return;
   const icon=button.querySelector(":scope > .wb-draw-chevron");
@@ -1586,6 +1585,9 @@ const enhanceDraw=(card,title,content)=>{
     button.setAttribute("aria-expanded",String(open));
     normalizeDrawButton(button);
     question.setAttribute("aria-expanded",String(open));
+    title.setAttribute("role","button");
+    title.tabIndex=0;
+    title.setAttribute("aria-expanded",String(open));
     panel.setAttribute("aria-hidden",String(!open));
     inner.toggleAttribute("inert",!open);
   };
@@ -1669,11 +1671,14 @@ const enhanceExplore=()=>{
         card.classList.toggle("wb-explore-expanded",open);
         for(const x of children){
           const sources=x.classList.contains("wb-seed-sources");
-          x.hidden=currentMobile&&(sources?(open||kind==="read"):(!open&&!(x.tagName==="H4"||x===first)));
+          x.hidden=sources?(open||(currentMobile&&kind==="read")):(!open&&!(x.tagName==="H4"||x===first));
         }
         summary.setAttribute("aria-label",open?"收起正文":"阅读全文");
         summary.setAttribute("title",open?"收起正文":"阅读全文");
         summary.setAttribute("aria-expanded",String(open));
+        title.setAttribute("role","button");
+        title.tabIndex=0;
+        title.setAttribute("aria-expanded",String(open));
       };
       // 显式切换 open，避免手机端嵌套在 Callout 标题内时 summary 点击被宿主吞掉。
       summary.addEventListener("click",event=>{
@@ -1710,13 +1715,16 @@ const handleExploreTitleClick=event=>{
     if(!card.querySelector(".wb-feed-track"))mountEditorialOnce();
     return;
   }
+  // 卡片空白、标题、正文均可开合；链接、原生控件和文字选择保持原有行为。
+  if(event.target.closest("a,button,input,textarea,select,.wb-explore-native")||String(window.getSelection?.()||""))return;
+  const title=card.querySelector(":scope > .callout-title");
+  if(!title)return;
   if(kind==="draw"){
-    if(!card.querySelector(".wb-draw-answer-toggle"))mountEditorialOnce();
+    let button=title.querySelector(".wb-draw-answer-toggle");
+    if(!button){mountEditorialOnce();button=title.querySelector(".wb-draw-answer-toggle");}
+    if(button){event.preventDefault();event.stopPropagation();button.click();}
     return;
   }
-  const title=event.target.closest(".callout-title");
-  if(!title||event.target.closest(".wb-explore-native"))return;
-  if(!editorialMobile()&&(card.closest(".markdown-preview-sizer")?.clientWidth||0)<768)return;
   let details=title.querySelector(".wb-explore-native");
   if(!details){mountEditorialOnce();details=title.querySelector(".wb-explore-native");}
   if(!details)return;
@@ -1724,6 +1732,13 @@ const handleExploreTitleClick=event=>{
   event.stopPropagation();
   details.open=!details.open;
   details.dispatchEvent(new Event("toggle"));
+};
+const handleExploreKeydown=event=>{
+  if(event.key!=="Enter"&&event.key!==" ")return;
+  if(!event.target.matches?.('.callout-title[role="button"]'))return;
+  if(!event.target.closest(editorialSelector))return;
+  event.preventDefault();
+  event.target.click();
 };
 const queueEditorial=()=>{
   if(editorialDisposed||editorialFrame)return;
@@ -1733,6 +1748,7 @@ const detachEditorialHost=()=>{
   editorialObserver?.disconnect();editorialObserver=null;
   if(editorialHost){
     editorialHost.removeEventListener("click",handleExploreTitleClick);
+    editorialHost.removeEventListener("keydown",handleExploreKeydown);
     if(editorialHost[editorialOwner]===disposeEditorial)delete editorialHost[editorialOwner];
   }
   editorialHost=null;
@@ -1756,6 +1772,7 @@ const mountEditorialOnce=()=>{
     editorialHost=host;
     host[editorialOwner]=disposeEditorial;
     host.addEventListener("click",handleExploreTitleClick);
+    host.addEventListener("keydown",handleExploreKeydown);
     if(typeof MutationObserver==="function")editorialObserver=new MutationObserver(records=>{
       if(!editorialDisposed&&records.some(isEditorialMutation))queueEditorial();
     });
@@ -1847,10 +1864,11 @@ const renderReunion = async (container, forceNew = false) => {
 // 隐藏的那个;二是图片异步加载、面板展开都会改高度,追不齐就是一次错位。
 // ⚠️ 代码块不能以行注释结尾:dataview 把代码包成 `(async () => { 代码 })()`,而它拿到的
 // 代码块末尾没有换行,那句 ` })()` 会直接接在最后一行 // 后面被吃掉,报 Unexpected end of input
-const explore = dv.container.createEl("section", { cls: "wb-explore" });
-explore.createEl("div", { cls: "wb-explore-heading", text: "TODAY'S EXPLORATION" });
-const reunionEl = explore.createEl("div", { cls: "wb-reunion" });
+const reunionSection = dv.container.createEl("section", { cls: "wb-explore wb-reunion-section", attr: {"aria-label":"随机重逢"} });
+reunionSection.createEl("div", { cls: "wb-explore-heading", text: "RANDOM REUNION" });
+const reunionEl = reunionSection.createEl("div", { cls: "wb-reunion" });
 renderReunion(reunionEl);
+dv.container.createEl("div", { cls: "wb-explore-heading wb-explore-only-heading", text: "TODAY'S EXPLORATION" });
 queueEditorial();
 ```
 

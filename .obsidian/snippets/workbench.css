@@ -1720,11 +1720,9 @@ body.is-mobile .workbench .wb-infobar .wb-date {
 body:not(.is-mobile) .workbench:not(.wb-editorial-mobile) .wb-explore-native {
   display: none;
 }
-/* 缓存中的旧版手机逐段 hidden 不能在 Mac 上继续截断长文。
-   仅恢复 seed/read 正文，完全不动新闻与今日抽卡的隐藏规则。 */
-body:not(.is-mobile) .workbench:not(.wb-editorial-mobile)
-.callout:is([data-callout="seed"],[data-callout="read"]) > .callout-content > [hidden]:not(.wb-seed-sources) {
-  display: block !important;
+/* seed/read 逐段 hidden 在手机、窄桌面和宽桌面均表示收起。 */
+.workbench .callout:is([data-callout="seed"],[data-callout="read"]).wb-explore-entry > .callout-content > [hidden] {
+  display:none !important;
 }
 /* 移动触控环境的 CSS 兜底：DataviewJS 尚未挂接时也不能铺开四条新闻和长文。
    脚本完成挂接后，详情交给原生 details，文章交给 expanded 类控制。 */
@@ -4203,7 +4201,7 @@ body.is-mobile .workbench .wb-life-support-panel .wb-week-progress.wb-action-pil
 }
 @container (min-width:768px) {
   body:not(.is-mobile) .workbench:not(.wb-editorial-mobile) .markdown-preview-sizer > *:has(.callout[data-callout="draw"]) {
-    padding-top:calc(var(--home-fs-section) * 1.4 + var(--wb-editorial-section-gap));
+    padding-top:0;
   }
 }
 
@@ -4493,22 +4491,20 @@ body.is-mobile .workbench .wb-life-support-panel .wb-week-progress.wb-action-pil
   
 }
 @container (min-width:768px) {
-  /* 桌面固定 2×2 自然流布局：32px 列距、28px 行距，展开不换列、不做坐标测量。 */
-  body:not(.is-mobile) .workbench:not(.wb-editorial-mobile) .markdown-preview-sizer > :is(*:has(.wb-explore),*:has(.callout[data-callout="draw"]),*:has(.callout[data-callout="seed"]),*:has(.callout[data-callout="read"])) {
-    flex:0 0 calc(50% - 16px);
+  /* 随机重逢独占整行，三项探索在宽屏另起一排。 */
+  body:not(.is-mobile) .workbench:not(.wb-editorial-mobile) .markdown-preview-sizer > :is(*:has(.callout[data-callout="draw"]),*:has(.callout[data-callout="seed"]),*:has(.callout[data-callout="read"])) {
+    flex:0 0 calc((100% - 32px) / 3);
     align-self:flex-start;
     box-sizing:border-box;
     min-width:0;
+    margin:0;
     border:0 !important;
     padding-bottom:0 !important;
   }
-  body:not(.is-mobile) .workbench:not(.wb-editorial-mobile) .markdown-preview-sizer > :is(*:has(.wb-explore),*:has(.callout[data-callout="seed"])) {
-    margin-right:16px;
+  body:not(.is-mobile) .workbench:not(.wb-editorial-mobile) .markdown-preview-sizer > *:has(.wb-explore) {
+    flex:1 1 100%;
+    margin:0;
   }
-  body:not(.is-mobile) .workbench:not(.wb-editorial-mobile) .markdown-preview-sizer > :is(*:has(.callout[data-callout="seed"]),*:has(.callout[data-callout="read"])) {
-    margin-top:8px;
-  }
-  body:not(.is-mobile) .workbench:not(.wb-editorial-mobile) .markdown-preview-sizer > *:has(.wb-explore)::after { content:none; }
   body:not(.is-mobile) .workbench:not(.wb-editorial-mobile) .wb-explore { display:flow-root; }
   /* 四项共用 42px Header + 8px 下距；正文首行不能再叠加列表、h4 或 callout 内距。 */
   body:not(.is-mobile) .workbench:not(.wb-editorial-mobile) :is(.wb-explore .wb-reunion-head,.callout:is([data-callout="draw"],[data-callout="seed"],[data-callout="read"]) > .callout-title) {
@@ -4934,4 +4930,44 @@ body:not(.is-mobile) .workbench .wb-life-primary-card .wb-today-meta > .wb-meta-
 .workbench .wb-recent-link {
   min-height:44px;
   gap:8px;
+}
+
+/* 随机重逢独立板块；今日探索只有三张内容卡。标题留白复用统一栏目间距。 */
+.workbench .wb-explore-only-heading {
+  margin-block:20px 0 !important;
+}
+.workbench .markdown-preview-sizer > *:has(.wb-reunion-section) {
+  flex:1 1 100%;
+  min-width:0;
+}
+@container (max-width:899px) {
+  .workbench .markdown-preview-sizer > :is(*:has(.callout[data-callout="draw"]),*:has(.callout[data-callout="seed"]),*:has(.callout[data-callout="read"])) {
+    flex:1 1 100% !important;
+  }
+}
+/* 开合操作不显示箭头；旧 DOM 及脚本增强前的伪元素也不占位。 */
+.workbench .wb-feed-toggle,
+.workbench .callout[data-callout="draw"] > .callout-title .wb-draw-answer-toggle.wb-action-pill,
+.workbench .callout:is([data-callout="seed"],[data-callout="read"]) > .callout-title .wb-explore-native,
+.workbench .callout:is([data-callout="draw"],[data-callout="seed"],[data-callout="read"]) > .callout-title .callout-fold {
+  display:none !important;
+}
+:is(.workbench,body.is-mobile .workbench,.workbench.wb-editorial-mobile) .callout:is([data-callout="draw"],[data-callout="seed"],[data-callout="read"]) > .callout-title::after {
+  content:none !important;
+  display:none !important;
+}
+.workbench .callout.wb-explore-entry { cursor:pointer; }
+.workbench .callout.wb-explore-entry > .callout-title[role="button"]:focus-visible {
+  outline:2px solid var(--interactive-accent);
+  outline-offset:2px;
+}
+.workbench .callout:is(.wb-explore-seed,.wb-explore-read):not(.wb-explore-expanded) > .callout-content > p:first-of-type {
+  display:-webkit-box !important;
+  -webkit-box-orient:vertical;
+  -webkit-line-clamp:3;
+  max-height:calc(3 * 1.6 * var(--home-fs-body));
+  overflow:hidden;
+}
+:is(.workbench,body:not(.is-mobile) .workbench:not(.wb-editorial-mobile),body.is-mobile .workbench,.workbench.wb-editorial-mobile) .callout:is(.wb-explore-seed,.wb-explore-read) > .callout-content > [hidden] {
+  display:none !important;
 }
