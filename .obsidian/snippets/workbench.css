@@ -42,6 +42,10 @@
   --wb-small-control-border: rgba(0,0,0,.05);
   --wb-small-control-shadow: 0 1px 2px rgba(0,0,0,.035);
   --wb-chevron-color:#78706a;
+  --wb-editorial-icon-size:14px;
+  --wb-editorial-icon-motion:400ms var(--wb-ease);
+  --wb-editorial-refresh-mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2016%2016%22%3E%3Cpath%20d%3D%22M12.8%205.4%20A5.5%205.5%200%201%200%2013.4%209%20M12.8%202.1%20V5.4%20H9.5%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.7%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fsvg%3E");
+  --wb-editorial-chevron-mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2016%2016%22%3E%3Cpath%20d%3D%22M2.5%205.25%20L8%2010.75%20L13.5%205.25%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.7%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fsvg%3E");
   /* Home 保留自身主题色来源；若运行环境提供 jade tint 则优先使用，否则回退到 Obsidian 强调色。 */
   --wb-tint: var(--jade-tint, var(--interactive-accent, var(--color-accent, #8b5cf6)));
   --wb-accent: var(--wb-tint);
@@ -4639,9 +4643,16 @@ body.is-mobile .workbench .wb-life-support-panel .wb-week-progress.wb-action-pil
   border-radius:0 !important;
 }
 .workbench .wb-explore .wb-reunion-reroll .wb-reroll-glyph {
-  font-size:12px !important;
+  display:block;
+  flex:0 0 var(--wb-editorial-icon-size);
+  width:var(--wb-editorial-icon-size);
+  height:var(--wb-editorial-icon-size);
+  font-size:0 !important;
   color:inherit !important;
-  -webkit-text-fill-color:currentColor !important;
+  background:currentColor;
+  -webkit-mask:var(--wb-editorial-refresh-mask) center / contain no-repeat;
+  mask:var(--wb-editorial-refresh-mask) center / contain no-repeat;
+  transition:transform var(--wb-editorial-icon-motion);
 }
 .workbench :is(.wb-explore .wb-reunion-head .wb-reunion-reroll,.callout[data-callout="draw"] > .callout-title .wb-draw-answer-toggle.wb-action-pill,.callout:is([data-callout="seed"],[data-callout="read"]) > .callout-title .wb-explore-native > summary.wb-action-pill):active,
 .workbench :is(.wb-explore .wb-reunion-head .wb-reunion-reroll,.callout[data-callout="draw"] > .callout-title .wb-draw-answer-toggle.wb-action-pill,.callout:is([data-callout="seed"],[data-callout="read"]) > .callout-title .wb-explore-native > summary.wb-action-pill):focus-visible,
@@ -4683,21 +4694,33 @@ body.is-mobile .workbench .wb-life-support-panel .wb-week-progress.wb-action-pil
   content:"";
   display:block;
   box-sizing:border-box;
-  flex:0 0 8px;
-  width:8px;
-  height:8px;
-  margin-top:-4px;
-  border-right:1.6px solid currentColor;
-  border-bottom:1.6px solid currentColor;
-  transform:rotate(45deg);
-  transition:transform 180ms ease,margin-top 180ms ease;
+  flex:0 0 var(--wb-editorial-icon-size);
+  width:var(--wb-editorial-icon-size);
+  height:var(--wb-editorial-icon-size);
+  background:currentColor;
+  -webkit-mask:var(--wb-editorial-chevron-mask) center / contain no-repeat;
+  mask:var(--wb-editorial-chevron-mask) center / contain no-repeat;
+  --wb-chevron-angle:0deg;
+  --wb-chevron-hover-y:2px;
+  transform:rotate(var(--wb-chevron-angle));
+  transition:transform var(--wb-editorial-icon-motion),translate var(--wb-editorial-icon-motion);
+  transform-origin:center;
 }
 .workbench .callout[data-callout="draw"].wb-draw-answer-open > .callout-title .wb-draw-answer-toggle.wb-action-pill > .wb-draw-chevron,
 .workbench .callout[data-callout="draw"].wb-draw-answer-open > .callout-title .wb-draw-answer-toggle.wb-action-pill:not(:has(> .wb-draw-chevron))::before,
 .workbench .wb-feed-item.is-open .wb-feed-toggle::before,
 .workbench .callout:is([data-callout="seed"],[data-callout="read"]) > .callout-title .wb-explore-native[open] > summary.wb-action-pill::before {
-  margin-top:4px;
-  transform:rotate(225deg);
+  --wb-chevron-angle:180deg;
+  --wb-chevron-hover-y:-2px;
+}
+/* 与刷新同节奏：悬停时箭头沿其指向轻移，点击则依真实展开状态旋转。 */
+@media (hover:hover) and (pointer:fine) {
+  .workbench .callout[data-callout="draw"] > .callout-title .wb-draw-answer-toggle.wb-action-pill:hover > .wb-draw-chevron,
+  .workbench .callout[data-callout="draw"] > .callout-title .wb-draw-answer-toggle.wb-action-pill:hover:not(:has(> .wb-draw-chevron))::before,
+  .workbench .callout:is([data-callout="seed"],[data-callout="read"]) > .callout-title .wb-explore-native > summary.wb-action-pill:hover::before,
+  .workbench .wb-feed-head:hover .wb-feed-toggle::before {
+    translate:0 var(--wb-chevron-hover-y);
+  }
 }
 :is(body.is-mobile .workbench,.workbench.wb-editorial-mobile)
 .callout:is([data-callout="seed"],[data-callout="read"]):not(.wb-explore-entry) > .callout-title::after {
@@ -4716,11 +4739,13 @@ body.is-mobile .workbench .wb-life-support-panel .wb-week-progress.wb-action-pil
   display:none !important;
 }
 @media (prefers-reduced-motion:reduce) {
+  .workbench .wb-explore .wb-reunion-reroll .wb-reroll-glyph,
   .workbench .callout[data-callout="draw"] > .callout-title .wb-draw-answer-toggle.wb-action-pill > .wb-draw-chevron,
   .workbench .callout[data-callout="draw"] > .callout-title .wb-draw-answer-toggle.wb-action-pill::before,
   .workbench .wb-feed-toggle::before,
   .workbench .callout:is([data-callout="seed"],[data-callout="read"]) > .callout-title .wb-explore-native > summary.wb-action-pill::before {
-    transition:none;
+    transition:none !important;
+    translate:none !important;
   }
 }
 
