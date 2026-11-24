@@ -1704,134 +1704,6 @@ const enhanceExplore=()=>{
 // 有关四个模块的结构变化，合并到下一帧；处理自身 DOM 变更时暂停观察，避免自激循环。
 let editorialDisposed=false,editorialHost=null,editorialObserver=null,editorialFrame=0;
 const editorialOwner=Symbol.for("jade.home.editorial.controller");
-// 探索区平衡 Masonry：四个模块可以完整比较所有两列分配，避免贪心把长文堆到同侧。
-// 随机重逢固定左上；各列内部保持源顺序，不移动、复制宿主节点。
-const packExplorationMasonry=(heights,gap)=>{
-  if(!heights.length)return {items:[],height:0};
-  const place=assignment=>{
-    const bottoms=[0,0],counts=[0,0];
-    const items=heights.map((height,index)=>{
-      const column=assignment[index];
-      const top=bottoms[column];
-      bottoms[column]=top+height+gap;
-      counts[column]++;
-      return {column,top,height};
-    });
-    const ends=bottoms.map((bottom,column)=>counts[column]?bottom-gap:0);
-    return {items,height:Math.max(...ends),imbalance:Math.abs(ends[0]-ends[1])};
-  };
-  // 先保留原来的逐项短列方案；如果已最优，不改变位置。
-  const bottoms=[0,0];
-  const greedy=heights.map(height=>{
-    const column=bottoms[0]<=bottoms[1]?0:1;
-    bottoms[column]+=height+gap;
-    return column;
-  });
-  let best=place(greedy),bestChanges=0;
-  // 只有四项，共七种有效分配；全量比较不是随机瀑布流或固定 2×2。
-  for(let mask=1;mask<(1<<(heights.length-1));mask++){
-    const assignment=heights.map((_,i)=>i===0?0:(mask>>(i-1))&1);
-    const candidate=place(assignment);
-    const changes=assignment.filter((column,i)=>column!==greedy[i]).length;
-    if(candidate.height<best.height-0.5||
-      (Math.abs(candidate.height-best.height)<=0.5&&
-        (candidate.imbalance<best.imbalance-0.5||
-          (Math.abs(candidate.imbalance-best.imbalance)<=0.5&&changes<bestChanges)))){
-      best=candidate;bestChanges=changes;
-    }
-  }
-  return {items:best.items,height:best.height};
-};
-let explorationColumns=null,explorationResize=null,explorationFrame=0;
-const masonryProperty=(node,name,value)=>{
-  if(node.style.getPropertyValue(name)!==value)node.style.setProperty(name,value);
-};
-const clearExplorationMasonry=()=>{
-  if(!explorationColumns)return;
-  const [sizer,origin,...items]=explorationColumns;
-  sizer.classList.remove("wb-explore-masonry");
-  sizer.style.removeProperty("--wb-masonry-column-width");
-  origin.classList.remove("wb-masonry-origin");
-  origin.style.removeProperty("--wb-masonry-reserve");
-  for(const node of items){
-    node.classList.remove("wb-masonry-item");
-    node.style.removeProperty("--wb-masonry-x");
-    node.style.removeProperty("--wb-masonry-y");
-    node.style.removeProperty("--wb-explore-column-offset");
-  }
-};
-const resetExplorationColumns=()=>{
-  if(explorationFrame)window.cancelAnimationFrame(explorationFrame);
-  explorationFrame=0;
-  explorationResize?.disconnect();explorationResize=null;
-  clearExplorationMasonry();
-  explorationColumns=null;
-};
-const measureExplorationColumns=()=>{
-  explorationFrame=0;
-  if(editorialDisposed||!explorationColumns)return;
-  const [sizer,origin,draw,seed,read]=explorationColumns;
-  if(!explorationColumns.every(node=>node.isConnected)||editorialMobile()||sizer.clientWidth<768||!sizer.getClientRects().length){
-    clearExplorationMasonry();return;
-  }
-  const reunion=origin.querySelector(".wb-explore .wb-reunion");
-  if(!reunion){clearExplorationMasonry();return;}
-  const columns=[draw,seed,read];
-  // 同一帧完成尺寸准备、测量和定位；失败就回退到正常流，不留下悬空内容。
-  try{
-    origin.classList.add("wb-masonry-origin");
-    columns.forEach(node=>node.classList.add("wb-masonry-item"));
-    sizer.classList.add("wb-explore-masonry");
-    const reunionRect=reunion.getBoundingClientRect();
-    const originRect=origin.getBoundingClientRect(),sizerRect=sizer.getBoundingClientRect();
-    const width=reunionRect.width;
-    const gap=32,rowGap=28;
-    if(width<=0||reunionRect.height<=0||width*2+gap>originRect.width+2){
-      clearExplorationMasonry();return;
-    }
-    masonryProperty(sizer,"--wb-masonry-column-width",width+"px");
-    // 宽度固定后再读自然高度；此时位置不影响换行或内容高度。
-    const heights=[reunionRect.height,...columns.map(node=>node.getBoundingClientRect().height)];
-    if(heights.some(height=>!Number.isFinite(height)||height<=0)){clearExplorationMasonry();return;}
-    const packed=packExplorationMasonry(heights,rowGap);
-    const left=reunionRect.left-sizerRect.left-sizer.clientLeft+sizer.scrollLeft;
-    const top=reunionRect.top-sizerRect.top-sizer.clientTop+sizer.scrollTop;
-    columns.forEach((node,i)=>{
-      const item=packed.items[i+1];
-      masonryProperty(node,"--wb-masonry-x",(left+item.column*(width+gap))+"px");
-      masonryProperty(node,"--wb-masonry-y",(top+item.top)+"px");
-    });
-    // 正常流仅由首个宿主保留整块真实高度，后续页面内容不重叠。
-    masonryProperty(origin,"--wb-masonry-reserve",Math.ceil(reunionRect.top-originRect.top+packed.height)+"px");
-  }catch(error){clearExplorationMasonry();console.warn("Home masonry placement failed",error);}
-};
-const queueExplorationMeasure=()=>{
-  if(!editorialDisposed&&!explorationFrame)explorationFrame=window.requestAnimationFrame(measureExplorationColumns);
-};
-const syncExplorationColumns=()=>{
-  if(editorialMobile()||typeof ResizeObserver!=="function"){resetExplorationColumns();return;}
-  const reunion=editorialRoot().querySelector(".wb-explore");
-  const sizer=reunion?.closest(".markdown-preview-sizer");
-  if(!sizer){resetExplorationColumns();return;}
-  const roots=["draw","seed","read"].map(kind=>sizer.querySelector('.callout[data-callout="'+kind+'"]'));
-  const direct=node=>[...sizer.children].find(child=>node&&child!==node&&child.contains(node));
-  const blocks=[reunion,...roots].map(direct);
-  if(blocks.some(node=>!node)||new Set(blocks).size!==4){resetExplorationColumns();return;}
-  const positions=blocks.map(node=>Array.prototype.indexOf.call(sizer.children,node));
-  // 只接受连续的四个宿主；中间若混有其他内容，保持安全的原始布局。
-  if(positions.some((position,i)=>i>0&&position!==positions[0]+i)){resetExplorationColumns();return;}
-  const next=[sizer,...blocks];
-  if(!explorationColumns||next.some((node,i)=>node!==explorationColumns[i])){
-    resetExplorationColumns();
-    explorationColumns=next;
-    explorationResize=new ResizeObserver(queueExplorationMeasure);
-    // 观察每项自然高度、正文宽度及前置模块的高度；不用轮询或固定共同行高。
-    const watched=[sizer,reunion,...blocks.slice(1),...Array.from(sizer.children).slice(0,positions[0])];
-    [...new Set(watched)].forEach(node=>explorationResize.observe(node));
-  }
-  queueExplorationMeasure();
-};
-
 const isEditorialMutation=record=>{
   const target=record.target.nodeType===1?record.target:record.target.parentElement;
   // 分页数字、折叠控件和生成的内容的正常交互不触发重新初始化。
@@ -1868,7 +1740,6 @@ const queueEditorial=()=>{
   editorialFrame=window.requestAnimationFrame(()=>{editorialFrame=0;mountEditorialOnce();});
 };
 const detachEditorialHost=()=>{
-  resetExplorationColumns();
   editorialObserver?.disconnect();editorialObserver=null;
   if(editorialHost){
     editorialHost.removeEventListener("click",handleExploreTitleClick);
@@ -1904,7 +1775,6 @@ const mountEditorialOnce=()=>{
     try{setEditorialPlatform();}catch(e){console.warn("Home 平台样式初始化失败",e);}
     try{enhanceFeed();}catch(e){console.warn("Home feed 初始化失败",e);}
     try{enhanceExplore();}catch(e){console.warn("Home explore 初始化失败",e);}
-    try{syncExplorationColumns();}catch(e){console.warn("Home exploration layout failed",e);resetExplorationColumns();}
   }finally{
     if(!editorialDisposed&&editorialHost?.isConnected)editorialObserver?.observe(editorialHost,{childList:true,subtree:true,characterData:true});
   }
