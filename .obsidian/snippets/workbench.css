@@ -4,7 +4,7 @@
   --home-tracking-section: .15em;
   --home-fs-hero: 28px;
   --home-fs-section: 12px;
-  --home-fs-title: 16px;
+  --home-fs-title: 15px;
   --home-fs-body: 14px;
   --home-fs-meta: 12px;
   --font-text-size:var(--home-fs-body);
@@ -4880,7 +4880,6 @@ body.is-mobile .workbench .wb-life-support-panel .wb-week-progress.wb-action-pil
 .workbench .wb-life-primary-card .wb-today-check-text,
 .workbench .wb-life-primary-card .wb-today-plan .wb-rhythm-row-value,
 .workbench .wb-life-primary-card .wb-today-plan-empty,
-.workbench .wb-life-primary-card .wb-today-progress-text,
 .workbench .wb-life-support-panel .wb-growth-empty,
 .workbench .wb-life-support-panel .wb-month-main,
 .workbench .wb-life-support-panel .wb-month-preview > .wb-growth-empty,
@@ -4902,7 +4901,7 @@ body.is-mobile .workbench .wb-life-support-panel .wb-week-progress.wb-action-pil
 .workbench .wb-today-inline-edit .wb-today-edit-input,
 .workbench .wb-training-task,
 .workbench :is(.wb-daily-painting-desc,.wb-life-primary-card .wb-today-check-text,.wb-life-primary-card .wb-today-plan-empty,.wb-life-primary-card .wb-meta-value,.wb-life-primary-card .wb-meal-dish,.wb-life-support-panel .wb-month-preview > .wb-month-main,.wb-life-support-panel .wb-week-focus-text,.wb-life-support-panel .wb-week-focus-toggle,.wb-feed-carousel-mode .wb-feed-preview,.wb-feed-carousel-mode .wb-feed-detail-body,.wb-explore .wb-reunion-excerpt-text,.callout:is([data-callout="seed"],[data-callout="read"]) > .callout-content > p:not(.wb-seed-sources),.callout:is([data-callout="seed"],[data-callout="read"]) > .callout-content > ul,.callout:is([data-callout="seed"],[data-callout="read"]) > .callout-content > ol,.wb-draw-answer-body),
-.workbench :is(.wb-daily-painting-desc,.wb-today-progress-text,.wb-today-check-text,.wb-meta-value,.wb-month-main,.wb-week-focus-text,.wb-feed-preview,.wb-panel-row-title) :where(span,strong,b,em,i,a):not(:where(.wb-training-duration,.wb-training-duration *)),
+.workbench :is(.wb-daily-painting-desc,.wb-today-check-text,.wb-meta-value,.wb-month-main,.wb-week-focus-text,.wb-feed-preview,.wb-panel-row-title) :where(span,strong,b,em,i,a):not(:where(.wb-training-duration,.wb-training-duration *)),
 .workbench :where(p,li,ul,ol,blockquote,dd,dt,td,th,pre,code,span,a,strong,b,em,i,input,textarea),
 :is(.markdown-preview-view.workbench,.markdown-source-view.workbench) {
   font-size:var(--home-fs-body) !important;
@@ -4965,6 +4964,8 @@ body.is-mobile .workbench .wb-life-support-panel .wb-week-progress.wb-action-pil
 .workbench .wb-life-primary-card .wb-today-diary > .wb-life-quick-trigger,
 .workbench .wb-life-primary-card .wb-today-progress-check,
 .workbench .wb-life-primary-card .wb-today-progress-state,
+.workbench .wb-life-primary-card .wb-today-progress-text,
+.workbench .wb-life-primary-card .wb-today-progress-text :where(span,strong,b,em,i,a),
 .workbench .wb-life-primary-card .wb-today-progress-title,
 .workbench .wb-life-primary-card .wb-training-value > .wb-training-duration,
 .workbench .wb-life-support-panel .wb-month-inline-head > .wb-month-board-link,
