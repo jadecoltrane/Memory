@@ -729,8 +729,8 @@ async function render(){
   const todayArea=lifeCore.createEl("section",{cls:"wb-life-section wb-life-today wb-life-primary-card"});
   const todayPlan=todayArea.createEl("section",{cls:"wb-today-plan"});
   const todayHead=todayPlan.createEl("div",{cls:"wb-today-head"});
-  const todayTitle=todayHead.createEl("div",{cls:"wb-today-title-group"});
-  todayTitle.createEl("span",{cls:"wb-today-date",text:String(Number(cn.day)),attr:{"aria-label":String(Number(cn.day))+"日"}});
+  const todayTitle=todayHead.createEl("div",{cls:"wb-today-title-group wb-date-pair"});
+  todayTitle.createEl("span",{cls:"wb-today-date wb-date-number",text:String(Number(cn.day)),attr:{"aria-label":String(Number(cn.day))+"日"}});
   const todayTitleTrigger=todayTitle.createEl("button",{cls:"wb-life-subheading wb-today-plan-heading",text:"今日计划",attr:{
     type:"button","aria-label":"编辑今日计划","aria-expanded":"false"
   }});
@@ -1298,11 +1298,11 @@ async function render(){
 
   const monthHead=goalArea.createEl("div",{cls:"wb-month-inline-head"});
   const monthLabel=readable
-    ?monthHead.createEl("button",{cls:"wb-life-subheading wb-month-label-trigger",attr:{
+    ?monthHead.createEl("button",{cls:"wb-life-subheading wb-month-label-trigger wb-date-pair",attr:{
       type:"button","aria-label":"编辑"+Number(cn.month)+"月方向","aria-expanded":"false"
     }})
-    :monthHead.createEl("div",{cls:"wb-life-subheading",attr:{"aria-label":Number(cn.month)+"月"}});
-  monthLabel.createEl("span",{cls:"wb-month-label-number",text:String(Number(cn.month))});
+    :monthHead.createEl("div",{cls:"wb-life-subheading wb-date-pair",attr:{"aria-label":Number(cn.month)+"月"}});
+  monthLabel.createEl("span",{cls:"wb-month-label-number wb-date-number",text:String(Number(cn.month))});
   monthLabel.createEl("span",{cls:"wb-month-label-unit",text:"月"});
   const monthBoardLink=monthHead.createEl("a",{cls:"wb-month-board-link",text:"月度看板 ↗",attr:{
     href:"#","aria-label":"打开"+Number(cn.month)+"月月度看板"}});
