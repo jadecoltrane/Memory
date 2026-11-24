@@ -603,10 +603,10 @@ body.is-mobile .workbench .wb-infobar .wb-date {
   overflow-wrap: anywhere;
   font-family:var(--wb-editorial-title);
 }
-/* 顶部页眉：四列统计共享一张卡，两个近期入口回归透明轻导航。 */
+/* 顶部裸排手账：统计无表面、无边框；快捷入口仅透明细描边。 */
 .workbench .markdown-preview-sizer > *:has(.wb-infobar) {
-  /* 外层行距为20px；减3px后问候区与统计卡实际间距17px。 */
-  margin-bottom:-3px;
+  /* 复用外层20px行距，不叠加问候底部内距。 */
+  margin-bottom:0;
 }
 .workbench .wb-quicknav {
   display:block;
@@ -616,13 +616,13 @@ body.is-mobile .workbench .wb-infobar .wb-date {
   display:grid;
   grid-template-columns:repeat(4,minmax(0,1fr));
   gap:0;
-  margin:0 0 8px;
-  padding:8px 4px;
+  margin:0 0 10px;
+  padding:0;
   min-width:0;
   box-sizing:border-box;
-  background:var(--wb-card-surface);
-  border:1px solid var(--wb-card-border);
-  border-radius:16px;
+  background:transparent !important;
+  border:0 !important;
+  border-radius:0;
   box-shadow:none !important;
 }
 .workbench .wb-card {
@@ -649,8 +649,8 @@ body.is-mobile .workbench .wb-infobar .wb-date {
   content:"";
   position:absolute;
   inset-inline-start:0;
-  top:25%;
-  height:50%;
+  top:27.5%;
+  height:45%;
   width:1px;
   background:color-mix(in srgb,var(--wb-card-border) 70%,transparent);
   pointer-events:none;
@@ -669,34 +669,24 @@ body.is-mobile .workbench .wb-infobar .wb-date {
   display:grid;
   position:relative;
   grid-template-columns:repeat(2,minmax(0,1fr));
-  gap:8px;
+  gap:12px;
   align-self:stretch;
-}
-.workbench .wb-recent-tools::before {
-  content:"";
-  position:absolute;
-  left:50%;
-  top:50%;
-  width:1px;
-  height:18px;
-  transform:translate(-50%,-50%);
-  background:color-mix(in srgb,var(--wb-card-border) 70%,transparent);
-  pointer-events:none;
 }
 .workbench .wb-recent-link {
   display:flex;
   align-items:center;
   gap:6px;
   min-width:0;
-  min-height:44px;
+  min-height:38px;
   box-sizing:border-box;
-  padding:7px 10px;
-  background:transparent;
-  border:0;
-  border-radius:0;
-  box-shadow:none;
+  padding:6px 12px;
+  background:transparent !important;
+  border:1px solid color-mix(in srgb,var(--wb-card-border) 85%,transparent) !important;
+  border-radius:999px !important;
+  box-shadow:none !important;
   color:var(--wb-muted-text);
   cursor:pointer;
+  transition:background 200ms ease,color 200ms ease;
 }
 .workbench .wb-recent-link .wb-num {
   display:inline-flex;
@@ -721,17 +711,24 @@ body.is-mobile .workbench .wb-infobar .wb-date {
 }
 @media (hover:hover) and (pointer:fine) {
   .workbench .wb-card:hover { background:color-mix(in srgb,var(--interactive-accent) 5%,transparent); }
-  .workbench .wb-recent-link:hover { color:var(--text-normal); }
+  .workbench .wb-recent-link:hover {
+    color:var(--text-normal);
+    background:color-mix(in srgb,var(--interactive-accent) 5%,transparent) !important;
+  }
 }
 .workbench .wb-card:active,
 .workbench .wb-card.is-active { background:color-mix(in srgb,var(--interactive-accent) 8%,transparent); }
+.workbench .wb-recent-link:active,
+.workbench .wb-recent-link.is-active {
+  background:color-mix(in srgb,var(--interactive-accent) 8%,transparent) !important;
+}
 @container (max-width:520px) {
-  .workbench .wb-cards { padding:7px 3px; }
   .workbench .wb-card { min-height:60px; padding:5px 2px; }
-  .workbench .wb-recent-link { padding-inline:8px; }
+  .workbench .wb-recent-tools { gap:10px; }
+  .workbench .wb-recent-link { padding-inline:10px; }
 }
 @media (prefers-reduced-motion:reduce) {
-  .workbench .wb-card { transition:none; }
+  .workbench .wb-card,.workbench .wb-recent-link { transition:none; }
 }
 
 /* 旧底部日记按钮已迁移到生活节奏。 */
