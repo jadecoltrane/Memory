@@ -719,7 +719,6 @@ body.is-mobile .workbench .wb-infobar .wb-top-almanac .wb-almanac-item {
   padding: 7px 3px;
   background: transparent;
   border: 0;
-  border-bottom: 1px solid var(--wb-hairline);
   border-radius: 0;
   box-shadow: none;
   color: var(--text-muted);
@@ -731,7 +730,6 @@ body.is-mobile .workbench .wb-infobar .wb-top-almanac .wb-almanac-item {
 .workbench .wb-recent-arrow { margin-left: auto; font-size: 1.2em; line-height: 1; color: var(--text-faint); }
 .workbench .wb-recent-link.is-active {
   color: var(--wb-accent-text);
-  border-bottom-color: var(--wb-accent-line);
 }
 .workbench .wb-recent-link.is-active .wb-recent-arrow { color: var(--wb-accent-text); }
 .workbench .wb-card:focus-visible, .workbench .wb-recent-link:focus-visible {
@@ -740,13 +738,28 @@ body.is-mobile .workbench .wb-infobar .wb-top-almanac .wb-almanac-item {
 }
 @media (hover:hover) and (pointer:fine) {
   .workbench .wb-card:hover { box-shadow: var(--wb-shadow-hover); transform: translateY(-2px); }
-  .workbench .wb-recent-link:hover { color: var(--text-normal); border-bottom-color: var(--wb-accent-line); }
+  .workbench .wb-recent-link:hover { color: var(--text-normal); }
 }
 .workbench .wb-card:active { box-shadow: var(--wb-shadow-flat); transform: scale(.97); }
 @container (max-width: 760px) {
   .workbench .wb-quicknav { display: block; }
   .workbench .wb-cards { margin-bottom: 8px; }
-  .workbench .wb-recent-tools { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .workbench .wb-recent-tools {
+    position: relative;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+  .workbench .wb-recent-tools::before {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 1px;
+    height: 22px;
+    transform: translate(-50%, -50%);
+    background: var(--wb-hairline);
+    pointer-events: none;
+  }
 }
 @container (min-width: 761px) {
   .workbench .wb-card { min-height: 82px; }
@@ -3647,6 +3660,8 @@ body.is-mobile .workbench .wb-infobar,
 .workbench.wb-editorial-mobile .wb-infobar {
   grid-template-columns:minmax(0,1fr) max-content;
   column-gap:8px;
+  /* 问候与时钟的首行文字按基线对齐；日期仍自然排在下一行。 */
+  align-items:baseline;
 }
 body.is-mobile .workbench .wb-infobar .wb-greet,
 .workbench.wb-editorial-mobile .wb-infobar .wb-greet {
@@ -3661,6 +3676,7 @@ body.is-mobile .workbench .wb-infobar .wb-clock-stack,
   width:auto;
   max-width:none;
   min-width:0;
+  align-self:baseline;
 }
 body.is-mobile .workbench .wb-infobar .wb-clock,
 .workbench.wb-editorial-mobile .wb-infobar .wb-clock {
