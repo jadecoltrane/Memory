@@ -3133,6 +3133,8 @@ body.is-mobile .workbench .wb-life-primary-card .wb-today-meta > .wb-meta-group 
 }
 
 .workbench .wb-life-primary-card .wb-today-progress-row {
+  --wb-progress-legacy-hairline:rgba(0, 0, 0, 0.07);
+  --wb-progress-legacy-surface:#ffffff;
   display:inline-grid;
   grid-template-columns:auto minmax(0,1fr) auto;
   align-items:center;
@@ -3142,9 +3144,13 @@ body.is-mobile .workbench .wb-life-primary-card .wb-today-meta > .wb-meta-group 
   max-width:100%;
   min-width:0;
   padding:5px 8px 5px 9px;
-  border:1px solid color-mix(in srgb,var(--wb-accent) 10%,var(--wb-hairline));
+  border:1px solid color-mix(in srgb,var(--wb-prev-text-accent) 10%,var(--wb-progress-legacy-hairline));
   border-radius:999px;
-  background:color-mix(in srgb,var(--wb-accent) 4%,var(--wb-surface));
+  background:color-mix(in srgb,var(--wb-prev-text-accent) 4%,var(--wb-progress-legacy-surface));
+}
+.theme-dark .workbench .wb-life-primary-card .wb-today-progress-row {
+  --wb-progress-legacy-hairline:rgba(255, 255, 255, 0.09);
+  --wb-progress-legacy-surface:rgba(255, 255, 255, 0.07);
 }
 
 .workbench .wb-life-primary-card .wb-today-progress-check {
@@ -3183,7 +3189,7 @@ body.is-mobile .workbench .wb-life-primary-card .wb-today-meta > .wb-meta-group 
 }
 
 .workbench .wb-life-primary-card .wb-today-progress-state:hover {
-  background:color-mix(in srgb,var(--wb-accent) 7%,transparent);
+  background:color-mix(in srgb,var(--wb-prev-text-accent) 7%,transparent);
   color:var(--wb-prev-text-accent-text);
 }
 
@@ -4565,7 +4571,7 @@ body.is-mobile .workbench .wb-action-pill:not(:disabled):active,
 .workbench .wb-date-number {
   opacity:1 !important;
   font-family:var(--wb-date-number-font) !important;
-  color:var(--wb-prev-text-stat-ink,var(--wb-prev-text-date-number-color)) !important;
+  color:var(--wb-prev-text-date-number-color) !important;
   font-weight:var(--wb-date-number-weight) !important;
   font-variant-numeric:lining-nums tabular-nums !important;
   font-feature-settings:"lnum" 1,"tnum" 1 !important;
@@ -4576,6 +4582,7 @@ body.is-mobile .workbench .wb-action-pill:not(:disabled):active,
 .workbench .wb-card .wb-num {
   display:block;
   text-align:center;
+  color:var(--interactive-accent) !important;
 }
 
 .workbench .wb-card {
@@ -4629,13 +4636,13 @@ body.is-mobile .workbench .wb-life-core.wb-life-mockup-layout {
 }
 
 .workbench .wb-life-primary-card .wb-today-diary > .wb-life-quick-trigger {
-  background: var(--background-secondary) !important;
-  border-color:color-mix(in srgb,var(--wb-date-number-color) 20%,transparent) !important;
+  background:rgba(255,255,255,.8) !important;
+  border-color:color-mix(in srgb,var(--wb-prev-text-date-number-color) 20%,transparent) !important;
   color:color-mix(in srgb,var(--wb-prev-text-date-number-color) 72%,var(--text-normal)) !important;
 }
 
 .workbench .wb-life-primary-card .wb-today-diary > .wb-life-quick-trigger:hover {
-  background: var(--background-primary) !important;
+  background:#fff !important;
 }
 
 .theme-dark .workbench .wb-life-primary-card .wb-today-diary > .wb-life-quick-trigger {
@@ -5285,22 +5292,6 @@ body:not(.is-mobile) .workbench:not(.wb-editorial-mobile) .callout[data-callout=
   font-weight:var(--wb-editorial-body-weight) !important;
 }
 
-.workbench .wb-cards > .wb-card:nth-child(1) {
-  --wb-prev-text-stat-ink:var(--wb-prev-text-sage-ink);
-}
-
-.workbench .wb-cards > .wb-card:nth-child(2) {
-  --wb-prev-text-stat-ink:var(--wb-prev-text-blue-ink);
-}
-
-.workbench .wb-cards > .wb-card:nth-child(3) {
-  --wb-prev-text-stat-ink:var(--wb-prev-text-lavender-ink);
-}
-
-.workbench .wb-cards > .wb-card:nth-child(4) {
-  --wb-prev-text-stat-ink:var(--wb-prev-text-apricot-ink);
-}
-
 .workbench .wb-feed-item[data-category="商业"] {
   --wb-prev-text-category-ink:var(--wb-prev-text-apricot-ink);
 }
@@ -5625,10 +5616,6 @@ body.is-mobile .workbench .wb-life-core.wb-life-mockup-layout > .wb-life-primary
   text-overflow:ellipsis !important;
 }
 
-.workbench .wb-life-primary-card .wb-today-progress-row {
-  padding:6px 14px !important;
-  gap:8px;
-}
 
 .workbench .wb-feed-carousel-mode .wb-feed-card-category {
   background:var(--background-secondary) !important;
