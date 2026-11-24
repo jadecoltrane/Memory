@@ -3717,30 +3717,7 @@ body.is-mobile .workbench .wb-infobar .wb-clock,
 .workbench .wb-card .wb-num .wb-line-icon { color:var(--wb-accent-text); }
 .workbench .wb-recent-link .wb-line-icon { color:var(--text-muted); }
 .workbench .wb-recent-link.is-active .wb-line-icon { color:var(--wb-accent-text); }
-.workbench .wb-reunion-tag,
-.workbench .callout:is([data-callout="draw"],[data-callout="seed"],[data-callout="read"]) > .callout-title .callout-title-inner,
-.workbench .callout[data-callout="read"] .callout[data-callout="note"] > .callout-title .callout-title-inner {
-  display:inline-flex;
-  align-items:center;
-  gap:7px;
-}
-.workbench .wb-reunion-tag::before,
-.workbench .callout:is([data-callout="draw"],[data-callout="seed"],[data-callout="read"]) > .callout-title .callout-title-inner::before,
-.workbench .callout[data-callout="read"] .callout[data-callout="note"] > .callout-title .callout-title-inner::before {
-  content:"";
-  display:inline-block;
-  flex:0 0 15px;
-  width:15px;
-  height:15px;
-  background-color:var(--wb-accent-text);
-  -webkit-mask:var(--wb-line-mask) center / contain no-repeat;
-  mask:var(--wb-line-mask) center / contain no-repeat;
-}
-.workbench .wb-reunion-tag::before { --wb-line-mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.75%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22m17%203%204%204-4%204M3%2017h4c5%200%207-10%2012-10h2M17%2013l4%204-4%204M3%207h4c2%200%203%202%204%204m3%203c1%202%202%203%205%203h2%22%2F%3E%3C%2Fsvg%3E"); }
-.workbench .callout[data-callout="draw"] > .callout-title .callout-title-inner::before { --wb-line-mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.75%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Crect%20x%3D%223%22%20y%3D%223%22%20width%3D%2218%22%20height%3D%2218%22%20rx%3D%222%22%2F%3E%3Ccircle%20cx%3D%228.5%22%20cy%3D%228.5%22%20r%3D%221.5%22%2F%3E%3Cpath%20d%3D%22m3%2016%205-5%204%204%203-3%206%206%22%2F%3E%3C%2Fsvg%3E"); }
-.workbench .callout[data-callout="seed"] > .callout-title .callout-title-inner::before { --wb-line-mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.75%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M12%2021v-9M12%2016C7%2016%204%2013%204%207c5%200%208%203%208%209M12%2013c0-6%203-9%208-9%200%206-3%209-8%209%22%2F%3E%3C%2Fsvg%3E"); }
-.workbench .callout[data-callout="read"] > .callout-title .callout-title-inner::before { --wb-line-mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.75%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M12%207C9%205%206%205%203%205v14c3%200%206%200%209%202%203-2%206-2%209-2V5c-3%200-6%200-9%202z%22%2F%3E%3Cpath%20d%3D%22M12%207v14%22%2F%3E%3C%2Fsvg%3E"); }
-.workbench .callout[data-callout="read"] .callout[data-callout="note"] > .callout-title .callout-title-inner::before { --wb-line-mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.75%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Crect%20x%3D%224%22%20y%3D%223%22%20width%3D%2216%22%20height%3D%2218%22%20rx%3D%222%22%2F%3E%3Cpath%20d%3D%22M8%208h8M8%2012h8M8%2016h5%22%2F%3E%3C%2Fsvg%3E"); }
+/* 探索区标题恢复原生 Emoji；不再叠加线性图标。 */
 .workbench .wb-icon-note { --wb-line-mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.75%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Crect%20x%3D%224%22%20y%3D%223%22%20width%3D%2216%22%20height%3D%2218%22%20rx%3D%222%22%2F%3E%3Cpath%20d%3D%22M8%208h8M8%2012h8M8%2016h5%22%2F%3E%3C%2Fsvg%3E"); }
 .workbench .wb-icon-sprout { --wb-line-mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.75%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M12%2021v-9M12%2016C7%2016%204%2013%204%207c5%200%208%203%208%209M12%2013c0-6%203-9%208-9%200%206-3%209-8%209%22%2F%3E%3C%2Fsvg%3E"); }
 .workbench .wb-icon-network { --wb-line-mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.75%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Ccircle%20cx%3D%225%22%20cy%3D%2212%22%20r%3D%223%22%2F%3E%3Ccircle%20cx%3D%2219%22%20cy%3D%225%22%20r%3D%223%22%2F%3E%3Ccircle%20cx%3D%2219%22%20cy%3D%2219%22%20r%3D%223%22%2F%3E%3Cpath%20d%3D%22m8%2011%208-5M8%2013l8%205%22%2F%3E%3C%2Fsvg%3E"); }

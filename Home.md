@@ -360,13 +360,7 @@ const enhanceExplore=()=>{
       const title=card.querySelector(".callout-title"),content=card.querySelector(".callout-content");
       if(!title||!content)continue;
       try{
-      // 首页统一使用单色线框图标，旧缓存中的彩色 emoji 文本同时清理。
-      const heading=title.querySelector(".callout-title-inner");
-      if(heading){
-        const original=(heading.textContent||"").replace(/^(?:🎴|🌱|📖)\s*/u,"");
-        const clean=kind==="read"?"今日一读":original;
-        if(heading.textContent!==clean)heading.setText(clean);
-      }
+      // 保留 Callout 原始彩色 Emoji 标题，不覆盖「今日一读 · 核查」副标题。
       // 仅在渲染层用徽章展示事实/推论；源文件保留原始方括号和证据文字。
       if(kind==="seed"||kind==="read"){
         for(const p of content.querySelectorAll("p")){
@@ -1477,7 +1471,7 @@ const renderReunion = async (container, forceNew = false) => {
     window.localStorage.setItem(REUNION_KEY, pick.file.path);
   }
   const head = container.createEl("div", { cls: "wb-reunion-head" });
-  head.createEl("span", { cls: "wb-reunion-tag", text: "随机重逢" });
+  head.createEl("span", { cls: "wb-reunion-tag", text: "🎲 随机重逢" });
   const reroll = head.createEl("button", { cls: "wb-reunion-reroll" });
   const rerollGlyph = reroll.createSpan({ cls: "wb-reroll-glyph", text: "↻" });
   container.createEl("div", { cls: "wb-reunion-title", text: pick.file.name });
@@ -1523,14 +1517,14 @@ const reunionEl = explore.createEl("div", { cls: "wb-reunion" });
 renderReunion(reunionEl);
 ```
 
-> [!draw] 今日抽卡
+> [!draw] 🎴 今日抽卡
 > #### 当审美变了，哪些选择最值得先留退路？
 > [[Notes/个人/日常/家里怎么排-买大件先比较更换成本|家里怎么排：买大件先比较更换成本]]
 > 1. 为什么家具和衣服不能只比买入价格，还要比搬运、处置和再次购买的费用？
 > 2. 笔记把家居分成不同更换成本的层次；哪一层更适合用来尝试新的色彩与风格？
 > 3. 「中性色更耐用」为什么只是可选方法，而不是强制的装修规则？
 
-> [!seed] 今日延伸
+> [!seed] 🌱 今日延伸
 > #### 等一等也可能是有价值的选择
 > [事实，已联网核查] [[Concepts/可逆性|可逆性]] 引入经济学的「实物期权」：当投资难以撤回、未来又不确定时，暂缓决定可能保留等待更多信息的价值；但机会成本、竞争与时间限制也可能让等待变得不划算。
 >
@@ -1538,11 +1532,11 @@ renderReunion(reunionEl);
 >
 > 参考研究：[Dixit 与 Pindyck 的实物期权框架](https://www.nber.org/system/files/working_papers/w6373/w6373.pdf)
 
-> [!read] 今日一读 · 核查
+> [!read] 📖 今日一读 · 核查
 > #### 人的认知能力真的在二十多岁一起走下坡吗？
 > [[Notes/思考/认知/缺的是建构不是批判-长出自己框架的四个动作与踩坑型学习的分类用法|缺的是建构不是批判]]来自与AI的讨论，起点是本人担心容易接受外部框架、想练习自己提出判断。原笔记为了把「聪明」拆开，顺手写下「流体智力峰值在二十多岁后下降」，但这句话原来并未核查。
 >
-> > [!note] 旧文与新的证据
+> > [!note] 📄 旧文与新的证据
 > > 旧文把流体智力、晶体智力、工作记忆和加工速度并列，却把流体智力的年龄轨迹说得像一条统一曲线。Hartshorne 与 Germine 2015年在《Psychological Science》综合标准化测验与网络认知任务后发现，不同能力的最高表现时间差别很大：有些很早达到高峰，有些进入三十多岁才开始变化，还有些到四十岁之后才达到高峰。
 >
 > [事实，已联网核查] 研究支持「不同认知能力不能用同一个年龄节点概括」，却不意味着任何一种能力都不会随年龄变化；不同任务、样本与研究方法仍会影响估计。原文「二十多岁后统一下降」已经在宿主笔记中改成较准确的表述。
