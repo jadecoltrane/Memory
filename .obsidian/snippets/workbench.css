@@ -4222,7 +4222,7 @@ body.is-mobile .workbench .wb-life-support-panel .wb-week-progress.wb-action-pil
   --wb-explore-control-color:var(--wb-chevron-color);
 }
 .workbench .callout[data-callout="draw"] .wb-draw-answer-toggle {
-  display:inline-flex !important;
+  display:none !important;
   align-items:center;
   justify-content:center;
   flex:0 0 auto;
@@ -4314,8 +4314,7 @@ body.is-mobile .workbench .wb-life-support-panel .wb-week-progress.wb-action-pil
 .workbench .wb-explore .wb-reunion-reroll:active { transform:none; }
 
 
-/* NEWS and exploration share icon-only chevrons; existing expanded state remains authoritative. */
-.workbench .callout[data-callout="draw"] > .callout-title .wb-draw-answer-toggle.wb-action-pill,
+/* Legacy reading controls; draw uses the hidden internal switch. */
 .workbench .callout:is([data-callout="seed"],[data-callout="read"]) > .callout-title .wb-explore-native > summary.wb-action-pill {
   display:inline-flex !important;
   flex:0 0 28px;
@@ -4969,4 +4968,14 @@ body:not(.is-mobile) .workbench .wb-life-primary-card .wb-today-meta > .wb-meta-
 }
 :is(.workbench,body:not(.is-mobile) .workbench:not(.wb-editorial-mobile),body.is-mobile .workbench,.workbench.wb-editorial-mobile) .callout:is(.wb-explore-seed,.wb-explore-read) > .callout-content > [hidden] {
   display:none !important;
+}
+
+/* 抽卡内部开关及旧缓存箭头均不得参与布局；保留左侧模块 Emoji。 */
+.workbench .callout[data-callout="draw"] > .callout-title .wb-draw-answer-toggle.wb-action-pill,
+.workbench .callout[data-callout="draw"] > .callout-title .wb-draw-answer-toggle[hidden],
+.workbench .callout[data-callout="draw"] > .callout-title .wb-draw-chevron,
+.workbench .callout[data-callout="draw"] > .callout-title .wb-draw-answer-toggle::before,
+.workbench .callout[data-callout="draw"] > .callout-title .wb-draw-answer-toggle::after {
+  display:none !important;
+  content:none !important;
 }

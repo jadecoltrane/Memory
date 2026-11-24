@@ -1519,20 +1519,16 @@ const enhanceFeed=()=>{
 // 今日抽卡：内部按钮保留开关状态；界面不显示独立展开箭头。
 const normalizeDrawButton=button=>{
   if(!button.matches(".wb-draw-answer-toggle"))return;
-  const icon=button.querySelector(":scope > .wb-draw-chevron");
-  if(!icon||button.childNodes.length!==1){
-    button.replaceChildren();
-    button.createEl("span",{cls:"wb-draw-chevron",attr:{"aria-hidden":"true"}});
-  }
+  // 内部开关只供整卡点击调用，不生成任何可见图标，也不占布局或键盘焦点。
+  if(button.childNodes.length)button.replaceChildren();
+  button.hidden=true;
+  button.tabIndex=-1;
+  button.setAttribute("aria-hidden","true");
+  button.style.setProperty("display","none","important");
   const open=button.getAttribute("aria-expanded")==="true";
   const label=open?"收起答案":"查看答案";
   button.setAttribute("aria-label",label);
   button.setAttribute("title",label);
-  // 旧渲染节点原有监听器可能仍会调用 setText；点击结束时立即恢复纯图标。
-  if(button.dataset.wbDrawIconReady!=="true"){
-    button.dataset.wbDrawIconReady="true";
-    button.addEventListener("click",()=>normalizeDrawButton(button));
-  }
 };
 // 今日抽卡只展开与首页第一题对应的参考答案；不从其他问题或标题猜答案。
 const drawBindings=new WeakMap();
