@@ -2201,7 +2201,7 @@ body:not(.is-mobile) .workbench:not(.wb-editorial-mobile)
 }
 .workbench .wb-daily-painting-name {
   margin-bottom: 6px;
-  font-size: 1.2em;
+  font-size: 1.14em;
 }
 .workbench .wb-daily-painting-artist {
   font-size: .88em;
@@ -2261,7 +2261,7 @@ body:not(.is-mobile) .workbench:not(.wb-editorial-mobile)
     padding: 3px 5px 2px;
   }
   .workbench .wb-daily-painting-name {
-    font-size: 1.17em;
+    font-size: 1.08em;
   }
 }
 /* Obsidian mobile always uses the gallery as one stacked column, even if
