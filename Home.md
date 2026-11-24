@@ -263,7 +263,7 @@ const setQuickIcon = (card, icon, lbl, num = null) => {
   const name = num === null ? lbl : lbl + " " + String(num);
   card.setAttribute("aria-label", name);
   card.setAttribute("title", name);
-  card.createEl("span", { cls: "wb-quick-icon wb-quick-icon-" + icon, attr: { "aria-hidden": "true" } });
+  card.createEl("span", { cls: "wb-quick-icon", text: icon, attr: { "aria-hidden": "true" } });
   if (num !== null) card.createEl("span", { cls: "wb-num", text: String(num), attr: { "aria-hidden": "true" } });
 };
 const addTab = (icon, num, lbl, render, host = bar, style = "wb-card") => {
@@ -299,17 +299,17 @@ const addTab = (icon, num, lbl, render, host = bar, style = "wb-card") => {
   });
 };
 
-addTab("notes", notes.length + works.length, "笔记", notesPanel);
-addTab("concepts", concepts.length, "概念", conceptsPanel);
+addTab("📚", notes.length + works.length, "笔记", notesPanel);
+addTab("💡", concepts.length, "概念", conceptsPanel);
 
 // 双链不展开页内面板,直接跳转 Obsidian 原生图谱——图谱是独立可视化,塞进小面板意义不大
 const linksCard = bar.createEl("div", { cls: "wb-card" });
 linksCard.setAttribute("role", "button");linksCard.tabIndex = 0;
-setQuickIcon(linksCard, "links", "双链", edges);
+setQuickIcon(linksCard, "🔗", "双链", edges);
 linksCard.onclick = openGraph;
 linksCard.addEventListener("keydown", e => {if (e.key === "Enter" || e.key === " ") {e.preventDefault();openGraph();}});
 
-addTab("edited", editedToday.length, "今日编辑", recentPanel);
+addTab("📝", editedToday.length, "今日编辑", recentPanel);
 addTab("🌱", null, "最新笔记", latestPanel, recentLinks, "wb-recent-link");
 addTab("👀", null, "最近浏览", viewedPanel, recentLinks, "wb-recent-link");
 

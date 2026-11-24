@@ -612,10 +612,13 @@ body.is-mobile .workbench .wb-infobar .wb-date {
 }
 .workbench .wb-card .wb-num { white-space:nowrap; }
 .workbench .wb-quick-icon {
-  display:inline-block; flex:0 0 14px; width:14px; height:14px;
-  background:var(--wb-chevron-color);
-  -webkit-mask:var(--wb-quick-mask) center / contain no-repeat;
-  mask:var(--wb-quick-mask) center / contain no-repeat;
+  display:inline-flex; align-items:center; justify-content:center;
+  flex:0 0 auto; width:1.2em; height:1.2em;
+  font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",emoji !important;
+  font-size:var(--home-fs-body) !important;
+  font-weight:var(--wb-editorial-body-weight) !important;
+  line-height:1 !important;
+  white-space:nowrap;
 }
 .workbench .wb-recent-tools {
   display:grid; position:relative; grid-template-columns:repeat(2,minmax(0,1fr));
@@ -671,7 +674,6 @@ body.is-mobile .workbench .wb-infobar .wb-date {
 .workbench .wb-card.is-active {
   background:var(--wb-accent-soft); box-shadow:var(--wb-shadow-flat);
 }
-.workbench .wb-card.is-active .wb-quick-icon { background:var(--interactive-accent); }
 @container (max-width:520px) {
   .workbench .wb-quicknav { margin-bottom:14px; }
   .workbench .wb-cards { gap:5px; margin-bottom:5px; }
@@ -680,10 +682,6 @@ body.is-mobile .workbench .wb-infobar .wb-date {
 @container (max-width:355px) {
   .workbench .wb-cards { gap:4px; }
 }
-.workbench .wb-quick-icon-notes { --wb-quick-mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2016%2016%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.4%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M5%202.5h6l3%203v8.8H5z%20M11%202.5v3h3%20M7.5%208h4%20M7.5%2010.5h4%22%2F%3E%3Cpath%20d%3D%22M2.5%205v9.5%22%2F%3E%3C%2Fsvg%3E"); }
-.workbench .wb-quick-icon-concepts { --wb-quick-mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2016%2016%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.4%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Ccircle%20cx%3D%228%22%20cy%3D%224%22%20r%3D%222%22%2F%3E%3Ccircle%20cx%3D%223.5%22%20cy%3D%2212%22%20r%3D%222%22%2F%3E%3Ccircle%20cx%3D%2212.5%22%20cy%3D%2212%22%20r%3D%222%22%2F%3E%3Cpath%20d%3D%22m7%205.8-2.4%204.5m4.4-4.5%202.4%204.5M5.5%2012h5%22%2F%3E%3C%2Fsvg%3E"); }
-.workbench .wb-quick-icon-links { --wb-quick-mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2016%2016%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.4%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22m6.5%209.5%203-3M5.8%2010.2l-.8.8a2.5%202.5%200%200%201-3.5-3.5l3-3A2.5%202.5%200%200%201%208%204m0%208a2.5%202.5%200%200%200%203.5%200l3-3A2.5%202.5%200%200%200%2011%205.5l-.8.8%22%2F%3E%3C%2Fsvg%3E"); }
-.workbench .wb-quick-icon-edited { --wb-quick-mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2016%2016%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.4%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M8%203H3v11h11V9M7%209l.6-2.6L12.5%201.5%2015%204l-4.9%204.9L7%209z%22%2F%3E%3C%2Fsvg%3E"); }
 
 /* 旧底部日记按钮已迁移到生活节奏。 */
 
