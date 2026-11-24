@@ -320,6 +320,22 @@ const setEditorialPlatform=()=>{
   for(const view of root.querySelectorAll(".workbench"))view.classList.toggle("wb-editorial-mobile",mobile);
   return mobile;
 };
+// 分类元信息独立于原题、正文及原文链接；无分类则不显示空胶囊。
+const feedCategory=node=>{
+  if(node.tagName!=="P")return "";
+  return (/^(?:分类|category|tag|topic)\s*[:：]\s*([\u3400-\u9fff]{2})\s*$/i.exec((node.textContent||"").trim())||[])[1]||"";
+};
+const mountFeedLeadMeta=item=>{
+  const head=item.querySelector(":scope > .wb-feed-head");
+  if(!head||!item.classList.contains("is-lead")||head.querySelector(".wb-feed-lead-meta"))return;
+  const index=head.querySelector(":scope > .wb-feed-index");if(!index)return;
+  const row=document.createElement("span");row.className="wb-feed-lead-meta";
+  head.insertBefore(row,index);
+  const left=row.createEl("span",{cls:"wb-feed-focus-group"});
+  left.appendChild(index);
+  left.createEl("span",{cls:"wb-feed-focus-label",text:"· 今日焦点"});
+  if(item.dataset.category)row.createEl("span",{cls:"wb-feed-category",text:item.dataset.category});
+};
 // NEWS 保持原 Markdown 数据；渲染层重组为「1 大 + 3 小」晨报头版手风琴。
 const enhanceFeed=()=>{
   // 同一 leaf 的 Live Preview/阅读视图可能各自有一个 Callout，逐张增强。
@@ -333,6 +349,13 @@ const enhanceFeed=()=>{
         const children=Array.from(inner.childNodes);
         const body=inner.createEl("div",{cls:"wb-feed-detail-body"});
         for(const node of children)body.appendChild(node);
+      }
+      for(const item of feed.querySelectorAll(".wb-feed-item")){
+        for(const node of item.querySelectorAll(".wb-feed-detail-body > p")){
+          const category=feedCategory(node);
+          if(category){item.dataset.category=category;node.remove();}
+        }
+        mountFeedLeadMeta(item);
       }
       continue;
     }
@@ -385,9 +408,12 @@ const enhanceFeed=()=>{
       const inner=detail.createEl("div",{cls:"wb-feed-detail-inner",attr:{inert:""}});
       const detailBody=inner.createEl("div",{cls:"wb-feed-detail-body"});
       for(const node of group.body){
+        const category=feedCategory(node);
+        if(category){item.dataset.category=category;node.remove();continue;}
         if(node.tagName==="P"&&/^原文[:：]/.test((node.textContent||"").trim()))node.classList.add("wb-feed-source");
         detailBody.appendChild(node);
       }
+      mountFeedLeadMeta(item);
       group.heading.remove();
 
       head.addEventListener("click",event=>{
@@ -404,11 +430,50 @@ const enhanceFeed=()=>{
     feed.classList.add("wb-feed-frontpage-mode");
   }
 };
+// 今日抽卡只展开与首页第一题对应的参考答案；不从其他问题或标题猜答案。
+const enhanceDraw=(card,title,content)=>{
+  if(card.querySelector(".wb-draw-answer-toggle"))return;
+  const ol=content.querySelector(":scope > ol"),question=ol?.firstElementChild;
+  const source=Array.from(content.children).find(x=>x.tagName==="P"&&x.querySelector("a.internal-link[href],a[data-href]"));
+  const link=source?.querySelector("a[href],a[data-href]");
+  let row=content.querySelector(".wb-draw-sources");
+  if(link&&!row){
+    row=content.createEl("div",{cls:"wb-seed-sources wb-draw-sources"});
+    row.createEl("span",{text:"来源 · "});row.appendChild(link.cloneNode(true));
+    source.classList.add("wb-draw-original-source");
+  }
+  if(ol)Array.from(ol.children).slice(1).forEach(x=>{x.hidden=true;});
+  card.classList.add("wb-explore-entry","wb-explore-draw");
+  const answer=Array.from(content.children).find(x=>x.tagName==="P"&&/^参考答案[:：]\s*\S/.test((x.textContent||"").trim()));
+  if(!question||!answer)return;
+  const button=title.createEl("button",{cls:"wb-action-pill wb-draw-answer-toggle",text:"查看答案 ↓",attr:{type:"button","aria-expanded":"false"}});
+  const panel=document.createElement("div");panel.className="wb-draw-answer-panel";panel.setAttribute("aria-hidden","true");
+  const inner=panel.createEl("div",{cls:"wb-draw-answer-inner",attr:{inert:""}});
+  const body=inner.createEl("div",{cls:"wb-draw-answer-body"});
+  // 答案只移动渲染后的节点，原始 Markdown 保留；来源行始终放在答案后。
+  body.appendChild(answer);
+  if(row)content.insertBefore(panel,row);else ol.after(panel);
+  const setOpen=open=>{
+    card.classList.toggle("wb-draw-answer-open",open);
+    button.setText(open?"收起答案 ↑":"查看答案 ↓");
+    button.setAttribute("aria-expanded",String(open));
+    question.setAttribute("aria-expanded",String(open));
+    panel.setAttribute("aria-hidden",String(!open));
+    inner.toggleAttribute("inert",!open);
+  };
+  const toggle=event=>{event.preventDefault();event.stopPropagation();setOpen(!card.classList.contains("wb-draw-answer-open"));};
+  button.addEventListener("click",toggle);
+  question.setAttribute("role","button");question.tabIndex=0;
+  question.classList.add("wb-draw-question-toggle");
+  question.addEventListener("click",event=>{if(!event.target.closest("a[href]"))toggle(event);});
+  question.addEventListener("keydown",event=>{if(event.key==="Enter"||event.key===" ")toggle(event);});
+  setOpen(false);
+};
 // 今日探索仍沿用自身原生 details；NEWS 手风琴由 enhanceFeed 独立管理。
 const enhanceExplore=()=>{
   for(const kind of ["draw","seed","read"]){
     for(const card of editorialRoot().querySelectorAll('.callout[data-callout="'+kind+'"]')){
-      if(kind==="draw"&&card.classList.contains("wb-explore-entry")&&card.classList.contains("wb-icons-ready"))continue;
+      if(kind==="draw"&&card.querySelector(".wb-draw-answer-toggle"))continue;
       // 手机用原生折叠；桌面直接展示全文，不能继承手机的旧隐藏状态。
       const hasToggle=Boolean(card.querySelector(".wb-explore-native"));
       const mobile=editorialMobile();
@@ -434,16 +499,7 @@ const enhanceExplore=()=>{
       }
       card.classList.add("wb-icons-ready");
       if(kind==="draw"){
-        const first=Array.from(content.children).find(x=>x.tagName==="P");
-        const link=first?.querySelector("a[href]");
-        if(link&&!content.querySelector(".wb-draw-sources")){
-          const row=content.createEl("div",{cls:"wb-seed-sources wb-draw-sources"});
-          row.createEl("span",{text:"来源 · "});row.appendChild(link.cloneNode(true));
-          first.classList.add("wb-draw-original-source");
-        }
-        const ol=content.querySelector("ol");
-        if(ol)Array.from(ol.children).slice(1).forEach(x=>{x.hidden=true;});
-        card.classList.add("wb-explore-entry","wb-explore-draw");
+        enhanceDraw(card,title,content);
         continue;
       }
       if(kind==="seed"&&!content.querySelector(".wb-seed-sources")){
@@ -512,6 +568,12 @@ const enhanceExplore=()=>{
 // 错过两次初始化。委托一次点击给当前 leaf，迟到的卡片点击时再原地增强，不扫描 DOM。
 let exploreClickHost=null;
 const handleExploreTitleClick=event=>{
+  const draw=event.target?.closest?.('.callout[data-callout="draw"]');
+  if(draw&&editorialRoot().contains(draw)&&!draw.querySelector(".wb-draw-answer-toggle")){
+    const title=draw.querySelector(".callout-title"),content=draw.querySelector(".callout-content");
+    if(title&&content)enhanceDraw(draw,title,content);
+    return;
+  }
   if(!editorialMobile())return;
   const title=event.target?.closest?.(".callout-title");
   const card=title?.parentElement;
@@ -541,7 +603,14 @@ let editorialDisposed=false,feedObserver=null,feedObserverTimer=null;
 const feedReady=()=>{
   try{enhanceFeed();}catch(e){console.warn("Home feed 初始化失败",e);}
   const feeds=[...editorialRoot().querySelectorAll('.callout[data-callout="feed"]')];
-  return feeds.length>0&&feeds.every(feed=>feed.classList.contains("wb-feed-frontpage-mode"));
+  // 同一短生命周期 observer 也等待迟到的抽卡，不新增常驻监听。
+  const draws=[...editorialRoot().querySelectorAll('.callout[data-callout="draw"]')];
+  for(const card of draws){
+    const title=card.querySelector(".callout-title"),content=card.querySelector(".callout-content");
+    if(title&&content)try{enhanceDraw(card,title,content);}catch(e){console.warn("Home draw 初始化失败",e);}
+  }
+  return feeds.length>0&&feeds.every(feed=>feed.classList.contains("wb-feed-frontpage-mode"))&&
+    draws.length>0&&draws.every(card=>card.querySelector(".wb-draw-answer-toggle"));
 };
 const stopFeedObserver=()=>{
   feedObserver?.disconnect();feedObserver=null;
@@ -1520,6 +1589,8 @@ void render().catch(e=>{
 > **Second China-built large cruise ship makes maiden commercial voyage**
 > 中国第二艘国产大型邮轮开启商业首航
 >
+> 分类：商业
+>
 > 据CGTN报道（稿源注明新华社），中国第二艘国产大型邮轮“爱达·花城号”从广州开启首次商业航行，首航是6天5晚，停靠香港和越南顺化，搭载超过3800名乘客。大型邮轮可以理解成一座会移动的海上度假酒店，既要解决船舶航行，也要同时容纳大量住宿、餐饮和娱乐设施，因此建造和运营都很复杂。报道说这艘船长341米，最多可容纳5232名乘客。影响:(推论)这意味着国产大型邮轮从“造出来”继续走到实际载客运营阶段，也会增加广州母港和周边邮轮旅游的航线供给。
 >
 > 原文：[查看原文](https://news.cgtn.com/news/2026-11-23/Second-China-built-large-cruise-ship-makes-maiden-commercial-voyage-1Siz5Z2Z0nm/p.html)
@@ -1527,6 +1598,8 @@ void render().catch(e=>{
 > ---
 > **BYD's mass-produced foldable steering wheel traces back to E-SEED GT concept 7 years ago**
 > 比亚迪把七年前概念车的折叠方向盘做成量产配置
+>
+> 分类：汽车
 >
 > 据CnEVPost报道，比亚迪方程豹钛9顶配版把2019年E-SEED GT概念车上的可折叠方向盘做成了量产配置。它采用线控转向，也就是方向盘的动作通过电子信号传给转向系统，不再要求一根机械转向柱始终连接；车辆必须完全停稳并挂入P挡后，方向盘才允许折叠，行驶中不能操作。折起后能给驾驶位多腾出约25厘米腿部空间，比亚迪也把它称为未来更高等级自动驾驶的技术储备。影响:(推论)这让座舱在停车休息时更容易腾出空间，也说明线控转向正在把过去的概念设计变成量产功能；但“技术储备”不等于车辆现在已经可以合法无人驾驶。
 >
@@ -1536,6 +1609,8 @@ void render().catch(e=>{
 > **US escalates sanctions on Iran, targets ‘shadow banking’ networks**
 > 美国扩大对伊朗制裁，瞄准“影子银行”网络
 >
+> 分类：国际
+>
 > 据半岛电视台报道，美国财政部对二十多家伊朗兑换机构、空壳公司和相关人员追加制裁，称目标是切断伊朗在既有制裁下获取外汇和进行国际交易的“影子银行”网络。这里的“影子银行”不是普通居民存钱的银行，而是通过兑换机构、前台公司等绕开常规金融渠道转移资金的网络；制裁则意味着这些对象更难使用与美国金融体系有关的资产和交易渠道。报道同时把这轮措施放在美伊持续冲突与外交斡旋的背景下。影响:(推论)如果这些支付和换汇通道被进一步压缩，伊朗获得外汇和进行跨境结算会更困难，也可能让美伊谈判与地区紧张局势承受更大压力。
 >
 > 原文：[查看原文](https://www.aljazeera.com/news/2026/11/23/us-escalates-sanctions-on-iran-targets-shadow-banking-networks)
@@ -1543,6 +1618,8 @@ void render().catch(e=>{
 > ---
 > **South Korea vows to stabilise stock market after KOSPI drops 5%**
 > 韩国股市盘中跌5%，政府称必要时将出手稳定市场
+>
+> 分类：财经
 >
 > 据CNA报道，韩国KOSPI指数周一盘中一度下跌5%，收盘仍跌3.31%，创1月13日以来最低收盘位。KOSPI可以理解成韩国最主要的一篮子股票指数，三星电子、SK海力士等大型公司涨跌会明显影响它；这轮下跌与人工智能相关交易降温和全球科技股抛售有关。韩国政府表示，如果市场继续恶化，会立即动用稳定市场的资金，也就是用政策支持的资金缓和恐慌性下跌。影响:(推论)韩国股市高度受半导体和科技公司影响，若这类波动持续，可能进一步放大企业融资、投资者信心和韩国整体金融市场的震荡。
 >
@@ -1622,6 +1699,8 @@ renderReunion(reunionEl);
 > 1. 为什么餐后犯困、头晕或饿，不能只凭感觉判断自己发生了反应性低血糖？
 > 2. “肾上腺型／炎症型／下丘脑型”为什么不能当作2023国际PCOS指南里的正式分型？
 > 3. 对PCOS的血糖状态评估，为什么指南更看重OGTT，而不是把空腹胰岛素或HOMA-IR当成常规必查？
+>
+> 参考答案：仅凭餐后犯困、头晕或饥饿，不能确认血糖真的降低。原笔记指出，医学评估需要确认症状是否与实际低血糖同时出现，以及血糖回升后症状是否缓解；餐后不适还可能有其他原因，不能预设一定是胰岛素过量所致。
 
 > [!seed] 🌱 今日延伸
 > #### 一条证据有多强，要看它更支持哪一种解释

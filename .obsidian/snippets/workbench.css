@@ -4492,6 +4492,7 @@ body.is-mobile .workbench .wb-life-core.wb-life-mockup-layout {
 }
 .workbench .wb-explore .wb-reunion-reroll,
 .workbench .wb-explore-native > summary.wb-action-pill,
+.workbench .wb-draw-answer-toggle.wb-action-pill,
 .workbench .wb-life-support-panel .wb-week-progress.wb-action-pill,
 body.is-mobile .workbench .wb-life-support-panel .wb-week-progress.wb-action-pill,
 :is(body.is-mobile .workbench,.workbench.wb-editorial-mobile)
@@ -4518,6 +4519,7 @@ body.is-mobile .workbench .wb-life-support-panel .wb-week-progress.wb-action-pil
   display:none !important;
 }
 .workbench .wb-explore-native > summary.wb-action-pill,
+.workbench .wb-draw-answer-toggle.wb-action-pill,
 .workbench .wb-life-support-panel .wb-week-progress.wb-action-pill,
 body.is-mobile .workbench .wb-life-support-panel .wb-week-progress.wb-action-pill,
 :is(body.is-mobile .workbench,.workbench.wb-editorial-mobile)
@@ -4533,6 +4535,8 @@ body.is-mobile .workbench .wb-life-support-panel .wb-week-progress.wb-action-pil
 }
 .workbench .wb-explore .wb-reunion-reroll:active,
 .workbench .wb-explore-native > summary.wb-action-pill:active,
+.workbench .wb-draw-answer-toggle.wb-action-pill:active,
+.workbench .wb-draw-answer-toggle.wb-action-pill:focus-visible,
 .workbench .wb-explore-native > summary.wb-action-pill:focus-visible,
 .workbench .wb-life-support-panel .wb-week-progress.wb-action-pill:not(:disabled):active,
 .workbench .wb-life-support-panel .wb-week-progress.wb-action-pill:focus-visible {
@@ -4576,3 +4580,93 @@ body.is-mobile .workbench .wb-life-support-panel .wb-week-progress.wb-action-pil
   }
 }
 
+/* NEWS 01：只替换序号顶部元信息行；其他排版、卡片尺寸与交互沿用原规则。 */
+.workbench .wb-feed-item.is-lead .wb-feed-lead-meta {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:8px;
+  width:100%;
+  margin:0 0 8px;
+  min-width:0;
+}
+.workbench .wb-feed-item.is-lead .wb-feed-focus-group {
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  min-width:0;
+}
+.workbench .wb-feed-item.is-lead .wb-feed-lead-meta .wb-feed-index {
+  margin:0 !important;
+  padding:0 !important;
+  font-size:16px;
+  line-height:1.2 !important;
+}
+.workbench .wb-feed-focus-label {
+  color:var(--wb-date-number-color);
+  font-family:var(--font-interface);
+  font-size:12px;
+  font-weight:400;
+  line-height:1.4;
+  letter-spacing:.04em;
+  white-space:nowrap;
+}
+.workbench .wb-feed-category {
+  flex:0 0 auto;
+  color:var(--text-muted);
+  background:rgba(255,255,255,.7);
+  font-family:var(--font-interface);
+  font-size:11px;
+  font-weight:500;
+  line-height:1.4;
+  padding:2px 8px;
+  border-radius:999px;
+  white-space:nowrap;
+}
+.theme-dark .workbench .wb-feed-category { background:var(--wb-surface); }
+
+/* 探索区三个操作共用已有控件 token，仅在探索区改为28px，不缩小周计划推进。 */
+.workbench .wb-explore,
+.workbench .callout:is([data-callout="draw"],[data-callout="seed"],[data-callout="read"]) {
+  --wb-small-control-height:28px;
+}
+.workbench .callout[data-callout="draw"] .wb-draw-answer-toggle {
+  display:inline-flex !important;
+  align-items:center;
+  justify-content:center;
+  flex:0 0 auto;
+  cursor:pointer;
+}
+.workbench .wb-draw-question-toggle { cursor:pointer; }
+.workbench .wb-draw-question-toggle:focus-visible { outline:2px solid var(--wb-accent-line); outline-offset:3px; }
+.workbench .wb-draw-answer-panel {
+  display:grid;
+  grid-template-rows:0fr;
+  opacity:0;
+  visibility:hidden;
+  pointer-events:none;
+  transition:grid-template-rows 250ms ease,opacity 250ms ease,visibility 0s linear 250ms;
+}
+.workbench .wb-draw-answer-open .wb-draw-answer-panel {
+  grid-template-rows:1fr;
+  opacity:1;
+  visibility:visible;
+  pointer-events:auto;
+  transition:grid-template-rows 250ms ease,opacity 250ms ease,visibility 0s linear 0s;
+}
+.workbench .wb-draw-answer-inner {
+  min-height:0;
+  min-width:0;
+  overflow:hidden;
+}
+.workbench .wb-draw-answer-body {
+  padding:10px 0 2px;
+  font-size:14px;
+  font-weight:400;
+  color:color-mix(in srgb,var(--text-normal) 78%,var(--text-muted));
+  line-height:1.65;
+}
+.workbench .wb-draw-answer-body > p { margin:0; color:inherit; font:inherit; }
+@media (prefers-reduced-motion:reduce) {
+  .workbench .wb-draw-answer-panel { transition:none; }
+}
