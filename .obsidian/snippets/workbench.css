@@ -459,6 +459,7 @@ body.is-mobile .workbench .wb-infobar .wb-top-almanac .wb-almanac-item {
 .workbench .wb-daily-painting-name {
   margin: 0 0 8px;
   color: var(--text-normal);
+  font-family: "Songti SC", "STSong", "Noto Serif CJK SC", "Source Han Serif SC", "Noto Serif SC", "SimSun", serif;
   font-size: 1.24em;
   font-weight: 500;
   line-height: 1.4;
@@ -2200,7 +2201,7 @@ body:not(.is-mobile) .workbench:not(.wb-editorial-mobile)
 }
 .workbench .wb-daily-painting-name {
   margin-bottom: 6px;
-  font-size: 1.14em;
+  font-size: 1.2em;
 }
 .workbench .wb-daily-painting-artist {
   font-size: .88em;
@@ -2253,13 +2254,14 @@ body:not(.is-mobile) .workbench:not(.wb-editorial-mobile)
   .workbench .wb-daily-painting-img {
     width: 100%;
     max-width: 100%;
-    max-height: min(68vh, 560px);
+    max-height: min(68vh, 460px);
+    object-fit: contain;
   }
   .workbench .wb-daily-painting-side {
     padding: 3px 5px 2px;
   }
   .workbench .wb-daily-painting-name {
-    font-size: 1.08em;
+    font-size: 1.17em;
   }
 }
 /* Obsidian mobile always uses the gallery as one stacked column, even if
@@ -2275,7 +2277,8 @@ body.is-mobile .workbench .wb-daily-painting-imgwrap {
 body.is-mobile .workbench .wb-daily-painting-img {
   width: 100%;
   max-width: 100%;
-  max-height: min(68vh, 560px);
+  max-height: min(68vh, 460px);
+  object-fit: contain;
 }
 
 /* 月度贴条本身是唯一编辑入口；隐藏独立编辑文案，整张纸条可点。 */
