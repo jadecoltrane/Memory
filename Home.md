@@ -320,32 +320,79 @@ const setEditorialPlatform=()=>{
   for(const view of root.querySelectorAll(".workbench"))view.classList.toggle("wb-editorial-mobile",mobile);
   return mobile;
 };
-// 新闻保持原 Markdown 数据，若单次初始化时已渲染则用原生 details 独立展开。
+// NEWS 保持原 Markdown 数据；渲染层重组为「1 大 + 3 小」晨报头版手风琴。
 const enhanceFeed=()=>{
-  // 同一 leaf 的 Live Preview/阅读视图可能各自有一个 Callout，不能只增强找到的第一张。
+  // 同一 leaf 的 Live Preview/阅读视图可能各自有一个 Callout，逐张增强。
   for(const feed of editorialRoot().querySelectorAll('.callout[data-callout="feed"]')){
-    // 可见栏目名用英文；原始 Markdown 仍保留「简讯」供日更与机器校验识别。
     const title=feed.querySelector(".callout-title-inner");
     if(title&&title.textContent!=="NEWS")title.textContent="NEWS";
-    if(feed.classList.contains("wb-feed-native-mode"))continue;
+    if(feed.classList.contains("wb-feed-frontpage-mode"))continue;
     const content=feed.querySelector(".callout-content");if(!content)continue;
+
+    // 当前 leaf 若还残留上一版原生 details，先无损拆回原节点，再重组新结构。
+    for(const legacy of Array.from(content.querySelectorAll(":scope > .wb-feed-native"))){
+      const summary=legacy.querySelector(":scope > summary");
+      const heading=summary?.querySelector(":scope > p");
+      if(heading)content.insertBefore(heading,legacy);
+      for(const node of Array.from(legacy.children)){
+        if(node!==summary)content.insertBefore(node,legacy);
+      }
+      legacy.remove();
+    }
+    feed.classList.remove("wb-feed-native-mode");
+
     const nodes=Array.from(content.children),groups=[];
     for(const el of nodes){
       if(el.tagName==="P"&&el.firstElementChild?.tagName==="STRONG")groups.push({heading:el,body:[]});
       else if(groups.length&&el.tagName!=="HR")groups[groups.length-1].body.push(el);
     }
-    if(groups.length!==4)continue; // 等 Markdown 完全渲染好再按四条独立分组。
-    for(const group of groups){
-      const det=content.createEl("details",{cls:"wb-feed-native"});
-      const summary=det.createEl("summary",{cls:"wb-feed-native-head",attr:{"aria-label":"展开或收起简讯"}});
-      summary.appendChild(group.heading);
-      for(const el of group.body)det.appendChild(el);
-    }
+    if(groups.length!==4)continue;
+
+    const items=[];
+    const setOpen=(item,open)=>{
+      item.classList.toggle("is-open",open);
+      const head=item.querySelector(".wb-feed-head");
+      const detail=item.querySelector(".wb-feed-detail");
+      const inner=item.querySelector(".wb-feed-detail-inner");
+      head?.setAttribute("aria-expanded",String(open));
+      detail?.setAttribute("aria-hidden",String(!open));
+      if(inner)inner.toggleAttribute("inert",!open);
+    };
+
+    groups.forEach((group,index)=>{
+      const item=content.createEl("section",{cls:"wb-feed-item"+(index===0?" is-lead":"")});
+      const head=item.createEl("button",{cls:"wb-feed-head",attr:{
+        type:"button","aria-expanded":"false","aria-label":"展开或收起简讯 "+String(index+1).padStart(2,"0")
+      }});
+      head.createEl("span",{cls:"wb-feed-index",text:String(index+1).padStart(2,"0"),attr:{"aria-hidden":"true"}});
+      const headingCopy=group.heading.cloneNode(true);
+      headingCopy.querySelector("strong")?.remove();
+      headingCopy.querySelectorAll("br").forEach(node=>node.remove());
+      const headline=(headingCopy.textContent||"").replace(/\s+/g," ").trim();
+      head.createEl("span",{cls:"wb-feed-headline",text:headline});
+
+      const detail=item.createEl("div",{cls:"wb-feed-detail",attr:{"aria-hidden":"true"}});
+      const inner=detail.createEl("div",{cls:"wb-feed-detail-inner",attr:{inert:""}});
+      for(const node of group.body){
+        if(node.tagName==="P"&&/^原文[:：]/.test((node.textContent||"").trim()))node.classList.add("wb-feed-source");
+        inner.appendChild(node);
+      }
+      group.heading.remove();
+
+      head.addEventListener("click",()=>{
+        const willOpen=!item.classList.contains("is-open");
+        for(const other of items)setOpen(other,false);
+        setOpen(item,willOpen);
+      });
+      items.push(item);
+      setOpen(item,false);
+    });
+
     nodes.filter(el=>el.tagName==="HR").forEach(el=>el.remove());
-    feed.classList.add("wb-feed-native-mode");
+    feed.classList.add("wb-feed-frontpage-mode");
   }
 };
-// 原生 details 提供展开/收起状态；JS 只同步内容可见性。
+// 今日探索仍沿用自身原生 details；NEWS 手风琴由 enhanceFeed 独立管理。
 const enhanceExplore=()=>{
   for(const kind of ["draw","seed","read"]){
     for(const card of editorialRoot().querySelectorAll('.callout[data-callout="'+kind+'"]')){
@@ -482,7 +529,7 @@ let editorialDisposed=false,feedObserver=null,feedObserverTimer=null;
 const feedReady=()=>{
   try{enhanceFeed();}catch(e){console.warn("Home feed 初始化失败",e);}
   const feeds=[...editorialRoot().querySelectorAll('.callout[data-callout="feed"]')];
-  return feeds.length>0&&feeds.every(feed=>feed.classList.contains("wb-feed-native-mode"));
+  return feeds.length>0&&feeds.every(feed=>feed.classList.contains("wb-feed-frontpage-mode"));
 };
 const stopFeedObserver=()=>{
   feedObserver?.disconnect();feedObserver=null;
