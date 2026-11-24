@@ -4904,14 +4904,6 @@ body:not(.is-mobile) .workbench .wb-life-primary-card .wb-training-value > .wb-t
 
 /* Home 卡片统一外观：恢复 0ffce169 的细边框卡片规范，不改变文字、间距与结构。
    分类胶囊、操作按钮、内嵌引用及右侧月周信息列不是独立卡片。 */
-.markdown-preview-view.workbench,
-.markdown-source-view.workbench {
-  background:var(--background-secondary) !important;
-}
-.theme-dark .markdown-preview-view.workbench,
-.theme-dark .markdown-source-view.workbench {
-  background:var(--background-secondary) !important;
-}
 .workbench :is(.wb-card,.wb-recent-link,.wb-panel,.wb-cat-card,.wb-daily-painting,.wb-life-core.wb-life-mockup-layout,.wb-feed-carousel-mode .wb-feed-item,.wb-explore .wb-reunion,.callout[data-callout="draw"],.callout[data-callout="seed"],.callout[data-callout="read"]),
 .workbench .wb-life-core.wb-life-mockup-layout > .wb-life-primary-card > .wb-today-plan,
 body.is-mobile .workbench .wb-life-core.wb-life-mockup-layout > .wb-life-primary-card > .wb-today-plan,
@@ -4919,10 +4911,13 @@ body.is-mobile .workbench .wb-life-core.wb-life-mockup-layout > .wb-life-primary
 body.is-mobile .workbench .wb-life-primary-card .wb-today-meta > .wb-meta-group,
 body:not(.is-mobile) .workbench .wb-life-primary-card .wb-today-meta > .wb-meta-group {
   box-sizing:border-box;
-  background:var(--wb-card-surface) !important;
   border:1px solid var(--wb-card-border) !important;
   border-radius:var(--wb-editorial-card-radius) !important;
   box-shadow:none !important;
+}
+/* 页面及 EVERYDAY 背景沿用原主题配色；仅其他独立卡片统一主背景。 */
+.workbench :is(.wb-card,.wb-recent-link,.wb-panel,.wb-cat-card,.wb-daily-painting,.wb-feed-carousel-mode .wb-feed-item,.wb-explore .wb-reunion,.callout[data-callout="draw"],.callout[data-callout="seed"],.callout[data-callout="read"]) {
+  background:var(--wb-card-surface) !important;
 }
 .workbench :is(.wb-card,.wb-recent-link).is-active {
   border-color:var(--interactive-accent) !important;
