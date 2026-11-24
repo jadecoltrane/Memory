@@ -2530,7 +2530,7 @@ body.is-mobile .workbench .wb-daily-painting-img {
 }
 .workbench .wb-life-support-panel .wb-month-label-number {
   color: var(--wb-accent-text);
-  font-family: Georgia, "Times New Roman", serif;
+  font-family: var(--font-interface);
   font-size: 2.35em;
   font-weight: 500;
   font-variant-numeric: lining-nums tabular-nums;
@@ -2540,7 +2540,7 @@ body.is-mobile .workbench .wb-daily-painting-img {
 .workbench .wb-life-support-panel .wb-month-label-unit {
   margin-left: 7px;
   color: var(--text-muted);
-  font-family: Georgia, "Times New Roman", serif;
+  font-family: var(--font-interface);
   font-size: .8em;
   font-weight: 500;
   letter-spacing: .04em;
