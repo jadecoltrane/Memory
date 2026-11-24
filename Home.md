@@ -1383,7 +1383,7 @@ async function render(){
   const mealOrder=["早餐","午餐","晚餐"];
   const hour=Number(cn.hour),kind=hour<10?"早餐":hour<16?"午餐":"晚餐";
   const mealHead=mealArea.createEl("div",{cls:"wb-meta-head"});
-  const mealEmoji={早餐:"🥐",午餐:"🥐",晚餐:"🍲"}[kind]||"🍽️";
+  const mealEmoji={早餐:"🥐",午餐:"🍚",晚餐:"🍲"}[kind]||"🍽️";
   mealHead.createEl("span",{cls:"wb-meta-title",text:mealEmoji+" "+kind+"灵感"});
   const dish=mealArea.createEl("div",{cls:"wb-meta-value"});
   let currentChoices=[];
