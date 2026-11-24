@@ -3,7 +3,7 @@
   /* 与 Obsidian 原生属性标签使用同一字号，随主题标签设置变化。 */
   --wb-pill-font-size: var(--tag-size, var(--font-ui-small, 13px));
   /* Home 全页强调数字及晨报/生活白卡共享视觉来源。 */
-  --wb-date-number-font: Baskerville, "Times New Roman", "Noto Serif", serif;
+  --wb-date-number-font: var(--font-text);
   --wb-date-number-color: var(--wb-accent-text);
   --wb-date-number-size: calc(var(--font-text-size, 15px) * 1.85);
   --wb-date-number-weight: 600;
@@ -4367,7 +4367,7 @@ body.is-mobile .workbench .wb-action-pill:not(:disabled):active,
 }
 
 /* ===== HOME DESIGN TOKENS · 2026-11-24 ===== */
-/* 计数、时钟、日期和新闻序号统一同一衬线字体、字重、实色、OpenType数字特性。
+/* 计数、时钟、日期和新闻序号统一同一正文字体、字重、实色、OpenType数字特性。
    24/11 的原字号及基线规则不变；字号大小仍随各自层级而定。 */
 .workbench .wb-card .wb-num,
 .workbench .wb-infobar .wb-clock,
@@ -4567,7 +4567,7 @@ body.is-mobile .workbench .wb-life-support-panel .wb-week-progress.wb-action-pil
 }
 
 /* ===== MOBILE CLOCK DEDUPE · 2026-11-24 =====
-   窄屏手机隐藏 Home 大时钟，避免与系统状态栏时间重复；桌面仍保留统一衬线时钟。 */
+   窄屏手机隐藏 Home 大时钟，避免与系统状态栏时间重复；桌面仍保留统一正文字体时钟。 */
 @media (max-width:520px) {
   body.is-mobile .workbench .wb-infobar,
   .workbench.wb-editorial-mobile .wb-infobar {
