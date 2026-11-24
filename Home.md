@@ -249,7 +249,7 @@ const viewedPanel = (host) => {
   }
 };
 
-// 六个图标式快捷入口：四个统计数字、两个近期阅读按钮。
+// 四个图标统计按钮一排；下方恢复两个带文字的近期阅读入口。
 // Dataview 重新执行时，不在同一个嵌入容器重复保留快捷入口和面板。
 for(const old of dv.container.querySelectorAll(".wb-quicknav, .wb-panel"))old.remove();
 const quickNav = dv.container.createEl("div", { cls: "wb-quicknav" });
@@ -270,7 +270,15 @@ const addTab = (icon, num, lbl, render, host = bar, style = "wb-card") => {
   const card = host.createEl("div", { cls: style });
   card.setAttribute("role", "button");card.tabIndex = 0;
   card.setAttribute("aria-expanded", "false");
-  setQuickIcon(card, icon, lbl, style === "wb-card" ? num : null);
+  if (style === "wb-card") {
+    setQuickIcon(card, icon, lbl, num);
+  } else {
+    card.setAttribute("aria-label", lbl);
+    card.setAttribute("title", lbl);
+    card.createEl("span", { cls: "wb-num", text: icon, attr: { "aria-hidden": "true" } });
+    card.createEl("span", { cls: "wb-lbl", text: lbl });
+    card.createEl("span", { cls: "wb-recent-arrow", text: "›", attr: { "aria-hidden": "true" } });
+  }
   const toggle = () => {
     panel.innerHTML = "";
     if (activeCard === card) {
@@ -302,8 +310,8 @@ linksCard.onclick = openGraph;
 linksCard.addEventListener("keydown", e => {if (e.key === "Enter" || e.key === " ") {e.preventDefault();openGraph();}});
 
 addTab("edited", editedToday.length, "今日编辑", recentPanel);
-addTab("latest", null, "最新笔记", latestPanel, recentLinks, "wb-recent-link");
-addTab("viewed", null, "最近浏览", viewedPanel, recentLinks, "wb-recent-link");
+addTab("🌱", null, "最新笔记", latestPanel, recentLinks, "wb-recent-link");
+addTab("👀", null, "最近浏览", viewedPanel, recentLinks, "wb-recent-link");
 
 
 ```
