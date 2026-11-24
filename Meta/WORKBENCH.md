@@ -1,3 +1,5 @@
+**2026-11-24 NEWS 字体层级与抽卡图标修正（最新）**：焦点新闻标题与「今日计划」标题共用字号 1.04em、字重 560、interface 字体；其余三条新闻标题与「训练建议」正文共用字号 .94em、字重 400、正文字体。对应规格由 `--wb-editorial-title-size/weight` 和 `--wb-editorial-body-size/weight` 统一维护。今日抽卡右侧按钮必须真实清除可见的「查看答案／收起答案」文字，内部仅一个 aria-hidden 箭头节点，与今日延伸／今日一读共用 28px 圆形轻描边及 180ms 翻转动效；旧渲染节点亦需清除残留文字，保留 aria-label/title 和点击功能。随机重逢、今日延伸、今日一读的按钮、版式、交互原样保持。
+
 **2026-11-24 HOME 数字与入口最新样式（覆盖冲突的旧规则）**：数字统一为 Baskerville 衬线字体及500字重（Iowan Old Style／Georgia 回退），应用于顶部统计、24／11、NEWS 序号和可见时钟，不改变原本字号与颜色。NEWS 头版分类保留 Markdown 的「分类：商业／汽车／国际／财经」原始数据，但首页以**无胶囊的 Emoji**（💼／🚗／🌍／📈 等）取代分类文字，aria-label/title 保留语义。TODAY'S EXPLORATION 的「查看答案／阅读全文／收起」在界面仅呈现 28px 轻量上下箭头，动作名称保留在 aria-label/title；折叠、原文及四个彩色 Emoji 均不变。
 
 **2026-11-24 探索区 Callout 独立块校验（防止手机「阅读全文」失效）**：`Home.md` 的 `> [!draw] 🎴 今日抽卡`、`> [!seed] 🌱 今日延伸`、`> [!read] 📖 今日一读 · 体裁` **三张卡之间必须各有至少一行完全空白的 Markdown 行（不能带 `>`）**。否则 Obsidian 会把下一张 Callout 当成上一张的正文，出现字面量 `[!read]`、折叠失效、全文泄漏在首页。任何日更写入后必须让 `Meta/scripts/lint_memory.py` 校验此规则；不能只用 CSS 掩盖。四个彩色 Emoji 保持用户最终选择。

@@ -439,9 +439,28 @@ const enhanceFeed=()=>{
     feed.classList.add("wb-feed-frontpage-mode");
   }
 };
+// 今日抽卡：明确清除旧版可见文字，按钮内部始终只留与长文相同形状的箭头。
+const normalizeDrawButton=button=>{
+  if(!button.matches(".wb-draw-answer-toggle"))return;
+  const icon=button.querySelector(":scope > .wb-draw-chevron");
+  if(!icon||button.childNodes.length!==1){
+    button.replaceChildren();
+    button.createEl("span",{cls:"wb-draw-chevron",attr:{"aria-hidden":"true"}});
+  }
+  const open=button.getAttribute("aria-expanded")==="true";
+  const label=open?"收起答案":"查看答案";
+  button.setAttribute("aria-label",label);
+  button.setAttribute("title",label);
+  // 旧渲染节点原有监听器可能仍会调用 setText；点击结束时立即恢复纯图标。
+  if(button.dataset.wbDrawIconReady!=="true"){
+    button.dataset.wbDrawIconReady="true";
+    button.addEventListener("click",()=>normalizeDrawButton(button));
+  }
+};
 // 今日抽卡只展开与首页第一题对应的参考答案；不从其他问题或标题猜答案。
 const enhanceDraw=(card,title,content)=>{
-  if(card.querySelector(".wb-draw-answer-toggle"))return;
+  const existing=card.querySelector(".wb-draw-answer-toggle");
+  if(existing){normalizeDrawButton(existing);return;}
   const ol=content.querySelector(":scope > ol"),question=ol?.firstElementChild;
   const source=Array.from(content.children).find(x=>x.tagName==="P"&&x.querySelector("a.internal-link[href],a[data-href]"));
   const link=source?.querySelector("a[href],a[data-href]");
@@ -467,8 +486,7 @@ const enhanceDraw=(card,title,content)=>{
   const setOpen=open=>{
     card.classList.toggle("wb-draw-answer-open",open);
     button.setAttribute("aria-expanded",String(open));
-    button.setAttribute("aria-label",open?"收起答案":"查看答案");
-    button.setAttribute("title",open?"收起答案":"查看答案");
+    normalizeDrawButton(button);
     question.setAttribute("aria-expanded",String(open));
     panel.setAttribute("aria-hidden",String(!open));
     inner.toggleAttribute("inert",!open);
@@ -485,7 +503,10 @@ const enhanceDraw=(card,title,content)=>{
 const enhanceExplore=()=>{
   for(const kind of ["draw","seed","read"]){
     for(const card of editorialRoot().querySelectorAll('.callout[data-callout="'+kind+'"]')){
-      if(kind==="draw"&&card.querySelector(".wb-draw-answer-toggle"))continue;
+      if(kind==="draw"&&card.querySelector(".wb-draw-answer-toggle")){
+        normalizeDrawButton(card.querySelector(".wb-draw-answer-toggle"));
+        continue;
+      }
       // 手机用原生折叠；桌面直接展示全文，不能继承手机的旧隐藏状态。
       const hasToggle=Boolean(card.querySelector(".wb-explore-native"));
       const mobile=editorialMobile();

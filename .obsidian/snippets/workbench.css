@@ -16,6 +16,11 @@
   --wb-editorial-section-inline: 2px;
   --wb-news-index-width: 24px;
   --wb-news-index-gap: 12px;
+  /* NEWS 与 EVERYDAY 共用标题和正文的字号、字重。 */
+  --wb-editorial-title-size: 1.04em;
+  --wb-editorial-title-weight: 560;
+  --wb-editorial-body-size: .94em;
+  --wb-editorial-body-weight: 400;
   --wb-small-control-height: 30px;
   --wb-small-control-border: rgba(0,0,0,.05);
   --wb-small-control-shadow: 0 1px 2px rgba(0,0,0,.035);
@@ -2931,8 +2936,8 @@ body.is-mobile .workbench .wb-life-primary-card .wb-today-meta > .wb-meta-group 
   box-shadow:none;
   color:var(--text-normal);
   font-family:var(--font-interface);
-  font-size:1.04em;
-  font-weight:560;
+  font-size:var(--wb-editorial-title-size);
+  font-weight:var(--wb-editorial-title-weight);
   line-height:1.45;
   letter-spacing:0;
   text-align:left;
@@ -2960,8 +2965,8 @@ body.is-mobile .workbench .wb-life-primary-card .wb-today-meta > .wb-meta-group 
 .workbench .wb-life-support-panel .wb-week-focus-text {
   color:var(--text-normal);
   font-family:var(--font-text);
-  font-size:.94em;
-  font-weight:400;
+  font-size:var(--wb-editorial-body-size);
+  font-weight:var(--wb-editorial-body-weight);
   line-height:1.5;
 }
 .workbench .wb-life-primary-card .wb-today-plan-empty {
@@ -4234,8 +4239,9 @@ body.is-mobile .workbench .wb-action-pill:not(:disabled):active,
 }
 .workbench .wb-feed-item.is-lead .wb-feed-headline {
   width:100%;
-  font-size:16px;
-  font-weight:600;
+  font-family:var(--font-interface);
+  font-size:var(--wb-editorial-title-size);
+  font-weight:var(--wb-editorial-title-weight);
   line-height:1.45;
   text-wrap:pretty;
 }
@@ -4262,8 +4268,9 @@ body.is-mobile .workbench .wb-action-pill:not(:disabled):active,
   max-width:none;
   padding:0;
   margin:0;
-  font-size:15px;
-  font-weight:500;
+  font-family:var(--font-text);
+  font-size:var(--wb-editorial-body-size);
+  font-weight:var(--wb-editorial-body-weight);
   line-height:1.5;
   text-wrap:wrap;
 }
@@ -4736,7 +4743,8 @@ body.is-mobile .workbench .wb-life-support-panel .wb-week-progress.wb-action-pil
   padding:0 !important;
   font-size:0 !important;
 }
-.workbench .callout[data-callout="draw"] > .callout-title .wb-draw-answer-toggle.wb-action-pill::before,
+.workbench .callout[data-callout="draw"] > .callout-title .wb-draw-answer-toggle.wb-action-pill > .wb-draw-chevron,
+.workbench .callout[data-callout="draw"] > .callout-title .wb-draw-answer-toggle.wb-action-pill:not(:has(> .wb-draw-chevron))::before,
 .workbench .callout:is([data-callout="seed"],[data-callout="read"]) > .callout-title .wb-explore-native > summary.wb-action-pill::before {
   content:"";
   display:block;
@@ -4750,7 +4758,8 @@ body.is-mobile .workbench .wb-life-support-panel .wb-week-progress.wb-action-pil
   transform:rotate(45deg);
   transition:transform 180ms ease,margin-top 180ms ease;
 }
-.workbench .callout[data-callout="draw"].wb-draw-answer-open > .callout-title .wb-draw-answer-toggle.wb-action-pill::before,
+.workbench .callout[data-callout="draw"].wb-draw-answer-open > .callout-title .wb-draw-answer-toggle.wb-action-pill > .wb-draw-chevron,
+.workbench .callout[data-callout="draw"].wb-draw-answer-open > .callout-title .wb-draw-answer-toggle.wb-action-pill:not(:has(> .wb-draw-chevron))::before,
 .workbench .callout:is([data-callout="seed"],[data-callout="read"]) > .callout-title .wb-explore-native[open] > summary.wb-action-pill::before {
   margin-top:4px;
   transform:rotate(225deg);
@@ -4765,7 +4774,14 @@ body.is-mobile .workbench .wb-life-support-panel .wb-week-progress.wb-action-pil
   text-align:center !important;
   font-size:19px !important;
 }
+/* 仅抽卡：存在真正的箭头节点时，禁止主题或旧规则再绘制第二个图标。 */
+.workbench .callout[data-callout="draw"] > .callout-title .wb-draw-answer-toggle.wb-action-pill:has(> .wb-draw-chevron)::before,
+.workbench .callout[data-callout="draw"] > .callout-title .wb-draw-answer-toggle.wb-action-pill::after {
+  content:none !important;
+  display:none !important;
+}
 @media (prefers-reduced-motion:reduce) {
+  .workbench .callout[data-callout="draw"] > .callout-title .wb-draw-answer-toggle.wb-action-pill > .wb-draw-chevron,
   .workbench .callout[data-callout="draw"] > .callout-title .wb-draw-answer-toggle.wb-action-pill::before,
   .workbench .callout:is([data-callout="seed"],[data-callout="read"]) > .callout-title .wb-explore-native > summary.wb-action-pill::before {
     transition:none;
