@@ -4625,10 +4625,22 @@ body.is-mobile .workbench .wb-life-support-panel .wb-week-progress.wb-action-pil
 }
 .theme-dark .workbench .wb-feed-category { background:var(--wb-surface); }
 
-/* 探索区三个操作共用已有控件 token，仅在探索区改为28px，不缩小周计划推进。 */
+/* 探索区控件：28px 扁平轻描边；局部 token 不影响周计划推进。 */
 .workbench .wb-explore,
 .workbench .callout:is([data-callout="draw"],[data-callout="seed"],[data-callout="read"]) {
   --wb-small-control-height:28px;
+  --wb-small-control-border:rgba(120,105,95,.16);
+  --wb-small-control-shadow:none;
+  --wb-explore-control-bg:rgba(255,255,255,.35);
+  --wb-explore-control-active:rgba(255,255,255,.65);
+  --wb-explore-control-color:#78706a;
+}
+.theme-dark .workbench .wb-explore,
+.theme-dark .workbench .callout:is([data-callout="draw"],[data-callout="seed"],[data-callout="read"]) {
+  --wb-small-control-border:rgba(255,255,255,.16);
+  --wb-explore-control-bg:rgba(255,255,255,.04);
+  --wb-explore-control-active:rgba(255,255,255,.10);
+  --wb-explore-control-color:var(--text-muted);
 }
 .workbench .callout[data-callout="draw"] .wb-draw-answer-toggle {
   display:inline-flex !important;
@@ -4670,3 +4682,39 @@ body.is-mobile .workbench .wb-life-support-panel .wb-week-progress.wb-action-pil
 @media (prefers-reduced-motion:reduce) {
   .workbench .wb-draw-answer-panel { transition:none; }
 }
+
+/* 探索区最终控件表面：仅改变质感，保留原有布局、形状、尺寸和点击功能。 */
+.workbench :is(.wb-explore .wb-reunion-head .wb-reunion-reroll,.callout[data-callout="draw"] > .callout-title .wb-draw-answer-toggle.wb-action-pill,.callout:is([data-callout="seed"],[data-callout="read"]) > .callout-title .wb-explore-native > summary.wb-action-pill),
+:is(body.is-mobile .workbench,.workbench.wb-editorial-mobile) .callout:is([data-callout="seed"],[data-callout="read"]):not(.wb-explore-entry) > .callout-title::after {
+  background:var(--wb-explore-control-bg) !important;
+  border:1px solid var(--wb-small-control-border) !important;
+  box-shadow:none !important;
+  color:var(--wb-explore-control-color) !important;
+  font-size:12px !important;
+  height:28px !important;
+  min-height:28px !important;
+  max-height:28px !important;
+  border-radius:999px !important;
+}
+.workbench .wb-explore .wb-reunion-reroll .wb-reroll-glyph {
+  font-size:12px !important;
+  color:inherit !important;
+  -webkit-text-fill-color:currentColor !important;
+}
+.workbench :is(.wb-explore .wb-reunion-head .wb-reunion-reroll,.callout[data-callout="draw"] > .callout-title .wb-draw-answer-toggle.wb-action-pill,.callout:is([data-callout="seed"],[data-callout="read"]) > .callout-title .wb-explore-native > summary.wb-action-pill):active,
+.workbench :is(.wb-explore .wb-reunion-head .wb-reunion-reroll,.callout[data-callout="draw"] > .callout-title .wb-draw-answer-toggle.wb-action-pill,.callout:is([data-callout="seed"],[data-callout="read"]) > .callout-title .wb-explore-native > summary.wb-action-pill):focus-visible,
+:is(body.is-mobile .workbench,.workbench.wb-editorial-mobile) .callout:is([data-callout="seed"],[data-callout="read"]):not(.wb-explore-entry) > .callout-title:active::after {
+  background:var(--wb-explore-control-active) !important;
+  border-color:var(--wb-small-control-border) !important;
+  color:var(--wb-explore-control-color) !important;
+  box-shadow:none !important;
+}
+@media (hover:hover) and (pointer:fine) {
+  .workbench :is(.wb-explore .wb-reunion-head .wb-reunion-reroll,.callout[data-callout="draw"] > .callout-title .wb-draw-answer-toggle.wb-action-pill,.callout:is([data-callout="seed"],[data-callout="read"]) > .callout-title .wb-explore-native > summary.wb-action-pill):not(:disabled):hover {
+    background:var(--wb-explore-control-active) !important;
+    border-color:var(--wb-small-control-border) !important;
+    color:var(--wb-explore-control-color) !important;
+    box-shadow:none !important;
+  }
+}
+.workbench .wb-explore .wb-reunion-reroll:active { transform:none; }
