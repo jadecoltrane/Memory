@@ -31,6 +31,8 @@
   --wb-editorial-meta-size: calc(var(--font-text-size, 15px) * .78);
   --wb-editorial-control-size: calc(var(--font-text-size, 15px) * .72);
   --wb-editorial-title-leading: 1.45;
+  --wb-editorial-reading-leading: 1.65;
+  --wb-editorial-reading-color: color-mix(in srgb,var(--text-normal) 76%,var(--text-muted));
   --wb-small-control-height: 30px;
   --wb-small-control-border: rgba(0,0,0,.05);
   --wb-small-control-shadow: 0 1px 2px rgba(0,0,0,.035);
@@ -3919,16 +3921,17 @@ body.is-mobile .workbench .wb-explore-native > summary:focus-visible,
 /* 三项正文预览共用同一实际字号、字体及行距，避免各自父级 em 比例不一致。 */
 .workbench {
   --wb-explore-preview-size:var(--wb-editorial-body-size);
-  --wb-explore-preview-leading:1.65;
+  --wb-explore-preview-leading:var(--wb-editorial-reading-leading);
 }
 :is(body.is-mobile .workbench,.workbench.wb-editorial-mobile) {
   --wb-editorial-body-size:calc(var(--font-text-size,15px) * .9);
   --wb-explore-preview-size:var(--wb-editorial-body-size);
-  --wb-explore-preview-leading:1.6;
+  --wb-editorial-reading-leading:1.6;
+  --wb-explore-preview-leading:var(--wb-editorial-reading-leading);
 }
 .workbench .wb-explore .wb-reunion-excerpt-text,
 .workbench .callout:is(.wb-explore-seed,.wb-explore-read) > .callout-content > p:first-of-type {
-  color:color-mix(in srgb,var(--text-normal) 76%,var(--text-muted)) !important;
+  color:var(--wb-editorial-reading-color) !important;
   font-family:var(--wb-editorial-copy)!important;
   font-size:var(--wb-editorial-body-size)!important;
   line-height:var(--wb-explore-preview-leading) !important;
@@ -4299,15 +4302,15 @@ body.is-mobile .workbench .wb-action-pill:not(:disabled):active,
   text-wrap:auto;
 }
 .workbench .wb-feed-carousel-mode .wb-feed-detail-body {
-  color:var(--wb-feed-copy);
+  color:var(--wb-editorial-reading-color) !important;
   font-family:var(--wb-editorial-copy) !important;
   font-size:var(--wb-editorial-body-size) !important;
   font-weight:var(--wb-editorial-body-weight) !important;
-  line-height:var(--wb-explore-preview-leading) !important;
+  line-height:var(--wb-editorial-reading-leading) !important;
 }
 /* NEWS 摘要与探索区预览共享实际字号、字重、行距、颜色，双端最多两行。 */
 .workbench .wb-feed-carousel-mode .wb-feed-preview {
-  color:color-mix(in srgb,var(--text-normal) 76%,var(--text-muted)) !important;
+  color:var(--wb-editorial-reading-color) !important;
   font-family:var(--wb-editorial-copy)!important;
   font-size:var(--wb-editorial-body-size)!important;
   font-weight:var(--wb-editorial-body-weight)!important;
@@ -4349,16 +4352,6 @@ body.is-mobile .workbench .wb-action-pill:not(:disabled):active,
   padding-top:7px;
   overflow-wrap:anywhere;
 }
-/* 展开正文的 Markdown 子节点必须使用同一个实际字号，不被主题的 p/链接/列表规则覆盖。 */
-.workbench .callout[data-callout="feed"].wb-feed-carousel-mode .wb-feed-detail-body :is(p,li,ul,ol,blockquote,span,a,strong,b,em,i) {
-  font-family:var(--wb-editorial-copy) !important;
-  font-size:var(--wb-editorial-body-size) !important;
-  font-weight:var(--wb-editorial-body-weight) !important;
-  line-height:var(--wb-explore-preview-leading) !important;
-}
-.workbench .callout[data-callout="feed"].wb-feed-carousel-mode .wb-feed-detail-body :is(strong,b) {
-  font-weight:var(--wb-editorial-title-weight) !important;
-}
 .workbench .wb-feed-carousel-mode .wb-feed-detail-body > p {
   margin:0 0 8px;
   color:inherit;
@@ -4374,12 +4367,6 @@ body.is-mobile .workbench .wb-action-pill:not(:disabled):active,
   overflow-wrap:anywhere;
 }
 .workbench .wb-feed-carousel-mode .wb-feed-source-link { margin:3px 0 0; color:inherit; }
-.workbench .callout[data-callout="feed"].wb-feed-carousel-mode .wb-feed-source :is(p,span,a,strong,b,em,i) {
-  font-family:var(--wb-editorial-ui) !important;
-  font-size:var(--wb-editorial-meta-size) !important;
-  font-weight:var(--wb-editorial-body-weight) !important;
-  line-height:1.5 !important;
-}
 .workbench .wb-feed-carousel-mode .wb-feed-source a[href],
 .workbench .wb-feed-carousel-mode .wb-feed-source a.external-link[href] {
   color:var(--wb-feed-source-color) !important;
@@ -5059,4 +5046,54 @@ body.is-mobile .workbench .wb-life-support-panel .wb-week-progress.wb-action-pil
 .workbench :is(.wb-feed-counter,.wb-feed-card-index) {
   font-family:var(--wb-date-number-font) !important;
   font-weight:var(--wb-date-number-weight) !important;
+}
+
+/* Home 阅读内容统一字形与实际尺寸。禁止 WebView 根据展开后段落长度自动放大文本；
+   只限制自动增大，不锁定 Obsidian 的系统字号或用户主动缩放。 */
+.workbench :is(.wb-habits,.wb-daily-painting,.wb-explore,.callout:is([data-callout="feed"],[data-callout="draw"],[data-callout="seed"],[data-callout="read"])) {
+  -webkit-text-size-adjust:100%;
+  text-size-adjust:100%;
+}
+/* 阅读正文的同层节点共享同一规格，展开、收起及嵌套 Markdown 均不换字体。
+   :where 限定正文子树而不把所有组件提高到相同选择器权重。 */
+.workbench .callout[data-callout="feed"].wb-feed-carousel-mode .wb-feed-detail-body,
+.workbench .callout[data-callout="feed"].wb-feed-carousel-mode .wb-feed-detail-body :is(p,li,ul,ol,blockquote,span,a,strong,b,em,i),
+.workbench .callout[data-callout="draw"] .wb-draw-answer-body,
+.workbench .callout[data-callout="draw"] .wb-draw-answer-body :is(p,li,ul,ol,blockquote,span,a,strong,b,em,i),
+.workbench .callout:is([data-callout="seed"],[data-callout="read"]) > .callout-content :is(p,li,ul,ol,blockquote,span,a,strong,b,em,i):not(:where(.wb-seed-sources,.wb-seed-sources *)),
+.workbench .wb-explore .wb-reunion-excerpt-text,
+.workbench .wb-explore .wb-reunion-excerpt-text :is(p,li,span,a,strong,b,em,i) {
+  font-family:var(--wb-editorial-copy) !important;
+  font-size:var(--wb-editorial-body-size) !important;
+  font-weight:var(--wb-editorial-body-weight) !important;
+  line-height:var(--wb-editorial-reading-leading) !important;
+}
+.workbench .callout[data-callout="feed"].wb-feed-carousel-mode .wb-feed-detail-body :is(strong,b),
+.workbench .callout[data-callout="draw"] .wb-draw-answer-body :is(strong,b),
+.workbench .callout:is([data-callout="seed"],[data-callout="read"]) > .callout-content :is(strong,b):not(:where(.wb-seed-sources *)),
+.workbench .wb-explore .wb-reunion-excerpt-text :is(strong,b) {
+  font-weight:var(--wb-editorial-title-weight) !important;
+}
+/* 独立来源与其行内子节点保持辅助层，不继承正文尺寸。 */
+.workbench .callout[data-callout="feed"].wb-feed-carousel-mode .wb-feed-source,
+.workbench .callout[data-callout="feed"].wb-feed-carousel-mode .wb-feed-source :is(p,span,a,strong,b,em,i),
+.workbench .callout:is([data-callout="draw"],[data-callout="seed"],[data-callout="read"]) .wb-seed-sources,
+.workbench .callout:is([data-callout="draw"],[data-callout="seed"],[data-callout="read"]) .wb-seed-sources :is(p,span,a,strong,b,em,i) {
+  font-family:var(--wb-editorial-ui) !important;
+  font-size:var(--wb-editorial-meta-size) !important;
+  font-weight:var(--wb-editorial-body-weight) !important;
+  line-height:1.5 !important;
+}
+/* 次级信息采用实际辅助字号，不在较小的父级字号上重复乘比例。 */
+.workbench .wb-infobar .wb-date,
+.workbench .wb-life-primary-card .wb-training-value > .wb-training-duration,
+.workbench .wb-card .wb-lbl {
+  font-family:var(--wb-editorial-ui) !important;
+  font-size:var(--wb-editorial-meta-size) !important;
+  font-weight:var(--wb-editorial-body-weight) !important;
+}
+.workbench .wb-daily-painting-artist {
+  font-family:var(--wb-editorial-copy) !important;
+  font-size:var(--wb-editorial-body-size) !important;
+  font-weight:var(--wb-editorial-body-weight) !important;
 }
