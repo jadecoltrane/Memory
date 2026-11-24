@@ -267,8 +267,13 @@ const addTab = (icon, num, lbl, render, host = bar, style = "wb-card") => {
   card.setAttribute("role", "button");card.tabIndex = 0;
   card.setAttribute("aria-expanded", "false");
   const number=card.createEl("span",{cls:"wb-num"});
-  number.createEl("span",{cls:"wb-line-icon wb-icon-"+icon,attr:{"aria-hidden":"true"}});
-  if(num!=="")number.createEl("span",{text:String(num)});
+  if(style==="wb-card"){
+    // 顶部四张统计卡恢复原生彩色 emoji；其它导航仍沿用单色线框图标。
+    number.setText(icon+" "+num);
+  }else{
+    number.createEl("span",{cls:"wb-line-icon wb-icon-"+icon,attr:{"aria-hidden":"true"}});
+    if(num!=="")number.createEl("span",{text:String(num)});
+  }
   card.createEl("span", { cls: "wb-lbl", text: lbl });
   if (style === "wb-recent-link") card.createEl("span", { cls: "wb-recent-arrow", text: "›", attr: { "aria-hidden": "true" } });
   const toggle = () => {
@@ -291,20 +296,18 @@ const addTab = (icon, num, lbl, render, host = bar, style = "wb-card") => {
   });
 };
 
-addTab("note", notes.length + works.length, "笔记", notesPanel);
-addTab("sprout", concepts.length, "概念", conceptsPanel);
+addTab("📝", notes.length + works.length, "笔记", notesPanel);
+addTab("🌿", concepts.length, "概念", conceptsPanel);
 
 // 双链不展开页内面板,直接跳转 Obsidian 原生图谱——图谱是独立可视化,塞进小面板意义不大
 const linksCard = bar.createEl("div", { cls: "wb-card" });
 linksCard.setAttribute("role", "button");linksCard.tabIndex = 0;
-const graphNum=linksCard.createEl("span",{cls:"wb-num"});
-graphNum.createEl("span",{cls:"wb-line-icon wb-icon-network",attr:{"aria-hidden":"true"}});
-graphNum.createEl("span",{text:String(edges)});
+linksCard.createEl("span",{cls:"wb-num",text:"🕸️ "+edges});
 linksCard.createEl("span", { cls: "wb-lbl", text: "双链" });
 linksCard.onclick = openGraph;
 linksCard.addEventListener("keydown", e => {if (e.key === "Enter" || e.key === " ") {e.preventDefault();openGraph();}});
 
-addTab("clock", editedToday.length, "今日编辑", recentPanel);
+addTab("🕘", editedToday.length, "今日编辑", recentPanel);
 addTab("fileplus", "", "最新笔记", latestPanel, recentLinks, "wb-recent-link");
 addTab("eye", "", "最近浏览", viewedPanel, recentLinks, "wb-recent-link");
 
