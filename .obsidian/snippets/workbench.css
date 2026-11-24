@@ -4016,9 +4016,10 @@ body.is-mobile .workbench .wb-explore-native > summary:focus-visible,
   font-weight:400 !important;
   line-height:1.5 !important;
 }
-.workbench .wb-claim-status {
-  color:var(--text-faint) !important;
-  font-weight:400 !important;
+/* 兼容旧渲染节点，核查状态不再作为 Home 可见标签。 */
+.workbench .wb-claim-status,
+.workbench .wb-claim-meta:not(:has(a)) {
+  display:none !important;
 }
 .workbench .callout:is([data-callout="seed"],[data-callout="read"]) .wb-claim-badge {
   display:inline;
@@ -4236,8 +4237,8 @@ body.is-mobile .workbench .wb-action-pill:not(:disabled):active,
   border-radius:0;
 }
 .workbench .wb-feed-title-tail {
-  display:inline-block;
-  white-space:nowrap;
+  display:inline;
+  white-space:normal;
 }
 .workbench .callout[data-callout="feed"] .wb-feed-preview {
   display:-webkit-box;
@@ -4299,8 +4300,7 @@ body.is-mobile .workbench .wb-action-pill:not(:disabled):active,
   font-size:var(--wb-editorial-body-size);
   font-weight:var(--wb-editorial-body-weight);
   line-height:1.5;
-  text-wrap:balance;
-  text-wrap:pretty;
+  text-wrap:auto;
 }
 .workbench .wb-feed-item:not(.is-lead):not(:last-child)::after {
   content:"";
@@ -4388,8 +4388,13 @@ body.is-mobile .workbench .wb-action-pill:not(:disabled):active,
   }
 }
 .workbench .wb-feed-head:focus-visible { outline:2px solid var(--interactive-accent); outline-offset:-2px; }
+.workbench .callout[data-callout="feed"] .wb-feed-head {
+  transition:opacity 120ms ease,background-color 120ms ease;
+}
 .workbench .callout[data-callout="feed"] .wb-feed-head:active {
-  background:transparent !important;
+  background:color-mix(in srgb,var(--text-muted) 8%,transparent) !important;
+  opacity:.78;
+  border-radius:6px;
 }
 @media (prefers-reduced-motion:reduce) {
   .workbench .wb-feed-detail { transition:none !important; }
@@ -4634,7 +4639,7 @@ body.is-mobile .workbench .wb-life-support-panel .wb-week-progress.wb-action-pil
 .workbench .wb-feed-item.is-lead .wb-feed-lead-meta .wb-feed-index {
   margin:0 !important;
   padding:0 !important;
-  font-size:14px;
+  font-size:16px;
   line-height:1.2 !important;
 }
 .workbench .wb-feed-focus-label {

@@ -330,21 +330,13 @@ const feedCategory=node=>{
   if(node.tagName!=="P")return "";
   return (/^(?:分类|category|tag|topic)\s*[:：]\s*([\u3400-\u9fff]{2})\s*$/i.exec((node.textContent||"").trim())||[])[1]||"";
 };
-// 中文标题末尾两个字一起换行，兼容不支持 text-wrap:pretty 的 WebView。
-const protectFeedHeadline=head=>{
-  const title=head?.querySelector(":scope > .wb-feed-headline");
-  if(!title||title.querySelector(".wb-feed-title-tail"))return;
-  const text=title.textContent||"";
-  const tail=text.match(/([\u3400-\u9fff]{2}[，。！？；：、…）】》」』”’]*)$/u);
-  if(!tail||tail[0].length===text.length)return;
-  title.replaceChildren(document.createTextNode(text.slice(0,-tail[0].length)));
-  title.createEl("span",{cls:"wb-feed-title-tail",text:tail[0]});
-};
 // 头条摘要复用完整原文的第一段，收起时仅预览两行；展开时由 CSS 隐藏预览。
 const mountFeedLeadMeta=item=>{
   const head=item.querySelector(":scope > .wb-feed-head");
   if(!head)return;
-  protectFeedHeadline(head);
+  // 还原旧渲染节点中强制粘连的末尾字，速览由浏览器自然换行。
+  const title=head.querySelector(":scope > .wb-feed-headline");
+  if(!item.classList.contains("is-lead")&&title?.querySelector(".wb-feed-title-tail"))title.textContent=title.textContent;
   if(!item.classList.contains("is-lead"))return;
   let row=head.querySelector(":scope > .wb-feed-lead-meta");
   if(!row){
@@ -541,6 +533,13 @@ const enhanceExplore=()=>{
         normalizeDrawButton(card.querySelector(".wb-draw-answer-toggle"));
         continue;
       }
+      // 清理旧渲染的核查元信息，仅保留原有来源链接；不改 Markdown。
+      if(kind==="seed"||kind==="read"){
+        for(const badge of card.querySelectorAll(".wb-claim-status"))badge.remove();
+        for(const meta of card.querySelectorAll(".wb-claim-meta")){
+          if(!meta.textContent.trim()&&!meta.querySelector("a"))meta.remove();
+        }
+      }
       // 手机用原生折叠；桌面直接展示全文，不能继承手机的旧隐藏状态。
       const hasToggle=Boolean(card.querySelector(".wb-explore-native"));
       const mobile=editorialMobile();
@@ -552,8 +551,7 @@ const enhanceExplore=()=>{
       if(!title||!content)continue;
       try{
       // 保留 Callout 原始彩色 Emoji 标题，不覆盖「今日一读 · 复核」副标题。
-      // 事实/推论标签从正文行首移到浅灰元信息，避免打断阅读；源 Markdown 原样保留。
-      const claimLabels=[];
+      // 事实/推论标签仅在 Home 渲染层移除；原始 Markdown 的核查信息原样保留。
       if(kind==="seed"||kind==="read"){
         for(const p of content.querySelectorAll("p")){
           const node=p.firstChild;
@@ -561,7 +559,6 @@ const enhanceExplore=()=>{
           const m=/^\s*\[(事实，已联网核查|推论)\]\s*/.exec(node.textContent||"");
           if(!m)continue;
           node.textContent=(node.textContent||"").slice(m[0].length);
-          if(!claimLabels.includes(m[1]))claimLabels.push(m[1]);
         }
       }
       card.classList.add("wb-icons-ready");
@@ -582,14 +579,6 @@ const enhanceExplore=()=>{
               (original.length<=18?original:"参考资料");
             sources.appendChild(link);
           });
-        }
-      }
-      if(claimLabels.length){
-        let meta=content.querySelector(".wb-seed-sources");
-        if(!meta&&kind==="read")meta=content.createEl("div",{cls:"wb-seed-sources wb-claim-meta"});
-        if(meta&&!meta.querySelector(".wb-claim-status")){
-          const prefix=meta.childNodes.length?" · ":"";
-          meta.createEl("span",{cls:"wb-claim-status",text:prefix+"核查 · "+claimLabels.map(x=>x.replace("，已联网核查","")).join(" · ")});
         }
       }
       title.querySelector(".wb-explore-native")?.remove();
