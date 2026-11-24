@@ -4103,6 +4103,8 @@ body.is-mobile .workbench .wb-action-pill:not(:disabled):active,
 .workbench .wb-feed-carousel-mode {
   /* 与下方探索区正文标题使用相同的实际正文字号倍率。 */
   --wb-feed-headline-size:calc(var(--font-text-size,15px) * 1.04);
+  /* 探索区42px居中Header与8px下距：补足新闻较矮的19.6px元信息行下半段差值。 */
+  --wb-feed-meta-title-gap:calc(8px + (42px - 19.6px) / 2);
   --wb-feed-paper:var(--wb-surface);
   --wb-feed-rose:var(--wb-date-number-color);
   --wb-feed-ink:var(--text-normal);
@@ -4224,7 +4226,7 @@ body.is-mobile .workbench .wb-action-pill:not(:disabled):active,
   width:100%;
   gap:8px;
   min-width:0;
-  margin-bottom:8px;
+  margin-bottom:var(--wb-feed-meta-title-gap);
 }
 .workbench .wb-feed-card-meta-left {
   display:flex;
@@ -4866,7 +4868,7 @@ body.is-mobile .workbench .wb-life-support-panel .wb-week-progress.wb-action-pil
   body:not(.is-mobile) .workbench:not(.wb-editorial-mobile) .wb-feed-carousel-mode .wb-feed-end-spacer { display:none; }
   /* 双卡等高：按两行标题与两行统一字号摘要计算；短标题后不插入空行。 */
   body:not(.is-mobile) .workbench:not(.wb-editorial-mobile) .wb-feed-carousel-mode .wb-feed-item:not(.is-open) .wb-feed-head {
-    height:calc(19.6px + 8px + 2 * 1.42 * var(--wb-feed-headline-size) + 6px + 2 * var(--wb-explore-preview-leading) * var(--wb-explore-preview-size)) !important;
+    height:calc(19.6px + var(--wb-feed-meta-title-gap) + 2 * 1.42 * var(--wb-feed-headline-size) + 6px + 2 * var(--wb-explore-preview-leading) * var(--wb-explore-preview-size)) !important;
   }
   body:not(.is-mobile) .workbench:not(.wb-editorial-mobile) .wb-feed-carousel-mode .wb-feed-card-meta {
     flex:0 0 auto;
