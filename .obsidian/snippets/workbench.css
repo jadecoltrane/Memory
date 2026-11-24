@@ -6,7 +6,7 @@
   --wb-date-number-font: Baskerville, "Times New Roman", "Noto Serif", serif;
   --wb-date-number-color: var(--wb-accent-text);
   --wb-date-number-size: calc(var(--font-text-size, 15px) * 1.85);
-  --wb-date-number-weight: 400;
+  --wb-date-number-weight: 600;
   --wb-date-pair-gap: 8px;
   --wb-month-number-size: calc(var(--wb-date-number-size) * .86);
   --wb-month-date-gap: 4px;
