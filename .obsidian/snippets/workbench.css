@@ -4318,12 +4318,14 @@ body.is-mobile .workbench .wb-action-pill:not(:disabled):active,
   font-weight:400 !important;
   line-height:1.5 !important;
 }
-.workbench .wb-feed-source a[href] {
+.workbench .callout[data-callout="feed"] .wb-feed-source a[href],
+.workbench .callout[data-callout="feed"] .wb-feed-source a.external-link[href] {
   color:var(--text-faint) !important;
   text-decoration:none !important;
 }
 @media (hover:hover) and (pointer:fine) {
-  .workbench .wb-feed-source a[href]:hover {
+  .workbench .callout[data-callout="feed"] .wb-feed-source a[href]:hover,
+  .workbench .callout[data-callout="feed"] .wb-feed-source a.external-link[href]:hover {
     color:var(--text-muted) !important;
     text-decoration:underline !important;
     text-decoration-thickness:1px !important;
