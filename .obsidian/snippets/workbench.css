@@ -3,11 +3,12 @@
   /* 与 Obsidian 原生属性标签使用同一字号，随主题标签设置变化。 */
   --wb-pill-font-size: var(--tag-size, var(--font-ui-small, 13px));
   /* EVERYDAY 日期数字：24 与 11 的唯一视觉来源。 */
-  --wb-date-number-font: Georgia, "Times New Roman", serif;
+  --wb-date-number-font: Baskerville, "Times New Roman", "Noto Serif", serif;
   --wb-date-number-color: var(--wb-accent-text);
   --wb-date-number-size: calc(var(--font-text-size, 15px) * 1.85);
-  --wb-date-number-weight: 500;
+  --wb-date-number-weight: 400;
   --wb-date-pair-gap: 8px;
+  --wb-month-date-gap: 4px;
   /* Home 保留自身主题色来源；若运行环境提供 jade tint 则优先使用，否则回退到 Obsidian 强调色。 */
   --wb-tint: var(--jade-tint, var(--interactive-accent, var(--color-accent, #8b5cf6)));
   --wb-accent: var(--wb-tint);
@@ -1516,7 +1517,7 @@ body.is-mobile .workbench .wb-infobar .wb-top-almanac .wb-almanac-item {
   top:15px;
   transform:none;
   color:var(--wb-date-number-color);
-  font-family:"Times New Roman", var(--wb-date-number-font);
+  font-family:var(--wb-date-number-font);
   font-size:.91em;
   font-style:normal;
   font-weight:var(--wb-date-number-weight);
@@ -2521,6 +2522,9 @@ body.is-mobile .workbench .wb-daily-painting-img {
   padding: 0;
   border: 0;
   background: transparent;
+}
+.workbench .wb-life-support-panel .wb-month-inline-head > .wb-date-pair {
+  gap:var(--wb-month-date-gap);
 }
 .workbench .wb-life-support-panel .wb-month-inline-head > .wb-month-label-trigger {
   position:relative;
