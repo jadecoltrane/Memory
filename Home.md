@@ -460,22 +460,6 @@ function parseMonthlyGoal(rows,key){
  const legacy=candidates.find(r=>r.length===2);
  return {main:legacy?(legacy[1]||"").trim():""};
 }
-function possiblyRelevant(goal,record){
- if(!goal||!record)return false;
- const fields=[
-   ["设计","作品集","界面","交互","视觉","审美"],
-   ["写作","文章","创作","内容","输出","表达","分享"],
-   ["英语","英文","口语","语言学习"],
-   ["运动","健身","训练","力量","爬坡","舞蹈","跳舞"],
-   ["旅行","城市","展览","博物馆","建筑","文化","故居"],
-   ["阅读","读书","书籍","哲学","认知"],
-   ["存款","财务","预算","消费","购物"],
-   ["人际","关系","边界","倾听","社交","沟通"],
-   ["日常","生活节奏","秩序","习惯","作息","睡眠"]
- ];
- return fields.some(g=>g.some(w=>goal.includes(w))&&g.some(w=>record.includes(w)));
-}
-
 function rewriteMonthGoals(text,key,main){
  if(!main)throw Error("Invalid monthly direction");
  const lines=text.split(/\r?\n/),start=lines.findIndex(x=>x.trim()==="## 月度目标");
@@ -1170,11 +1154,8 @@ async function render(){
       }finally{save.disabled=false;cancel.disabled=false;}
     });
   }
-  // 相关页面改为右侧底部的平铺文字链接，不再使用折叠层级。
-
   // 当前北京时间时段的餐次标题始终显示；只使用今天已经完整写入的该餐3条推荐。
   // 今天尚未生成时不沿用昨天，正文显示「暂无建议」，并隐藏「换一换」。
-  const mealOrder=["早餐","午餐","晚餐"];
   const hour=Number(cn.hour),kind=hour<10?"早餐":hour<16?"午餐":"晚餐";
   const mealHead=mealArea.createEl("div",{cls:"wb-meta-head"});
   const mealEmoji={早餐:"🥐",午餐:"🍚",晚餐:"🍲"}[kind]||"🍽️";
