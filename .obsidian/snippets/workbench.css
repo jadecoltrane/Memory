@@ -3497,22 +3497,13 @@ body.is-mobile .workbench .wb-infobar .wb-greet,
 }
 
 
-/* NEWS 结束后增加 14px 过渡，让今日必看与慢读探索形成不同阅读节奏。 */
+/* NEWS 到探索只保留 Home 外层统一 row-gap，避免重复叠加整行留白。 */
 .workbench .markdown-preview-sizer > *:has(.wb-explore) {
-  margin-top:14px;
+  margin-top:0;
 }
-@container (min-width:640px) {
+@container (min-width:768px) {
   body:not(.is-mobile) .workbench:not(.wb-editorial-mobile) .markdown-preview-sizer > *:has(.callout[data-callout="draw"]) {
-    margin-top:14px;
-  }
-}
-/* 仅 NEWS 紧邻探索区时，回收额外过渡至全局栏目间距；宽屏抽卡同步保持对齐。 */
-.workbench .markdown-preview-sizer > *:has(.callout[data-callout="feed"]) + *:has(.wb-explore) {
-  margin-top:var(--wb-editorial-section-gap);
-}
-@container (min-width:640px) {
-  body:not(.is-mobile) .workbench:not(.wb-editorial-mobile) .markdown-preview-sizer > *:has(.callout[data-callout="feed"]) + *:has(.wb-explore) + *:has(.callout[data-callout="draw"]) {
-    margin-top:var(--wb-editorial-section-gap);
+    margin-top:0;
   }
 }
 /* 「阅读全文 / 收起」使用中性灰，不和正文链接的紫色争抢视觉。 */
@@ -3750,10 +3741,7 @@ body.is-mobile .workbench .wb-action-pill:not(:disabled):active,
 }
 .workbench .callout[data-callout="feed"] > .callout-title .callout-fold { display:none !important; }
 .workbench .callout[data-callout="feed"].wb-feed-carousel-mode > .callout-content { display:block; }
-/* 手机 NEWS 分页结束后保留独立模块留白；不依赖宿主相邻容器的 margin。 */
-:is(body.is-mobile .workbench,.workbench.wb-editorial-mobile) .callout[data-callout="feed"].wb-feed-carousel-mode {
-  padding-bottom:calc(var(--wb-editorial-section-gap) * 1.5) !important;
-}
+/* NEWS 分页后由外层 row-gap 提供栏目间距，不重复预留底部空行。 */
 .workbench .wb-feed-carousel-mode {
   /* 与下方探索区正文标题使用相同的实际正文字号倍率。 */
   /* 新闻元信息与探索区42px Header 共用视觉节奏，元信息高度随实际辅助字号变化。 */
@@ -4224,7 +4212,7 @@ body.is-mobile .workbench .wb-life-support-panel .wb-week-progress.wb-action-pil
 }
 @container (min-width:768px) {
   body:not(.is-mobile) .workbench:not(.wb-editorial-mobile) .markdown-preview-sizer > *:has(.callout[data-callout="draw"]) {
-    padding-top:calc(1.185em + var(--wb-editorial-section-gap));
+    padding-top:calc(var(--home-fs-section) * 1.4 + var(--wb-editorial-section-gap));
   }
 }
 
