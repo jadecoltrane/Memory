@@ -347,7 +347,7 @@ if (guide) {
   for (const row of guide.split("\n")) {
     const m = row.match(/^([^::]+)[::](.*)$/);
     const para = det.createEl("p");
-    para.style.cssText = `margin:8px 0 0; ${m && m[1] === "资料" ? "font-size:var(--wb-editorial-meta-size); font-family:var(--wb-editorial-ui); font-weight:var(--wb-editorial-body-weight); opacity:0.6;" : ""}`;
+    if (m && m[1] === "资料") para.classList.add("wb-painting-guide-source");
     if (m) { para.createEl("strong", { text: m[1] + " " }); para.appendText(m[2].trim()); }
     else para.setText(row);
   }
@@ -1375,7 +1375,7 @@ const enhanceFeed=()=>{
     const setOpen=(item,open)=>{
       item.classList.toggle("is-open",open);
       item.querySelector(".wb-feed-head").setAttribute("aria-expanded",String(open));
-      item.querySelector(".wb-feed-toggle").textContent=open?"收起":"展开";
+      // chevron follows is-open; the parent button retains aria-expanded.
       item.querySelector(".wb-feed-detail").setAttribute("aria-hidden",String(!open));
       item.querySelector(".wb-feed-detail-inner").toggleAttribute("inert",!open);
     };
@@ -1423,7 +1423,7 @@ const enhanceFeed=()=>{
         left.createEl("span",{cls:"wb-feed-card-dot",text:"·",attr:{"aria-hidden":"true"}});
         left.createEl("span",{cls:"wb-feed-card-category",text:category});
       }
-      meta.createEl("span",{cls:"wb-feed-toggle",text:"展开",attr:{"aria-hidden":"true"}});
+      meta.createEl("span",{cls:"wb-feed-toggle",attr:{"aria-hidden":"true"}});
       head.createEl("span",{cls:"wb-feed-headline",text:group.headline});
       const paragraph=group.body.find(node=>node.tagName==="P"&&!feedCategory(node)&&!/^原文[:：]/.test((node.textContent||"").trim())&&(node.textContent||"").trim());
       const raw=(paragraph?.textContent||"").replace(/\s+/g," ").trim();
@@ -1800,7 +1800,7 @@ const renderReunion = async (container, forceNew = false) => {
   const head = container.createEl("div", { cls: "wb-reunion-head" });
   head.createEl("span", { cls: "wb-reunion-tag", text: "🎲 随机重逢" });
   const reroll = head.createEl("button", { cls: "wb-reunion-reroll", attr: { type: "button", "aria-label": "换一篇随机重逢" } });
-  const rerollGlyph = reroll.createSpan({ cls: "wb-reroll-glyph", text: "↻" });
+  const rerollGlyph = reroll.createSpan({ cls: "wb-reroll-glyph", attr: { "aria-hidden": "true" } });
   container.createEl("div", { cls: "wb-reunion-title", text: pick.file.name });
   const excerptEl = container.createEl("div", { cls: "wb-reunion-excerpt" });
   const excerptTextEl = excerptEl.createEl("div", { cls: "wb-reunion-excerpt-text", text: "…" });
