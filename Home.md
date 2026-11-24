@@ -330,20 +330,54 @@ const feedCategory=node=>{
   if(node.tagName!=="P")return "";
   return (/^(?:分类|category|tag|topic)\s*[:：]\s*([\u3400-\u9fff]{2})\s*$/i.exec((node.textContent||"").trim())||[])[1]||"";
 };
+// 中文标题末尾两个字一起换行，兼容不支持 text-wrap:pretty 的 WebView。
+const protectFeedHeadline=head=>{
+  const title=head?.querySelector(":scope > .wb-feed-headline");
+  if(!title||title.querySelector(".wb-feed-title-tail"))return;
+  const text=title.textContent||"";
+  const tail=text.match(/([\u3400-\u9fff]{2}[，。！？；：、…）】》」』”’]*)$/u);
+  if(!tail||tail[0].length===text.length)return;
+  title.replaceChildren(document.createTextNode(text.slice(0,-tail[0].length)));
+  title.createEl("span",{cls:"wb-feed-title-tail",text:tail[0]});
+};
+// 头条摘要复用完整原文的第一段，收起时仅预览两行；展开时由 CSS 隐藏预览。
 const mountFeedLeadMeta=item=>{
   const head=item.querySelector(":scope > .wb-feed-head");
-  if(!head||!item.classList.contains("is-lead")||head.querySelector(".wb-feed-lead-meta"))return;
-  const index=head.querySelector(":scope > .wb-feed-index");if(!index)return;
-  const row=document.createElement("span");row.className="wb-feed-lead-meta";
-  head.insertBefore(row,index);
-  const left=row.createEl("span",{cls:"wb-feed-focus-group"});
-  left.appendChild(index);
-  left.createEl("span",{cls:"wb-feed-focus-label",text:"· 今日焦点"});
-  if(item.dataset.category){
-    row.createEl("span",{cls:"wb-feed-category-icon",text:feedCategoryEmoji[item.dataset.category]||"📰",attr:{
-      role:"img","aria-label":"新闻分类："+item.dataset.category,title:"分类："+item.dataset.category
-    }});
+  if(!head)return;
+  protectFeedHeadline(head);
+  if(!item.classList.contains("is-lead"))return;
+  let row=head.querySelector(":scope > .wb-feed-lead-meta");
+  if(!row){
+    const index=head.querySelector(":scope > .wb-feed-index");if(!index)return;
+    row=document.createElement("span");row.className="wb-feed-lead-meta";
+    head.insertBefore(row,index);
+    const left=row.createEl("span",{cls:"wb-feed-focus-group"});
+    left.appendChild(index);
+    left.createEl("span",{cls:"wb-feed-focus-label",text:"· 今日焦点"});
   }
+  // 兼容已增强的旧版 DOM：真实清除文字分类胶囊，只保留一个 Emoji 节点。
+  const previous=row.querySelector(".wb-feed-category");
+  const category=item.dataset.category||previous?.textContent?.trim()||"";
+  if(previous)previous.remove();
+  let icon=row.querySelector(".wb-feed-category-icon");
+  if(category){
+    if(!icon)icon=row.createEl("span",{cls:"wb-feed-category-icon",attr:{role:"img"}});
+    const glyph=feedCategoryEmoji[category]||"📰";
+    if(icon.textContent!==glyph)icon.textContent=glyph;
+    const label="新闻分类："+category;
+    if(icon.getAttribute("aria-label")!==label)icon.setAttribute("aria-label",label);
+    if(icon.title!==label)icon.title=label;
+  }else if(icon)icon.remove();
+  const paragraph=[...item.querySelectorAll(".wb-feed-detail-body > p")].find(p=>{
+    const text=(p.textContent||"").trim();
+    return text&&!feedCategory(p)&&!/^原文[:：]/.test(text);
+  });
+  const text=(paragraph?.textContent||"").replace(/\s+/g," ").trim();
+  let preview=head.querySelector(":scope > .wb-feed-preview");
+  if(text){
+    if(!preview)preview=head.createEl("span",{cls:"wb-feed-preview",attr:{"aria-hidden":"true"}});
+    if(preview.textContent!==text)preview.textContent=text;
+  }else if(preview)preview.remove();
 };
 // NEWS 保持原 Markdown 数据；渲染层重组为「1 大 + 3 小」晨报头版手风琴。
 const enhanceFeed=()=>{

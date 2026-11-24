@@ -4131,8 +4131,8 @@ body.is-mobile .workbench .wb-action-pill:not(:disabled):active,
   white-space:nowrap !important;
 }
 
-/* ===== NEWS FRONT PAGE · 1+3 ACCORDION · 2026-11-24 =====
-   外部眉题 + 独立白色内容卡。旧版 Callout 外壳不得染白。 */
+/* ===== NEWS · COMPACT SINGLE-CARD MORNING BRIEF =====
+   单张白色晨报卡：头条两行原文预览，余下三条紧凑速览。 */
 .workbench .callout[data-callout="feed"] {
   box-sizing:border-box !important;
   margin:0 !important;
@@ -4150,7 +4150,7 @@ body.is-mobile .workbench .wb-action-pill:not(:disabled):active,
   width:100%;
   min-width:0;
   margin:0;
-  padding:10px 10px 6px !important;
+  padding:18px 18px 14px !important;
   background:var(--wb-surface) !important;
   background-image:none !important;
   border:1px solid color-mix(in srgb,var(--wb-hairline) 76%,transparent) !important;
@@ -4207,7 +4207,9 @@ body.is-mobile .workbench .wb-action-pill:not(:disabled):active,
   min-width:0;
   max-width:none;
   color:color-mix(in srgb,var(--text-normal) 92%,var(--text-muted));
-  overflow-wrap:anywhere;
+  overflow-wrap:break-word;
+  word-break:normal;
+  line-break:strict;
   white-space:normal;
   text-align:left;
 }
@@ -4215,12 +4217,14 @@ body.is-mobile .workbench .wb-action-pill:not(:disabled):active,
   color:color-mix(in srgb,var(--wb-date-number-color) 82%,var(--text-normal)) !important;
 }
 
-/* 01：淡粉头版区。尺寸不因手机或主题的 button 默认高度变化。 */
+/* 01：无底色头条，靠元信息、标题与两行摘要建立层次。 */
 .workbench .callout[data-callout="feed"] .wb-feed-item.is-lead {
-  margin:0 0 4px;
-  border-radius:16px;
-  background:color-mix(in srgb,var(--wb-page) 82%,var(--wb-surface));
-  overflow:hidden;
+  margin:0 0 6px;
+  padding:0 0 14px;
+  border-bottom:1px solid var(--wb-hairline);
+  border-radius:0;
+  background:transparent !important;
+  overflow:visible;
 }
 .workbench .wb-feed-item.is-lead > .wb-feed-head {
   display:flex !important;
@@ -4228,8 +4232,33 @@ body.is-mobile .workbench .wb-action-pill:not(:disabled):active,
   align-items:flex-start !important;
   justify-content:flex-start !important;
   gap:0 !important;
-  padding:14px var(--wb-editorial-inset) 16px !important;
-  border-radius:16px;
+  padding:0 !important;
+  border-radius:0;
+}
+.workbench .wb-feed-title-tail {
+  display:inline-block;
+  white-space:nowrap;
+}
+.workbench .callout[data-callout="feed"] .wb-feed-preview {
+  display:-webkit-box;
+  -webkit-box-orient:vertical;
+  -webkit-line-clamp:2;
+  box-sizing:border-box;
+  width:100%;
+  min-width:0;
+  margin:7px 0 0;
+  overflow:hidden;
+  overflow-wrap:break-word;
+  white-space:normal;
+  text-align:left;
+  color:var(--text-muted);
+  font-family:var(--font-text);
+  font-size:13px;
+  font-weight:400;
+  line-height:1.55;
+}
+.workbench .wb-feed-item.is-lead.is-open .wb-feed-preview {
+  display:none !important;
 }
 .workbench .wb-feed-item.is-lead .wb-feed-index {
   display:block;
@@ -4245,22 +4274,20 @@ body.is-mobile .workbench .wb-action-pill:not(:disabled):active,
   line-height:1.45;
   text-wrap:pretty;
 }
-.theme-dark .workbench .wb-feed-item.is-lead { background:var(--background-secondary); }
-
-/* 02–04：与头版共用16px内边距，编号宽度及12px间隙也是正文/分割线的唯一缩进来源。 */
+/* 02–04：与头条共用外卡内边距，编号和间距决定标题/详情的缩进。 */
 .workbench .wb-feed-item:not(.is-lead) > .wb-feed-head {
   display:flex !important;
-  align-items:flex-start !important;
+  align-items:baseline !important;
   justify-content:flex-start !important;
   gap:var(--wb-news-index-gap) !important;
-  padding:13px var(--wb-editorial-inset) !important;
-  border-radius:10px;
+  padding:10px 0 !important;
+  border-radius:0;
 }
 .workbench .wb-feed-item:not(.is-lead) .wb-feed-index {
   flex:0 0 var(--wb-news-index-width);
   padding:0 !important;
   margin:0 !important;
-  line-height:22.5px !important;
+  line-height:1.2 !important;
 }
 .workbench .wb-feed-item:not(.is-lead) .wb-feed-headline {
   flex:1 1 0%;
@@ -4272,21 +4299,22 @@ body.is-mobile .workbench .wb-action-pill:not(:disabled):active,
   font-size:var(--wb-editorial-body-size);
   font-weight:var(--wb-editorial-body-weight);
   line-height:1.5;
-  text-wrap:wrap;
+  text-wrap:balance;
+  text-wrap:pretty;
 }
 .workbench .wb-feed-item:not(.is-lead):not(:last-child)::after {
   content:"";
   position:absolute;
-  inset-inline-start:calc(var(--wb-editorial-inset) + var(--wb-news-index-width) + var(--wb-news-index-gap));
-  inset-inline-end:var(--wb-editorial-inset);
+  inset-inline-start:calc(var(--wb-news-index-width) + var(--wb-news-index-gap));
+  inset-inline-end:0;
   bottom:0;
   height:1px;
   background:color-mix(in srgb,var(--wb-hairline) 58%,transparent);
   pointer-events:none;
 }
 .workbench .callout[data-callout="feed"] .wb-feed-item:not(.is-lead).is-open {
-  background:color-mix(in srgb,var(--wb-page) 32%,transparent);
-  border-radius:12px;
+  background:transparent;
+  border-radius:0;
 }
 
 /* Grid 的直接子元素没有 padding，否则 0fr 仍会占高度；留白放进第二层。 */
@@ -4323,10 +4351,10 @@ body.is-mobile .workbench .wb-action-pill:not(:disabled):active,
   overflow-wrap:anywhere;
 }
 .workbench .wb-feed-item.is-lead .wb-feed-detail-body {
-  padding:0 var(--wb-editorial-inset) 16px;
+  padding:9px 0 0;
 }
 .workbench .wb-feed-item:not(.is-lead) .wb-feed-detail-body {
-  padding:0 var(--wb-editorial-inset) 14px calc(var(--wb-editorial-inset) + var(--wb-news-index-width) + var(--wb-news-index-gap));
+  padding:0 0 10px calc(var(--wb-news-index-width) + var(--wb-news-index-gap));
 }
 .workbench .wb-feed-detail-body > p {
   margin:0 0 10px;
@@ -4361,7 +4389,7 @@ body.is-mobile .workbench .wb-action-pill:not(:disabled):active,
 }
 .workbench .wb-feed-head:focus-visible { outline:2px solid var(--interactive-accent); outline-offset:-2px; }
 .workbench .callout[data-callout="feed"] .wb-feed-head:active {
-  background:color-mix(in srgb,var(--wb-page) 42%,transparent) !important;
+  background:transparent !important;
 }
 @media (prefers-reduced-motion:reduce) {
   .workbench .wb-feed-detail { transition:none !important; }
@@ -4587,14 +4615,14 @@ body.is-mobile .workbench .wb-life-support-panel .wb-week-progress.wb-action-pil
   }
 }
 
-/* NEWS 01：只替换序号顶部元信息行；其他排版、卡片尺寸与交互沿用原规则。 */
+/* NEWS 01：精致元信息与纯 Emoji 分类；不使用文字胶囊。 */
 .workbench .wb-feed-item.is-lead .wb-feed-lead-meta {
   display:flex;
   justify-content:space-between;
   align-items:center;
   gap:8px;
   width:100%;
-  margin:0 0 8px;
+  margin:0 0 6px;
   min-width:0;
 }
 .workbench .wb-feed-item.is-lead .wb-feed-focus-group {
@@ -4606,7 +4634,7 @@ body.is-mobile .workbench .wb-life-support-panel .wb-week-progress.wb-action-pil
 .workbench .wb-feed-item.is-lead .wb-feed-lead-meta .wb-feed-index {
   margin:0 !important;
   padding:0 !important;
-  font-size:16px;
+  font-size:14px;
   line-height:1.2 !important;
 }
 .workbench .wb-feed-focus-label {
@@ -4630,9 +4658,12 @@ body.is-mobile .workbench .wb-life-support-panel .wb-week-progress.wb-action-pil
   border-radius:0;
   background:transparent;
   box-shadow:none;
-  font-size:17px;
+  font-size:15px !important;
+  font-weight:400 !important;
   line-height:1;
 }
+
+.workbench .callout[data-callout="feed"] .wb-feed-category { display:none !important; }
 
 /* 探索区控件：28px 扁平轻描边；局部 token 不影响周计划推进。 */
 .workbench .wb-explore,
