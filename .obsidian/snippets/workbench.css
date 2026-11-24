@@ -4692,7 +4692,7 @@ body.is-mobile .workbench .wb-life-support-panel .wb-week-progress.wb-action-pil
   .workbench .wb-draw-answer-panel { transition:none; }
 }
 
-/* 探索区最终控件表面：仅改变质感，保留原有布局、形状、尺寸和点击功能。 */
+/* 探索区四个按钮严格同尺寸正圆；覆盖原生 button 的外观和主题圆角。 */
 .workbench :is(.wb-explore .wb-reunion-head .wb-reunion-reroll,.callout[data-callout="draw"] > .callout-title .wb-draw-answer-toggle.wb-action-pill,.callout:is([data-callout="seed"],[data-callout="read"]) > .callout-title .wb-explore-native > summary.wb-action-pill),
 :is(body.is-mobile .workbench,.workbench.wb-editorial-mobile) .callout:is([data-callout="seed"],[data-callout="read"]):not(.wb-explore-entry) > .callout-title::after {
   background:var(--wb-explore-control-bg) !important;
@@ -4703,7 +4703,25 @@ body.is-mobile .workbench .wb-life-support-panel .wb-week-progress.wb-action-pil
   height:28px !important;
   min-height:28px !important;
   max-height:28px !important;
-  border-radius:999px !important;
+  -webkit-appearance:none !important;
+  appearance:none !important;
+  box-sizing:border-box !important;
+  display:inline-flex !important;
+  align-items:center !important;
+  justify-content:center !important;
+  flex:0 0 28px !important;
+  width:28px !important;
+  min-width:28px !important;
+  max-width:28px !important;
+  padding:0 !important;
+  aspect-ratio:1 / 1 !important;
+  border-radius:50% !important;
+  corner-shape:round !important;
+}
+/* Obsidian/iOS 原生 button 可能仍以连续圆角绘制；明确裁剪到正圆边界。 */
+.workbench .wb-explore .wb-reunion-head button.wb-reunion-reroll,
+.workbench .callout[data-callout="draw"] > .callout-title button.wb-draw-answer-toggle.wb-action-pill {
+  clip-path:circle(50%) !important;
 }
 .workbench .wb-explore .wb-reunion-reroll .wb-reroll-glyph {
   font-size:12px !important;
