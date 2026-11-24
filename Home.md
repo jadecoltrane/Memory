@@ -320,12 +320,7 @@ const setEditorialPlatform=()=>{
   for(const view of root.querySelectorAll(".workbench"))view.classList.toggle("wb-editorial-mobile",mobile);
   return mobile;
 };
-// 分类数据仍在源 Markdown 中，头版仅显示 Emoji。
-const feedCategoryEmoji={
-  "商业":"💼","汽车":"🚗","国际":"🌍","财经":"📈","科技":"💻",
-  "社会":"🏙️","政治":"🏛️","经济":"💹","文化":"🎭","教育":"🎓",
-  "能源":"⚡","气候":"🌱","健康":"🩺","军事":"🛡️"
-};
+// 分类仅保留在源 Markdown 数据中，NEWS 不展示分类标签或图标。
 const feedCategory=node=>{
   if(node.tagName!=="P")return "";
   return (/^(?:分类|category|tag|topic)\s*[:：]\s*([\u3400-\u9fff]{2})\s*$/i.exec((node.textContent||"").trim())||[])[1]||"";
@@ -347,19 +342,8 @@ const mountFeedLeadMeta=item=>{
     left.appendChild(index);
     left.createEl("span",{cls:"wb-feed-focus-label",text:"· 今日焦点"});
   }
-  // 兼容已增强的旧版 DOM：真实清除文字分类胶囊，只保留一个 Emoji 节点。
-  const previous=row.querySelector(".wb-feed-category");
-  const category=item.dataset.category||previous?.textContent?.trim()||"";
-  if(previous)previous.remove();
-  let icon=row.querySelector(".wb-feed-category-icon");
-  if(category){
-    if(!icon)icon=row.createEl("span",{cls:"wb-feed-category-icon",attr:{role:"img"}});
-    const glyph=feedCategoryEmoji[category]||"📰";
-    if(icon.textContent!==glyph)icon.textContent=glyph;
-    const label="新闻分类："+category;
-    if(icon.getAttribute("aria-label")!==label)icon.setAttribute("aria-label",label);
-    if(icon.title!==label)icon.title=label;
-  }else if(icon)icon.remove();
+  // 移除旧渲染留下的分类文字与 Emoji，不显示新的分类入口。
+  for(const badge of row.querySelectorAll(".wb-feed-category,.wb-feed-category-icon"))badge.remove();
   const paragraph=[...item.querySelectorAll(".wb-feed-detail-body > p")].find(p=>{
     const text=(p.textContent||"").trim();
     return text&&!feedCategory(p)&&!/^原文[:：]/.test(text);

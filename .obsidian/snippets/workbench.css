@@ -4651,24 +4651,7 @@ body.is-mobile .workbench .wb-life-support-panel .wb-week-progress.wb-action-pil
   letter-spacing:.04em;
   white-space:nowrap;
 }
-.workbench .wb-feed-category-icon {
-  display:inline-flex;
-  flex:0 0 auto;
-  align-items:center;
-  justify-content:center;
-  min-width:20px;
-  min-height:20px;
-  padding:0;
-  border:0;
-  border-radius:0;
-  background:transparent;
-  box-shadow:none;
-  font-size:15px !important;
-  font-weight:400 !important;
-  line-height:1;
-}
-
-.workbench .callout[data-callout="feed"] .wb-feed-category { display:none !important; }
+.workbench .callout[data-callout="feed"] :is(.wb-feed-category,.wb-feed-category-icon) { display:none !important; }
 
 /* 探索区控件：28px 扁平轻描边；局部 token 不影响周计划推进。 */
 .workbench .wb-explore,
