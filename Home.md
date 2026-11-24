@@ -325,7 +325,13 @@ const feedCategory=node=>{
   if(node.tagName!=="P")return "";
   return (/^(?:分类|category|tag|topic)\s*[:：]\s*([\u3400-\u9fff]{2})\s*$/i.exec((node.textContent||"").trim())||[])[1]||"";
 };
-// 头条摘要复用完整原文的第一段，收起时仅预览两行；展开时由 CSS 隐藏预览。
+// 只提取明确的句首报道归属；无法可靠分离时保留原文，不推测媒体名称。
+const splitFeedAttribution=text=>{
+  const match=/^((?:据|根据)[^，,。！？；：\n]{1,100}?(?:报道|消息|发布的消息|公布的消息|发布的公告)(?:（[^）\n]{1,120}）|\([^)\n]{1,120}\))?)[，,]\s*/u.exec(text);
+  if(!match||!text.slice(match[0].length).trim())return {source:"",summary:text};
+  return {source:match[1],summary:text.slice(match[0].length).trim()};
+};
+// 头条预览仅移出明确的报道归属；全文与原文链接完全保留。
 const mountFeedLeadMeta=item=>{
   const head=item.querySelector(":scope > .wb-feed-head");
   if(!head)return;
@@ -351,11 +357,18 @@ const mountFeedLeadMeta=item=>{
     return text&&!feedCategory(p)&&!/^原文[:：]/.test(text);
   });
   const text=(paragraph?.textContent||"").replace(/\s+/g," ").trim();
+  const {source,summary}=splitFeedAttribution(text);
   let preview=head.querySelector(":scope > .wb-feed-preview");
-  if(text){
+  if(summary){
     if(!preview)preview=head.createEl("span",{cls:"wb-feed-preview",attr:{"aria-hidden":"true"}});
-    if(preview.textContent!==text)preview.textContent=text;
+    if(preview.textContent!==summary)preview.textContent=summary;
   }else if(preview)preview.remove();
+  let attribution=head.querySelector(":scope > .wb-feed-attribution");
+  if(source){
+    if(!attribution)attribution=head.createEl("span",{cls:"wb-feed-source wb-feed-attribution"});
+    if(attribution.textContent!==source)attribution.textContent=source;
+    if(title)head.setAttribute("aria-label",title.textContent.trim()+"。"+source);
+  }else if(attribution)attribution.remove();
 };
 // NEWS 保持原 Markdown 数据及单开手风琴；以无框、无编号的 Editorial Digest 呈现。
 const enhanceFeed=()=>{

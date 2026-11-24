@@ -3886,6 +3886,15 @@ body.is-mobile .workbench .wb-infobar .wb-clock,
     margin-top:14px;
   }
 }
+/* 仅 NEWS 紧邻探索区时，回收额外过渡至全局栏目间距；宽屏抽卡同步保持对齐。 */
+.workbench .markdown-preview-sizer > *:has(.callout[data-callout="feed"]) + *:has(.wb-explore) {
+  margin-top:var(--wb-editorial-section-gap);
+}
+@container (min-width:640px) {
+  body:not(.is-mobile) .workbench:not(.wb-editorial-mobile) .markdown-preview-sizer > *:has(.callout[data-callout="feed"]) + *:has(.wb-explore) + *:has(.callout[data-callout="draw"]) {
+    margin-top:var(--wb-editorial-section-gap);
+  }
+}
 /* 「阅读全文 / 收起」使用中性灰，不和正文链接的紫色争抢视觉。 */
 :is(body.is-mobile .workbench, .workbench.wb-editorial-mobile) .wb-explore-native > summary,
 :is(body.is-mobile .workbench, .workbench.wb-editorial-mobile) .callout:is([data-callout="seed"],[data-callout="read"]):not(.wb-explore-entry) > .callout-title::after {
@@ -4226,7 +4235,7 @@ body.is-mobile .workbench .wb-action-pill:not(:disabled):active,
   align-items:flex-start !important;
   justify-content:flex-start !important;
   gap:0 !important;
-  padding:4px 0 14px !important;
+  padding:2px 0 12px !important;
   border-radius:0;
 }
 .workbench .wb-feed-title-tail {
@@ -4240,7 +4249,7 @@ body.is-mobile .workbench .wb-action-pill:not(:disabled):active,
   box-sizing:border-box;
   width:100%;
   min-width:0;
-  margin:7px 0 0;
+  margin:5px 0 0;
   overflow:hidden;
   overflow-wrap:break-word;
   white-space:normal;
@@ -4251,7 +4260,7 @@ body.is-mobile .workbench .wb-action-pill:not(:disabled):active,
   font-weight:400;
   line-height:1.55;
 }
-.workbench .wb-feed-item.is-lead.is-open .wb-feed-preview {
+.workbench .wb-feed-item.is-lead.is-open :is(.wb-feed-preview,.wb-feed-attribution) {
   display:none !important;
 }
 .workbench .wb-feed-item.is-lead .wb-feed-headline {
@@ -4268,11 +4277,14 @@ body.is-mobile .workbench .wb-action-pill:not(:disabled):active,
   align-items:flex-start !important;
   justify-content:flex-start !important;
   gap:0 !important;
-  padding:9px 0 !important;
+  padding:7px 0 !important;
   border-radius:0;
 }
 .workbench .wb-feed-item.is-lead + .wb-feed-item > .wb-feed-head {
-  padding-top:14px !important;
+  padding-top:12px !important;
+}
+.workbench .wb-feed-item:last-child > .wb-feed-head {
+  padding-bottom:3px !important;
 }
 .workbench .wb-feed-item:not(.is-lead) .wb-feed-headline {
   flex:1 1 0%;
@@ -4343,6 +4355,15 @@ body.is-mobile .workbench .wb-action-pill:not(:disabled):active,
   font-size:12px !important;
   font-weight:400 !important;
   line-height:1.5 !important;
+}
+.workbench .callout[data-callout="feed"] .wb-feed-attribution {
+  display:block;
+  width:100%;
+  min-width:0;
+  margin:4px 0 0 !important;
+  white-space:normal;
+  text-align:left;
+  overflow-wrap:break-word;
 }
 .workbench .callout[data-callout="feed"] .wb-feed-source a[href],
 .workbench .callout[data-callout="feed"] .wb-feed-source a.external-link[href] {
@@ -4599,7 +4620,7 @@ body.is-mobile .workbench .wb-life-support-panel .wb-week-progress.wb-action-pil
   align-items:center;
   gap:0;
   width:100%;
-  margin:0 0 6px;
+  margin:0 0 4px;
   min-width:0;
 }
 .workbench .wb-feed-item.is-lead .wb-feed-focus-group {
@@ -4617,7 +4638,7 @@ body.is-mobile .workbench .wb-life-support-panel .wb-week-progress.wb-action-pil
 }
 .workbench .wb-feed-focus-label,
 .workbench .callout[data-callout="feed"] .wb-feed-focus-group::before {
-  color:var(--wb-date-number-color);
+  color:color-mix(in srgb,var(--wb-date-number-color) 72%,var(--text-normal));
   font-family:var(--font-interface);
   font-size:12px;
   font-weight:400;
