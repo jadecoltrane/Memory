@@ -320,7 +320,7 @@ const setEditorialPlatform=()=>{
   for(const view of root.querySelectorAll(".workbench"))view.classList.toggle("wb-editorial-mobile",mobile);
   return mobile;
 };
-// 分类仅保留在源 Markdown 数据中，NEWS 不展示分类标签或图标。
+// NEWS：保留四条原始 Markdown，横向吸附分页；分类、来源从原数据读取。
 const feedCategory=node=>{
   if(node.tagName!=="P")return "";
   return (/^(?:分类|category|tag|topic)\s*[:：]\s*([\u3400-\u9fff]{2})\s*$/i.exec((node.textContent||"").trim())||[])[1]||"";
@@ -331,136 +331,148 @@ const splitFeedAttribution=text=>{
   if(!match||!text.slice(match[0].length).trim())return {source:"",summary:text};
   return {source:match[1],summary:text.slice(match[0].length).trim()};
 };
-// 头条预览仅移出明确的报道归属；全文与原文链接完全保留。
-const mountFeedLeadMeta=item=>{
-  const head=item.querySelector(":scope > .wb-feed-head");
-  if(!head)return;
-  // 清除旧版编号、分类及末尾字包装；新闻标题保持自然排版。
-  const title=head.querySelector(":scope > .wb-feed-headline");
-  if(title?.querySelector(".wb-feed-title-tail"))title.textContent=title.textContent;
-  for(const decoration of head.querySelectorAll(".wb-feed-index,.wb-feed-category,.wb-feed-category-icon"))decoration.remove();
-  if(title)head.setAttribute("aria-label",title.textContent.trim());
-  if(!item.classList.contains("is-lead"))return;
-  let row=head.querySelector(":scope > .wb-feed-lead-meta");
-  if(!row){
-    row=document.createElement("span");row.className="wb-feed-lead-meta";
-    head.prepend(row);
-  }
-  // 旧版焦点组内曾包含「· 今日焦点」；直接规范成唯一的纯文字子节点。
-  const label=row.querySelector(":scope > .wb-feed-focus-label");
-  if(!label||row.childNodes.length!==1||label.textContent!=="今日焦点"){
-    row.replaceChildren();
-    row.createEl("span",{cls:"wb-feed-focus-label",text:"今日焦点"});
-  }
-  const paragraph=[...item.querySelectorAll(".wb-feed-detail-body > p")].find(p=>{
-    const text=(p.textContent||"").trim();
-    return text&&!feedCategory(p)&&!/^原文[:：]/.test(text);
-  });
-  const text=(paragraph?.textContent||"").replace(/\s+/g," ").trim();
-  const {source,summary}=splitFeedAttribution(text);
-  let preview=head.querySelector(":scope > .wb-feed-preview");
-  if(summary){
-    if(!preview)preview=head.createEl("span",{cls:"wb-feed-preview",attr:{"aria-hidden":"true"}});
-    if(preview.textContent!==summary)preview.textContent=summary;
-  }else if(preview)preview.remove();
-  let attribution=head.querySelector(":scope > .wb-feed-attribution");
-  if(source){
-    if(!attribution)attribution=head.createEl("span",{cls:"wb-feed-source wb-feed-attribution"});
-    if(attribution.textContent!==source)attribution.textContent=source;
-    if(title)head.setAttribute("aria-label",title.textContent.trim()+"。"+source);
-  }else if(attribution)attribution.remove();
-};
-// NEWS 保持原 Markdown 数据及单开手风琴；以无框、无编号的 Editorial Digest 呈现。
+
+const feedReducedMotion=()=>window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
 const enhanceFeed=()=>{
-  // 同一 leaf 的 Live Preview/阅读视图可能各自有一个 Callout，逐张增强。
   for(const feed of editorialRoot().querySelectorAll('.callout[data-callout="feed"]')){
-    const title=feed.querySelector(".callout-title-inner");
-    if(title&&title.textContent!=="NEWS")title.textContent="NEWS";
-    if(feed.classList.contains("wb-feed-frontpage-mode")){
-      // 旧版首屏已增强时，补齐动画内部容器，不重新绑定点击事件或丢失展开状态。
-      for(const inner of feed.querySelectorAll(".wb-feed-detail-inner")){
-        if(inner.querySelector(":scope > .wb-feed-detail-body"))continue;
-        const children=Array.from(inner.childNodes);
-        const body=inner.createEl("div",{cls:"wb-feed-detail-body"});
-        for(const node of children)body.appendChild(node);
+    const title=feed.querySelector(":scope > .callout-title");
+    const titleInner=title?.querySelector(".callout-title-inner");
+    const content=feed.querySelector(":scope > .callout-content");
+    if(!title||!titleInner||!content)continue;
+    if(titleInner.textContent!=="NEWS")titleInner.textContent="NEWS";
+    if(feed.classList.contains("wb-feed-carousel-mode")&&content.querySelector(":scope > .wb-feed-track"))continue;
+    // 旧版已增强节点可原位迁移；保留原始详情节点和链接，移除旧按钮监听器。
+    const oldItems=[...content.querySelectorAll(":scope > .wb-feed-item")];
+    let groups=[],nodes=[];
+    if(oldItems.length===4){
+      groups=oldItems.map(item=>{
+        const body=item.querySelector(".wb-feed-detail-body")||item.querySelector(".wb-feed-detail-inner");
+        return {headline:item.querySelector(".wb-feed-headline")?.textContent?.trim()||"",
+          category:item.dataset.category||"",body:[...(body?.children||[])]};
+      });
+    }else{
+      for(const legacy of [...content.querySelectorAll(":scope > .wb-feed-native")]){
+        const summary=legacy.querySelector(":scope > summary"),heading=summary?.querySelector(":scope > p");
+        if(heading)content.insertBefore(heading,legacy);
+        for(const node of [...legacy.children])if(node!==summary)content.insertBefore(node,legacy);
+        legacy.remove();
       }
-      for(const item of feed.querySelectorAll(".wb-feed-item")){
-        for(const node of item.querySelectorAll(".wb-feed-detail-body > p")){
-          const category=feedCategory(node);
-          if(category){item.dataset.category=category;node.remove();}
-        }
-        mountFeedLeadMeta(item);
+      nodes=[...content.children];
+      for(const el of nodes){
+        if(el.tagName==="P"&&el.firstElementChild?.tagName==="STRONG"){
+          const copy=el.cloneNode(true);
+          copy.querySelector("strong")?.remove();
+          copy.querySelectorAll("br").forEach(node=>node.remove());
+          groups.push({headline:(copy.textContent||"").replace(/\s+/g," ").trim(),category:"",body:[]});
+        }else if(groups.length&&el.tagName!=="HR")groups[groups.length-1].body.push(el);
       }
-      continue;
     }
-    const content=feed.querySelector(".callout-content");if(!content)continue;
-
-    // 当前 leaf 若还残留上一版原生 details，先无损拆回原节点，再重组新结构。
-    for(const legacy of Array.from(content.querySelectorAll(":scope > .wb-feed-native"))){
-      const summary=legacy.querySelector(":scope > summary");
-      const heading=summary?.querySelector(":scope > p");
-      if(heading)content.insertBefore(heading,legacy);
-      for(const node of Array.from(legacy.children)){
-        if(node!==summary)content.insertBefore(node,legacy);
-      }
-      legacy.remove();
-    }
-    feed.classList.remove("wb-feed-native-mode");
-
-    const nodes=Array.from(content.children),groups=[];
-    for(const el of nodes){
-      if(el.tagName==="P"&&el.firstElementChild?.tagName==="STRONG")groups.push({heading:el,body:[]});
-      else if(groups.length&&el.tagName!=="HR")groups[groups.length-1].body.push(el);
-    }
-    if(groups.length!==4||groups.some(group=>!group.body.some(node=>node.tagName==="P"&&/^原文[:：]/.test((node.textContent||"").trim())&&node.querySelector("a[href]"))))continue;
-
-    const items=[];
+    if(groups.length!==4||groups.some(group=>!group.headline||!group.body.some(node=>node.tagName==="P"&&/^原文[:：]/.test((node.textContent||"").trim())&&node.querySelector("a[href]"))))continue;
+    const counter=document.createElement("span");counter.className="wb-feed-counter";
+    const current=counter.createEl("span",{cls:"wb-feed-counter-current",text:"1"});
+    counter.createEl("span",{cls:"wb-feed-counter-total",text:" / "+groups.length});
+    title.querySelector(":scope > .wb-feed-counter")?.remove();
+    title.appendChild(counter);
+    const track=document.createElement("div");track.className="wb-feed-track";
+    track.setAttribute("role","region");track.setAttribute("aria-label","新闻横向浏览");track.tabIndex=0;
+    const pagination=document.createElement("div");pagination.className="wb-feed-pagination";
+    pagination.setAttribute("role","group");pagination.setAttribute("aria-label","新闻分页");
+    const items=[],dots=[];
+    let active=0,frame=0;
     const setOpen=(item,open)=>{
       item.classList.toggle("is-open",open);
-      const head=item.querySelector(".wb-feed-head");
-      const detail=item.querySelector(".wb-feed-detail");
-      const inner=item.querySelector(".wb-feed-detail-inner");
-      head?.setAttribute("aria-expanded",String(open));
-      detail?.setAttribute("aria-hidden",String(!open));
-      if(inner)inner.toggleAttribute("inert",!open);
+      item.querySelector(".wb-feed-head").setAttribute("aria-expanded",String(open));
+      item.querySelector(".wb-feed-toggle").textContent=open?"收起":"展开";
+      item.querySelector(".wb-feed-detail").setAttribute("aria-hidden",String(!open));
+      item.querySelector(".wb-feed-detail-inner").toggleAttribute("inert",!open);
     };
-
+    const offset=item=>item.getBoundingClientRect().left-track.getBoundingClientRect().left+track.scrollLeft-(parseFloat(getComputedStyle(track).paddingLeft)||0);
+    const updatePage=()=>{
+      frame=0;
+      if(!track.isConnected||!track.clientWidth)return;
+      let nearest=0,best=Infinity;
+      items.forEach((item,index)=>{const distance=Math.abs(offset(item)-track.scrollLeft);if(distance<best){best=distance;nearest=index;}});
+      active=nearest;
+      current.textContent=String(active+1);
+      dots.forEach((dot,i)=>{
+        dot.classList.toggle("is-active",i===active);
+        if(i===active)dot.setAttribute("aria-current","true");else dot.removeAttribute("aria-current");
+      });
+      // 离开已展开的卡片时收起，避免隐藏卡片撑高整个滑轨。
+      for(let i=0;i<items.length;i++)if(i!==active&&items[i].classList.contains("is-open"))setOpen(items[i],false);
+    };
+    const go=index=>{
+      const item=items[Math.max(0,Math.min(items.length-1,index))];
+      if(item)track.scrollTo({left:offset(item),behavior:feedReducedMotion()?"auto":"smooth"});
+    };
     groups.forEach((group,index)=>{
-      const item=content.createEl("section",{cls:"wb-feed-item"+(index===0?" is-lead":"")});
-      const head=item.createEl("button",{cls:"wb-feed-head",attr:{
-        type:"button","aria-expanded":"false"
-      }});
-      const headingCopy=group.heading.cloneNode(true);
-      headingCopy.querySelector("strong")?.remove();
-      headingCopy.querySelectorAll("br").forEach(node=>node.remove());
-      const headline=(headingCopy.textContent||"").replace(/\s+/g," ").trim();
-      head.createEl("span",{cls:"wb-feed-headline",text:headline});
-      head.setAttribute("aria-label",headline);
-
+      const item=track.createEl("section",{cls:"wb-feed-item"});
+      const head=item.createEl("button",{cls:"wb-feed-head",attr:{type:"button","aria-expanded":"false","aria-label":group.headline}});
+      const meta=head.createEl("span",{cls:"wb-feed-card-meta"});
+      const left=meta.createEl("span",{cls:"wb-feed-card-meta-left"});
+      left.createEl("span",{cls:"wb-feed-card-index",text:String(index+1).padStart(2,"0"),attr:{"aria-hidden":"true"}});
+      const category=group.category||group.body.map(feedCategory).find(Boolean)||"";
+      item.dataset.category=category;
+      if(category){
+        left.createEl("span",{cls:"wb-feed-card-dot",text:"·",attr:{"aria-hidden":"true"}});
+        left.createEl("span",{cls:"wb-feed-card-category",text:category});
+      }
+      meta.createEl("span",{cls:"wb-feed-toggle",text:"展开",attr:{"aria-hidden":"true"}});
+      head.createEl("span",{cls:"wb-feed-headline",text:group.headline});
+      const paragraph=group.body.find(node=>node.tagName==="P"&&!feedCategory(node)&&!/^原文[:：]/.test((node.textContent||"").trim())&&(node.textContent||"").trim());
+      const raw=(paragraph?.textContent||"").replace(/\s+/g," ").trim();
+      const {source,summary}=splitFeedAttribution(raw);
+      head.createEl("span",{cls:"wb-feed-preview",text:summary,attr:{"aria-hidden":"true"}});
       const detail=item.createEl("div",{cls:"wb-feed-detail",attr:{"aria-hidden":"true"}});
       const inner=detail.createEl("div",{cls:"wb-feed-detail-inner",attr:{inert:""}});
-      const detailBody=inner.createEl("div",{cls:"wb-feed-detail-body"});
-      for(const node of group.body){
-        const category=feedCategory(node);
-        if(category){item.dataset.category=category;node.remove();continue;}
-        if(node.tagName==="P"&&/^原文[:：]/.test((node.textContent||"").trim()))node.classList.add("wb-feed-source");
-        detailBody.appendChild(node);
+      const body=inner.createEl("div",{cls:"wb-feed-detail-body"});
+      const sourceRow=inner.createEl("div",{cls:"wb-feed-source"});
+      // 仅在纯文本段落中移出明确归属；复杂 Markdown 原样保留，避免破坏链接或强调。
+      if(source&&paragraph&&paragraph.childNodes.length===1&&paragraph.firstChild.nodeType===3){
+        paragraph.textContent=summary;
+        sourceRow.createEl("span",{cls:"wb-feed-attribution",text:source});
       }
-      mountFeedLeadMeta(item);
-      group.heading.remove();
-
-      head.addEventListener("click",event=>{
-        event.stopPropagation();
+      for(const node of group.body){
+        if(feedCategory(node)){node.remove();continue;}
+        if(node.tagName==="P"&&/^原文[:：]/.test((node.textContent||"").trim())){
+          node.classList.add("wb-feed-source-link");sourceRow.appendChild(node);
+        }else body.appendChild(node);
+      }
+      const toggle=()=>{
         const willOpen=!item.classList.contains("is-open");
         for(const other of items)setOpen(other,false);
         setOpen(item,willOpen);
+        if(willOpen&&active!==index)go(index);
+      };
+      head.addEventListener("click",event=>{event.stopPropagation();toggle();});
+      // 卡片空白和详情正文也可点击；保留原文链接、文本选择及按钮的原生行为。
+      item.addEventListener("click",event=>{
+        if(event.target.closest?.("a,button,input,textarea,select")||String(window.getSelection?.()||""))return;
+        toggle();
       });
       items.push(item);
       setOpen(item,false);
+      const dot=pagination.createEl("button",{cls:"wb-feed-page-dot"+(index===0?" is-active":""),attr:{type:"button","aria-label":"第 "+(index+1)+" 条新闻"}});
+      if(index===0)dot.setAttribute("aria-current","true");
+      dot.addEventListener("click",()=>go(index));dots.push(dot);
     });
-
-    nodes.filter(el=>el.tagName==="HR").forEach(el=>el.remove());
-    feed.classList.add("wb-feed-frontpage-mode");
+    // 末尾补足可滚动空间，保证第4张也能完整吸附到左缘而不是停在半页。
+    track.createEl("span",{cls:"wb-feed-end-spacer",attr:{"aria-hidden":"true"}});
+    content.replaceChildren(track,pagination);
+    feed.classList.remove("wb-feed-native-mode");
+    feed.classList.add("wb-feed-frontpage-mode","wb-feed-carousel-mode");
+    track.addEventListener("scroll",()=>{if(!frame)frame=requestAnimationFrame(updatePage);},{passive:true});
+    track.addEventListener("keydown",event=>{
+      if(event.key==="ArrowLeft"||event.key==="ArrowRight"){event.preventDefault();go(active+(event.key==="ArrowRight"?1:-1));}
+      else if(event.key==="Home"||event.key==="End"){event.preventDefault();go(event.key==="Home"?0:items.length-1);}
+    });
+    // 监听器仅绑定本卡轨道/节点，无全局滚动监听；节点移除后不继续工作。
+    if(typeof ResizeObserver==="function"){
+      const resize=new ResizeObserver(()=>{if(track.isConnected){if(!frame)frame=requestAnimationFrame(updatePage);}else resize.disconnect();});
+      resize.observe(track);
+      dv.component?.register?.(()=>{resize.disconnect();if(frame)cancelAnimationFrame(frame);});
+    }
+    updatePage();
   }
 };
 // 今日抽卡：明确清除旧版可见文字，按钮内部始终只留与长文相同形状的箭头。
@@ -670,7 +682,7 @@ const feedReady=()=>{
     const title=card.querySelector(".callout-title"),content=card.querySelector(".callout-content");
     if(title&&content)try{enhanceDraw(card,title,content);}catch(e){console.warn("Home draw 初始化失败",e);}
   }
-  return feeds.length>0&&feeds.every(feed=>feed.classList.contains("wb-feed-frontpage-mode"))&&
+  return feeds.length>0&&feeds.every(feed=>feed.classList.contains("wb-feed-carousel-mode"))&&
     draws.length>0&&draws.every(card=>card.querySelector(".wb-draw-answer-toggle"));
 };
 const stopFeedObserver=()=>{
