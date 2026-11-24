@@ -37,7 +37,9 @@
   --wb-apricot-wash: color-mix(in srgb,var(--wb-apricot) 12%,var(--wb-surface));
   --wb-date-number-weight: 500;
   --wb-date-pair-gap: 8px;
-  --wb-editorial-card-radius: 24px;
+  --wb-editorial-card-radius: 18px;
+  --wb-card-surface: var(--background-primary);
+  --wb-card-border: var(--background-modifier-border);
   --wb-editorial-section-gap: 12px;
   --wb-editorial-section-inline: 2px;
   /* 字族和字重独立于固定字号层级。 */
@@ -596,7 +598,7 @@ body.is-mobile .workbench .wb-infobar .wb-date {
   overflow-wrap: anywhere;
   font-family:var(--wb-editorial-title);
 }
-/* 四个统计图标按钮独占一排；下一排恢复历史近期阅读入口。 */
+/* 四个统计 Emoji 按钮独占一排；下一排为两张近期入口卡片。 */
 .workbench .wb-quicknav {
   display:block;
   width:100%; max-width:none; box-sizing:border-box; margin:0 auto 20px;
@@ -625,19 +627,8 @@ body.is-mobile .workbench .wb-infobar .wb-date {
 }
 .workbench .wb-recent-tools {
   display:grid; position:relative; grid-template-columns:repeat(2,minmax(0,1fr));
-  gap:12px; align-self:center;
+  gap:8px; align-self:stretch;
 }
-.workbench .wb-recent-tools::before {
-    content: "";
-    position: absolute;
-    left: 50%;
-    top: 50%;
-    width: 1px;
-    height: 22px;
-    transform: translate(-50%, -50%);
-    background: var(--wb-hairline);
-    pointer-events: none;
-  }
 .workbench .wb-recent-link {
   display: flex;
   align-items: center;
@@ -645,7 +636,7 @@ body.is-mobile .workbench .wb-infobar .wb-date {
   min-width: 0;
   min-height: 44px;
   box-sizing: border-box;
-  padding: 7px 3px;
+  padding: 8px 12px;
   background: transparent;
   border: 0;
   border-radius: 0;
@@ -4914,3 +4905,33 @@ body:not(.is-mobile) .workbench .wb-life-primary-card .wb-training-value > .wb-t
 /* Keep cached legacy icon text hidden without font-size:0. */
 .workbench .wb-reroll-glyph,.workbench .wb-feed-toggle { overflow:hidden; text-indent:-9999px; }
 .workbench .wb-feed-toggle::before { text-indent:0; }
+
+/* Home 卡片统一外观：恢复 0ffce169 的细边框卡片规范，不改变文字、间距与结构。
+   分类胶囊、操作按钮、内嵌引用及右侧月周信息列不是独立卡片。 */
+.markdown-preview-view.workbench,
+.markdown-source-view.workbench {
+  background:var(--background-secondary) !important;
+}
+.theme-dark .markdown-preview-view.workbench,
+.theme-dark .markdown-source-view.workbench {
+  background:var(--background-secondary) !important;
+}
+.workbench :is(.wb-card,.wb-recent-link,.wb-panel,.wb-cat-card,.wb-daily-painting,.wb-life-core.wb-life-mockup-layout,.wb-feed-carousel-mode .wb-feed-item,.wb-explore .wb-reunion,.callout[data-callout="draw"],.callout[data-callout="seed"],.callout[data-callout="read"]),
+.workbench .wb-life-core.wb-life-mockup-layout > .wb-life-primary-card > .wb-today-plan,
+body.is-mobile .workbench .wb-life-core.wb-life-mockup-layout > .wb-life-primary-card > .wb-today-plan,
+.workbench .wb-life-primary-card .wb-today-meta > .wb-meta-group,
+body.is-mobile .workbench .wb-life-primary-card .wb-today-meta > .wb-meta-group,
+body:not(.is-mobile) .workbench .wb-life-primary-card .wb-today-meta > .wb-meta-group {
+  box-sizing:border-box;
+  background:var(--wb-card-surface) !important;
+  border:1px solid var(--wb-card-border) !important;
+  border-radius:var(--wb-editorial-card-radius) !important;
+  box-shadow:none !important;
+}
+.workbench :is(.wb-card,.wb-recent-link).is-active {
+  border-color:var(--interactive-accent) !important;
+}
+.workbench .wb-recent-link {
+  min-height:44px;
+  gap:8px;
+}
