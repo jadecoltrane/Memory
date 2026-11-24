@@ -5000,3 +5000,179 @@ body:not(.is-mobile) .workbench .wb-life-primary-card .wb-today-meta > .wb-meta-
 /* NEWS 不显示序号及分隔点，旧渲染缓存亦不占位。 */
 .workbench .wb-feed-card-index,
 .workbench .wb-feed-card-dot { display:none !important; }
+
+/* RANDOM REUNION · 拍立得时光便签；新专用类避开旧探索卡规则，所有颜色取主题变量。 */
+.workbench .wb-reunion-section {
+  --wb-reunion-radius:16px;
+  --wb-reunion-edge:6px;
+  --wb-reunion-paper:color-mix(in srgb,var(--wb-card-surface) 84%,var(--background-secondary));
+  --wb-reunion-shadow:0 3px 12px color-mix(in srgb,var(--text-normal) 7%,transparent);
+  --wb-reunion-title-weight:600;
+  --wb-reunion-stamp-font:"Georgia","Times New Roman",serif;
+}
+.workbench .wb-reunion-section .wb-reunion-note-wrap {
+  position:relative;
+  isolation:isolate;
+  box-sizing:border-box;
+  min-width:0;
+  max-width:100%;
+  padding:var(--wb-reunion-edge);
+  /* 全宽纸片旋转时纵向伸出随卡宽增加；预留足够空间。 */
+  padding-block:max(var(--wb-reunion-edge),calc(1.2cqi + 3px));
+}
+.workbench .wb-reunion-section .wb-reunion-note-wrap::before {
+  content:"";
+  position:absolute;
+  inset:var(--wb-reunion-edge);
+  inset-block:max(var(--wb-reunion-edge),calc(1.2cqi + 3px));
+  z-index:-1;
+  box-sizing:border-box;
+  border:1px solid color-mix(in srgb,var(--wb-card-border) 80%,transparent);
+  border-radius:var(--wb-reunion-radius);
+  background:var(--wb-reunion-paper);
+  transform:rotate(-1.35deg);
+  transform-origin:center;
+  transition:transform 200ms ease;
+  pointer-events:none;
+}
+.workbench .wb-reunion-section .wb-reunion-note {
+  position:relative;
+  z-index:0;
+  box-sizing:border-box;
+  min-width:0;
+  width:100%;
+  margin:0;
+  padding:14px 16px 18px;
+  background:var(--wb-card-surface);
+  border:1px solid var(--wb-card-border);
+  border-radius:var(--wb-reunion-radius);
+  box-shadow:var(--wb-reunion-shadow);
+  color:var(--text-normal);
+  cursor:pointer;
+  transition:transform 200ms ease;
+}
+.workbench .wb-reunion-section .wb-reunion-note-head {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+  margin:0 0 var(--wb-editorial-label-gap);
+}
+.workbench .wb-reunion-section .wb-reunion-note-kicker {
+  min-width:0;
+  font-family:var(--wb-editorial-ui) !important;
+  font-size:var(--home-fs-section) !important;
+  font-weight:var(--wb-editorial-title-weight) !important;
+  line-height:1.4 !important;
+  color:var(--wb-muted-text);
+}
+.workbench .wb-reunion-section .wb-reunion-note-refresh {
+  appearance:none;
+  display:inline-flex;
+  flex:0 0 36px;
+  align-items:center;
+  justify-content:center;
+  box-sizing:border-box;
+  width:36px;
+  height:36px;
+  min-height:36px;
+  margin:0;
+  padding:0;
+  color:var(--wb-muted-text) !important;
+  background:transparent !important;
+  border:0 !important;
+  box-shadow:none !important;
+  cursor:pointer;
+  transition:color 200ms ease;
+}
+.workbench .wb-reunion-section .wb-reunion-note-refresh::before,
+.workbench .wb-reunion-section .wb-reunion-note-refresh::after { content:none !important; display:none !important; }
+.workbench .wb-reunion-section .wb-reunion-note-glyph {
+  display:inline-block;
+  font-family:var(--wb-editorial-latin) !important;
+  font-size:var(--home-fs-title) !important;
+  font-weight:var(--wb-editorial-title-weight) !important;
+  line-height:1.4 !important;
+  color:inherit !important;
+}
+.workbench .wb-reunion-section .wb-reunion-note-refresh:disabled { opacity:var(--wb-disabled-opacity); }
+.workbench .wb-reunion-section :is(.wb-reunion-note-refresh,.wb-reunion-note-main):focus-visible {
+  outline:2px solid var(--interactive-accent);
+  outline-offset:3px;
+  border-radius:4px;
+}
+.workbench .wb-reunion-section .wb-reunion-note-main { min-width:0; }
+.workbench .wb-reunion-section .wb-reunion-note-title {
+  margin:0 0 6px;
+  overflow-wrap:anywhere;
+  color:var(--text-normal);
+  font-family:var(--wb-editorial-title) !important;
+  font-size:var(--home-fs-title) !important;
+  line-height:1.4 !important;
+  font-weight:var(--wb-reunion-title-weight) !important;
+}
+.workbench .wb-reunion-section .wb-reunion-note-excerpt,
+.workbench .wb-reunion-section .wb-reunion-note-empty {
+  margin:0;
+  color:var(--wb-muted-text);
+  font-family:var(--wb-editorial-copy) !important;
+  font-size:var(--home-fs-body) !important;
+  line-height:1.6 !important;
+  font-weight:var(--wb-editorial-body-weight) !important;
+  overflow-wrap:anywhere;
+}
+.workbench .wb-reunion-section .wb-reunion-note-excerpt {
+  display:-webkit-box;
+  -webkit-box-orient:vertical;
+  -webkit-line-clamp:3;
+  max-height:calc(3 * 1.6 * var(--home-fs-body));
+  overflow:hidden;
+}
+.workbench .wb-reunion-section .wb-reunion-note-foot {
+  display:flex;
+  align-items:baseline;
+  justify-content:space-between;
+  gap:10px;
+  margin-top:16px;
+  padding-top:12px;
+  border-top:1px solid color-mix(in srgb,var(--wb-card-border) 60%,transparent);
+}
+.workbench .wb-reunion-section :is(.wb-reunion-note-stamp,.wb-reunion-note-stamp span,.wb-reunion-note-mark) {
+  color:var(--wb-muted-text);
+  font-family:var(--wb-editorial-copy) !important;
+  font-size:var(--home-fs-meta) !important;
+  line-height:1.4 !important;
+  font-weight:var(--wb-editorial-body-weight) !important;
+}
+.workbench .wb-reunion-section .wb-reunion-note-stamp {
+  min-width:0;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
+.workbench .wb-reunion-section .wb-reunion-note-stamp .wb-reunion-note-date {
+  font-family:var(--wb-reunion-stamp-font) !important;
+  font-variant-numeric:lining-nums tabular-nums;
+  font-feature-settings:"lnum" 1,"tnum" 1;
+}
+.workbench .wb-reunion-section .wb-reunion-note-mark {
+  flex:none;
+  opacity:.7;
+}
+@media (hover:hover) and (pointer:fine) {
+  .workbench .wb-reunion-section .wb-reunion-note-wrap:hover::before { transform:rotate(-.4deg); }
+  .workbench .wb-reunion-section .wb-reunion-note-wrap:hover .wb-reunion-note { transform:translateY(-2px); }
+  .workbench .wb-reunion-section .wb-reunion-note-refresh:not(:disabled):hover { color:var(--interactive-accent) !important; }
+}
+@container (max-width:520px) {
+  .workbench .wb-reunion-section .wb-reunion-note { padding:12px 14px 16px; }
+  .workbench .wb-reunion-section .wb-reunion-note-wrap::before { transform:rotate(-1.2deg); }
+  .workbench .wb-reunion-section .wb-reunion-note-foot { margin-top:14px; padding-top:10px; }
+}
+@media (prefers-reduced-motion:reduce) {
+  .workbench .wb-reunion-section .wb-reunion-note,
+  .workbench .wb-reunion-section .wb-reunion-note-wrap::before,
+  .workbench .wb-reunion-section .wb-reunion-note-refresh { transition:none !important; }
+  .workbench .wb-reunion-section .wb-reunion-note-wrap:hover::before { transform:rotate(-1.35deg) !important; }
+  .workbench .wb-reunion-section .wb-reunion-note-wrap:hover .wb-reunion-note { transform:none !important; }
+}

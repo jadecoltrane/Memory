@@ -1806,41 +1806,35 @@ const pagesIn = (top) => {
   const prefix = top.toLowerCase() + "/";
   return dv.pages().where((p) => p.file.path.toLowerCase().startsWith(prefix));
 };
+// 日期只取真实 frontmatter created；Git 同步会改变文件系统时间。
+const reunionCreated = pick => {
+  try {
+    if(!pick.created)return "";
+    const date=dv.date(pick.created);
+    return date?.isValid ? date.toFormat("yyyy-MM-dd") : "";
+  } catch (_) { return ""; }
+};
+const reunionAnimate = async (el,frames,duration) => {
+  if(window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches||typeof el.animate!=="function")return;
+  try { await el.animate(frames,{duration,easing:"ease"}).finished; } catch (_) {}
+};
 const renderReunion = async (container, forceNew = false) => {
-  container.innerHTML = "";
-  const arr = pagesIn("Notes").array();
-  if (!arr.length) return;
-  let pick;
-  const cur = window.localStorage.getItem(REUNION_KEY);
-  if (!forceNew && cur) pick = arr.find(p => p.file.path === cur);
-  if (!pick) {
-    const pool = (forceNew && cur && arr.length > 1) ? arr.filter(p => p.file.path !== cur) : arr;
-    pick = pool[Math.floor(Math.random() * pool.length)];
-    window.localStorage.setItem(REUNION_KEY, pick.file.path);
+  const arr=pagesIn("Notes").array();
+  if(!arr.length){
+    container.replaceChildren();
+    container.createEl("div",{cls:"wb-reunion-note-empty",text:"暂无可重逢的笔记"});
+    container.onclick=null;
+    return;
   }
-  const head = container.createEl("div", { cls: "wb-reunion-head" });
-  head.createEl("span", { cls: "wb-reunion-tag", text: "🎲 随机重逢" });
-  const reroll = head.createEl("button", { cls: "wb-reunion-reroll", attr: { type: "button", "aria-label": "换一篇随机重逢" } });
-  const rerollGlyph = reroll.createSpan({ cls: "wb-reroll-glyph", attr: { "aria-hidden": "true" } });
-  container.createEl("div", { cls: "wb-reunion-title", text: pick.file.name });
-  const excerptEl = container.createEl("div", { cls: "wb-reunion-excerpt" });
-  const excerptTextEl = excerptEl.createEl("div", { cls: "wb-reunion-excerpt-text", text: "…" });
-  container.onclick = () => open(pick.file.path);
-  // 旋转用 Web Animations API 播放一次(而非 :hover——手机没有真正的 hover,会来回摆动而非持续旋转);
-  // 先 await 动画播完再重建卡片内容,避免动画节点被提前销毁;结束后清掉内联 transform,把控制权交还 CSS 的 hover 效果
-  reroll.onclick = async (e) => {
-    e.stopPropagation();
-    if (reroll.disabled) return;
-    reroll.disabled = true;
-    const anim = rerollGlyph.animate(
-      [{ transform: "rotate(0deg)" }, { transform: "rotate(360deg)" }],
-      { duration: 450, easing: "ease" }
-    );
-    try { await anim.finished; } catch (_) { /* 动画被打断也继续换下一篇 */ }
-    rerollGlyph.style.removeProperty("transform");
-    renderReunion(container, true);
-  };
-  const raw = await dv.io.load(pick.file.path).catch(() => "");
+  let pick,cur=null;
+  try { cur=window.localStorage.getItem(REUNION_KEY); } catch (_) {}
+  if(!forceNew&&cur)pick=arr.find(p=>p.file.path===cur);
+  if(!pick){
+    const pool=(forceNew&&cur&&arr.length>1)?arr.filter(p=>p.file.path!==cur):arr;
+    pick=pool[Math.floor(Math.random()*pool.length)];
+  }
+  // 先读取新摘录，再原位替换，避免刷新闪屏。
+  const raw=await dv.io.load(pick.file.path).catch(()=>"");
   const body = (raw || "")
     .replace(/^---[\s\S]*?---\s*/, "")
     .replace(/^#{1,6}\s+.*$/gm, "")
@@ -1849,19 +1843,56 @@ const renderReunion = async (container, forceNew = false) => {
     .replace(/[#>*\x60_]/g, "")
     .trim();
   const para=body.split(/\n\s*\n/).map(s=>s.replace(/\s+/g," ").trim()).find(Boolean)||"";
-  const firstSentence=para.match(/^.{1,180}?[。！？!?]/u)?.[0]??para.split(/[；;]/)[0];
-  const snippet=firstSentence.slice(0,105).trim();
-  excerptTextEl.setText(snippet+(firstSentence.length>105?"…":""));
+  const snippet=para.slice(0,180).trim();
+  if(editorialDisposed)return;
+  try { window.localStorage.setItem(REUNION_KEY,pick.file.path); } catch (_) {}
+  container.replaceChildren();
+  const head=container.createEl("div",{cls:"wb-reunion-note-head"});
+  head.createEl("span",{cls:"wb-reunion-note-kicker",text:"🎲 随机重逢"});
+  const reroll=head.createEl("button",{cls:"wb-reunion-note-refresh",attr:{type:"button","aria-label":"换一篇随机重逢",title:"换一篇随机重逢"}});
+  const glyph=reroll.createEl("span",{cls:"wb-reunion-note-glyph",text:"↻",attr:{"aria-hidden":"true"}});
+  const main=container.createEl("div",{cls:"wb-reunion-note-main",attr:{role:"link",tabindex:"0","aria-label":"打开笔记："+pick.file.name}});
+  main.createEl("div",{cls:"wb-reunion-note-title",text:pick.file.name});
+  main.createEl("div",{cls:"wb-reunion-note-excerpt",text:snippet?snippet+(para.length>180?"…":""):"暂无可用摘录"});
+  const foot=container.createEl("div",{cls:"wb-reunion-note-foot"});
+  const stamp=foot.createEl("span",{cls:"wb-reunion-note-stamp"});
+  const date=reunionCreated(pick);
+  if(date)stamp.createEl("span",{cls:"wb-reunion-note-date",text:date});
+  const folder=String(pick.file.folder||"").split("/").filter(Boolean).pop();
+  stamp.createEl("span",{text:(date?" · ":"")+(folder&&folder.toLowerCase()!=="notes"?folder:"笔记库")});
+  foot.createEl("span",{cls:"wb-reunion-note-mark",text:"重逢",attr:{"aria-hidden":"true"}});
+  container.onclick=event=>{
+    if(event.target.closest?.("button,a,input")||String(window.getSelection?.()||""))return;
+    open(pick.file.path);
+  };
+  main.onkeydown=event=>{
+    if(event.key==="Enter"||event.key===" "){event.preventDefault();event.stopPropagation();open(pick.file.path);}
+  };
+  reroll.onclick=async event=>{
+    event.preventDefault();event.stopPropagation();
+    if(reroll.disabled)return;
+    const restoreFocus=document.activeElement===reroll;
+    reroll.disabled=true;container.setAttribute("aria-busy","true");
+    try {
+      await reunionAnimate(glyph,[{transform:"rotate(0deg)"},{transform:"rotate(360deg)"}],450);
+      await renderReunion(container,true);
+      if(restoreFocus)container.querySelector(".wb-reunion-note-refresh")?.focus({preventScroll:true});
+    } finally {
+      container.removeAttribute("aria-busy");
+      reroll.disabled=false;
+    }
+  };
+  if(forceNew){
+    const frames=[{opacity:.45},{opacity:1}];
+    void reunionAnimate(main,frames,200);
+    void reunionAnimate(foot,frames,200);
+  }
 };
-// 两张卡等高现在纯靠 CSS(随机重逢绝对定位铺满画作那一行),这里不再测量。
-// 旧写法是 JS 量画作高度 + ResizeObserver 追,有两个甩不掉的毛病:一是 querySelector
-// 拿的是文档里第一个 .workbench,而 reading/source 两个视图容器同时在 DOM 里,可能量到
-// 隐藏的那个;二是图片异步加载、面板展开都会改高度,追不齐就是一次错位。
-// ⚠️ 代码块不能以行注释结尾:dataview 把代码包成 `(async () => { 代码 })()`,而它拿到的
-// 代码块末尾没有换行,那句 ` })()` 会直接接在最后一行 // 后面被吃掉,报 Unexpected end of input
+// 独立整行板块；不改变后续三个探索 Callout 的位置。
 const reunionSection = dv.container.createEl("section", { cls: "wb-explore wb-reunion-section", attr: {"aria-label":"随机重逢"} });
 reunionSection.createEl("div", { cls: "wb-explore-heading", text: "RANDOM REUNION" });
-const reunionEl = reunionSection.createEl("div", { cls: "wb-reunion" });
+const reunionWrap = reunionSection.createEl("div", { cls: "wb-reunion-note-wrap" });
+const reunionEl = reunionWrap.createEl("article", { cls: "wb-reunion-note" });
 renderReunion(reunionEl);
 dv.container.createEl("div", { cls: "wb-explore-heading wb-explore-only-heading", text: "TODAY'S EXPLORATION" });
 queueEditorial();
