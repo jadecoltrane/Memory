@@ -730,11 +730,10 @@ async function render(){
   const todayPlan=todayArea.createEl("section",{cls:"wb-today-plan"});
   const todayHead=todayPlan.createEl("div",{cls:"wb-today-head"});
   const todayTitle=todayHead.createEl("div",{cls:"wb-today-title-group"});
-  todayTitle.createEl("div",{cls:"wb-life-subheading wb-today-plan-heading",text:"今日计划"});
-  todayTitle.createEl("span",{cls:"wb-today-date",text:String(Number(cn.day)),attr:{"aria-label":String(Number(cn.day))+"日"}});
-  const todayEditTrigger=todayTitle.createEl("button",{cls:"wb-today-edit-trigger",text:"✎ 编辑",attr:{
-    type:"button","aria-label":"编辑今日计划"
+  const todayTitleTrigger=todayTitle.createEl("button",{cls:"wb-life-subheading wb-today-plan-heading",text:"今日计划",attr:{
+    type:"button","aria-label":"编辑今日计划","aria-expanded":"false"
   }});
+  todayTitle.createEl("span",{cls:"wb-today-date",text:String(Number(cn.day)),attr:{"aria-label":String(Number(cn.day))+"日"}});
   const todayRows=dayTasks.filter(r=>r[0]===nowDate);
   const weekRows=weekTasks.filter(r=>r[0]===weekMonday&&r.length>=3&&r.slice(2).some(Boolean));
   const todayEvents=todayRows.map(r=>r.slice(1).join("｜")).filter(Boolean);
@@ -824,7 +823,7 @@ async function render(){
     todayEdit.hidden=false;
     todayPreview.hidden=true;
     todayPreview.setAttribute("aria-expanded","true");
-    todayEditTrigger.setAttribute("aria-expanded","true");
+    todayTitleTrigger.setAttribute("aria-expanded","true");
     drawTodayDraft();
     todayEdit.querySelector("input")?.focus();
   };
@@ -832,10 +831,9 @@ async function render(){
     todayEdit.hidden=true;
     todayPreview.hidden=false;
     todayPreview.setAttribute("aria-expanded","false");
-    todayEditTrigger.setAttribute("aria-expanded","false");
+    todayTitleTrigger.setAttribute("aria-expanded","false");
   };
-  todayEditTrigger.setAttribute("aria-expanded","false");
-  todayEditTrigger.addEventListener("click",openTodayEditor);
+  todayTitleTrigger.addEventListener("click",openTodayEditor);
   todayPreview.addEventListener("click",openTodayEditor);
   todayPreview.addEventListener("keydown",e=>{
     if(e.key==="Enter"||e.key===" "){e.preventDefault();openTodayEditor();}
@@ -846,9 +844,9 @@ async function render(){
     const inputs=todayList.querySelectorAll("input");
     inputs[inputs.length-1]?.focus();
   });
-  todayCancel.addEventListener("click",()=>{resetTodayDraft();closeTodayEditor();todayEditTrigger.focus();});
+  todayCancel.addEventListener("click",()=>{resetTodayDraft();closeTodayEditor();todayTitleTrigger.focus();});
   todayEdit.addEventListener("keydown",e=>{
-    if(e.key==="Escape"){e.preventDefault();resetTodayDraft();closeTodayEditor();todayEditTrigger.focus();}
+    if(e.key==="Escape"){e.preventDefault();resetTodayDraft();closeTodayEditor();todayTitleTrigger.focus();}
   });
   todaySave.addEventListener("click",async()=>{
     const nextToday=[...new Set(todayDraft.map(x=>cleanPlanText(x.text)).filter(Boolean))];
