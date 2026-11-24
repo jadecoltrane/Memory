@@ -303,473 +303,7 @@ addTab("", editedToday.length, "今日编辑", recentPanel);
 addTab("🌱", "", "最新笔记", latestPanel, recentLinks, "wb-recent-link");
 addTab("👀", "", "最近浏览", viewedPanel, recentLinks, "wb-recent-link");
 
-// 只在 Home 的单次初始化中查找当前标签页，不回退到整个 document.body。
- // 不使用 DOM Observer、循环扫描或重试计时器。
-const editorialRoot=()=>dv.container.closest(".workspace-leaf")||
-  dv.container.closest(".workbench")||dv.container;
-const editorialMobile=()=>Boolean(
-  app.isMobile===true||document.body.classList.contains("is-mobile")||
-  (window.matchMedia?.("(hover: none) and (pointer: coarse)")?.matches&&window.innerWidth<=600)
-);
-const setEditorialPlatform=()=>{
-  const root=editorialRoot(),mobile=editorialMobile();
-  if(root.matches?.(".workbench"))root.classList.toggle("wb-editorial-mobile",mobile);
-  for(const view of root.querySelectorAll(".workbench"))view.classList.toggle("wb-editorial-mobile",mobile);
-  return mobile;
-};
-// NEWS：保留四条原始 Markdown，横向吸附分页；分类、来源从原数据读取。
-const feedCategory=node=>{
-  if(node.tagName!=="P")return "";
-  return (/^(?:分类|category|tag|topic)\s*[:：]\s*([\u3400-\u9fff]{2})\s*$/i.exec((node.textContent||"").trim())||[])[1]||"";
-};
-// 只提取明确的句首报道归属；无法可靠分离时保留原文，不推测媒体名称。
-const splitFeedAttribution=text=>{
-  const match=/^((?:据|根据)[^，,。！？；：\n]{1,100}?(?:报道|消息|发布的消息|公布的消息|发布的公告)(?:（[^）\n]{1,120}）|\([^)\n]{1,120}\))?)[，,]\s*/u.exec(text);
-  if(!match||!text.slice(match[0].length).trim())return {source:"",summary:text};
-  return {source:match[1],summary:text.slice(match[0].length).trim()};
-};
 
-const feedReducedMotion=()=>window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
-const feedTracks=new WeakSet();
-const enhanceFeed=()=>{
-  for(const feed of editorialRoot().querySelectorAll('.callout[data-callout="feed"]')){
-    const title=feed.querySelector(":scope > .callout-title");
-    const titleInner=title?.querySelector(".callout-title-inner");
-    const content=feed.querySelector(":scope > .callout-content");
-    if(!title||!titleInner||!content)continue;
-    if(titleInner.textContent!=="NEWS")titleInner.textContent="NEWS";
-    const oldTrack=content.querySelector(":scope > .wb-feed-track");
-    if(oldTrack&&feedTracks.has(oldTrack))continue;
-    // 旧版横轨也必须迁移，否则只更新 CSS 后会出现双卡 + 四个分页点。
-    // 迁移原详情与原文链接（来源已分离时单独保留），不重新生成新闻。
-    const oldItems=[...(oldTrack||content).querySelectorAll(":scope > .wb-feed-item")];
-    let groups=[],nodes=[],initialIndex=0;
-    if(oldItems.length===4){
-      if(oldTrack){
-        const edge=oldTrack.getBoundingClientRect().left+(parseFloat(getComputedStyle(oldTrack).paddingLeft)||0);
-        initialIndex=oldItems.reduce((best,item,i)=>Math.abs(item.getBoundingClientRect().left-edge)<Math.abs(oldItems[best].getBoundingClientRect().left-edge)?i:best,0);
-      }
-      groups=oldItems.map(item=>{
-        const body=item.querySelector(".wb-feed-detail-body")||item.querySelector(".wb-feed-detail-inner");
-        const sourceRow=item.querySelector(".wb-feed-source");
-        const sourceLinks=sourceRow&&!body?.contains(sourceRow)?[...sourceRow.querySelectorAll(":scope > p")]:[];
-        return {headline:item.querySelector(".wb-feed-headline")?.textContent?.trim()||"",
-          category:item.dataset.category||"",attribution:sourceRow?.querySelector(".wb-feed-attribution")?.textContent||"",
-          body:[...(body?.children||[]),...sourceLinks]};
-      });
-    }else{
-      for(const legacy of [...content.querySelectorAll(":scope > .wb-feed-native")]){
-        const summary=legacy.querySelector(":scope > summary"),heading=summary?.querySelector(":scope > p");
-        if(heading)content.insertBefore(heading,legacy);
-        for(const node of [...legacy.children])if(node!==summary)content.insertBefore(node,legacy);
-        legacy.remove();
-      }
-      nodes=[...content.children];
-      for(const el of nodes){
-        if(el.tagName==="P"&&el.firstElementChild?.tagName==="STRONG"){
-          const copy=el.cloneNode(true);
-          copy.querySelector("strong")?.remove();
-          copy.querySelectorAll("br").forEach(node=>node.remove());
-          groups.push({headline:(copy.textContent||"").replace(/\s+/g," ").trim(),category:"",body:[]});
-        }else if(groups.length&&el.tagName!=="HR")groups[groups.length-1].body.push(el);
-      }
-    }
-    if(groups.length!==4||groups.some(group=>!group.headline||!group.body.some(node=>node.tagName==="P"&&/^原文[:：]/.test((node.textContent||"").trim())&&node.querySelector("a[href]"))))continue;
-    const counter=document.createElement("span");counter.className="wb-feed-counter";
-    const current=counter.createEl("span",{cls:"wb-feed-counter-current",text:"1"});
-    const total=counter.createEl("span",{cls:"wb-feed-counter-total",text:" / "+groups.length});
-    title.querySelector(":scope > .wb-feed-counter")?.remove();
-    title.appendChild(counter);
-    const track=document.createElement("div");track.className="wb-feed-track";
-    track.setAttribute("role","region");track.setAttribute("aria-label","新闻横向浏览");track.tabIndex=0;
-    const pagination=document.createElement("div");pagination.className="wb-feed-pagination";
-    pagination.setAttribute("role","group");pagination.setAttribute("aria-label","新闻分页");
-    const items=[],dots=[];
-    // CSS 正文容器查询直接控制卡宽；JS 读取实际吸附布局而不是另行判断设备/宽度。
-    const sizer=feed.closest(".markdown-preview-sizer");
-    const view=feed.ownerDocument.defaultView||window;
-    const pageSize=()=>{
-      if(items.length<2||!track.clientWidth)return 1;
-      const second=items[1],style=view.getComputedStyle(second);
-      const gap=parseFloat(view.getComputedStyle(track).columnGap)||0;
-      const twoFit=items[0].offsetWidth+second.offsetWidth+gap<=track.clientWidth+2;
-      return style.scrollSnapAlign==="none"&&twoFit?2:1;
-    };
-    let active=initialIndex,frame=0,lastWidth=0,lastSize=0;
-    const setOpen=(item,open)=>{
-      item.classList.toggle("is-open",open);
-      item.querySelector(".wb-feed-head").setAttribute("aria-expanded",String(open));
-      item.querySelector(".wb-feed-toggle").textContent=open?"收起":"展开";
-      item.querySelector(".wb-feed-detail").setAttribute("aria-hidden",String(!open));
-      item.querySelector(".wb-feed-detail-inner").toggleAttribute("inert",!open);
-    };
-    const offset=item=>item.getBoundingClientRect().left-track.getBoundingClientRect().left+track.scrollLeft-(parseFloat(getComputedStyle(track).paddingLeft)||0);
-    const updatePage=()=>{
-      frame=0;
-      if(!track.isConnected||!track.clientWidth)return;
-      const size=pageSize();
-      let nearest=0,best=Infinity;
-      for(let i=0;i<items.length;i+=size){
-        const distance=Math.abs(offset(items[i])-track.scrollLeft);
-        if(distance<best){best=distance;nearest=i;}
-      }
-      active=nearest;
-      current.textContent=String(Math.floor(active/size)+1);
-      total.textContent=" / "+Math.ceil(items.length/size);
-      dots.forEach((dot,i)=>{
-        const visible=i%size===0;
-        dot.hidden=false; // 可见性只由 CSS 容器查询控制
-        dot.tabIndex=visible?0:-1;
-        if(visible){
-          dot.removeAttribute("aria-hidden");
-          dot.setAttribute("aria-label",size===2?"第 "+(i/size+1)+" 页新闻":"第 "+(i+1)+" 条新闻");
-        }else dot.setAttribute("aria-hidden","true");
-        dot.classList.toggle("is-active",i===active);
-        if(i===active)dot.setAttribute("aria-current","true");else dot.removeAttribute("aria-current");
-      });
-      // 同页两卡可以任选一张展开；仅离开当前页时收起旧详情。
-      for(let i=0;i<items.length;i++)if((i<active||i>=active+size)&&items[i].classList.contains("is-open"))setOpen(items[i],false);
-    };
-    const go=(index,instant=false)=>{
-      const size=pageSize(),start=Math.floor(Math.max(0,Math.min(items.length-1,index))/size)*size;
-      const item=items[start];
-      if(item)track.scrollTo({left:offset(item),behavior:instant||feedReducedMotion()?"auto":"smooth"});
-    };
-    groups.forEach((group,index)=>{
-      const item=track.createEl("section",{cls:"wb-feed-item"});
-      const head=item.createEl("button",{cls:"wb-feed-head",attr:{type:"button","aria-expanded":"false","aria-label":group.headline}});
-      const meta=head.createEl("span",{cls:"wb-feed-card-meta"});
-      const left=meta.createEl("span",{cls:"wb-feed-card-meta-left"});
-      left.createEl("span",{cls:"wb-feed-card-index",text:String(index+1).padStart(2,"0"),attr:{"aria-hidden":"true"}});
-      const category=group.category||group.body.map(feedCategory).find(Boolean)||"";
-      item.dataset.category=category;
-      if(category){
-        left.createEl("span",{cls:"wb-feed-card-dot",text:"·",attr:{"aria-hidden":"true"}});
-        left.createEl("span",{cls:"wb-feed-card-category",text:category});
-      }
-      meta.createEl("span",{cls:"wb-feed-toggle",text:"展开",attr:{"aria-hidden":"true"}});
-      head.createEl("span",{cls:"wb-feed-headline",text:group.headline});
-      const paragraph=group.body.find(node=>node.tagName==="P"&&!feedCategory(node)&&!/^原文[:：]/.test((node.textContent||"").trim())&&(node.textContent||"").trim());
-      const raw=(paragraph?.textContent||"").replace(/\s+/g," ").trim();
-      const {source,summary}=splitFeedAttribution(raw);
-      head.createEl("span",{cls:"wb-feed-preview",text:summary,attr:{"aria-hidden":"true"}});
-      const detail=item.createEl("div",{cls:"wb-feed-detail",attr:{"aria-hidden":"true"}});
-      const inner=detail.createEl("div",{cls:"wb-feed-detail-inner",attr:{inert:""}});
-      const body=inner.createEl("div",{cls:"wb-feed-detail-body"});
-      const sourceRow=inner.createEl("div",{cls:"wb-feed-source"});
-      // 仅在纯文本段落中移出明确归属；复杂 Markdown 原样保留，避免破坏链接或强调。
-      if(group.attribution){
-        sourceRow.createEl("span",{cls:"wb-feed-attribution",text:group.attribution});
-      }else if(source&&paragraph&&paragraph.childNodes.length===1&&paragraph.firstChild.nodeType===3){
-        paragraph.textContent=summary;
-        sourceRow.createEl("span",{cls:"wb-feed-attribution",text:source});
-      }
-      for(const node of group.body){
-        if(feedCategory(node)){node.remove();continue;}
-        if(node.tagName==="P"&&/^原文[:：]/.test((node.textContent||"").trim())){
-          node.classList.add("wb-feed-source-link");sourceRow.appendChild(node);
-        }else body.appendChild(node);
-      }
-      const toggle=()=>{
-        const willOpen=!item.classList.contains("is-open");
-        for(const other of items)setOpen(other,false);
-        setOpen(item,willOpen);
-        if(willOpen&&(index<active||index>=active+pageSize()))go(index);
-      };
-      head.addEventListener("click",event=>{event.stopPropagation();toggle();});
-      // 卡片空白和详情正文也可点击；保留原文链接、文本选择及按钮的原生行为。
-      item.addEventListener("click",event=>{
-        if(event.target.closest?.("a,button,input,textarea,select")||String(window.getSelection?.()||""))return;
-        toggle();
-      });
-      items.push(item);
-      setOpen(item,false);
-      const dot=pagination.createEl("button",{cls:"wb-feed-page-dot"+(index===0?" is-active":""),attr:{type:"button","aria-label":"第 "+(index+1)+" 条新闻"}});
-      if(index===0)dot.setAttribute("aria-current","true");
-      dot.addEventListener("click",()=>go(index));dots.push(dot);
-    });
-    // 仅手机末尾补足可滚动空间；桌面两卡一页无需占位。
-    track.createEl("span",{cls:"wb-feed-end-spacer",attr:{"aria-hidden":"true"}});
-    content.replaceChildren(track,pagination);
-    feed.classList.remove("wb-feed-native-mode","wb-feed-two-up");
-    feed.classList.add("wb-feed-frontpage-mode","wb-feed-carousel-mode");
-    feedTracks.add(track);
-    const syncLayout=()=>{
-      if(!track.isConnected)return;
-      const width=track.clientWidth,size=pageSize();
-      if(!width)return;
-      if(width!==lastWidth||size!==lastSize){
-        lastWidth=width;lastSize=size;
-        active=Math.floor(active/size)*size;
-        go(active,true);
-        updatePage();
-      }
-    };
-    track.addEventListener("scroll",()=>{if(!frame)frame=requestAnimationFrame(updatePage);},{passive:true});
-    track.addEventListener("keydown",event=>{
-      if(event.key==="ArrowLeft"||event.key==="ArrowRight"){event.preventDefault();go(active+(event.key==="ArrowRight"?pageSize():-pageSize()));}
-      else if(event.key==="Home"||event.key==="End"){event.preventDefault();go(event.key==="Home"?0:items.length-1);}
-    });
-    // 监听器仅绑定本卡轨道/节点，无全局滚动监听；节点移除后不继续工作。
-    if(typeof ResizeObserver==="function"){
-      const resize=new ResizeObserver(()=>{
-        if(!track.isConnected){resize.disconnect();return;}
-        syncLayout();
-      });
-      resize.observe(track);
-      if(sizer)resize.observe(sizer);
-      dv.component?.register?.(()=>{resize.disconnect();if(frame)cancelAnimationFrame(frame);});
-    }else{
-      window.addEventListener("resize",syncLayout);
-      dv.component?.register?.(()=>window.removeEventListener("resize",syncLayout));
-    }
-    syncLayout();
-    // 初次渲染或 CSS 同步稍晚时，在下一帧重新读取实际布局；无需轮询。
-    const initialFrame=view.requestAnimationFrame(syncLayout);
-    dv.component?.register?.(()=>view.cancelAnimationFrame(initialFrame));
-  }
-};
-// 今日抽卡：明确清除旧版可见文字，按钮内部始终只留与长文相同形状的箭头。
-const normalizeDrawButton=button=>{
-  if(!button.matches(".wb-draw-answer-toggle"))return;
-  const icon=button.querySelector(":scope > .wb-draw-chevron");
-  if(!icon||button.childNodes.length!==1){
-    button.replaceChildren();
-    button.createEl("span",{cls:"wb-draw-chevron",attr:{"aria-hidden":"true"}});
-  }
-  const open=button.getAttribute("aria-expanded")==="true";
-  const label=open?"收起答案":"查看答案";
-  button.setAttribute("aria-label",label);
-  button.setAttribute("title",label);
-  // 旧渲染节点原有监听器可能仍会调用 setText；点击结束时立即恢复纯图标。
-  if(button.dataset.wbDrawIconReady!=="true"){
-    button.dataset.wbDrawIconReady="true";
-    button.addEventListener("click",()=>normalizeDrawButton(button));
-  }
-};
-// 今日抽卡只展开与首页第一题对应的参考答案；不从其他问题或标题猜答案。
-const enhanceDraw=(card,title,content)=>{
-  const existing=card.querySelector(".wb-draw-answer-toggle");
-  if(existing){normalizeDrawButton(existing);return;}
-  const ol=content.querySelector(":scope > ol"),question=ol?.firstElementChild;
-  if(!question)return;
-  const source=Array.from(content.children).find(x=>x.tagName==="P"&&x.querySelector("a.internal-link[href],a[data-href]"));
-  const link=source?.querySelector("a[href],a[data-href]");
-  let row=content.querySelector(".wb-draw-sources");
-  if(link&&!row){
-    row=content.createEl("div",{cls:"wb-seed-sources wb-draw-sources"});
-    row.createEl("span",{text:"来源 · "});row.appendChild(link.cloneNode(true));
-    source.classList.add("wb-draw-original-source");
-  }
-  if(ol)Array.from(ol.children).slice(1).forEach(x=>{x.hidden=true;});
-  card.classList.add("wb-explore-entry","wb-explore-draw");
-  const answer=Array.from(content.children).find(x=>x.tagName==="P"&&/^参考答案[:：]\s*\S/.test((x.textContent||"").trim()));
-  if(!question||!answer)return;
-  const button=title.createEl("button",{cls:"wb-action-pill wb-draw-answer-toggle",attr:{
-    type:"button","aria-expanded":"false","aria-label":"查看答案",title:"查看答案"
-  }});
-  const panel=document.createElement("div");panel.className="wb-draw-answer-panel";panel.setAttribute("aria-hidden","true");
-  const inner=panel.createEl("div",{cls:"wb-draw-answer-inner",attr:{inert:""}});
-  const body=inner.createEl("div",{cls:"wb-draw-answer-body"});
-  // 答案只移动渲染后的节点，原始 Markdown 保留；来源行始终放在答案后。
-  body.appendChild(answer);
-  if(row)content.insertBefore(panel,row);else ol.after(panel);
-  const setOpen=open=>{
-    card.classList.toggle("wb-draw-answer-open",open);
-    button.setAttribute("aria-expanded",String(open));
-    normalizeDrawButton(button);
-    question.setAttribute("aria-expanded",String(open));
-    panel.setAttribute("aria-hidden",String(!open));
-    inner.toggleAttribute("inert",!open);
-  };
-  const toggle=event=>{event.preventDefault();event.stopPropagation();setOpen(!card.classList.contains("wb-draw-answer-open"));};
-  button.addEventListener("click",toggle);
-  question.setAttribute("role","button");question.tabIndex=0;
-  question.classList.add("wb-draw-question-toggle");
-  question.addEventListener("click",event=>{if(!event.target.closest("a[href]"))toggle(event);});
-  question.addEventListener("keydown",event=>{if(event.key==="Enter"||event.key===" ")toggle(event);});
-  setOpen(false);
-};
-// 今日探索仍沿用自身原生 details；NEWS 手风琴由 enhanceFeed 独立管理。
-const enhanceExplore=()=>{
-  for(const kind of ["draw","seed","read"]){
-    for(const card of editorialRoot().querySelectorAll('.callout[data-callout="'+kind+'"]')){
-      // 双端可见标题只显示今日一读；体裁仍保留在每日 Markdown 和台账。
-      if(kind==="read"){
-        const label=card.querySelector(":scope > .callout-title > .callout-title-inner");
-        if(label){
-          const visible="📖 今日一读";
-          if(label.textContent!==visible)label.textContent=visible;
-          label.setAttribute("aria-label",visible);
-          label.classList.add("wb-read-label-ready");
-        }
-      }
-      if(kind==="draw"&&card.querySelector(".wb-draw-answer-toggle")){
-        normalizeDrawButton(card.querySelector(".wb-draw-answer-toggle"));
-        continue;
-      }
-      // 清理旧渲染的核查元信息，仅保留原有来源链接；不改 Markdown。
-      if(kind==="seed"||kind==="read"){
-        for(const badge of card.querySelectorAll(".wb-claim-status"))badge.remove();
-        for(const meta of card.querySelectorAll(".wb-claim-meta")){
-          if(!meta.textContent.trim()&&!meta.querySelector("a"))meta.remove();
-        }
-      }
-      // 两端复用折叠状态；窄桌面仍由 CSS 显示全文，宽桌面才显示折叠控件。
-      const mobile=editorialMobile();
-      if(kind!=="draw"&&card.classList.contains("wb-explore-entry")&&card.querySelector(".wb-explore-native")&&card.classList.contains("wb-icons-ready"))continue;
-      const title=card.querySelector(".callout-title"),content=card.querySelector(".callout-content");
-      if(!title||!content)continue;
-      try{
-      // 保留 Callout 原始彩色 Emoji；不生成第二个栏目标题。
-      // 事实/推论标签仅在 Home 渲染层移除；原始 Markdown 的核查信息原样保留。
-      if(kind==="seed"||kind==="read"){
-        for(const p of content.querySelectorAll("p")){
-          const node=p.firstChild;
-          if(!node||node.nodeType!==3)continue;
-          const m=/^\s*\[(事实，已联网核查|推论)\]\s*/.exec(node.textContent||"");
-          if(!m)continue;
-          node.textContent=(node.textContent||"").slice(m[0].length);
-        }
-      }
-      card.classList.add("wb-icons-ready");
-      if(kind==="draw"){
-        enhanceDraw(card,title,content);
-        continue;
-      }
-      if((kind==="seed"||kind==="read")&&!content.querySelector(".wb-seed-sources")){
-        const links=[...content.querySelectorAll("a[href]")].slice(0,2);
-        if(links.length){
-          const sources=content.createEl("div",{cls:"wb-seed-sources"+(kind==="read"?" wb-read-sources":"")});
-          sources.createEl("span",{text:"来源 · "});
-          links.forEach((a,i)=>{
-            if(i)sources.appendChild(document.createTextNode(" · "));
-            // 来源快捷入口只保留短标签；原文中长链接或误解析的文字不应撑开收起态。
-            const link=a.cloneNode(true),original=(a.textContent||"").trim();
-            link.textContent=i===0?(original.length<=12?original:"原笔记"):
-              (original.length<=18?original:"参考资料");
-            sources.appendChild(link);
-          });
-        }
-      }
-      title.querySelector(".wb-explore-native")?.remove();
-      // 桌面不设置 hidden，按容器宽度用 CSS 控制；手机沿用逐段显隐。
-      for(const node of Array.from(content.children))node.hidden=false;
-      card.classList.remove("wb-explore-expanded");
-      const det=title.createEl("details",{cls:"wb-explore-native"});
-      const summary=det.createEl("summary",{cls:"wb-action-pill"});
-      summary.setAttribute("aria-label","阅读全文");
-      summary.setAttribute("title","阅读全文");
-      // 阻止 Obsidian 标题行自身的点击处理影响原生 details 开关。
-      det.addEventListener("click",event=>event.stopPropagation());
-      const children=Array.from(content.children),first=children.find(x=>x.tagName==="P");
-      const sync=()=>{
-        const open=det.open;
-        card.classList.toggle("wb-explore-expanded",open);
-        for(const x of children){
-          const sources=x.classList.contains("wb-seed-sources");
-          x.hidden=mobile&&(sources?(open||kind==="read"):(!open&&!(x.tagName==="H4"||x===first)));
-        }
-        summary.setAttribute("aria-label",open?"收起正文":"阅读全文");
-        summary.setAttribute("title",open?"收起正文":"阅读全文");
-        summary.setAttribute("aria-expanded",String(open));
-      };
-      // 显式切换 open，避免手机端嵌套在 Callout 标题内时 summary 点击被宿主吞掉。
-      summary.addEventListener("click",event=>{
-        event.preventDefault();
-        event.stopPropagation();
-        det.open=!det.open;
-        sync();
-      });
-      det.addEventListener("toggle",sync);
-      card.classList.add("wb-explore-entry","wb-explore-"+kind);
-      sync();
-      }catch(e){console.warn("Home "+kind+" native details enhancement failed",e);}
-    }
-  }
-};
-// Home 的 DataviewJS 先于后面的 Markdown Callout 执行：慢渲染时「今日一读」可能
-// 错过两次初始化。委托一次点击给当前 leaf，迟到的卡片点击时再原地增强，不扫描 DOM。
-let exploreClickHost=null;
-const handleExploreTitleClick=event=>{
-  const draw=event.target?.closest?.('.callout[data-callout="draw"]');
-  if(draw&&editorialRoot().contains(draw)&&!draw.querySelector(".wb-draw-answer-toggle")){
-    const title=draw.querySelector(".callout-title"),content=draw.querySelector(".callout-content");
-    if(title&&content)enhanceDraw(draw,title,content);
-    return;
-  }
-  const title=event.target?.closest?.(".callout-title");
-  const card=title?.parentElement;
-  if(!card||!["seed","read"].includes(card.getAttribute("data-callout")))return;
-  if(!editorialRoot().contains(card)||event.target.closest?.(".wb-explore-native"))return;
-  if(!editorialMobile()&&(card.closest(".markdown-preview-sizer")?.clientWidth||0)<768)return;
-  let details=title.querySelector(".wb-explore-native");
-  if(!details){
-    enhanceExplore();
-    details=title.querySelector(".wb-explore-native");
-  }
-  if(!details)return;
-  event.preventDefault();
-  event.stopPropagation();
-  details.open=!details.open;
-  details.dispatchEvent(new Event("toggle"));
-};
-const registerExploreClick=()=>{
-  const host=editorialRoot();
-  if(host===dv.container||exploreClickHost===host)return;
-  exploreClickHost?.removeEventListener("click",handleExploreTitleClick);
-  exploreClickHost=host;
-  host.addEventListener("click",handleExploreTitleClick);
-};
-// Callout 与 DataviewJS 在手机端可能异步完成；简讯用当前 Home leaf 内的短生命周期 observer
-// 等到 4 条 Markdown 都出现后立即增强并断开，不扫描其他 workspace，也不常驻监听。
-let editorialDisposed=false,feedObserver=null,feedObserverTimer=null;
-const feedReady=()=>{
-  try{enhanceFeed();}catch(e){console.warn("Home feed 初始化失败",e);}
-  const feeds=[...editorialRoot().querySelectorAll('.callout[data-callout="feed"]')];
-  // 同一短生命周期 observer 也等待迟到的抽卡，不新增常驻监听。
-  const draws=[...editorialRoot().querySelectorAll('.callout[data-callout="draw"]')];
-  for(const card of draws){
-    const title=card.querySelector(".callout-title"),content=card.querySelector(".callout-content");
-    if(title&&content)try{enhanceDraw(card,title,content);}catch(e){console.warn("Home draw 初始化失败",e);}
-  }
-  try{enhanceExplore();}catch(e){console.warn("Home explore 初始化失败",e);}
-  const readings=[...editorialRoot().querySelectorAll('.callout[data-callout="seed"],.callout[data-callout="read"]')];
-  return feeds.length>0&&feeds.every(feed=>feedTracks.has(feed.querySelector(":scope > .callout-content > .wb-feed-track")))&&
-    draws.length>0&&draws.every(card=>card.classList.contains("wb-explore-draw"))&&
-    readings.length>=2&&readings.every(card=>card.querySelector(".wb-explore-native"));
-};
-const stopFeedObserver=()=>{
-  feedObserver?.disconnect();feedObserver=null;
-  if(feedObserverTimer){window.clearTimeout(feedObserverTimer);feedObserverTimer=null;}
-};
-const ensureFeedObserver=()=>{
-  if(editorialDisposed||feedReady()){stopFeedObserver();return;}
-  const host=editorialRoot();
-  if(host===dv.container||feedObserver)return;
-  feedObserver=new MutationObserver(()=>{
-    if(editorialDisposed){stopFeedObserver();return;}
-    if(feedReady())stopFeedObserver();
-  });
-  feedObserver.observe(host,{childList:true,subtree:true});
-  feedObserverTimer=window.setTimeout(stopFeedObserver,8000);
-};
-const mountEditorialOnce=()=>{
-  if(editorialDisposed)return;
-  try{setEditorialPlatform();}catch(e){console.warn("Home 平台样式初始化失败",e);}
-  try{registerExploreClick();}catch(e){console.warn("Home 展开入口注册失败",e);}
-  ensureFeedObserver();
-  try{enhanceExplore();}catch(e){console.warn("Home explore 初始化失败",e);}
-};
-mountEditorialOnce();
-const editorialTimers=[450,1200].map(delay=>window.setTimeout(mountEditorialOnce,delay));
-dv.component?.register?.(()=>{
-  editorialDisposed=true;
-  editorialTimers.forEach(timer=>window.clearTimeout(timer));
-  stopFeedObserver();
-  exploreClickHost?.removeEventListener("click",handleExploreTitleClick);
-  exploreClickHost=null;
-});
 ```
 
 ```dataviewjs
@@ -1753,6 +1287,500 @@ void render().catch(e=>{
 > 原文：[查看原文](https://www.channelnewsasia.com/business/south-korea-vows-stabilise-stock-market-kospi-drops-6573771)
 ```dataviewjs
 // 随机重逢:选中的笔记存 localStorage,重开页面保持不变,只有点↻才换一篇(存的那篇被删/改名则退回随机一篇)
+// 新闻和探索的独立渲染控制器；仅当前 Home 视图，不依赖统计或随机笔记数据。
+const editorialRoot=()=>dv.container.closest(".workbench")||
+  dv.container.closest(".workspace-leaf")||dv.container;
+const editorialSelector='.callout[data-callout="feed"],.callout[data-callout="draw"],.callout[data-callout="seed"],.callout[data-callout="read"]';
+let expectedFeedCount=4;
+const feedSourceShape=raw=>{
+  const block=raw.match(/^> \[!feed\][+-]? 简讯\s*\n((?:>[^\n]*(?:\n|$))*)/m)?.[1]||"";
+  return (block.match(/^> \*\*[^\n]+\*\*\s*$/gm)||[]).length;
+};
+const editorialMobile=()=>Boolean(
+  app.isMobile===true||document.body.classList.contains("is-mobile")||
+  (window.matchMedia?.("(hover: none) and (pointer: coarse)")?.matches&&window.innerWidth<=600)
+);
+const setEditorialPlatform=()=>{
+  const root=editorialRoot(),mobile=editorialMobile();
+  if(root.matches?.(".workbench"))root.classList.toggle("wb-editorial-mobile",mobile);
+  for(const view of root.querySelectorAll(".workbench"))view.classList.toggle("wb-editorial-mobile",mobile);
+  return mobile;
+};
+// NEWS：保留四条原始 Markdown，横向吸附分页；分类、来源从原数据读取。
+const feedCategory=node=>{
+  if(node.tagName!=="P")return "";
+  return (/^(?:分类|category|tag|topic)\s*[:：]\s*([\u3400-\u9fff]{2})\s*$/i.exec((node.textContent||"").trim())||[])[1]||"";
+};
+// 只提取明确的句首报道归属；无法可靠分离时保留原文，不推测媒体名称。
+const splitFeedAttribution=text=>{
+  const match=/^((?:据|根据)[^，,。！？；：\n]{1,100}?(?:报道|消息|发布的消息|公布的消息|发布的公告)(?:（[^）\n]{1,120}）|\([^)\n]{1,120}\))?)[，,]\s*/u.exec(text);
+  if(!match||!text.slice(match[0].length).trim())return {source:"",summary:text};
+  return {source:match[1],summary:text.slice(match[0].length).trim()};
+};
+
+const feedReducedMotion=()=>window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
+const feedTracks=new WeakSet();
+const enhanceFeed=()=>{
+  for(const feed of editorialRoot().querySelectorAll('.callout[data-callout="feed"]')){
+    const title=feed.querySelector(":scope > .callout-title");
+    const titleInner=title?.querySelector(".callout-title-inner");
+    const content=feed.querySelector(":scope > .callout-content");
+    if(!title||!titleInner||!content)continue;
+    if(titleInner.textContent!=="NEWS")titleInner.textContent="NEWS";
+    const oldTrack=content.querySelector(":scope > .wb-feed-track");
+    const rawHeadings=[...content.children].some(node=>node.tagName==="P"&&node.firstElementChild?.tagName==="STRONG");
+    if(oldTrack&&feedTracks.has(oldTrack)&&!rawHeadings)continue;
+    // 旧版横轨也必须迁移，否则只更新 CSS 后会出现双卡 + 四个分页点。
+    // 迁移原详情与原文链接（来源已分离时单独保留），不重新生成新闻。
+    const oldItems=[...(oldTrack||content).querySelectorAll(":scope > .wb-feed-item")];
+    let groups=[],nodes=[],initialIndex=0;
+    if(!rawHeadings&&oldItems.length===expectedFeedCount&&oldItems.length>0){
+      if(oldTrack){
+        const edge=oldTrack.getBoundingClientRect().left+(parseFloat(getComputedStyle(oldTrack).paddingLeft)||0);
+        initialIndex=oldItems.reduce((best,item,i)=>Math.abs(item.getBoundingClientRect().left-edge)<Math.abs(oldItems[best].getBoundingClientRect().left-edge)?i:best,0);
+      }
+      groups=oldItems.map(item=>{
+        const body=item.querySelector(".wb-feed-detail-body")||item.querySelector(".wb-feed-detail-inner");
+        const sourceRow=item.querySelector(".wb-feed-source");
+        const sourceLinks=sourceRow&&!body?.contains(sourceRow)?[...sourceRow.querySelectorAll(":scope > p")]:[];
+        return {headline:item.querySelector(".wb-feed-headline")?.textContent?.trim()||"",
+          category:item.dataset.category||"",attribution:sourceRow?.querySelector(".wb-feed-attribution")?.textContent||"",
+          body:[...(body?.children||[]),...sourceLinks]};
+      });
+    }else{
+      for(const legacy of [...content.querySelectorAll(":scope > .wb-feed-native")]){
+        const summary=legacy.querySelector(":scope > summary"),heading=summary?.querySelector(":scope > p");
+        if(heading)content.insertBefore(heading,legacy);
+        for(const node of [...legacy.children])if(node!==summary)content.insertBefore(node,legacy);
+        legacy.remove();
+      }
+      nodes=[...content.children];
+      for(const el of nodes){
+        if(el.tagName==="P"&&el.firstElementChild?.tagName==="STRONG"){
+          const copy=el.cloneNode(true);
+          copy.querySelector("strong")?.remove();
+          copy.querySelectorAll("br").forEach(node=>node.remove());
+          const heading=(copy.textContent||"").replace(/\s+/g," ").trim();
+          const attribution=/^(.*?)\s*[·•]\s*来源[:：]\s*(.+)$/u.exec(heading);
+          groups.push({headline:attribution?attribution[1].trim():heading,category:"",attribution:attribution?.[2]||"",body:[]});
+        }else if(groups.length&&el.tagName!=="HR")groups[groups.length-1].body.push(el);
+      }
+    }
+    // 只提交完整分组；允许源文件经校验合法少于四条，不提前吞掉异步到达的末条。
+    if(!expectedFeedCount||groups.length!==expectedFeedCount||groups.some(group=>!group.headline||
+      !group.body.some(node=>node.tagName==="P"&&!feedCategory(node)&&!/^原文[:：]/.test((node.textContent||"").trim())&&(node.textContent||"").trim())||
+      (!group.attribution&&!group.body.some(node=>node.tagName==="P"&&/^原文[:：]/.test((node.textContent||"").trim())&&node.querySelector("a[href]")))))continue;
+    // 在离屏副本构造全部卡片后一次替换；中途异常不得破坏原始 Markdown 渲染。
+    groups=groups.map(group=>({...group,body:group.body.map(node=>node.cloneNode(true))}));
+    const counter=document.createElement("span");counter.className="wb-feed-counter";
+    const current=counter.createEl("span",{cls:"wb-feed-counter-current",text:"1"});
+    const total=counter.createEl("span",{cls:"wb-feed-counter-total",text:" / "+groups.length});
+    const track=document.createElement("div");track.className="wb-feed-track";
+    track.setAttribute("role","region");track.setAttribute("aria-label","新闻横向浏览");track.tabIndex=0;
+    const pagination=document.createElement("div");pagination.className="wb-feed-pagination";
+    pagination.setAttribute("role","group");pagination.setAttribute("aria-label","新闻分页");
+    const items=[],dots=[];
+    // CSS 正文容器查询直接控制卡宽；JS 读取实际吸附布局而不是另行判断设备/宽度。
+    const sizer=feed.closest(".markdown-preview-sizer");
+    const view=feed.ownerDocument.defaultView||window;
+    const pageSize=()=>{
+      if(items.length<2||!track.clientWidth)return 1;
+      const second=items[1],style=view.getComputedStyle(second);
+      const gap=parseFloat(view.getComputedStyle(track).columnGap)||0;
+      const twoFit=items[0].offsetWidth+second.offsetWidth+gap<=track.clientWidth+2;
+      return style.scrollSnapAlign==="none"&&twoFit?2:1;
+    };
+    let active=initialIndex,frame=0,lastWidth=0,lastSize=0;
+    const setOpen=(item,open)=>{
+      item.classList.toggle("is-open",open);
+      item.querySelector(".wb-feed-head").setAttribute("aria-expanded",String(open));
+      item.querySelector(".wb-feed-toggle").textContent=open?"收起":"展开";
+      item.querySelector(".wb-feed-detail").setAttribute("aria-hidden",String(!open));
+      item.querySelector(".wb-feed-detail-inner").toggleAttribute("inert",!open);
+    };
+    const offset=item=>item.getBoundingClientRect().left-track.getBoundingClientRect().left+track.scrollLeft-(parseFloat(getComputedStyle(track).paddingLeft)||0);
+    const updatePage=()=>{
+      frame=0;
+      if(!track.isConnected||!track.clientWidth)return;
+      const size=pageSize();
+      let nearest=0,best=Infinity;
+      for(let i=0;i<items.length;i+=size){
+        const distance=Math.abs(offset(items[i])-track.scrollLeft);
+        if(distance<best){best=distance;nearest=i;}
+      }
+      active=nearest;
+      current.textContent=String(Math.floor(active/size)+1);
+      total.textContent=" / "+Math.ceil(items.length/size);
+      dots.forEach((dot,i)=>{
+        const visible=i%size===0;
+        dot.hidden=false; // 可见性只由 CSS 容器查询控制
+        dot.tabIndex=visible?0:-1;
+        if(visible){
+          dot.removeAttribute("aria-hidden");
+          dot.setAttribute("aria-label",size===2?"第 "+(i/size+1)+" 页新闻":"第 "+(i+1)+" 条新闻");
+        }else dot.setAttribute("aria-hidden","true");
+        dot.classList.toggle("is-active",i===active);
+        if(i===active)dot.setAttribute("aria-current","true");else dot.removeAttribute("aria-current");
+      });
+      // 同页两卡可以任选一张展开；仅离开当前页时收起旧详情。
+      for(let i=0;i<items.length;i++)if((i<active||i>=active+size)&&items[i].classList.contains("is-open"))setOpen(items[i],false);
+    };
+    const go=(index,instant=false)=>{
+      const size=pageSize(),start=Math.floor(Math.max(0,Math.min(items.length-1,index))/size)*size;
+      const item=items[start];
+      if(item)track.scrollTo({left:offset(item),behavior:instant||feedReducedMotion()?"auto":"smooth"});
+    };
+    groups.forEach((group,index)=>{
+      const item=track.createEl("section",{cls:"wb-feed-item"});
+      const head=item.createEl("button",{cls:"wb-feed-head",attr:{type:"button","aria-expanded":"false","aria-label":group.headline}});
+      const meta=head.createEl("span",{cls:"wb-feed-card-meta"});
+      const left=meta.createEl("span",{cls:"wb-feed-card-meta-left"});
+      left.createEl("span",{cls:"wb-feed-card-index",text:String(index+1).padStart(2,"0"),attr:{"aria-hidden":"true"}});
+      const category=group.category||group.body.map(feedCategory).find(Boolean)||"";
+      item.dataset.category=category;
+      if(category){
+        left.createEl("span",{cls:"wb-feed-card-dot",text:"·",attr:{"aria-hidden":"true"}});
+        left.createEl("span",{cls:"wb-feed-card-category",text:category});
+      }
+      meta.createEl("span",{cls:"wb-feed-toggle",text:"展开",attr:{"aria-hidden":"true"}});
+      head.createEl("span",{cls:"wb-feed-headline",text:group.headline});
+      const paragraph=group.body.find(node=>node.tagName==="P"&&!feedCategory(node)&&!/^原文[:：]/.test((node.textContent||"").trim())&&(node.textContent||"").trim());
+      const raw=(paragraph?.textContent||"").replace(/\s+/g," ").trim();
+      const {source,summary}=splitFeedAttribution(raw);
+      head.createEl("span",{cls:"wb-feed-preview",text:summary,attr:{"aria-hidden":"true"}});
+      const detail=item.createEl("div",{cls:"wb-feed-detail",attr:{"aria-hidden":"true"}});
+      const inner=detail.createEl("div",{cls:"wb-feed-detail-inner",attr:{inert:""}});
+      const body=inner.createEl("div",{cls:"wb-feed-detail-body"});
+      const sourceRow=inner.createEl("div",{cls:"wb-feed-source"});
+      // 仅在纯文本段落中移出明确归属；复杂 Markdown 原样保留，避免破坏链接或强调。
+      if(group.attribution){
+        sourceRow.createEl("span",{cls:"wb-feed-attribution",text:group.attribution});
+      }else if(source&&paragraph&&paragraph.childNodes.length===1&&paragraph.firstChild.nodeType===3){
+        paragraph.textContent=summary;
+        sourceRow.createEl("span",{cls:"wb-feed-attribution",text:source});
+      }
+      for(const node of group.body){
+        if(feedCategory(node)){node.remove();continue;}
+        if(node.tagName==="P"&&/^原文[:：]/.test((node.textContent||"").trim())){
+          node.classList.add("wb-feed-source-link");sourceRow.appendChild(node);
+        }else body.appendChild(node);
+      }
+      const toggle=()=>{
+        const willOpen=!item.classList.contains("is-open");
+        for(const other of items)setOpen(other,false);
+        setOpen(item,willOpen);
+        if(willOpen&&(index<active||index>=active+pageSize()))go(index);
+      };
+      head.addEventListener("click",event=>{event.stopPropagation();toggle();});
+      // 卡片空白和详情正文也可点击；保留原文链接、文本选择及按钮的原生行为。
+      item.addEventListener("click",event=>{
+        if(event.target.closest?.("a,button,input,textarea,select")||String(window.getSelection?.()||""))return;
+        toggle();
+      });
+      items.push(item);
+      setOpen(item,false);
+      const dot=pagination.createEl("button",{cls:"wb-feed-page-dot"+(index===0?" is-active":""),attr:{type:"button","aria-label":"第 "+(index+1)+" 条新闻"}});
+      if(index===0)dot.setAttribute("aria-current","true");
+      dot.addEventListener("click",()=>go(index));dots.push(dot);
+    });
+    // 仅手机末尾补足可滚动空间；桌面两卡一页无需占位。
+    track.createEl("span",{cls:"wb-feed-end-spacer",attr:{"aria-hidden":"true"}});
+    content.replaceChildren(track,pagination);
+    title.querySelector(":scope > .wb-feed-counter")?.remove();
+    title.appendChild(counter);
+    feed.classList.remove("wb-feed-native-mode","wb-feed-two-up");
+    feed.classList.add("wb-feed-frontpage-mode","wb-feed-carousel-mode");
+    feedTracks.add(track);
+    const syncLayout=()=>{
+      if(!track.isConnected)return;
+      const width=track.clientWidth,size=pageSize();
+      if(!width)return;
+      if(width!==lastWidth||size!==lastSize){
+        lastWidth=width;lastSize=size;
+        active=Math.floor(active/size)*size;
+        go(active,true);
+        updatePage();
+      }
+    };
+    track.addEventListener("scroll",()=>{if(!frame)frame=requestAnimationFrame(updatePage);},{passive:true});
+    track.addEventListener("keydown",event=>{
+      if(event.key==="ArrowLeft"||event.key==="ArrowRight"){event.preventDefault();go(active+(event.key==="ArrowRight"?pageSize():-pageSize()));}
+      else if(event.key==="Home"||event.key==="End"){event.preventDefault();go(event.key==="Home"?0:items.length-1);}
+    });
+    // 监听器仅绑定本卡轨道/节点，无全局滚动监听；节点移除后不继续工作。
+    if(typeof ResizeObserver==="function"){
+      const resize=new ResizeObserver(()=>{
+        if(!track.isConnected){resize.disconnect();return;}
+        syncLayout();
+      });
+      resize.observe(track);
+      if(sizer)resize.observe(sizer);
+      dv.component?.register?.(()=>{resize.disconnect();if(frame)cancelAnimationFrame(frame);});
+    }else{
+      window.addEventListener("resize",syncLayout);
+      dv.component?.register?.(()=>window.removeEventListener("resize",syncLayout));
+    }
+    syncLayout();
+    // 初次渲染或 CSS 同步稍晚时，在下一帧重新读取实际布局；无需轮询。
+    const initialFrame=view.requestAnimationFrame(syncLayout);
+    dv.component?.register?.(()=>view.cancelAnimationFrame(initialFrame));
+  }
+};
+// 今日抽卡：明确清除旧版可见文字，按钮内部始终只留与长文相同形状的箭头。
+const normalizeDrawButton=button=>{
+  if(!button.matches(".wb-draw-answer-toggle"))return;
+  const icon=button.querySelector(":scope > .wb-draw-chevron");
+  if(!icon||button.childNodes.length!==1){
+    button.replaceChildren();
+    button.createEl("span",{cls:"wb-draw-chevron",attr:{"aria-hidden":"true"}});
+  }
+  const open=button.getAttribute("aria-expanded")==="true";
+  const label=open?"收起答案":"查看答案";
+  button.setAttribute("aria-label",label);
+  button.setAttribute("title",label);
+  // 旧渲染节点原有监听器可能仍会调用 setText；点击结束时立即恢复纯图标。
+  if(button.dataset.wbDrawIconReady!=="true"){
+    button.dataset.wbDrawIconReady="true";
+    button.addEventListener("click",()=>normalizeDrawButton(button));
+  }
+};
+// 今日抽卡只展开与首页第一题对应的参考答案；不从其他问题或标题猜答案。
+const enhanceDraw=(card,title,content)=>{
+  let existing=title.querySelector(".wb-draw-answer-toggle");
+  const existingPanel=content.querySelector(":scope > .wb-draw-answer-panel");
+  if(existing&&!existingPanel){existing.remove();existing=null;card.classList.remove("wb-draw-answer-open");}
+  const ol=content.querySelector(":scope > ol"),question=ol?.firstElementChild;
+  if(!question)return;
+  const source=Array.from(content.children).find(x=>x.tagName==="P"&&x.querySelector("a.internal-link[href],a[data-href]"));
+  const link=source?.querySelector("a[href],a[data-href]");
+  let row=content.querySelector(".wb-draw-sources");
+  if(link&&!row){
+    row=content.createEl("div",{cls:"wb-seed-sources wb-draw-sources"});
+    row.createEl("span",{text:"来源 · "});row.appendChild(link.cloneNode(true));
+    source.classList.add("wb-draw-original-source");
+  }
+  if(ol)Array.from(ol.children).slice(1).forEach(x=>{x.hidden=true;});
+  if(existing&&existingPanel){
+    normalizeDrawButton(existing);
+    card.classList.add("wb-explore-entry","wb-explore-draw");
+    return;
+  }
+  const answer=Array.from(content.children).find(x=>x.tagName==="P"&&/^参考答案[:：]\s*\S/.test((x.textContent||"").trim()));
+  if(!answer)return;
+  card.classList.add("wb-explore-entry","wb-explore-draw");
+  const button=title.createEl("button",{cls:"wb-action-pill wb-draw-answer-toggle",attr:{
+    type:"button","aria-expanded":"false","aria-label":"查看答案",title:"查看答案"
+  }});
+  const panel=document.createElement("div");panel.className="wb-draw-answer-panel";panel.setAttribute("aria-hidden","true");
+  const inner=panel.createEl("div",{cls:"wb-draw-answer-inner",attr:{inert:""}});
+  const body=inner.createEl("div",{cls:"wb-draw-answer-body"});
+  // 答案只移动渲染后的节点，原始 Markdown 保留；来源行始终放在答案后。
+  body.appendChild(answer);
+  if(row)content.insertBefore(panel,row);else ol.after(panel);
+  const setOpen=open=>{
+    card.classList.toggle("wb-draw-answer-open",open);
+    button.setAttribute("aria-expanded",String(open));
+    normalizeDrawButton(button);
+    question.setAttribute("aria-expanded",String(open));
+    panel.setAttribute("aria-hidden",String(!open));
+    inner.toggleAttribute("inert",!open);
+  };
+  const toggle=event=>{event.preventDefault();event.stopPropagation();setOpen(!card.classList.contains("wb-draw-answer-open"));};
+  button.addEventListener("click",toggle);
+  question.setAttribute("role","button");question.tabIndex=0;
+  question.classList.add("wb-draw-question-toggle");
+  question.addEventListener("click",event=>{if(!event.target.closest("a[href]"))toggle(event);});
+  question.addEventListener("keydown",event=>{if(event.key==="Enter"||event.key===" ")toggle(event);});
+  setOpen(false);
+};
+// 今日探索仍沿用自身原生 details；按真实 DOM 重新同步，避免迟到的正文漏掉。
+const readingSync=new WeakMap();
+const enhanceExplore=()=>{
+  for(const kind of ["draw","seed","read"]){
+    for(const card of editorialRoot().querySelectorAll('.callout[data-callout="'+kind+'"]')){
+      const title=card.querySelector(":scope > .callout-title"),content=card.querySelector(":scope > .callout-content");
+      if(!title||!content)continue;
+      try{
+      if(kind==="read"){
+        const label=title.querySelector(".callout-title-inner");
+        if(label){
+          const visible="📖 今日一读";
+          if(label.textContent!==visible)label.textContent=visible;
+          label.setAttribute("aria-label",visible);
+          label.classList.add("wb-read-label-ready");
+        }
+      }
+      if(kind==="draw"){
+        enhanceDraw(card,title,content);
+        continue;
+      }
+      // 每次正文到达都去掉可见核查标签；不依赖旧 wb-icons-ready 标记。
+      for(const badge of card.querySelectorAll(".wb-claim-status"))badge.remove();
+      for(const meta of card.querySelectorAll(".wb-claim-meta")){
+        if(!meta.textContent.trim()&&!meta.querySelector("a"))meta.remove();
+      }
+      for(const p of content.querySelectorAll("p")){
+        const walker=document.createTreeWalker(p,NodeFilter.SHOW_TEXT);
+        let node;
+        while((node=walker.nextNode())&&!(node.textContent||"").trim()){}
+        if(!node)continue;
+        const m=/^\s*\[(?:事实(?:[，,]\s*已联网核查)?|推论)\]\s*/.exec(node.textContent||"");
+        if(m)node.textContent=(node.textContent||"").slice(m[0].length);
+      }
+      if(!content.querySelector(":scope > h4")||!content.querySelector(":scope > p"))continue;
+      if((kind==="seed"||kind==="read")&&!content.querySelector(".wb-seed-sources")){
+        const links=[...content.querySelectorAll("a[href]")].slice(0,2);
+        if(links.length){
+          const sources=content.createEl("div",{cls:"wb-seed-sources"+(kind==="read"?" wb-read-sources":"")});
+          sources.createEl("span",{text:"来源 · "});
+          links.forEach((a,i)=>{
+            if(i)sources.appendChild(document.createTextNode(" · "));
+            // 来源快捷入口只保留短标签；原文中长链接或误解析的文字不应撑开收起态。
+            const link=a.cloneNode(true),original=(a.textContent||"").trim();
+            link.textContent=i===0?(original.length<=12?original:"原笔记"):
+              (original.length<=18?original:"参考资料");
+            sources.appendChild(link);
+          });
+        }
+      }
+      const previous=title.querySelector(".wb-explore-native");
+      const existingSync=previous&&readingSync.get(previous);
+      if(existingSync){existingSync();continue;}
+      const wasOpen=Boolean(previous?.open);
+      previous?.remove();
+      // 桌面不设置 hidden，按容器宽度用 CSS 控制；手机沿用逐段显隐。
+      for(const node of Array.from(content.children))node.hidden=false;
+      card.classList.remove("wb-explore-expanded");
+      const det=title.createEl("details",{cls:"wb-explore-native"});
+      det.open=wasOpen;
+      const summary=det.createEl("summary",{cls:"wb-action-pill"});
+      summary.setAttribute("aria-label","阅读全文");
+      summary.setAttribute("title","阅读全文");
+      // 阻止 Obsidian 标题行自身的点击处理影响原生 details 开关。
+      det.addEventListener("click",event=>event.stopPropagation());
+      const sync=()=>{
+        const children=Array.from(content.children),first=children.find(x=>x.tagName==="P");
+        const open=det.open,currentMobile=editorialMobile();
+        card.classList.toggle("wb-explore-expanded",open);
+        for(const x of children){
+          const sources=x.classList.contains("wb-seed-sources");
+          x.hidden=currentMobile&&(sources?(open||kind==="read"):(!open&&!(x.tagName==="H4"||x===first)));
+        }
+        summary.setAttribute("aria-label",open?"收起正文":"阅读全文");
+        summary.setAttribute("title",open?"收起正文":"阅读全文");
+        summary.setAttribute("aria-expanded",String(open));
+      };
+      // 显式切换 open，避免手机端嵌套在 Callout 标题内时 summary 点击被宿主吞掉。
+      summary.addEventListener("click",event=>{
+        event.preventDefault();
+        event.stopPropagation();
+        det.open=!det.open;
+        sync();
+      });
+      det.addEventListener("toggle",sync);
+      card.classList.add("wb-explore-entry","wb-explore-"+kind,"wb-icons-ready");
+      readingSync.set(det,sync);
+      sync();
+      }catch(e){console.warn("Home "+kind+" native details enhancement failed",e);}
+    }
+  }
+};
+// 手机可能在首次成功后因切换视图/滚动而重新创建 Callout。只观察当前 Home 视图内
+// 有关四个模块的结构变化，合并到下一帧；处理自身 DOM 变更时暂停观察，避免自激循环。
+let editorialDisposed=false,editorialHost=null,editorialObserver=null,editorialFrame=0;
+const editorialOwner=Symbol.for("jade.home.editorial.controller");
+const isEditorialMutation=record=>{
+  const target=record.target.nodeType===1?record.target:record.target.parentElement;
+  // 分页数字、折叠控件和生成的内容的正常交互不触发重新初始化。
+  if(target?.closest(".wb-feed-track,.wb-feed-pagination,.wb-feed-counter,.wb-explore-native,.wb-draw-answer-toggle,.wb-seed-sources,.wb-draw-answer-panel"))return false;
+  if(target?.closest(editorialSelector))return true;
+  return [...record.addedNodes,...record.removedNodes].some(node=>node.nodeType===1&&
+    (node.matches(editorialSelector)||node.querySelector(editorialSelector)));
+};
+const handleExploreTitleClick=event=>{
+  const card=event.target?.closest?.(editorialSelector);
+  if(!card||!editorialHost?.contains(card))return;
+  const kind=card.getAttribute("data-callout");
+  if(kind==="feed"){
+    if(!card.querySelector(".wb-feed-track"))mountEditorialOnce();
+    return;
+  }
+  if(kind==="draw"){
+    if(!card.querySelector(".wb-draw-answer-toggle"))mountEditorialOnce();
+    return;
+  }
+  const title=event.target.closest(".callout-title");
+  if(!title||event.target.closest(".wb-explore-native"))return;
+  if(!editorialMobile()&&(card.closest(".markdown-preview-sizer")?.clientWidth||0)<768)return;
+  let details=title.querySelector(".wb-explore-native");
+  if(!details){mountEditorialOnce();details=title.querySelector(".wb-explore-native");}
+  if(!details)return;
+  event.preventDefault();
+  event.stopPropagation();
+  details.open=!details.open;
+  details.dispatchEvent(new Event("toggle"));
+};
+const queueEditorial=()=>{
+  if(editorialDisposed||editorialFrame)return;
+  editorialFrame=window.requestAnimationFrame(()=>{editorialFrame=0;mountEditorialOnce();});
+};
+const detachEditorialHost=()=>{
+  editorialObserver?.disconnect();editorialObserver=null;
+  if(editorialHost){
+    editorialHost.removeEventListener("click",handleExploreTitleClick);
+    if(editorialHost[editorialOwner]===disposeEditorial)delete editorialHost[editorialOwner];
+  }
+  editorialHost=null;
+};
+const disposeEditorial=()=>{
+  if(editorialDisposed)return;
+  editorialDisposed=true;
+  if(editorialFrame)window.cancelAnimationFrame(editorialFrame);
+  editorialFrame=0;
+  editorialTimers.forEach(timer=>window.clearTimeout(timer));
+  detachEditorialHost();
+};
+const mountEditorialOnce=()=>{
+  if(editorialDisposed)return;
+  const host=editorialRoot();
+  if(host===dv.container||!host.isConnected)return;
+  if(host!==editorialHost){
+    detachEditorialHost();
+    const previous=host[editorialOwner];
+    if(previous&&previous!==disposeEditorial)previous();
+    editorialHost=host;
+    host[editorialOwner]=disposeEditorial;
+    host.addEventListener("click",handleExploreTitleClick);
+    if(typeof MutationObserver==="function")editorialObserver=new MutationObserver(records=>{
+      if(!editorialDisposed&&records.some(isEditorialMutation))queueEditorial();
+    });
+  }
+  editorialObserver?.disconnect();
+  try{
+    try{setEditorialPlatform();}catch(e){console.warn("Home 平台样式初始化失败",e);}
+    try{enhanceFeed();}catch(e){console.warn("Home feed 初始化失败",e);}
+    try{enhanceExplore();}catch(e){console.warn("Home explore 初始化失败",e);}
+  }finally{
+    if(!editorialDisposed&&editorialHost?.isConnected)editorialObserver?.observe(editorialHost,{childList:true,subtree:true,characterData:true});
+  }
+};
+// 仅用于宿主尚未挂载时的有限启动兜底；挂载后由事件驱动，不做轮询。
+const editorialTimers=[450,1200,4000].map(delay=>window.setTimeout(mountEditorialOnce,delay));
+dv.component?.register?.(disposeEditorial);
+mountEditorialOnce();
+// 从当前源文件识别合法的少于四条新闻，不依赖 RSS、网络或任何统计卡。
+Promise.resolve().then(async()=>{
+  const file=app.vault.getAbstractFileByPath(dv.current().file.path);
+  if(!file)return;
+  const raw=await app.vault.cachedRead(file);
+  if(editorialDisposed)return;
+  const count=feedSourceShape(raw);
+  if(count>=0&&count<=4&&count!==expectedFeedCount){
+    expectedFeedCount=count;
+    queueEditorial();
+  }
+}).catch(e=>console.warn("Home news source shape unavailable",e));
+
 const REUNION_KEY = "wb-reunion-pick";
 const open = (path) => app.workspace.openLinkText(path, "/", false);
 // 不走 dv.pages('"Notes"') 这种文件夹源:macOS 文件系统不分大小写,只改大小写的重命名

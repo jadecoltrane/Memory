@@ -4781,17 +4781,21 @@ body.is-mobile .workbench .wb-life-support-panel .wb-week-progress.wb-action-pil
   }
 }
 
-/* 双端未增强的标题同样只显示「📖 今日一读」，不露出体裁。 */
+/* 未增强的标题：原字隐藏，伪元素绝对定位在同一行，不参与排版。
+   真实标题规范化后移除兜底；禁止旧版 block + text-indent 产生第二行。 */
 .workbench .callout[data-callout="read"] > .callout-title .callout-title-inner:not(.wb-read-label-ready) {
   position:relative;
-  overflow:hidden;
+  visibility:hidden !important;
   white-space:nowrap;
-  text-indent:-10000px;
 }
 .workbench .callout[data-callout="read"] > .callout-title .callout-title-inner:not(.wb-read-label-ready)::before {
   content:"📖 今日一读";
-  display:block;
-  text-indent:0;
+  position:absolute;
+  inset-inline-start:0;
+  top:50%;
+  transform:translateY(-50%);
+  visibility:visible !important;
+  white-space:nowrap;
   font:inherit;
   color:inherit;
   letter-spacing:inherit;
