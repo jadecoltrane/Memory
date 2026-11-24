@@ -267,8 +267,8 @@ const addTab = (icon, num, lbl, render, host = bar, style = "wb-card") => {
   card.setAttribute("role", "button");card.tabIndex = 0;
   card.setAttribute("aria-expanded", "false");
   const number=card.createEl("span",{cls:"wb-num"});
-  // 顶部四张统计卡与下方两条近期入口都显示原生彩色 emoji。
-  number.setText(num===""?icon:icon+" "+num);
+  // 四张统计卡只显示数字；近期入口保留原生彩色 Emoji。
+  number.setText(style==="wb-card"?String(num):icon);
   card.createEl("span", { cls: "wb-lbl", text: lbl });
   if (style === "wb-recent-link") card.createEl("span", { cls: "wb-recent-arrow", text: "›", attr: { "aria-hidden": "true" } });
   const toggle = () => {
@@ -291,18 +291,18 @@ const addTab = (icon, num, lbl, render, host = bar, style = "wb-card") => {
   });
 };
 
-addTab("📝", notes.length + works.length, "笔记", notesPanel);
-addTab("🌿", concepts.length, "概念", conceptsPanel);
+addTab("", notes.length + works.length, "笔记", notesPanel);
+addTab("", concepts.length, "概念", conceptsPanel);
 
 // 双链不展开页内面板,直接跳转 Obsidian 原生图谱——图谱是独立可视化,塞进小面板意义不大
 const linksCard = bar.createEl("div", { cls: "wb-card" });
 linksCard.setAttribute("role", "button");linksCard.tabIndex = 0;
-linksCard.createEl("span",{cls:"wb-num",text:"🫧 "+edges});
+linksCard.createEl("span",{cls:"wb-num",text:String(edges)});
 linksCard.createEl("span", { cls: "wb-lbl", text: "双链" });
 linksCard.onclick = openGraph;
 linksCard.addEventListener("keydown", e => {if (e.key === "Enter" || e.key === " ") {e.preventDefault();openGraph();}});
 
-addTab("✨", editedToday.length, "今日编辑", recentPanel);
+addTab("", editedToday.length, "今日编辑", recentPanel);
 addTab("🌱", "", "最新笔记", latestPanel, recentLinks, "wb-recent-link");
 addTab("👀", "", "最近浏览", viewedPanel, recentLinks, "wb-recent-link");
 
@@ -326,7 +326,16 @@ const enhanceFeed=()=>{
   for(const feed of editorialRoot().querySelectorAll('.callout[data-callout="feed"]')){
     const title=feed.querySelector(".callout-title-inner");
     if(title&&title.textContent!=="NEWS")title.textContent="NEWS";
-    if(feed.classList.contains("wb-feed-frontpage-mode"))continue;
+    if(feed.classList.contains("wb-feed-frontpage-mode")){
+      // 旧版首屏已增强时，补齐动画内部容器，不重新绑定点击事件或丢失展开状态。
+      for(const inner of feed.querySelectorAll(".wb-feed-detail-inner")){
+        if(inner.querySelector(":scope > .wb-feed-detail-body"))continue;
+        const children=Array.from(inner.childNodes);
+        const body=inner.createEl("div",{cls:"wb-feed-detail-body"});
+        for(const node of children)body.appendChild(node);
+      }
+      continue;
+    }
     const content=feed.querySelector(".callout-content");if(!content)continue;
 
     // 当前 leaf 若还残留上一版原生 details，先无损拆回原节点，再重组新结构。
@@ -346,7 +355,7 @@ const enhanceFeed=()=>{
       if(el.tagName==="P"&&el.firstElementChild?.tagName==="STRONG")groups.push({heading:el,body:[]});
       else if(groups.length&&el.tagName!=="HR")groups[groups.length-1].body.push(el);
     }
-    if(groups.length!==4)continue;
+    if(groups.length!==4||groups.some(group=>!group.body.some(node=>node.tagName==="P"&&/^原文[:：]/.test((node.textContent||"").trim())&&node.querySelector("a[href]"))))continue;
 
     const items=[];
     const setOpen=(item,open)=>{
@@ -370,16 +379,19 @@ const enhanceFeed=()=>{
       headingCopy.querySelectorAll("br").forEach(node=>node.remove());
       const headline=(headingCopy.textContent||"").replace(/\s+/g," ").trim();
       head.createEl("span",{cls:"wb-feed-headline",text:headline});
+      head.setAttribute("aria-label",String(index+1).padStart(2,"0")+" "+headline);
 
       const detail=item.createEl("div",{cls:"wb-feed-detail",attr:{"aria-hidden":"true"}});
       const inner=detail.createEl("div",{cls:"wb-feed-detail-inner",attr:{inert:""}});
+      const detailBody=inner.createEl("div",{cls:"wb-feed-detail-body"});
       for(const node of group.body){
         if(node.tagName==="P"&&/^原文[:：]/.test((node.textContent||"").trim()))node.classList.add("wb-feed-source");
-        inner.appendChild(node);
+        detailBody.appendChild(node);
       }
       group.heading.remove();
 
-      head.addEventListener("click",()=>{
+      head.addEventListener("click",event=>{
+        event.stopPropagation();
         const willOpen=!item.classList.contains("is-open");
         for(const other of items)setOpen(other,false);
         setOpen(item,willOpen);
@@ -1559,7 +1571,7 @@ const renderReunion = async (container, forceNew = false) => {
   }
   const head = container.createEl("div", { cls: "wb-reunion-head" });
   head.createEl("span", { cls: "wb-reunion-tag", text: "🎲 随机重逢" });
-  const reroll = head.createEl("button", { cls: "wb-reunion-reroll" });
+  const reroll = head.createEl("button", { cls: "wb-reunion-reroll", attr: { type: "button", "aria-label": "换一篇随机重逢" } });
   const rerollGlyph = reroll.createSpan({ cls: "wb-reroll-glyph", text: "↻" });
   container.createEl("div", { cls: "wb-reunion-title", text: pick.file.name });
   const excerptEl = container.createEl("div", { cls: "wb-reunion-excerpt" });
