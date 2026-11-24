@@ -17,7 +17,7 @@
   --font-ui-small:var(--home-fs-meta);
   --font-ui-medium:var(--home-fs-body);
   --font-ui-large:var(--home-fs-title);
-  /* 工作台直接使用 Obsidian 正文字体，独立于 Border Reading / Clean Reading 的启用状态。 */
+  /* Home 文字统一用系统无衬线字体，独立于普通笔记；数字字体另行保留。 */
   /* Home 数字采用 Baskerville 衬线，系统未安装则回退 Iowan Old Style / Georgia。 */
   --wb-date-number-font: "Baskerville", "Iowan Old Style", "Georgia", "Times New Roman", serif;
   --wb-date-number-color: var(--wb-accent-text);
@@ -42,10 +42,11 @@
   --wb-editorial-section-gap: 12px;
   --wb-editorial-section-inline: 2px;
   /* 字族和字重独立于固定字号层级。 */
-  --wb-editorial-serif: "Songti SC", "STSong", "Noto Serif CJK SC", "Source Han Serif SC", "Noto Serif SC", "SimSun", serif;
-  --wb-editorial-ui: var(--font-interface, -apple-system, BlinkMacSystemFont, sans-serif);
-  --wb-editorial-copy: var(--font-text, var(--wb-editorial-ui));
-  --wb-editorial-title-weight: 600;
+  --wb-editorial-text: "PingFang SC", -apple-system, BlinkMacSystemFont, "Microsoft YaHei", "Noto Sans CJK SC", "Noto Sans SC", sans-serif;
+  --wb-editorial-title: var(--wb-editorial-text);
+  --wb-editorial-ui: var(--wb-editorial-text);
+  --wb-editorial-copy: var(--wb-editorial-text);
+  --wb-editorial-title-weight: 500;
   --wb-editorial-body-weight: 400;
   --wb-editorial-reading-color: color-mix(in srgb,var(--text-normal) 76%,var(--text-muted));
   --wb-small-control-height: 30px;
@@ -168,16 +169,16 @@
   max-width: none !important;
 }
 
-/* Home 长文与普通笔记共用苹果系统字体。 */
+/* Home 长文与标题共用统一的系统无衬线字体。 */
 :is(.markdown-preview-view.workbench, .markdown-source-view.workbench) {
-  font-family: var(--font-text);
+  font-family: var(--wb-editorial-copy);
   /* Home 固定字号由末尾语义层统一指定。 */
   
   color: var(--jade-reading-text);
   font-weight: var(--wb-editorial-body-weight);
 }
 .markdown-source-view.workbench .cm-content {
-  font-family: var(--font-text);
+  font-family: var(--wb-editorial-copy);
   color: var(--jade-reading-text);
   font-weight: var(--wb-editorial-body-weight);
 }
@@ -284,7 +285,7 @@ body.is-mobile .markdown-source-view.workbench .cm-editor > .cm-scroller {
 }
 
 .workbench .wb-infobar .wb-greet {
-  font-family:var(--wb-editorial-serif);
+  font-family:var(--wb-editorial-title);
   
   font-weight: var(--wb-editorial-body-weight);
   
@@ -410,7 +411,7 @@ body.is-mobile .workbench .wb-infobar .wb-date {
 .workbench .wb-daily-painting-name {
   margin: 0 0 8px;
   color: var(--text-normal);
-  font-family:var(--wb-editorial-serif);
+  font-family:var(--wb-editorial-title);
   font-weight: var(--wb-editorial-body-weight);
   overflow-wrap: anywhere;
 }
@@ -591,7 +592,7 @@ body.is-mobile .workbench .wb-infobar .wb-date {
   overflow: visible;
   max-height: none;
   overflow-wrap: anywhere;
-  font-family:var(--wb-editorial-serif);
+  font-family:var(--wb-editorial-title);
 }
 /* 宽正文：左边四个胶囊，右边纵向两条阅读入口。 */
 .workbench .wb-quicknav {
@@ -888,7 +889,7 @@ body.is-mobile .workbench .wb-infobar .wb-date {
   
   font-weight:var(--wb-editorial-title-weight);
   color: var(--jade-reading-text);
-  font-family:var(--wb-editorial-serif);
+  font-family:var(--wb-editorial-title);
 }
 
 /* 一读卡沿用碰撞卡留下的那套版式(碰撞是它的前身:同样是整行通宽、里面嵌引文、
@@ -969,7 +970,7 @@ body.is-mobile .workbench .wb-infobar .wb-date {
 .workbench .callout[data-callout="feed"] .callout-content > p > strong:first-child {
   color: var(--text-normal);
   font-weight:var(--wb-editorial-title-weight);
-  font-family:var(--wb-editorial-serif);
+  font-family:var(--wb-editorial-title);
 }
 .workbench .callout[data-callout="feed"] .callout-content > p:not(:has(> strong:first-child)) {
   margin-top: 0;
@@ -1461,7 +1462,7 @@ body.is-mobile .workbench .wb-infobar .wb-date {
   font-weight:var(--wb-editorial-title-weight);
   overflow-wrap:anywhere;
   text-wrap:pretty;
-  font-family:var(--wb-editorial-serif);
+  font-family:var(--wb-editorial-title);
 }
 .workbench .wb-feed-native > summary > p > strong:first-child,
 .workbench .wb-feed-native > summary > p > br { display: none; }
@@ -1555,7 +1556,7 @@ body.is-mobile .workbench .wb-infobar .wb-date {
   
   font-weight:var(--wb-editorial-title-weight);
   color: var(--text-normal);
-  font-family:var(--wb-editorial-serif);
+  font-family:var(--wb-editorial-title);
 }
 :is(body.is-mobile .workbench, .workbench.wb-editorial-mobile) .callout[data-callout="draw"] > .callout-content > ol {
   margin-top: 3px;
@@ -1564,7 +1565,7 @@ body.is-mobile .workbench .wb-infobar .wb-date {
 :is(body.is-mobile .workbench, .workbench.wb-editorial-mobile) .callout[data-callout="draw"] > .callout-content > ol > li:first-child {
   font-weight:var(--wb-editorial-title-weight);
   color: var(--text-normal);
-  font-family:var(--wb-editorial-serif);
+  font-family:var(--wb-editorial-title);
 }
 /* 四条内容预览统一为轻字号、最多两行；点开全文后恢复正常长度。 */
 :is(body.is-mobile .workbench, .workbench.wb-editorial-mobile) .wb-explore .wb-reunion-excerpt-text {
@@ -1638,7 +1639,7 @@ body.is-mobile .workbench .wb-infobar .wb-date {
 .workbench .wb-explore .wb-reunion-title {
   margin: 5px 0 0;
   font-weight:var(--wb-editorial-title-weight);
-  font-family:var(--wb-editorial-serif);
+  font-family:var(--wb-editorial-title);
 }
 .workbench .wb-explore .wb-reunion-excerpt {
   display: block;
@@ -1702,7 +1703,7 @@ body.is-mobile .workbench .wb-infobar .wb-date {
   margin: 5px 0 0;
   font-weight:var(--wb-editorial-title-weight);
   color: var(--text-normal);
-  font-family:var(--wb-editorial-serif);
+  font-family:var(--wb-editorial-title);
 }
 /* 抽卡的正文标题紧接 40px 标题行，与随机重逢首行共用同一垂直起点，避免内容块额外叠加 5px。 */
 .workbench .callout[data-callout="draw"] > .callout-content > h4 {
@@ -2684,7 +2685,7 @@ body.is-mobile .workbench .wb-life-primary-card .wb-today-meta > .wb-meta-group 
   background:transparent;
   box-shadow:none;
   color:var(--text-normal);
-  font-family:var(--wb-editorial-serif);
+  font-family:var(--wb-editorial-title);
   font-weight:var(--wb-editorial-title-weight);
   
   text-align:left;
@@ -2850,7 +2851,7 @@ body.is-mobile .workbench .wb-life-primary-card .wb-today-meta > .wb-meta-group 
 }
 .workbench .wb-life-primary-card .wb-today-progress-check {
   color:var(--wb-sage);
-  font-family:var(--font-interface);
+  font-family:var(--wb-editorial-ui);
   font-weight:var(--wb-editorial-title-weight);
 }
 .workbench .wb-life-primary-card .wb-today-progress-text {
@@ -3630,7 +3631,7 @@ body.is-mobile .workbench .wb-infobar .wb-greet,
   background:var(--wb-surface) !important;
   box-shadow:none !important;
   color:var(--text-muted) !important;
-  font-family:var(--font-interface) !important;
+  font-family:var(--wb-editorial-ui) !important;
   font-weight:var(--wb-editorial-body-weight) !important;
   text-align:center !important;
   text-decoration:none !important;
@@ -3651,7 +3652,7 @@ body.is-mobile .workbench .wb-infobar .wb-greet,
   background:var(--wb-surface);
   box-shadow:none;
   color:var(--text-muted);
-  font-family:var(--font-interface);
+  font-family:var(--wb-editorial-ui);
   font-weight:var(--wb-editorial-body-weight);
 }
 
@@ -3669,7 +3670,7 @@ body.is-mobile .workbench .wb-explore-native > summary:focus-visible,
 .workbench .wb-explore .wb-reunion-title,
 .workbench .callout.wb-explore-entry > .callout-content > h4,
 .workbench .callout.wb-explore-draw > .callout-content > ol > li:first-child {
-  font-family:var(--wb-editorial-serif) !important;
+  font-family:var(--wb-editorial-title) !important;
   color:var(--text-normal) !important;
   font-weight:var(--wb-editorial-title-weight) !important;
 }
@@ -3818,7 +3819,7 @@ body.is-mobile .workbench .wb-action-pill:not(:disabled):active,
   background:var(--wb-surface) !important;
   box-shadow:none !important;
   color:var(--text-muted) !important;
-  font-family:var(--font-interface) !important;
+  font-family:var(--wb-editorial-ui) !important;
   font-weight:var(--wb-editorial-body-weight) !important;
   
   white-space:nowrap !important;
@@ -4023,7 +4024,7 @@ body.is-mobile .workbench .wb-action-pill:not(:disabled):active,
 }
 .workbench .wb-feed-carousel-mode .wb-feed-headline {
   color:var(--wb-feed-ink);
-  font-family:var(--wb-editorial-serif);
+  font-family:var(--wb-editorial-title);
   font-weight:var(--wb-editorial-title-weight);
   min-height:calc(2 * 1.4 * 1em);
   text-wrap:auto;
@@ -4675,7 +4676,7 @@ body.is-mobile .workbench .wb-life-support-panel .wb-week-progress.wb-action-pil
   body:not(.is-mobile) .workbench:not(.wb-editorial-mobile) .callout[data-callout="draw"] > .callout-content > ol > li:first-child {
     margin-top:0 !important;
     padding-top:0 !important;
-    font-family:var(--wb-editorial-serif) !important;
+    font-family:var(--wb-editorial-title) !important;
     font-weight:var(--wb-editorial-title-weight) !important;
   }
   body:not(.is-mobile) .workbench:not(.wb-editorial-mobile) .callout[data-callout="draw"] > .callout-content > h4 { display:none; }
@@ -4710,7 +4711,7 @@ body.is-mobile .workbench .wb-life-support-panel .wb-week-progress.wb-action-pil
 .workbench :is(.wb-life-primary-card .wb-today-plan-heading,.wb-feed-carousel-mode .wb-feed-headline,.wb-explore .wb-reunion-title,
   .callout:is([data-callout="seed"],[data-callout="read"]) > .callout-content > h4,
   .callout[data-callout="draw"] > .callout-content > ol > li:first-child) {
-  font-family:var(--wb-editorial-serif) !important;
+  font-family:var(--wb-editorial-title) !important;
   font-weight:var(--wb-editorial-title-weight) !important;
 }
 .workbench :is(.wb-life-editorial-heading,.callout[data-callout="feed"] > .callout-title > .callout-title-inner,.wb-explore-heading) {
