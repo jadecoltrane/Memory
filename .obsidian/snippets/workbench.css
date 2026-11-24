@@ -5051,26 +5051,25 @@ body:not(.is-mobile) .workbench .wb-life-primary-card .wb-today-meta > .wb-meta-
 /* RANDOM REUNION · 拍立得时光便签；新专用类避开旧探索卡规则，所有颜色取主题变量。 */
 .workbench .wb-reunion-section {
   --wb-reunion-radius:16px;
-  --wb-reunion-edge:20px;
-  --wb-reunion-tail:22px;
-  --wb-reunion-paper:color-mix(in srgb,var(--wb-accent) 18%,var(--wb-card-surface));
+  --wb-reunion-edge:22px;
+  --wb-reunion-tail:26px;
+  --wb-reunion-paper:color-mix(in srgb,var(--wb-accent) 16%,var(--wb-card-surface));
   --wb-reunion-stamp-bg:color-mix(in srgb,var(--wb-accent) 9%,var(--wb-card-surface));
   --wb-reunion-stamp-font:"Georgia","Times New Roman",serif;
 }
 @supports (width:1cqi) {
-  .workbench .wb-reunion-section { --wb-reunion-tail:max(22px,calc(1.2cqi + 15px)); }
+  .workbench .wb-reunion-section { --wb-reunion-tail:max(26px,calc(1.2cqi + 19px)); }
 }
 .workbench .wb-reunion-section .wb-reunion-note-wrap {
   position:relative;
   isolation:isolate;
-  display:grid !important;
-  grid-template-columns:minmax(0,1fr);
+  display:block !important;
   box-sizing:border-box;
   min-width:0;
   width:100%;
   max-width:100%;
   overflow:visible !important;
-  /* 主卡与背纸共享网格区域。右侧和底部留出偏移及轻倾的安全距离。 */
+  /* 主卡自然撑开高度，真实背纸绝对定位到同一边界；右下留出错位空间。 */
   padding:0 var(--wb-reunion-edge) var(--wb-reunion-tail) 0;
 }
 .workbench .wb-reunion-section .wb-reunion-note-wrap::before {
@@ -5078,28 +5077,25 @@ body:not(.is-mobile) .workbench .wb-life-primary-card .wb-today-meta > .wb-meta-
   display:none !important;
 }
 .workbench .wb-reunion-section .wb-reunion-back-paper {
-  grid-area:1 / 1;
-  position:relative;
+  position:absolute !important;
+  inset:0 var(--wb-reunion-edge) var(--wb-reunion-tail) 0;
   z-index:0;
   display:block !important;
-  align-self:stretch;
-  justify-self:stretch;
   min-width:0;
   box-sizing:border-box;
   border:0 !important;
   border-radius:var(--wb-reunion-radius) !important;
-  background-color:var(--wb-reunion-paper) !important;
-  background-image:none !important;
+  background:var(--wb-reunion-paper) !important;
   box-shadow:none !important;
   opacity:1 !important;
   visibility:visible !important;
-  transform:translate(13px,12px) rotate(1.35deg);
+  transform:translate(15px,14px) rotate(1.35deg);
   transform-origin:center;
   transition:transform 200ms ease;
   pointer-events:none;
 }
 .workbench .wb-reunion-section .wb-reunion-note {
-  grid-area:1 / 1;
+  display:block !important;
   position:relative;
   z-index:1;
   box-sizing:border-box;
@@ -5233,21 +5229,17 @@ body:not(.is-mobile) .workbench .wb-life-primary-card .wb-today-meta > .wb-meta-
   text-overflow:ellipsis;
 }
 @media (hover:hover) and (pointer:fine) {
-  .workbench .wb-reunion-section .wb-reunion-note-wrap:hover .wb-reunion-back-paper { transform:translate(13px,12px) rotate(.4deg); }
-  .workbench .wb-reunion-section .wb-reunion-note-wrap:hover .wb-reunion-note { transform:translateY(-2px); }
+  /* 与参考图一致：主卡保持平直，背纸错位始终稳定。 */
   .workbench .wb-reunion-section .wb-reunion-note-refresh:not(:disabled):hover { color:var(--interactive-accent) !important; }
 }
 @container (max-width:520px) {
   .workbench .wb-reunion-section .wb-reunion-note { padding:12px 14px 16px; }
-  .workbench .wb-reunion-section .wb-reunion-back-paper { transform:translate(12px,12px) rotate(1.2deg); }
   .workbench .wb-reunion-section .wb-reunion-note-foot { margin-top:12px; }
 }
 @media (prefers-reduced-motion:reduce) {
   .workbench .wb-reunion-section .wb-reunion-note,
   .workbench .wb-reunion-section .wb-reunion-back-paper,
   .workbench .wb-reunion-section .wb-reunion-note-refresh { transition:none !important; }
-  .workbench .wb-reunion-section .wb-reunion-note-wrap:hover .wb-reunion-back-paper { transform:translate(13px,12px) rotate(1.35deg) !important; }
-  .workbench .wb-reunion-section .wb-reunion-note-wrap:hover .wb-reunion-note { transform:none !important; }
 }
 
 /* 今日抽卡与新闻、延伸、一读统一两行正文预览；完整参考答案仍由原开合控制器管理。 */
