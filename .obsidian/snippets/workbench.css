@@ -4096,6 +4096,10 @@ body.is-mobile .workbench .wb-action-pill:not(:disabled):active,
 }
 .workbench .callout[data-callout="feed"] > .callout-title .callout-fold { display:none !important; }
 .workbench .callout[data-callout="feed"].wb-feed-carousel-mode > .callout-content { display:block; }
+/* 手机 NEWS 分页结束后保留独立模块留白；不依赖宿主相邻容器的 margin。 */
+:is(body.is-mobile .workbench,.workbench.wb-editorial-mobile) .callout[data-callout="feed"].wb-feed-carousel-mode {
+  padding-bottom:calc(var(--wb-editorial-section-gap) * 1.5) !important;
+}
 .workbench .wb-feed-carousel-mode {
   --wb-feed-paper:var(--wb-surface);
   --wb-feed-rose:var(--wb-date-number-color);
