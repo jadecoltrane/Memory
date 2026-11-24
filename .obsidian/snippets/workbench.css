@@ -1,5 +1,7 @@
 .workbench {
   /* Home 唯一的五个固定字号令牌；不随设备或主题字号缩放。 */
+  --home-tracking-text: 0;
+  --home-tracking-section: .15em;
   --home-fs-hero: 28px;
   --home-fs-section: 12px;
   --home-fs-title: 16px;
@@ -285,7 +287,7 @@ body.is-mobile .markdown-source-view.workbench .cm-editor > .cm-scroller {
   font-family:var(--wb-editorial-serif);
   
   font-weight: var(--wb-editorial-body-weight);
-  letter-spacing: 0;
+  
   color: var(--text-normal);
 }
 .workbench .wb-infobar .wb-date {
@@ -402,7 +404,7 @@ body.is-mobile .workbench .wb-infobar .wb-date {
   margin: 0 0 17px;
   color: var(--text-faint);
   font-weight:var(--wb-editorial-body-weight);
-  letter-spacing: .13em;
+  
   font-family:var(--wb-editorial-ui);
 }
 .workbench .wb-daily-painting-name {
@@ -419,7 +421,7 @@ body.is-mobile .workbench .wb-infobar .wb-date {
 .workbench .wb-daily-painting-meta {
   margin-top: 6px;
   color: var(--text-faint);
-  letter-spacing: .02em;
+  
 }
 .workbench .wb-daily-painting-desc {
   display: block;
@@ -512,7 +514,7 @@ body.is-mobile .workbench .wb-infobar .wb-date {
 
 .workbench .wb-reunion-tag {
   font-weight:var(--wb-editorial-body-weight);
-  letter-spacing: 0.02em;
+  
   color: var(--wb-accent-text);
   background: var(--wb-accent-soft);
   padding: 4px 11px;
@@ -870,7 +872,7 @@ body.is-mobile .workbench .wb-infobar .wb-date {
   display: inline-flex;
   --callout-title-weight: var(--wb-editorial-body-weight);
   font-weight:var(--wb-editorial-body-weight);
-  letter-spacing: 0.02em;
+  
   color: var(--wb-accent-text);
   background: var(--wb-accent-soft);
   padding: 4px 11px;
@@ -1036,7 +1038,7 @@ body.is-mobile .workbench .wb-infobar .wb-date {
   gap: 12px;
   margin: 2.4em 0 0.9em;
   font-weight:var(--wb-editorial-title-weight);
-  letter-spacing: 0.1em;
+  
   color: var(--wb-accent-text);
   border: none;
   clear: both;
@@ -1363,7 +1365,7 @@ body.is-mobile .workbench .wb-infobar .wb-date {
   /* 与近期安排、本月主线和成长轨迹统一字体规格。 */
   font-weight:var(--wb-editorial-title-weight);
   
-  letter-spacing: normal;
+  
   font-family:var(--wb-editorial-ui);
 }
 .workbench .wb-explore-native { flex: none; margin-left: auto; }
@@ -1389,7 +1391,7 @@ body.is-mobile .workbench .wb-infobar .wb-date {
   color: var(--text-muted);
   
   font-weight: var(--wb-editorial-body-weight);
-  letter-spacing: 0;
+  
   white-space: nowrap;
   pointer-events: none;
 }
@@ -1448,7 +1450,7 @@ body.is-mobile .workbench .wb-infobar .wb-date {
   font-weight:var(--wb-date-number-weight);
   font-variant-numeric:lining-nums tabular-nums;
   font-feature-settings:"lnum" 1, "tnum" 1;
-  letter-spacing:-.02em;
+  
 }
 /* 新闻整行标题仍作为原生 details 的 summary，右侧不显示伪按钮。 */
 .workbench .wb-feed-native > summary > p {
@@ -1539,7 +1541,7 @@ body.is-mobile .workbench .wb-infobar .wb-date {
 :is(body.is-mobile .workbench, .workbench.wb-editorial-mobile) .callout:is([data-callout="draw"], [data-callout="seed"], [data-callout="read"]) > .callout-title {
   color: var(--text-muted);
   font-weight:var(--wb-editorial-body-weight);
-  letter-spacing: normal;
+  
   font-family:var(--wb-editorial-ui);
 }
 :is(body.is-mobile .workbench, .workbench.wb-editorial-mobile) .wb-explore .wb-reunion-head,
@@ -1630,7 +1632,7 @@ body.is-mobile .workbench .wb-infobar .wb-date {
   min-width: 0;
   border-radius: 0;
   font-weight:var(--wb-editorial-body-weight);
-  letter-spacing: normal;
+  
   font-family:var(--wb-editorial-ui);
 }
 .workbench .wb-explore .wb-reunion-title {
@@ -1691,7 +1693,7 @@ body.is-mobile .workbench .wb-infobar .wb-date {
   border-radius: 0;
   --callout-title-weight: var(--wb-editorial-body-weight);
   font-weight:var(--wb-editorial-body-weight);
-  letter-spacing: normal;
+  
   color: var(--text-muted);
   font-family:var(--wb-editorial-ui);
 }
@@ -2000,7 +2002,7 @@ body:not(.is-mobile) .workbench:not(.wb-editorial-mobile)
   color: var(--text-muted);
   font-family:var(--wb-editorial-ui);
   font-weight:var(--wb-editorial-title-weight);
-  letter-spacing: .15em;
+  
 }
 .workbench .wb-life-editorial-heading::after {
   content: "";
@@ -2013,7 +2015,7 @@ body:not(.is-mobile) .workbench:not(.wb-editorial-mobile)
   color: var(--text-muted);
   font-family:var(--wb-editorial-ui);
   font-weight:var(--wb-editorial-body-weight);
-  letter-spacing: .03em;
+  
 }
 @container (max-width: 520px) {
   .workbench .wb-life-editorial-heading { margin-bottom: 10px; }
@@ -2258,7 +2260,7 @@ body.is-mobile .workbench .wb-daily-painting-img {
 .workbench .wb-life-primary-card .wb-today-plan-heading {
   color: var(--text-muted);
   
-  letter-spacing: .07em;
+  
 }
 .workbench .wb-life-primary-card .wb-today-plan:not(:has(.wb-today-plan-empty)) > .wb-rhythm-row:first-of-type {
   margin-top: 22px !important;
@@ -2368,7 +2370,7 @@ body.is-mobile .workbench .wb-daily-painting-img {
   color:var(--text-muted);
   font-family:var(--wb-editorial-ui);
   font-weight:var(--wb-editorial-body-weight);
-  letter-spacing:.04em;
+  
 }
 .workbench .wb-life-support-panel .wb-month-main {
   max-width: 28ch;
@@ -2445,7 +2447,7 @@ body.is-mobile .workbench .wb-daily-painting-img {
   color: var(--text-faint);
   font-family:var(--wb-editorial-ui);
   font-weight:var(--wb-editorial-body-weight);
-  letter-spacing: 0;
+  
 }
 .workbench .wb-life-primary-card .wb-meta-action {
   flex: 0 0 auto;
@@ -2655,7 +2657,7 @@ body.is-mobile .workbench .wb-life-primary-card .wb-today-meta > .wb-meta-group 
   font-weight:var(--wb-date-number-weight) !important;
   font-variant-numeric:lining-nums tabular-nums;
   font-feature-settings:"tnum" 1, "lnum" 1;
-  letter-spacing:-.035em;
+  
 }
 
 .workbench .wb-life-primary-card .wb-today-head {
@@ -2684,7 +2686,7 @@ body.is-mobile .workbench .wb-life-primary-card .wb-today-meta > .wb-meta-group 
   color:var(--text-normal);
   font-family:var(--wb-editorial-serif);
   font-weight:var(--wb-editorial-title-weight);
-  letter-spacing:0;
+  
   text-align:left;
   cursor:pointer;
 }
@@ -2722,7 +2724,7 @@ body.is-mobile .workbench .wb-life-primary-card .wb-today-meta > .wb-meta-group 
   color:var(--text-faint);
   font-family:var(--wb-editorial-ui);
   font-weight:var(--wb-editorial-body-weight);
-  letter-spacing:0;
+  
 }
 
 /* Today card */
@@ -2824,7 +2826,7 @@ body.is-mobile .workbench .wb-life-primary-card .wb-today-meta > .wb-meta-group 
   color:var(--text-faint);
   font-family:var(--wb-editorial-ui);
   font-weight:var(--wb-editorial-body-weight);
-  letter-spacing:.03em;
+  
 }
 .workbench .wb-life-primary-card .wb-today-progress-list {
   display:flex;
@@ -3510,7 +3512,7 @@ body.is-mobile .workbench .wb-infobar,
 }
 body.is-mobile .workbench .wb-infobar .wb-greet,
 .workbench.wb-editorial-mobile .wb-infobar .wb-greet {
-  letter-spacing:-.015em;
+  
   white-space:nowrap;
   overflow:hidden;
   text-overflow:ellipsis;
@@ -3778,7 +3780,7 @@ body.is-mobile .workbench .wb-explore-native > summary:focus-visible,
   color:var(--text-muted) !important;
   font-family:var(--wb-editorial-ui) !important;
   font-weight:var(--wb-editorial-body-weight) !important;
-  letter-spacing:0 !important;
+  
   white-space:nowrap !important;
   text-align:center !important;
   text-decoration:none !important;
@@ -3818,7 +3820,7 @@ body.is-mobile .workbench .wb-action-pill:not(:disabled):active,
   color:var(--text-muted) !important;
   font-family:var(--font-interface) !important;
   font-weight:var(--wb-editorial-body-weight) !important;
-  letter-spacing:0 !important;
+  
   white-space:nowrap !important;
 }
 
@@ -4169,7 +4171,7 @@ body.is-mobile .workbench .wb-action-pill:not(:disabled):active,
   display:block;
   
   text-align:center;
-  letter-spacing:0;
+  
 }
 .workbench .wb-card {
   display:flex;
@@ -4202,7 +4204,7 @@ body.is-mobile .workbench .wb-action-pill:not(:disabled):active,
   color:var(--text-muted);
   font-family:var(--wb-editorial-ui);
   font-weight:var(--wb-editorial-title-weight);
-  letter-spacing:.15em;
+  
 }
 .workbench .wb-life-editorial-heading::after,
 .workbench .callout[data-callout="feed"] > .callout-title::after,
@@ -4544,7 +4546,7 @@ body.is-mobile .workbench .wb-life-support-panel .wb-week-progress.wb-action-pil
   white-space:nowrap;
   font:inherit;
   color:inherit;
-  letter-spacing:inherit;
+  
 }
 
 /* HOME 桌面专项：只响应正文容器，不响应整个窗口；手机模式优先。 */
@@ -4833,6 +4835,23 @@ body.is-mobile .workbench .wb-life-support-panel .wb-week-progress.wb-action-pil
 
 
 /* ===== HOME TYPOGRAPHY: sole canonical size and leading layer ===== */
+/* 字距只分普通文字与英文栏目眉题两种；覆盖主题的段落、标题、控件及伪元素规则。 */
+.workbench,
+.workbench *,
+.workbench *::before,
+.workbench *::after {
+  letter-spacing:var(--home-tracking-text) !important;
+  word-spacing:normal !important;
+}
+.workbench .wb-life-editorial-heading,
+.workbench .wb-life-editorial-heading *,
+.workbench .wb-explore-heading,
+.workbench .wb-explore-heading *,
+.workbench .callout[data-callout="feed"] > .callout-title > .callout-title-inner,
+.workbench .callout[data-callout="feed"] > .callout-title > .callout-title-inner * {
+  letter-spacing:var(--home-tracking-section) !important;
+}
+
 .markdown-source-view.workbench .cm-content,
 .workbench,
 .workbench .callout-content,
@@ -5039,7 +5058,7 @@ body:not(.is-mobile) .workbench .wb-life-primary-card .wb-training-value > .wb-t
 .workbench .wb-explore-heading,
 .workbench .callout[data-callout="feed"] > .callout-title > .callout-title-inner {
   text-transform:uppercase;
-  letter-spacing:.15em;
+  
 }
 .workbench .wb-painting-guide > p { margin:8px 0 0; }
 .workbench .wb-painting-guide > p.wb-painting-guide-source {
