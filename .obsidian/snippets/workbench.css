@@ -1411,7 +1411,8 @@ body.is-mobile .workbench .wb-infobar .wb-date {
 .workbench .wb-feed-native > summary::-webkit-details-marker { display: none; }
 .workbench .wb-feed-native > summary::marker { content: ""; }
 .workbench .wb-feed-native > summary::before {
-  content:counter(wbnews, decimal-leading-zero);
+  content:none !important;
+  display:none !important;
   position:absolute;
   left:8px;
   top:15px;
@@ -4995,3 +4996,7 @@ body:not(.is-mobile) .workbench .wb-life-primary-card .wb-today-meta > .wb-meta-
 :is(.workbench,body.is-mobile .workbench,.workbench.wb-editorial-mobile) .callout.wb-explore-read:not(.wb-explore-expanded) > .callout-content {
   max-height:none;
 }
+
+/* NEWS 不显示序号及分隔点，旧渲染缓存亦不占位。 */
+.workbench .wb-feed-card-index,
+.workbench .wb-feed-card-dot { display:none !important; }

@@ -1426,11 +1426,9 @@ const enhanceFeed=()=>{
       const head=item.createEl("button",{cls:"wb-feed-head",attr:{type:"button","aria-expanded":"false","aria-label":group.headline}});
       const meta=head.createEl("span",{cls:"wb-feed-card-meta"});
       const left=meta.createEl("span",{cls:"wb-feed-card-meta-left"});
-      left.createEl("span",{cls:"wb-feed-card-index",text:String(index+1).padStart(2,"0"),attr:{"aria-hidden":"true"}});
       const category=group.category||group.body.map(feedCategory).find(Boolean)||"";
       item.dataset.category=category;
       if(category){
-        left.createEl("span",{cls:"wb-feed-card-dot",text:"·",attr:{"aria-hidden":"true"}});
         left.createEl("span",{cls:"wb-feed-card-category",text:category});
       }
       head.createEl("span",{cls:"wb-feed-headline",text:group.headline});
