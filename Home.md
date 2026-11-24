@@ -388,16 +388,17 @@ const enhanceFeed=()=>{
     const prev=pagination.createEl("button",{cls:"wb-feed-arrow wb-feed-prev",attr:{type:"button","aria-label":"上一页新闻"},text:"‹"});
     const next=document.createElement("button");next.className="wb-feed-arrow wb-feed-next";
     next.type="button";next.setAttribute("aria-label","下一页新闻");next.textContent="›";
-    // 一套状态同时决定 CSS 卡宽、分页点、页码和箭头；不从独立 CSS 变量反推。
+    // CSS 正文容器查询直接控制卡宽；JS 读取实际吸附布局而不是另行判断设备/宽度。
     const sizer=feed.closest(".markdown-preview-sizer");
-    const pageSize=()=>feed.classList.contains("wb-feed-two-up")?2:1;
-    const contentWidth=()=>{
-      if(!sizer)return 0;
-      const style=getComputedStyle(sizer);
-      return Math.max(0,sizer.clientWidth-(parseFloat(style.paddingLeft)||0)-(parseFloat(style.paddingRight)||0));
+    const view=feed.ownerDocument.defaultView||window;
+    const pageSize=()=>{
+      if(items.length<2||!track.clientWidth)return 1;
+      const second=items[1],style=view.getComputedStyle(second);
+      const gap=parseFloat(view.getComputedStyle(track).columnGap)||0;
+      const twoFit=items[0].offsetWidth+second.offsetWidth+gap<=track.clientWidth+2;
+      return style.scrollSnapAlign==="none"&&twoFit?2:1;
     };
     let active=initialIndex,frame=0,lastWidth=0,lastSize=0;
-    const syncMode=()=>feed.classList.toggle("wb-feed-two-up",!editorialMobile()&&contentWidth()>=768);
     const setOpen=(item,open)=>{
       item.classList.toggle("is-open",open);
       item.querySelector(".wb-feed-head").setAttribute("aria-expanded",String(open));
@@ -419,8 +420,13 @@ const enhanceFeed=()=>{
       current.textContent=String(Math.floor(active/size)+1);
       total.textContent=" / "+Math.ceil(items.length/size);
       dots.forEach((dot,i)=>{
-        dot.hidden=i%size!==0;
-        dot.setAttribute("aria-label",size===2?"第 "+(i/size+1)+" 页新闻":"第 "+(i+1)+" 条新闻");
+        const visible=i%size===0;
+        dot.hidden=false; // 可见性只由 CSS 容器查询控制
+        dot.tabIndex=visible?0:-1;
+        if(visible){
+          dot.removeAttribute("aria-hidden");
+          dot.setAttribute("aria-label",size===2?"第 "+(i/size+1)+" 页新闻":"第 "+(i+1)+" 条新闻");
+        }else dot.setAttribute("aria-hidden","true");
         dot.classList.toggle("is-active",i===active);
         if(i===active)dot.setAttribute("aria-current","true");else dot.removeAttribute("aria-current");
       });
@@ -493,12 +499,11 @@ const enhanceFeed=()=>{
     // 仅手机末尾补足可滚动空间；桌面两卡一页无需占位。
     track.createEl("span",{cls:"wb-feed-end-spacer",attr:{"aria-hidden":"true"}});
     content.replaceChildren(track,pagination);
-    feed.classList.remove("wb-feed-native-mode");
+    feed.classList.remove("wb-feed-native-mode","wb-feed-two-up");
     feed.classList.add("wb-feed-frontpage-mode","wb-feed-carousel-mode");
     feedTracks.add(track);
     const syncLayout=()=>{
       if(!track.isConnected)return;
-      syncMode();
       const width=track.clientWidth,size=pageSize();
       if(!width)return;
       if(width!==lastWidth||size!==lastSize){
@@ -527,6 +532,9 @@ const enhanceFeed=()=>{
       dv.component?.register?.(()=>window.removeEventListener("resize",syncLayout));
     }
     syncLayout();
+    // 初次渲染或 CSS 同步稍晚时，在下一帧重新读取实际布局；无需轮询。
+    const initialFrame=view.requestAnimationFrame(syncLayout);
+    dv.component?.register?.(()=>view.cancelAnimationFrame(initialFrame));
   }
 };
 // 今日抽卡：明确清除旧版可见文字，按钮内部始终只留与长文相同形状的箭头。
