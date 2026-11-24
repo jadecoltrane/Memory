@@ -278,9 +278,10 @@ body.is-mobile .markdown-source-view.workbench .cm-editor > .cm-scroller {
 }
 
 .workbench .wb-infobar .wb-greet {
+  font-family:var(--wb-editorial-serif);
   font-size: clamp(1.75em, 5.8vw, 2.2em);
   line-height: 1.25;
-  font-weight: var(--wb-editorial-title-weight);
+  font-weight: var(--wb-editorial-body-weight);
   letter-spacing: 0;
   color: var(--text-normal);
 }
