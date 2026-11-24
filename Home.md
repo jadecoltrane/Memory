@@ -1809,10 +1809,16 @@ const pagesIn = (top) => {
 // 日期只取真实 frontmatter created；Git 同步会改变文件系统时间。
 const reunionCreated = pick => {
   try {
-    if(!pick.created)return "";
+    if(!pick.created)return null;
     const date=dv.date(pick.created);
-    return date?.isValid ? date.toFormat("yyyy-MM-dd") : "";
-  } catch (_) { return ""; }
+    if(!date?.isValid)return null;
+    // 日期型 created 保留记录本身的日历日；今天按北京时间计算。
+    const parts=Object.fromEntries(new Intl.DateTimeFormat("en-US",{timeZone:"Asia/Shanghai",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(new Date()).filter(p=>p.type!=="literal").map(p=>[p.type,p.value]));
+    const today=Date.UTC(Number(parts.year),Number(parts.month)-1,Number(parts.day));
+    const created=Date.UTC(date.year,date.month-1,date.day);
+    const days=Math.round((today-created)/86400000);
+    return Number.isFinite(days)&&days>=0 ? days : null;
+  } catch (_) { return null; }
 };
 const reunionAnimate = async (el,frames,duration) => {
   if(window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches||typeof el.animate!=="function")return;
@@ -1856,11 +1862,15 @@ const renderReunion = async (container, forceNew = false) => {
   main.createEl("div",{cls:"wb-reunion-note-excerpt",text:snippet?snippet+(para.length>180?"…":""):"暂无可用摘录"});
   const foot=container.createEl("div",{cls:"wb-reunion-note-foot"});
   const stamp=foot.createEl("span",{cls:"wb-reunion-note-stamp"});
-  const date=reunionCreated(pick);
-  if(date)stamp.createEl("span",{cls:"wb-reunion-note-date",text:date});
+  const days=reunionCreated(pick);
+  if(days!==null&&days>0){
+    stamp.createEl("span",{cls:"wb-reunion-note-date",text:String(days)});
+    stamp.createEl("span",{text:" 天前 · 重逢"});
+  } else {
+    stamp.createEl("span",{text:days===0?"今天 · 重逢":"重逢"});
+  }
   const folder=String(pick.file.folder||"").split("/").filter(Boolean).pop();
-  stamp.createEl("span",{text:(date?" · ":"")+(folder&&folder.toLowerCase()!=="notes"?folder:"笔记库")});
-  foot.createEl("span",{cls:"wb-reunion-note-mark",text:"重逢",attr:{"aria-hidden":"true"}});
+  foot.createEl("span",{cls:"wb-reunion-note-mark",text:folder&&folder.toLowerCase()!=="notes"?folder:"笔记库"});
   container.onclick=event=>{
     if(event.target.closest?.("button,a,input")||String(window.getSelection?.()||""))return;
     open(pick.file.path);
