@@ -527,6 +527,11 @@ const enhanceDraw=(card,title,content)=>{
 const enhanceExplore=()=>{
   for(const kind of ["draw","seed","read"]){
     for(const card of editorialRoot().querySelectorAll('.callout[data-callout="'+kind+'"]')){
+      // 体裁留在 Markdown 供阅读台账校验；首页标题只显示「📖 今日一读」。
+      if(kind==="read"){
+        const label=card.querySelector(":scope > .callout-title > .callout-title-inner");
+        if(label&&label.textContent!=="📖 今日一读")label.textContent="📖 今日一读";
+      }
       if(kind==="draw"&&card.querySelector(".wb-draw-answer-toggle")){
         normalizeDrawButton(card.querySelector(".wb-draw-answer-toggle"));
         continue;
@@ -548,7 +553,7 @@ const enhanceExplore=()=>{
       const title=card.querySelector(".callout-title"),content=card.querySelector(".callout-content");
       if(!title||!content)continue;
       try{
-      // 保留 Callout 原始彩色 Emoji 标题，不覆盖「今日一读 · 复核」副标题。
+      // 保留 Callout 原始彩色 Emoji；今日一读体裁已在上方从可见标题移除。
       // 事实/推论标签仅在 Home 渲染层移除；原始 Markdown 的核查信息原样保留。
       if(kind==="seed"||kind==="read"){
         for(const p of content.querySelectorAll("p")){
