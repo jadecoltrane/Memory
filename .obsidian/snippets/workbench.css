@@ -281,7 +281,7 @@ body.is-mobile .markdown-source-view.workbench .cm-editor > .cm-scroller {
   column-gap: 14px;
   padding: 12px 4px 17px;
   margin: 0;
-  border-bottom: 1px solid var(--wb-hairline);
+  border-bottom: 0;
 }
 .workbench .wb-infobar .wb-info-left {
   grid-area: intro;
