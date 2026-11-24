@@ -623,7 +623,7 @@ body.is-mobile .workbench .wb-infobar .wb-date {
   background:var(--wb-card-surface);
   border:1px solid var(--wb-card-border);
   border-radius:16px;
-  box-shadow:0 3px 12px color-mix(in srgb,var(--text-normal) 7%,transparent);
+  box-shadow:none !important;
 }
 .workbench .wb-card {
   position:relative;
