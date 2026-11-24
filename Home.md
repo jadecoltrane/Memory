@@ -347,7 +347,7 @@ if (guide) {
   for (const row of guide.split("\n")) {
     const m = row.match(/^([^::]+)[::](.*)$/);
     const para = det.createEl("p");
-    para.style.cssText = `margin:8px 0 0; ${m && m[1] === "资料" ? "font-size:0.85em; opacity:0.6;" : ""}`;
+    para.style.cssText = `margin:8px 0 0; ${m && m[1] === "资料" ? "font-size:var(--wb-editorial-meta-size); font-family:var(--wb-editorial-ui); font-weight:var(--wb-editorial-body-weight); opacity:0.6;" : ""}`;
     if (m) { para.createEl("strong", { text: m[1] + " " }); para.appendText(m[2].trim()); }
     else para.setText(row);
   }
