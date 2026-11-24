@@ -5233,3 +5233,27 @@ body:not(.is-mobile) .workbench .wb-life-primary-card .wb-today-meta > .wb-meta-
   .workbench .wb-reunion-section .wb-reunion-note-wrap:hover::before { transform:translate(9px,9px) rotate(1.35deg) !important; }
   .workbench .wb-reunion-section .wb-reunion-note-wrap:hover .wb-reunion-note { transform:none !important; }
 }
+
+/* 今日抽卡与新闻、延伸、一读统一两行正文预览；完整参考答案仍由原开合控制器管理。 */
+.workbench .callout[data-callout="draw"] > .callout-content > .wb-draw-answer-preview {
+  margin:6px 0 0;
+  padding:0;
+  color:var(--wb-editorial-reading-color) !important;
+  font-family:var(--wb-editorial-copy) !important;
+  font-weight:var(--wb-editorial-body-weight) !important;
+  font-size:var(--home-fs-body) !important;
+  line-height:1.6 !important;
+  display:-webkit-box !important;
+  -webkit-box-orient:vertical;
+  -webkit-line-clamp:2 !important;
+  max-height:var(--wb-editorial-preview-height) !important;
+  overflow:hidden !important;
+  overflow-wrap:anywhere;
+}
+.workbench .callout[data-callout="draw"] > .callout-content > .wb-draw-answer-preview[hidden],
+.workbench .callout[data-callout="draw"].wb-draw-answer-open > .callout-content > .wb-draw-answer-preview {
+  display:none !important;
+}
+.workbench .callout[data-callout="draw"] .wb-draw-answer-body {
+  padding:6px 0 0;
+}

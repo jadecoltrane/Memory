@@ -1533,6 +1533,7 @@ const drawBindings=new WeakMap();
 const enhanceDraw=(card,title,content)=>{
   const existing=title.querySelector(".wb-draw-answer-toggle");
   const existingPanel=content.querySelector(":scope > .wb-draw-answer-panel");
+  const existingPreview=content.querySelector(":scope > .wb-draw-answer-preview");
   const ol=content.querySelector(":scope > ol");
   let question=ol?.firstElementChild;
   if(!question)return;
@@ -1546,8 +1547,9 @@ const enhanceDraw=(card,title,content)=>{
   }
   if(ol)Array.from(ol.children).slice(1).forEach(x=>{x.hidden=true;});
   const binding=existing&&drawBindings.get(existing);
-  if(existingPanel&&binding?.panel===existingPanel&&binding.question===question){
+  if(existingPanel&&existingPreview&&binding?.panel===existingPanel&&binding.preview===existingPreview&&binding.question===question){
     normalizeDrawButton(existing);
+    existingPreview.hidden=card.classList.contains("wb-draw-answer-open");
     card.classList.add("wb-explore-entry","wb-explore-draw");
     return;
   }
@@ -1556,6 +1558,7 @@ const enhanceDraw=(card,title,content)=>{
   const restoredAnswer=existingPanel?.querySelector(".wb-draw-answer-body > p");
   if(restoredAnswer)content.insertBefore(restoredAnswer,existingPanel);
   existingPanel?.remove();
+  existingPreview?.remove();
   existing?.remove();
   card.classList.remove("wb-draw-answer-open");
   if(question.classList.contains("wb-draw-question-toggle")){
@@ -1575,8 +1578,14 @@ const enhanceDraw=(card,title,content)=>{
   // 答案只移动渲染后的节点，原始 Markdown 保留；来源行始终放在答案后。
   body.appendChild(answer);
   if(row)content.insertBefore(panel,row);else ol.after(panel);
+  // 收起态以同一题真实参考答案生成纯文本摘要，不重复原文链接或改动原始 Markdown。
+  const preview=document.createElement("div");
+  preview.className="wb-draw-answer-preview";
+  preview.textContent=(answer.textContent||"").trim();
+  content.insertBefore(preview,panel);
   const setOpen=open=>{
     card.classList.toggle("wb-draw-answer-open",open);
+    preview.hidden=open;
     button.setAttribute("aria-expanded",String(open));
     normalizeDrawButton(button);
     question.setAttribute("aria-expanded",String(open));
@@ -1592,7 +1601,7 @@ const enhanceDraw=(card,title,content)=>{
   question.classList.add("wb-draw-question-toggle");
   question.addEventListener("click",event=>{if(!event.target.closest("a[href]"))toggle(event);});
   question.addEventListener("keydown",event=>{if(event.key==="Enter"||event.key===" ")toggle(event);});
-  drawBindings.set(button,{panel,question});
+  drawBindings.set(button,{panel,preview,question});
   setOpen(wasOpen);
 };
 // 今日探索仍沿用自身原生 details；按真实 DOM 重新同步，避免迟到的正文漏掉。
