@@ -4,7 +4,7 @@
   --wb-pill-font-size: var(--tag-size, var(--font-ui-small, 13px));
   /* EVERYDAY 日期数字：24 与 11 的唯一视觉来源。 */
   --wb-date-number-font: Georgia, "Times New Roman", serif;
-  --wb-date-number-color: #d2928f;
+  --wb-date-number-color: var(--wb-accent-text);
   --wb-date-number-size: calc(var(--font-text-size, 15px) * 1.85);
   --wb-date-number-weight: 500;
   --wb-date-pair-gap: 8px;
