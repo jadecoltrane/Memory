@@ -1704,17 +1704,43 @@ const enhanceExplore=()=>{
 // 有关四个模块的结构变化，合并到下一帧；处理自身 DOM 变更时暂停观察，避免自激循环。
 let editorialDisposed=false,editorialHost=null,editorialObserver=null,editorialFrame=0;
 const editorialOwner=Symbol.for("jade.home.editorial.controller");
-// 探索区真正的 shortest-column masonry：宿主节点保持原位，布局层独立计算坐标。
-// 第一个宿主保留完整区块占位，其他三项按最短列绝对定位；不移动、复制源节点。
+// 探索区平衡 Masonry：四个模块可以完整比较所有两列分配，避免贪心把长文堆到同侧。
+// 随机重逢固定左上；各列内部保持源顺序，不移动、复制宿主节点。
 const packExplorationMasonry=(heights,gap)=>{
+  if(!heights.length)return {items:[],height:0};
+  const place=assignment=>{
+    const bottoms=[0,0],counts=[0,0];
+    const items=heights.map((height,index)=>{
+      const column=assignment[index];
+      const top=bottoms[column];
+      bottoms[column]=top+height+gap;
+      counts[column]++;
+      return {column,top,height};
+    });
+    const ends=bottoms.map((bottom,column)=>counts[column]?bottom-gap:0);
+    return {items,height:Math.max(...ends),imbalance:Math.abs(ends[0]-ends[1])};
+  };
+  // 先保留原来的逐项短列方案；如果已最优，不改变位置。
   const bottoms=[0,0];
-  const items=heights.map(height=>{
+  const greedy=heights.map(height=>{
     const column=bottoms[0]<=bottoms[1]?0:1;
-    const top=bottoms[column];
-    bottoms[column]=top+height+gap;
-    return {column,top,height};
+    bottoms[column]+=height+gap;
+    return column;
   });
-  return {items,height:Math.max(0,...bottoms)-((heights.length&&Math.max(...bottoms)>0)?gap:0)};
+  let best=place(greedy),bestChanges=0;
+  // 只有四项，共七种有效分配；全量比较不是随机瀑布流或固定 2×2。
+  for(let mask=1;mask<(1<<(heights.length-1));mask++){
+    const assignment=heights.map((_,i)=>i===0?0:(mask>>(i-1))&1);
+    const candidate=place(assignment);
+    const changes=assignment.filter((column,i)=>column!==greedy[i]).length;
+    if(candidate.height<best.height-0.5||
+      (Math.abs(candidate.height-best.height)<=0.5&&
+        (candidate.imbalance<best.imbalance-0.5||
+          (Math.abs(candidate.imbalance-best.imbalance)<=0.5&&changes<bestChanges)))){
+      best=candidate;bestChanges=changes;
+    }
+  }
+  return {items:best.items,height:best.height};
 };
 let explorationColumns=null,explorationResize=null,explorationFrame=0;
 const masonryProperty=(node,name,value)=>{
