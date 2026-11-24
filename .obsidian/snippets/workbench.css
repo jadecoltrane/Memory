@@ -42,6 +42,8 @@
   --wb-card-surface: var(--background-primary);
   --wb-card-border: var(--background-modifier-border);
   --wb-editorial-section-gap: 12px;
+  --wb-editorial-label-gap: 6px;
+  --wb-editorial-preview-height: calc(2 * 1.6 * var(--home-fs-body));
   --wb-editorial-section-inline: 2px;
   /* 字族和字重独立于固定字号层级。 */
   --wb-editorial-text: "PingFang SC", -apple-system, BlinkMacSystemFont, "Microsoft YaHei", "Noto Sans CJK SC", "Noto Sans SC", sans-serif;
@@ -1538,8 +1540,8 @@ body.is-mobile .workbench .wb-infobar .wb-date {
   font-family:var(--wb-editorial-copy);
 }
 :is(body.is-mobile .workbench, .workbench.wb-editorial-mobile) .callout:is([data-callout="seed"], [data-callout="read"]):not(.wb-explore-expanded) > .callout-content > p:first-of-type {
-  -webkit-line-clamp: 3 !important;
-  max-height: 4.95em !important;
+  -webkit-line-clamp: 2 !important;
+  max-height:var(--wb-editorial-preview-height) !important;
 }
 /* 保留现有可点的来源链接：抽卡／延伸的来源在正文预览底部作为细注。 */
 :is(body.is-mobile .workbench, .workbench.wb-editorial-mobile) .callout:is(.wb-explore-draw, .wb-explore-seed) > .callout-content > :is(.wb-draw-sources, .wb-seed-sources) {
@@ -1681,12 +1683,12 @@ body.is-mobile .workbench .wb-infobar .wb-date {
 .workbench .callout[data-callout="draw"] > .callout-content > ol > li:not(:first-child) {
   display: none !important;
 }
-/* 手机端延伸/一读默认三行；桌面直接全文展开且不生成收起按钮。 */
+/* 延伸/一读双端收起为两行，点击恢复全文。 */
 :is(body.is-mobile .workbench, .workbench.wb-editorial-mobile) .callout.wb-explore-seed:not(.wb-explore-expanded) > .callout-content > :not(h4):not(p:first-of-type):not(.wb-seed-sources),
 :is(body.is-mobile .workbench, .workbench.wb-editorial-mobile) .callout.wb-explore-read:not(.wb-explore-expanded) > .callout-content > :not(h4):not(p:first-of-type) {
   display: none !important;
 }
-/* 展开前后共用同一字号、行距和段落间距，仅收起状态限制三行。 */
+/* 展开前后共用同一字号、行距和段落间距，仅收起状态限制两行。 */
 .workbench .callout:is(.wb-explore-seed, .wb-explore-read) > .callout-content > p:first-of-type {
   margin: 6px 0 0;
   
@@ -1696,9 +1698,9 @@ body.is-mobile .workbench .wb-infobar .wb-date {
 :is(body.is-mobile .workbench, .workbench.wb-editorial-mobile) .callout:is(.wb-explore-seed, .wb-explore-read):not(.wb-explore-expanded) > .callout-content > p:first-of-type {
   display: -webkit-box;
   -webkit-box-orient: vertical;
-  -webkit-line-clamp: 3;
+  -webkit-line-clamp: 2;
   /* Some desktop WebView/CSS combinations don't apply line-clamp reliably. */
-  max-height: 4.95em;
+  max-height:var(--wb-editorial-preview-height);
   overflow: hidden;
 }
 /* Hard cap the collapsed read card even if Markdown yields extra wrappers. */
@@ -1739,8 +1741,8 @@ body:not(.is-mobile) .workbench:not(.wb-editorial-mobile) .wb-explore-native {
   .workbench .callout:is([data-callout="seed"], [data-callout="read"]):not(.wb-explore-expanded) > .callout-content > p:first-of-type {
     display: -webkit-box !important;
     -webkit-box-orient: vertical;
-    -webkit-line-clamp: 3 !important;
-    max-height: 4.95em !important;
+    -webkit-line-clamp: 2 !important;
+    max-height:var(--wb-editorial-preview-height) !important;
     overflow: hidden !important;
   }
 }
@@ -3736,9 +3738,9 @@ body.is-mobile .workbench .wb-action-pill:not(:disabled):active,
 /* NEWS 分页后由外层 row-gap 提供栏目间距，不重复预留底部空行。 */
 .workbench .wb-feed-carousel-mode {
   /* 与下方探索区正文标题使用相同的实际正文字号倍率。 */
-  /* 新闻元信息与探索区42px Header 共用视觉节奏，元信息高度随实际辅助字号变化。 */
+  /* 新闻标签与探索标签使用统一紧凑间距，标签高度随辅助字号变化。 */
   --wb-feed-meta-row-height:calc(var(--home-fs-meta) * 1.4 + 4px);
-  --wb-feed-meta-title-gap:calc(8px + (42px - var(--wb-feed-meta-row-height)) / 2);
+  --wb-feed-meta-title-gap:var(--wb-editorial-label-gap);
   --wb-feed-paper:var(--wb-surface);
   --wb-feed-rose:var(--wb-date-number-color);
   --wb-feed-ink:var(--text-normal);
@@ -4540,7 +4542,7 @@ body.is-mobile .workbench .wb-life-support-panel .wb-week-progress.wb-action-pil
     display:-webkit-box !important;
     -webkit-box-orient:vertical;
     -webkit-line-clamp:2 !important;
-    max-height:3.3em;
+    max-height:var(--wb-editorial-preview-height);
     overflow:hidden;
   }
   body:not(.is-mobile) .workbench:not(.wb-editorial-mobile) .callout:is(.wb-explore-seed,.wb-explore-read):not(.wb-explore-expanded) > .callout-content > .wb-seed-sources {
@@ -4947,8 +4949,8 @@ body:not(.is-mobile) .workbench .wb-life-primary-card .wb-today-meta > .wb-meta-
 .workbench .callout:is(.wb-explore-seed,.wb-explore-read):not(.wb-explore-expanded) > .callout-content > p:first-of-type {
   display:-webkit-box !important;
   -webkit-box-orient:vertical;
-  -webkit-line-clamp:3;
-  max-height:calc(3 * 1.6 * var(--home-fs-body));
+  -webkit-line-clamp:2;
+  max-height:var(--wb-editorial-preview-height);
   overflow:hidden;
 }
 :is(.workbench,body:not(.is-mobile) .workbench:not(.wb-editorial-mobile),body.is-mobile .workbench,.workbench.wb-editorial-mobile) .callout:is(.wb-explore-seed,.wb-explore-read) > .callout-content > [hidden] {
@@ -4963,4 +4965,33 @@ body:not(.is-mobile) .workbench .wb-life-primary-card .wb-today-meta > .wb-meta-
 .workbench .callout[data-callout="draw"] > .callout-title .wb-draw-answer-toggle::after {
   display:none !important;
   content:none !important;
+}
+
+/* NEWS / TODAY'S EXPLORATION：标签贴近标题，收起摘要严格两行，展开全文。 */
+:is(.workbench,body.is-mobile .workbench,.workbench.wb-editorial-mobile,body:not(.is-mobile) .workbench:not(.wb-editorial-mobile)) .callout:is([data-callout="draw"],[data-callout="seed"],[data-callout="read"]) > .callout-title {
+  height:auto !important;
+  min-height:0 !important;
+  margin:0 0 var(--wb-editorial-label-gap) !important;
+  padding:0 !important;
+}
+:is(.workbench,body.is-mobile .workbench,.workbench.wb-editorial-mobile,body:not(.is-mobile) .workbench:not(.wb-editorial-mobile)) .callout:is([data-callout="draw"],[data-callout="seed"],[data-callout="read"]) > .callout-content {
+  padding-block-start:0 !important;
+  margin-block-start:0 !important;
+}
+:is(.workbench,body.is-mobile .workbench,.workbench.wb-editorial-mobile,body:not(.is-mobile) .workbench:not(.wb-editorial-mobile)) .callout:is([data-callout="seed"],[data-callout="read"]) > .callout-content > h4,
+:is(.workbench,body.is-mobile .workbench,.workbench.wb-editorial-mobile,body:not(.is-mobile) .workbench:not(.wb-editorial-mobile)) .callout[data-callout="draw"] > .callout-content > ol,
+:is(.workbench,body.is-mobile .workbench,.workbench.wb-editorial-mobile,body:not(.is-mobile) .workbench:not(.wb-editorial-mobile)) .callout[data-callout="draw"] > .callout-content > ol > li:first-child {
+  margin-block-start:0 !important;
+  padding-block-start:0 !important;
+}
+:is(.workbench,body.is-mobile .workbench,.workbench.wb-editorial-mobile,body:not(.is-mobile) .workbench:not(.wb-editorial-mobile)) .callout:is([data-callout="seed"],[data-callout="read"]):not(.wb-explore-expanded) > .callout-content > p:first-of-type,
+:is(.workbench,body.is-mobile .workbench,.workbench.wb-editorial-mobile,body:not(.is-mobile) .workbench:not(.wb-editorial-mobile)) .wb-feed-carousel-mode .wb-feed-item:not(.is-open) .wb-feed-preview {
+  display:-webkit-box !important;
+  -webkit-box-orient:vertical;
+  -webkit-line-clamp:2 !important;
+  max-height:var(--wb-editorial-preview-height) !important;
+  overflow:hidden !important;
+}
+:is(.workbench,body.is-mobile .workbench,.workbench.wb-editorial-mobile) .callout.wb-explore-read:not(.wb-explore-expanded) > .callout-content {
+  max-height:none;
 }
