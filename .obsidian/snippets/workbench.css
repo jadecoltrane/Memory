@@ -3904,10 +3904,21 @@ body.is-mobile .workbench .wb-explore-native > summary:focus-visible,
   line-height:1.45 !important;
 }
 
-/* 摘要退回深暖灰，减少彩色跳点。 */
+/* 三项正文预览共用同一实际字号、字体及行距，避免各自父级 em 比例不一致。 */
+.workbench {
+  --wb-explore-preview-size:var(--font-text-size,15px);
+  --wb-explore-preview-leading:1.65;
+}
+:is(body.is-mobile .workbench,.workbench.wb-editorial-mobile) {
+  --wb-explore-preview-size:calc(var(--font-text-size,15px) * .9);
+  --wb-explore-preview-leading:1.6;
+}
 .workbench .wb-explore .wb-reunion-excerpt-text,
 .workbench .callout:is(.wb-explore-seed,.wb-explore-read) > .callout-content > p:first-of-type {
   color:color-mix(in srgb,var(--text-normal) 76%,var(--text-muted)) !important;
+  font-family:var(--font-text) !important;
+  font-size:var(--wb-explore-preview-size) !important;
+  line-height:var(--wb-explore-preview-leading) !important;
   font-weight:400 !important;
 }
 
