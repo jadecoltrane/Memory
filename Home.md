@@ -199,8 +199,8 @@ const conceptsPanel = (host) => {
   host.createEl("div", {
     cls: "wb-panel-caption",
     text: showAll
-      ? `🌿 概念库还没到 ${CONCEPT_PICK_N} 个,全部在这了`
-      : `🌿 今日概念`,
+      ? `概念库还没到 ${CONCEPT_PICK_N} 个,全部在这了`
+      : `今日概念`,
   });
 };
 
@@ -266,7 +266,9 @@ const addTab = (icon, num, lbl, render, host = bar, style = "wb-card") => {
   const card = host.createEl("div", { cls: style });
   card.setAttribute("role", "button");card.tabIndex = 0;
   card.setAttribute("aria-expanded", "false");
-  card.createEl("span", { cls: "wb-num", text: num === "" ? icon : `${icon} ${num}` });
+  const number=card.createEl("span",{cls:"wb-num"});
+  number.createEl("span",{cls:"wb-line-icon wb-icon-"+icon,attr:{"aria-hidden":"true"}});
+  if(num!=="")number.createEl("span",{text:String(num)});
   card.createEl("span", { cls: "wb-lbl", text: lbl });
   if (style === "wb-recent-link") card.createEl("span", { cls: "wb-recent-arrow", text: "›", attr: { "aria-hidden": "true" } });
   const toggle = () => {
@@ -289,20 +291,22 @@ const addTab = (icon, num, lbl, render, host = bar, style = "wb-card") => {
   });
 };
 
-addTab("📝", notes.length + works.length, "笔记", notesPanel);
-addTab("🌿", concepts.length, "概念", conceptsPanel);
+addTab("note", notes.length + works.length, "笔记", notesPanel);
+addTab("sprout", concepts.length, "概念", conceptsPanel);
 
 // 双链不展开页内面板,直接跳转 Obsidian 原生图谱——图谱是独立可视化,塞进小面板意义不大
 const linksCard = bar.createEl("div", { cls: "wb-card" });
 linksCard.setAttribute("role", "button");linksCard.tabIndex = 0;
-linksCard.createEl("span", { cls: "wb-num", text: `🕸️ ${edges}` });
+const graphNum=linksCard.createEl("span",{cls:"wb-num"});
+graphNum.createEl("span",{cls:"wb-line-icon wb-icon-network",attr:{"aria-hidden":"true"}});
+graphNum.createEl("span",{text:String(edges)});
 linksCard.createEl("span", { cls: "wb-lbl", text: "双链" });
 linksCard.onclick = openGraph;
 linksCard.addEventListener("keydown", e => {if (e.key === "Enter" || e.key === " ") {e.preventDefault();openGraph();}});
 
-addTab("🕘", editedToday.length, "今日编辑", recentPanel);
-addTab("🌱", "", "最新笔记", latestPanel, recentLinks, "wb-recent-link");
-addTab("👀", "", "最近浏览", viewedPanel, recentLinks, "wb-recent-link");
+addTab("clock", editedToday.length, "今日编辑", recentPanel);
+addTab("fileplus", "", "最新笔记", latestPanel, recentLinks, "wb-recent-link");
+addTab("eye", "", "最近浏览", viewedPanel, recentLinks, "wb-recent-link");
 
 // 只在 Home 的单次初始化中查找当前标签页，不回退到整个 document.body。
  // 不使用 DOM Observer、循环扫描或重试计时器。
@@ -347,17 +351,40 @@ const enhanceFeed=()=>{
 const enhanceExplore=()=>{
   for(const kind of ["draw","seed","read"]){
     for(const card of editorialRoot().querySelectorAll('.callout[data-callout="'+kind+'"]')){
-      if(kind==="draw"&&card.classList.contains("wb-explore-entry"))continue;
+      if(kind==="draw"&&card.classList.contains("wb-explore-entry")&&card.classList.contains("wb-icons-ready"))continue;
       // 手机用原生折叠；桌面直接展示全文，不能继承手机的旧隐藏状态。
       const hasToggle=Boolean(card.querySelector(".wb-explore-native"));
       const mobile=editorialMobile();
       const hiddenBody=Array.from(card.querySelector(".callout-content")?.children||[])
         .some(node=>node.hidden&&!node.classList.contains("wb-seed-sources"));
       if(kind!=="draw"&&card.classList.contains("wb-explore-entry")
-        &&(mobile?hasToggle:(!hasToggle&&card.classList.contains("wb-explore-expanded")&&!hiddenBody)))continue;
+        &&(mobile?hasToggle:(!hasToggle&&card.classList.contains("wb-explore-expanded")&&!hiddenBody))&&card.classList.contains("wb-icons-ready"))continue;
       const title=card.querySelector(".callout-title"),content=card.querySelector(".callout-content");
       if(!title||!content)continue;
       try{
+      // 首页统一使用单色线框图标，旧缓存中的彩色 emoji 文本同时清理。
+      const heading=title.querySelector(".callout-title-inner");
+      if(heading){
+        const original=(heading.textContent||"").replace(/^(?:🎴|🌱|📖)\s*/u,"");
+        const clean=kind==="read"?"今日一读":original;
+        if(heading.textContent!==clean)heading.setText(clean);
+      }
+      // 仅在渲染层用徽章展示事实/推论；源文件保留原始方括号和证据文字。
+      if(kind==="seed"||kind==="read"){
+        for(const p of content.querySelectorAll("p")){
+          const node=p.firstChild;
+          if(!node||node.nodeType!==3)continue;
+          const m=/^\s*\[(事实，已联网核查|推论)\]\s*/.exec(node.textContent||"");
+          if(!m)continue;
+          node.textContent=(node.textContent||"").slice(m[0].length);
+          const badge=document.createElement("span");
+          badge.className="wb-claim-badge";
+          badge.textContent=m[1];
+          p.insertBefore(badge,node);
+          p.insertBefore(document.createTextNode(" "),node);
+        }
+      }
+      card.classList.add("wb-icons-ready");
       if(kind==="draw"){
         const first=Array.from(content.children).find(x=>x.tagName==="P");
         const link=first?.querySelector("a[href]");
@@ -385,10 +412,6 @@ const enhanceExplore=()=>{
             sources.appendChild(link);
           });
         }
-      }
-      if(kind==="read"){
-        const label=title.querySelector(".callout-title-inner");
-        if(label&&label.textContent!=="📖 今日一读")label.textContent="📖 今日一读";
       }
       title.querySelector(".wb-explore-native")?.remove();
       if(!mobile){
@@ -1456,7 +1479,7 @@ const renderReunion = async (container, forceNew = false) => {
     window.localStorage.setItem(REUNION_KEY, pick.file.path);
   }
   const head = container.createEl("div", { cls: "wb-reunion-head" });
-  head.createEl("span", { cls: "wb-reunion-tag", text: "🎲 随机重逢" });
+  head.createEl("span", { cls: "wb-reunion-tag", text: "随机重逢" });
   const reroll = head.createEl("button", { cls: "wb-reunion-reroll" });
   const rerollGlyph = reroll.createSpan({ cls: "wb-reroll-glyph", text: "↻" });
   container.createEl("div", { cls: "wb-reunion-title", text: pick.file.name });
@@ -1502,14 +1525,14 @@ const reunionEl = explore.createEl("div", { cls: "wb-reunion" });
 renderReunion(reunionEl);
 ```
 
-> [!draw] 🎴 今日抽卡
+> [!draw] 今日抽卡
 > #### 当审美变了，哪些选择最值得先留退路？
 > [[Notes/个人/日常/家里怎么排-买大件先比较更换成本|家里怎么排：买大件先比较更换成本]]
 > 1. 为什么家具和衣服不能只比买入价格，还要比搬运、处置和再次购买的费用？
 > 2. 笔记把家居分成不同更换成本的层次；哪一层更适合用来尝试新的色彩与风格？
 > 3. 「中性色更耐用」为什么只是可选方法，而不是强制的装修规则？
 
-> [!seed] 🌱 今日延伸
+> [!seed] 今日延伸
 > #### 等一等也可能是有价值的选择
 > [事实，已联网核查] [[Concepts/可逆性|可逆性]] 引入经济学的「实物期权」：当投资难以撤回、未来又不确定时，暂缓决定可能保留等待更多信息的价值；但机会成本、竞争与时间限制也可能让等待变得不划算。
 >
@@ -1517,11 +1540,11 @@ renderReunion(reunionEl);
 >
 > 参考研究：[Dixit 与 Pindyck 的实物期权框架](https://www.nber.org/system/files/working_papers/w6373/w6373.pdf)
 
-> [!read] 📖 今日一读 · 核查
+> [!read] 今日一读 · 核查
 > #### 人的认知能力真的在二十多岁一起走下坡吗？
 > [[Notes/思考/认知/缺的是建构不是批判-长出自己框架的四个动作与踩坑型学习的分类用法|缺的是建构不是批判]]来自与AI的讨论，起点是本人担心容易接受外部框架、想练习自己提出判断。原笔记为了把「聪明」拆开，顺手写下「流体智力峰值在二十多岁后下降」，但这句话原来并未核查。
 >
-> > [!note] 📄 旧文与新的证据
+> > [!note] 旧文与新的证据
 > > 旧文把流体智力、晶体智力、工作记忆和加工速度并列，却把流体智力的年龄轨迹说得像一条统一曲线。Hartshorne 与 Germine 2015年在《Psychological Science》综合标准化测验与网络认知任务后发现，不同能力的最高表现时间差别很大：有些很早达到高峰，有些进入三十多岁才开始变化，还有些到四十岁之后才达到高峰。
 >
 > [事实，已联网核查] 研究支持「不同认知能力不能用同一个年龄节点概括」，却不意味着任何一种能力都不会随年龄变化；不同任务、样本与研究方法仍会影响估计。原文「二十多岁后统一下降」已经在宿主笔记中改成较准确的表述。
