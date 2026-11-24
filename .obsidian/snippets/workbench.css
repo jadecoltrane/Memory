@@ -4300,10 +4300,10 @@ body.is-mobile .workbench .wb-action-pill:not(:disabled):active,
 }
 .workbench .wb-feed-carousel-mode .wb-feed-detail-body {
   color:var(--wb-feed-copy);
-  font-family:var(--wb-editorial-copy);
-  font-size:var(--wb-editorial-body-size);
-  font-weight:var(--wb-editorial-body-weight);
-  line-height:1.55;
+  font-family:var(--wb-editorial-copy) !important;
+  font-size:var(--wb-editorial-body-size) !important;
+  font-weight:var(--wb-editorial-body-weight) !important;
+  line-height:var(--wb-explore-preview-leading) !important;
 }
 /* NEWS 摘要与探索区预览共享实际字号、字重、行距、颜色，双端最多两行。 */
 .workbench .wb-feed-carousel-mode .wb-feed-preview {
@@ -4349,10 +4349,19 @@ body.is-mobile .workbench .wb-action-pill:not(:disabled):active,
   padding-top:7px;
   overflow-wrap:anywhere;
 }
+/* 展开正文的 Markdown 子节点必须使用同一个实际字号，不被主题的 p/链接/列表规则覆盖。 */
+.workbench .callout[data-callout="feed"].wb-feed-carousel-mode .wb-feed-detail-body :is(p,li,ul,ol,blockquote,span,a,strong,b,em,i) {
+  font-family:var(--wb-editorial-copy) !important;
+  font-size:var(--wb-editorial-body-size) !important;
+  font-weight:var(--wb-editorial-body-weight) !important;
+  line-height:var(--wb-explore-preview-leading) !important;
+}
+.workbench .callout[data-callout="feed"].wb-feed-carousel-mode .wb-feed-detail-body :is(strong,b) {
+  font-weight:var(--wb-editorial-title-weight) !important;
+}
 .workbench .wb-feed-carousel-mode .wb-feed-detail-body > p {
   margin:0 0 8px;
   color:inherit;
-  font:inherit;
 }
 .workbench .wb-feed-carousel-mode .wb-feed-detail-body > p:last-child { margin-bottom:0; }
 .workbench .wb-feed-carousel-mode .wb-feed-source {
@@ -4364,7 +4373,13 @@ body.is-mobile .workbench .wb-action-pill:not(:disabled):active,
   line-height:1.5;
   overflow-wrap:anywhere;
 }
-.workbench .wb-feed-carousel-mode .wb-feed-source-link { margin:3px 0 0; font:inherit; color:inherit; }
+.workbench .wb-feed-carousel-mode .wb-feed-source-link { margin:3px 0 0; color:inherit; }
+.workbench .callout[data-callout="feed"].wb-feed-carousel-mode .wb-feed-source :is(p,span,a,strong,b,em,i) {
+  font-family:var(--wb-editorial-ui) !important;
+  font-size:var(--wb-editorial-meta-size) !important;
+  font-weight:var(--wb-editorial-body-weight) !important;
+  line-height:1.5 !important;
+}
 .workbench .wb-feed-carousel-mode .wb-feed-source a[href],
 .workbench .wb-feed-carousel-mode .wb-feed-source a.external-link[href] {
   color:var(--wb-feed-source-color) !important;
