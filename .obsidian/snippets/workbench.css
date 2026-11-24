@@ -1516,12 +1516,12 @@ body.is-mobile .workbench .wb-infobar .wb-top-almanac .wb-almanac-item {
   top:15px;
   transform:none;
   color:var(--wb-date-number-color);
-  font-family:var(--wb-date-number-font);
+  font-family:"Times New Roman", var(--wb-date-number-font);
   font-size:.91em;
   font-style:normal;
   font-weight:var(--wb-date-number-weight);
   font-variant-numeric:lining-nums tabular-nums;
-  font-feature-settings:"tnum" 1, "lnum" 1;
+  font-feature-settings:"lnum" 1, "tnum" 1;
   line-height:1.55;
   letter-spacing:-.02em;
 }
@@ -1534,6 +1534,7 @@ body.is-mobile .workbench .wb-infobar .wb-top-almanac .wb-almanac-item {
   line-height:1.55;
   font-weight:450;
   overflow-wrap:anywhere;
+  text-wrap:pretty;
 }
 .workbench .wb-feed-native > summary > p > strong:first-child,
 .workbench .wb-feed-native > summary > p > br { display: none; }
@@ -1574,6 +1575,13 @@ body.is-mobile .workbench .wb-infobar .wb-top-almanac .wb-almanac-item {
     margin-left:35px;
     margin-right:0;
   }
+}
+/* 第一条贴近 NEWS 眉题；只收掉顶部留白，底部节奏保持与其余条目一致。 */
+.workbench .wb-feed-native:first-child > summary {
+  padding-top:0;
+}
+.workbench .wb-feed-native:first-child > summary::before {
+  top:0;
 }
 /* 手机按压只加深标题文字，不生成色块。 */
 :is(body.is-mobile .workbench, .workbench.wb-editorial-mobile) .wb-feed-native > summary:active > p {
