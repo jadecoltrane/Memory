@@ -1043,12 +1043,13 @@ body.theme-light {
     --jade-plan-page:oklch(from var(--jade-plan-tint) 0.972 0.007 h);
   }
 }
-body.theme-light .workspace-split.mod-left-split {
-  background-color:var(--jade-plan-paper) !important;
+/* 只染标签栏下方的面板内容，不覆盖左侧顶栏、标签页容器或其主题变量。 */
+body.theme-light .workspace-split.mod-left-split .workspace-tab-container {
   --background-secondary:var(--jade-plan-paper);
   --background-secondary-alt:var(--jade-plan-paper);
+  background-color:var(--jade-plan-paper) !important;
 }
-body.theme-light .workspace-split.mod-left-split :is(.workspace-tabs,.workspace-tab-container,.workspace-leaf,.workspace-leaf-content,.nav-header,.nav-files-container,.workspace-sidedock-vault-profile) {
+body.theme-light .workspace-split.mod-left-split :is(.workspace-tab-container .workspace-leaf,.workspace-tab-container .workspace-leaf-content,.workspace-tab-container .nav-header,.workspace-tab-container .nav-files-container,.workspace-sidedock-vault-profile) {
   background-color:var(--jade-plan-paper) !important;
 }
 body.theme-light .workspace-split.mod-left-split .workspace-leaf-content[data-type="file-explorer"] > .view-content {
