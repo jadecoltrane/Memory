@@ -417,11 +417,14 @@ const animatePanel=(from,to,closing)=>{
 };
 
 let activeCard = null;
-// 本地内联 SVG：三种线性图标共用 currentColor，不依赖外部图片或插件。
+// 本地内联 SVG：刊头统计与近期入口共用 currentColor、线宽与图标尺寸，不依赖外部图片或插件。
 const statIconPaths = {
   book: ["M4 19.5A2.5 2.5 0 0 1 6.5 17H20", "M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2Z","M8 6h8"],
   bulb: ["M9 18h6", "M10 22h4", "M9 14c0-1.5-1-2-2-3a7 7 0 1 1 10 0c-1 1-2 1.5-2 3v1H9Z"],
   link: ["M10 13a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1.5 1.5", "M14 11a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1.5-1.5"],
+  latest: ["M12 22V11", "M12 14C5 14 3 10 3 5c6 0 9 3 9 9Z", "M12 11c0-6 4-9 9-9 0 6-3 9-9 9Z"],
+  viewed: ["M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z", "M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z"],
+  edited: ["M12 20H4V4h10l6 6v2", "M14 4v6h6", "M15 20l-1-4 6-6 3 3-6 6-2 1Z"],
 };
 const appendStatIcon = (card, icon) => {
   const host = card.createEl("span", { cls: "wb-quick-icon", attr: { "aria-hidden": "true" } });
@@ -448,7 +451,7 @@ const addTab = (icon, num, lbl, render, host = bar, style = "wb-card") => {
     const name = num === null ? lbl : lbl + " " + String(num);
     card.setAttribute("aria-label", name);
     card.setAttribute("title", name);
-    card.createEl("span", { cls: "wb-num", text: icon, attr: { "aria-hidden": "true" } });
+    appendStatIcon(card, icon);
     card.createEl("span", { cls: "wb-lbl", text: lbl });
   }
   const toggle = () => {
@@ -486,9 +489,9 @@ setQuickIcon(linksCard, "link", "双链", edges);
 linksCard.onclick = openGraph;
 linksCard.addEventListener("keydown", e => {if (e.key === "Enter" || e.key === " ") {e.preventDefault();openGraph();}});
 
-addTab("🌱", null, "最新笔记", latestPanel, recentLinks, "wb-recent-link");
-addTab("👀", null, "最近浏览", viewedPanel, recentLinks, "wb-recent-link");
-addTab("📝", editedToday.length, "今日编辑", recentPanel, recentLinks, "wb-recent-link");
+addTab("latest", null, "最新笔记", latestPanel, recentLinks, "wb-recent-link");
+addTab("viewed", null, "最近浏览", viewedPanel, recentLinks, "wb-recent-link");
+addTab("edited", editedToday.length, "今日编辑", recentPanel, recentLinks, "wb-recent-link");
 
 
 ```

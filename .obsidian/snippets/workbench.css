@@ -671,19 +671,13 @@ body.is-mobile .markdown-source-view.workbench .cm-editor > .cm-scroller {
   display:flex;
   align-items:center;
   justify-content:center;
-  gap:var(--wb-emoji-gap);
+  gap:4px;
   min-width:0;
   box-sizing:border-box;
   white-space:nowrap;
   cursor:pointer;
 }
-.workbench .wb-recent-link .wb-num {
-  display:inline-flex;
-  align-items:center;
-  justify-content:center;
-  flex:none;
-  font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",emoji !important;
-}
+.workbench .wb-recent-link .wb-quick-icon { color:inherit; }
 .workbench .wb-recent-link .wb-lbl {
   white-space:nowrap;
   min-width:0;
@@ -707,7 +701,7 @@ body.is-mobile .markdown-source-view.workbench .cm-editor > .cm-scroller {
 .workbench .wb-card:active,
 .workbench .wb-card.is-active { background:color-mix(in srgb,var(--interactive-accent) 8%,transparent) !important; }
 @container (max-width:520px) {
-  .workbench .wb-recent-link { padding-inline:4px; gap:var(--wb-emoji-gap); }
+  .workbench .wb-recent-link { padding-inline:4px; gap:4px; }
 }
 
 @media (prefers-reduced-motion:reduce) {
@@ -5585,10 +5579,24 @@ body:not(.is-mobile) .workbench .wb-life-primary-card .wb-today-meta > .wb-meta-
   cursor:pointer; -webkit-tap-highlight-color:transparent;
   transition:background-color 180ms ease,color 180ms ease,opacity 180ms ease;
 }
-/* 页眉近期入口复用探索紧凑切换项的表面与状态；独占通栏、自然宽度居左。 */
-.workbench .wb-recent-tools > .wb-recent-link { width:auto; min-height:var(--wb-header-tab-height,36px); padding-inline:8px !important; white-space:nowrap; }
-/* 首项可见内容与问候、日期共用左边界；保留选中表面，不向容器外溢出。 */
-.workbench .wb-recent-tools > .wb-recent-link:first-child { padding-inline-start:0 !important; }
+/* 双层刊头：快捷入口与右侧统计共用14px线性图标、辅助文字色及4px图文间距。
+   高频入口常态清晰，不再降低整体透明度；无新增外框或布局占位。 */
+.workbench .wb-recent-tools > .wb-recent-link {
+  width:auto;
+  min-height:var(--wb-header-tab-height,36px);
+  padding-inline:8px !important;
+  white-space:nowrap;
+  opacity:1;
+  border-radius:999px;
+  background:color-mix(in srgb,var(--interactive-accent,var(--color-accent)) 3%,transparent) !important;
+}
+@container (max-width:520px) {
+  .workbench .wb-recent-tools > .wb-recent-link { flex:1 1 0; padding-inline:4px !important; }
+  .workbench .wb-recent-tools > .wb-recent-link .wb-lbl { overflow:visible; text-overflow:clip; }
+}
+@container (max-width:300px) {
+  .workbench .wb-recent-tools > .wb-recent-link { flex:0 0 auto; }
+}
 :is(body:not(.is-mobile) .workbench:not(.wb-editorial-mobile),body.is-mobile .workbench,.workbench.wb-editorial-mobile,.workbench) .markdown-preview-sizer.wb-magazine-spread.wb-spread-wide button.wb-focus-switch { padding-inline:12px !important; white-space:nowrap; text-align:left; }
 .workbench .wb-recent-tools > .wb-recent-link:is(.is-active,:active) {
   color:var(--wb-text-accent-ink) !important; opacity:1;
