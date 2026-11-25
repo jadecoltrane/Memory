@@ -23,7 +23,7 @@
   --wb-date-number-color: var(--wb-accent-text);
   --wb-diary-ink: color-mix(in srgb,var(--wb-date-number-color) 72%,var(--text-normal));
   /* NEWS 分类的墨色和微底在 Home 根节点解析，避免探索子树重定义主题色造成偏色。 */
-  --wb-news-label-ink:var(--text-muted);
+  --wb-news-label-ink:var(--wb-diary-ink);
   --wb-news-label-accent:var(--wb-accent);
   --wb-news-label-bg:color-mix(in srgb,var(--wb-news-label-accent) 8%,var(--background-primary));
   /* Soft Multicolor：四个低饱和辅助色；仅局部数字、状态、标签与操作使用。
@@ -3911,7 +3911,7 @@ body.is-mobile .workbench .wb-action-pill:not(:disabled):active,
 .workbench .wb-feed-card-category {
   font-family:var(--wb-editorial-ui);
   font-weight:var(--wb-editorial-body-weight);
-  color:var(--wb-news-label-ink);
+  color:var(--wb-text-accent-ink);
   background:var(--wb-news-label-bg);
   padding:2px 8px;
   border-radius:999px;
@@ -5233,7 +5233,7 @@ body:not(.is-mobile) .workbench .wb-life-primary-card .wb-today-meta > .wb-meta-
   cursor:pointer;
 }
 .workbench .wb-reunion-section :is(.wb-reunion-note-stamp,.wb-reunion-note-stamp span) {
-  color:var(--wb-news-label-ink) !important;
+  color:var(--wb-text-accent-ink) !important;
 }
 .workbench .wb-reunion-section .wb-reunion-note-stamp .wb-reunion-note-date {
   font-family:var(--wb-reunion-stamp-font) !important;
