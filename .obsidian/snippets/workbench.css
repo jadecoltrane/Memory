@@ -5717,9 +5717,21 @@ body:not(.is-mobile) .workbench .wb-life-primary-card .wb-today-meta > .wb-meta-
     opacity:.8; transition:none !important;
   }
   body:not(.is-mobile) .workbench .wb-life-tabbed .wb-recent-native .wb-recent-link:last-child { border-block-end:0 !important; }
-  /* 当月固定在轨道顶部，三个原 Emoji 固定在底部；页签不滑动。 */
+  /* 月份与底部图标之间只保留细竖线：弹性占位不染底色，不参与点击。 */
+  body:not(.is-mobile) .workbench .wb-life-tabbed:has(> .wb-life-support-panel) .wb-recent-native .wb-recent-tools::before {
+    content:""; display:block; order:1; flex:1 1 0;
+    align-self:flex-start; inline-size:0; min-block-size:0;
+    border-inline-start:1px solid var(--wb-card-border);
+    pointer-events:none;
+  }
+  body:not(.is-mobile) .workbench .wb-life-tabbed:has(> .wb-life-support-panel) .wb-recent-native .wb-recent-link { order:2; }
   body:not(.is-mobile) .workbench .wb-life-tabbed:has(> .wb-life-support-panel) .wb-recent-native .wb-month-return {
-    display:flex; flex:0 0 46px; min-height:46px; margin-block-end:auto !important;
+    display:flex; order:0; flex:0 0 46px; min-height:46px; margin-block-end:0 !important;
+  }
+  /* 月份与最新笔记为向内容区凸出的半圆弧，其余图标沿用平直边。 */
+  body:not(.is-mobile) .workbench .wb-life-tabbed:has(> .wb-life-support-panel) .wb-recent-native :is(.wb-month-return,.wb-month-return + .wb-recent-link) {
+    border-start-start-radius:999px;
+    border-end-start-radius:999px;
   }
   body:not(.is-mobile) .workbench .wb-life-tabbed:has(> .wb-life-support-panel) .wb-recent-native .wb-recent-link:not(.wb-month-return) .wb-lbl { display:none; }
   body:not(.is-mobile) .workbench .wb-life-tabbed:has(> .wb-life-support-panel) .wb-recent-native .wb-month-return .wb-lbl {
@@ -5734,7 +5746,7 @@ body:not(.is-mobile) .workbench .wb-life-primary-card .wb-today-meta > .wb-meta-
     background:var(--wb-surface) !important;
   }
   body:not(.is-mobile) .workbench .wb-life-tabbed .wb-recent-native .wb-recent-link:is(.is-active,[aria-expanded="true"],:active)::after {
-    content:""; position:absolute; inset-inline-end:0; inset-block:8px;
+    content:""; position:absolute; inset-inline-start:1px; inset-block:10px;
     width:2px; border-radius:2px;
     background:var(--interactive-accent,var(--color-accent)); pointer-events:none;
   }
