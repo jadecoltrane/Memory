@@ -1873,6 +1873,21 @@ const spreadIsWide=sizer=>{
   const style=sizer.ownerDocument.defaultView.getComputedStyle(sizer);
   return sizer.clientWidth-(parseFloat(style.paddingLeft)||0)-(parseFloat(style.paddingRight)||0)>=768;
 };
+// 目录只在宽屏创建标题行，直接读取真实节点（包括隐藏卡片），不读取摘要或复制内容。
+const syncFocusDirectory=()=>{
+  if(!spreadWide||!focusSwitch?.isConnected)return;
+  for(const {key,node} of focusPanels){
+    const btn=focusSwitch.querySelector('button[data-focus-key="'+key+'"]');
+    const line=btn?.querySelector(".wb-focus-directory-title");
+    if(!line)continue;
+    const heading=key==="reunion"?node.querySelector(".wb-reunion-note:not(.wb-reunion-outgoing) .wb-reunion-note-title"):
+      key==="draw"?(node.querySelector('.callout[data-callout="draw"] > .callout-content > ol > li:first-child')||node.querySelector('.callout[data-callout="draw"] > .callout-content > h4')):
+      node.querySelector('.callout[data-callout="'+key+'"] > .callout-content > h4');
+    const value=(heading?.textContent||"").replace(/\s+/g," ").trim();
+    if(line.textContent!==value)line.textContent=value;
+    if(line.getAttribute("title")!==value)line.setAttribute("title",value);
+  }
+};
 const activateExplore=(key,animate=false)=>{
   if(!focusPanels.some(item=>item.key===key))return;
   const changed=focusActive!==key;
@@ -1923,7 +1938,10 @@ const syncSpreadLayout=()=>{
   });
   if(rows.some(row=>!row)||new Set(rows.map(row=>row.wrapper)).size!==3){clearSpread();return;}
   const next=[[sizer,"wb-magazine-spread"],[sizer,spreadWide?"wb-spread-wide":"wb-spread-compact"],...chain.map(node=>[node,"wb-spread-pass"]),[heading,"wb-spread-heading"],[reunion,"wb-spread-reunion"],...rows.flatMap(({kind,wrapper})=>[[wrapper,"wb-spread-row"],[wrapper,"wb-spread-"+kind]])];
-  if(focusSwitch?.isConnected&&next.length===spreadMarks.length&&next.every(([node,cls],i)=>node===spreadMarks[i][0]&&cls===spreadMarks[i][1]&&node.classList.contains(cls)))return;
+  if(focusSwitch?.isConnected&&next.length===spreadMarks.length&&next.every(([node,cls],i)=>node===spreadMarks[i][0]&&cls===spreadMarks[i][1]&&node.classList.contains(cls))){
+    syncFocusDirectory();
+    return;
+  }
   const hadFocus=focusSwitch?.contains(sizer.ownerDocument.activeElement);
   clearSpread();
   spreadMarks=next;
@@ -1931,10 +1949,15 @@ const syncSpreadLayout=()=>{
   focusPanels=[{key:"reunion",node:reunion},...rows.map(({kind,wrapper})=>({key:kind,node:wrapper}))];
   focusSwitch=dv.container.createEl("nav",{cls:"wb-focus-switcher",attr:{"aria-label":"今日探索切换"}});
   for(const [key,label,fullLabel] of focusOptions){
-    const btn=focusSwitch.createEl("button",{cls:"wb-focus-switch",text:label,attr:{type:"button","data-focus-key":key,"aria-label":fullLabel,"aria-pressed":"false",title:fullLabel}});
+    const btn=focusSwitch.createEl("button",{cls:"wb-focus-switch",text:spreadWide?"":label,attr:{type:"button","data-focus-key":key,"aria-label":fullLabel,"aria-pressed":"false",title:fullLabel}});
+    if(spreadWide){
+      btn.createEl("span",{cls:"wb-focus-directory-label",text:label.split(" ")[0]+" "+fullLabel});
+      btn.createEl("span",{cls:"wb-focus-directory-title"});
+    }
     btn.onclick=event=>{event.preventDefault();event.stopPropagation();activateExplore(key,true);};
   }
   activateExplore(focusActive);
+  syncFocusDirectory();
   if(hadFocus)focusSwitch.querySelector('button[aria-pressed="true"]')?.focus({preventScroll:true});
 };
 const editorialOwner=Symbol.for("jade.home.editorial.controller");
@@ -1942,6 +1965,7 @@ const isEditorialMutation=record=>{
   const target=record.target.nodeType===1?record.target:record.target.parentElement;
   // 分页数字、折叠控件和生成的内容的正常交互不触发重新初始化。
   if(target?.closest(".wb-feed-track,.wb-feed-pagination,.wb-feed-counter,.wb-explore-native,.wb-draw-answer-toggle,.wb-ticket-stub,.wb-seed-sources,.wb-draw-answer-panel"))return false;
+  if(spreadWide&&target?.closest(".wb-reunion-note:not(.wb-reunion-outgoing)"))return true;
   if(target?.closest(editorialSelector))return true;
   return [...record.addedNodes,...record.removedNodes].some(node=>node.nodeType===1&&
     (node.matches(editorialSelector+",.wb-explore")||node.querySelector(editorialSelector+",.wb-explore")));
