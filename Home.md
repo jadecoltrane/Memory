@@ -264,6 +264,21 @@ const recentLinks = quickNav.createEl("div", { cls: "wb-recent-tools" });
 const panel = dv.container.createEl("div", { cls: "wb-panel" });
 panel.hidden = true;
 
+let panelMotion=null;
+const panelReduced=()=>Boolean(panel.ownerDocument.defaultView?.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches);
+const panelState=()=>panel.hidden?{height:"0px",marginTop:"0px",opacity:"0"}:{
+  height:getComputedStyle(panel).height,marginTop:getComputedStyle(panel).marginTop,opacity:getComputedStyle(panel).opacity
+};
+const animatePanel=(from,to,closing)=>{
+  const finish=()=>{if(closing&&!activeCard){panel.hidden=true;panel.innerHTML="";}panel.inert=Boolean(closing&&!activeCard);};
+  if(panelReduced()||typeof panel.animate!=="function"||!panel.isConnected){finish();return;}
+  try{
+    const anim=panel.animate([{...from,clipPath:"inset(0)"},{...to,clipPath:"inset(0)"}],{duration:250,easing:"cubic-bezier(.2,.7,.2,1)",fill:"both"});
+    panelMotion=anim;
+    anim.finished.then(()=>{if(panelMotion===anim){finish();panelMotion=null;anim.cancel();}},()=>{});
+  }catch(_){finish();}
+};
+
 let activeCard = null;
 // 本地内联 SVG：三种线性图标共用 currentColor，不依赖外部图片或插件。
 const statIconPaths = {
@@ -300,18 +315,23 @@ const addTab = (icon, num, lbl, render, host = bar, style = "wb-card") => {
     card.createEl("span", { cls: "wb-lbl", text: lbl });
   }
   const toggle = () => {
-    panel.innerHTML = "";
+    const from=panelState();
+    if(panelMotion){panelMotion.cancel();panelMotion=null;}
     if (activeCard === card) {
       activeCard = null;
       card.classList.remove("is-active");card.setAttribute("aria-expanded", "false");
-      panel.hidden = true;
+      panel.inert=true;
+      animatePanel(from,{height:"0px",marginTop:"0px",opacity:"0"},true);
       return;
     }
     if (activeCard) {activeCard.classList.remove("is-active");activeCard.setAttribute("aria-expanded", "false");}
     activeCard = card;
     card.classList.add("is-active");card.setAttribute("aria-expanded", "true");
+    panel.innerHTML="";
     panel.hidden = false;
+    panel.inert=false;
     render(panel);
+    animatePanel({...from,opacity:from.height==="0px"?"0":".65"},panelState(),false);
   };
   card.addEventListener("click", toggle);
   card.addEventListener("keydown", e => {
@@ -372,7 +392,25 @@ caption.createEl("div", { cls: "wb-daily-painting-desc", text: p["painting-intro
 const guide = String(p["painting-guide"] ?? "").trim();
 if (guide) {
   const det = caption.createEl("details", { cls: "wb-painting-guide" });
-  det.createEl("summary", { text: "看懂这幅画" });
+  const guideSummary=det.createEl("summary", { text: "看懂这幅画" });
+  // 原生 details 保留键盘点击；在切换后测自然高度，合上动画完成才隐藏正文。
+  let guideMotion=null,guideWanted=det.open;
+  guideSummary.addEventListener("click",event=>{
+    event.preventDefault();
+    const from=getComputedStyle(det).height;
+    if(guideMotion){guideMotion.cancel();guideMotion=null;}
+    guideWanted=!guideWanted;
+    const opening=guideWanted;
+    det.open=opening;
+    if(det.ownerDocument.defaultView?.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches||typeof det.animate!=="function")return;
+    const to=getComputedStyle(det).height;
+    if(!opening)det.open=true;
+    try{
+      const anim=det.animate([{height:from,clipPath:"inset(0)"},{height:to,clipPath:"inset(0)"}],{duration:250,easing:"cubic-bezier(.2,.7,.2,1)",fill:"both"});
+      guideMotion=anim;
+      anim.finished.then(()=>{if(guideMotion===anim){det.open=opening;guideMotion=null;anim.cancel();}},()=>{});
+    }catch(_){det.open=opening;}
+  });
   for (const row of guide.split("\n")) {
     const m = row.match(/^([^::]+)[::](.*)$/);
     const para = det.createEl("p");
@@ -525,6 +563,20 @@ async function render(){
   // 旧一轮异步读取较晚完成时，不能再把「近期安排」叠加到新一轮界面。
   if(thisRender!==renderSerial||!rhythmActive())return;
   root.empty();
+  // 短动效只由真实用户操作触发；重新渲染和初始同步不播放。
+  const lifeMotions=new WeakMap();
+  const lifeCanAnimate=el=>rhythmActive()&&el?.isConnected&&typeof el.animate==="function"&&!el.ownerDocument.defaultView?.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
+  const stopLifeMotion=el=>{const anim=lifeMotions.get(el);if(anim){anim.cancel();lifeMotions.delete(el);}};
+  const lifeMotion=async(el,frames,duration=180)=>{
+    if(!lifeCanAnimate(el))return;
+    stopLifeMotion(el);
+    try{
+      const anim=el.animate(frames,{duration,easing:"cubic-bezier(.2,.7,.2,1)"});
+      lifeMotions.set(el,anim);
+      try{await anim.finished;}catch(_){}
+      if(lifeMotions.get(el)===anim)lifeMotions.delete(el);
+    }catch(_){}
+  };
   const cn=Object.fromEntries(new Intl.DateTimeFormat("en-US",{timeZone:"Asia/Shanghai",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",hourCycle:"h23"}).formatToParts(new Date()).filter(p=>p.type!=="literal").map(p=>[p.type,p.value]));
   const nowDate=[cn.year,cn.month,cn.day].join("-"),dateUTC=Date.parse(nowDate+"T00:00:00Z");
   if(lastRenderedDate!==nowDate)lastRenderedDate=nowDate;
@@ -576,6 +628,7 @@ async function render(){
         try{
           await toggleTodayCompletion(text,wanted);
           line.classList.toggle("is-completed",wanted);
+          if(wanted)void lifeMotion(check,[{transform:"scale(.92)"},{transform:"scale(1.08)",offset:.55},{transform:"scale(1)"}],150);
         }catch(err){
           check.checked=!wanted;
           line.classList.toggle("is-completed",check.checked);
@@ -666,7 +719,7 @@ async function render(){
   });
   todaySave.addEventListener("click",async()=>{
     const nextToday=[...new Set(todayDraft.map(x=>cleanPlanText(x.text)).filter(Boolean))];
-    todaySave.disabled=true;todayCancel.disabled=true;
+    todaySave.disabled=true;todayCancel.disabled=true;todaySave.setAttribute("aria-busy","true");todaySave.setText("保存中…");
     try{
       const raw=await app.vault.read(weekFile);
       const liveToday=list(raw,"确定日期").filter(r=>r[0]===nowDate);
@@ -678,11 +731,12 @@ async function render(){
       const next=rewritePlanRows(raw,"确定日期",
         replaceMatchingRows(allFixed,r=>r[0]===nowDate,fixedReplacement));
       if(next!==raw)await app.vault.modify(weekFile,next);
+      new Notice("今日计划已保存",1600);
       await render();
     }catch(e){
       todayError.setText(e.message?.startsWith("计划已由其他设备修改")?e.message:"保存失败，请检查同步后重试。");
     }finally{
-      todaySave.disabled=false;todayCancel.disabled=false;
+      todaySave.disabled=false;todayCancel.disabled=false;todaySave.removeAttribute("aria-busy");todaySave.setText("保存");
     }
   });
 
@@ -770,7 +824,7 @@ async function render(){
         try{
           if(ongoing)await recordWeeklyProgress(itemData.text);
           else await recordWeeklyCompletion(itemData.text);
-          await syncWeeklyActivity();
+          await syncWeeklyActivity(true);
           await syncTodayProgressSummary();
         }catch(e){
           done.disabled=false;
@@ -783,7 +837,7 @@ async function render(){
         finish.disabled=true;
         try{
           await recordWeeklyCompletion(itemData.text);
-          await syncWeeklyActivity();
+          await syncWeeklyActivity(true);
           await syncTodayProgressSummary();
         }catch(e){
           done.disabled=false;
@@ -795,7 +849,7 @@ async function render(){
         undo.disabled=true;
         try{
           await undoWeeklyCompletion(itemData.text);
-          await syncWeeklyActivity();
+          await syncWeeklyActivity(true);
           await syncTodayProgressSummary();
         }catch(e){
           undo.disabled=false;
@@ -969,12 +1023,18 @@ async function render(){
     }
     if(!removed)throw Error("Missing weekly completion entry");
   };
-  const syncWeeklyActivity=async()=>{
+  const syncWeeklyActivity=async(animate=false)=>{
     if(!progressButtons.length)return;
     const lineSets=await Promise.all(weekDates.map(readDiaryDayLines));
     const today=beijingDay();
     const todayIndex=weekDates.indexOf(today);
     const todayLines=todayIndex>=0?lineSets[todayIndex]:await readDiaryDayLines(today);
+    // FLIP：记录重排前位置，再根据真实完成数据迁移；折叠的已完成区仍保持折叠。
+    const moving=animate&&lifeCanAnimate(weekFocus);
+    const fromHeight=moving?getComputedStyle(weekFocus).height:"";
+    const fromRows=moving?new Map(progressButtons.filter(x=>x.row.getClientRects().length).map(x=>[x.row,x.row.getBoundingClientRect()])):null;
+    const fromCount=completedList.children.length;
+    if(moving){stopLifeMotion(weekFocus);for(const {row} of progressButtons)stopLifeMotion(row);}
     let completedCount=0;
     for(const entry of progressButtons){
       const {item,button,finish,undo,menu,title,meta,row}=entry;
@@ -1028,6 +1088,19 @@ async function render(){
       completedToggle.setAttribute("aria-expanded",String(!completedList.hidden));
       completedToggle.setText("已完成 "+completedCount+" 项 "+(completedList.hidden?"⌄":"⌃"));
     }
+    if(moving){
+      const toHeight=getComputedStyle(weekFocus).height;
+      if(fromHeight!==toHeight)void lifeMotion(weekFocus,[{height:fromHeight},{height:toHeight}],250);
+      for(const {row} of progressButtons){
+        if(!row.getClientRects().length)continue;
+        const from=fromRows.get(row),to=row.getBoundingClientRect();
+        if(from){
+          const x=from.left-to.left,y=from.top-to.top;
+          if(Math.abs(x)+Math.abs(y)>1)void lifeMotion(row,[{transform:"translate("+x+"px,"+y+"px)"},{transform:"translate(0,0)"}],250);
+        }else void lifeMotion(row,[{opacity:.35,transform:"translateY(4px)"},{opacity:1,transform:"translateY(0)"}],180);
+      }
+      if(fromCount!==completedCount&&completedToggle.getClientRects().length)void lifeMotion(completedToggle,[{opacity:.45},{opacity:1}],180);
+    }
   };
   const syncTodayProgressSummary=async()=>{
     const lines=await readDiaryDayLines(beijingDay());
@@ -1060,7 +1133,7 @@ async function render(){
         undo.disabled=true;
         try{
           await undoWeeklyActivity(item,completed);
-          await syncWeeklyActivity();
+          await syncWeeklyActivity(true);
           await syncTodayProgressSummary();
         }catch(e){
           undo.disabled=false;
@@ -1075,19 +1148,20 @@ async function render(){
   diarySave.addEventListener("click",async()=>{
     const entry=diaryInput.value;
     if(!entry.trim())return;
-    diarySave.disabled=true;diaryStatus.setText("");
+    diarySave.disabled=true;diarySave.setAttribute("aria-busy","true");diarySave.setText("保存中…");diaryStatus.setText("");
     try{
       const date=beijingDay();
       const {path}=await ensureDiaryFile(date,entry);
       diaryInput.value="";
       diaryStatus.setText("已保存至 "+date+"，可继续写。");
+      void lifeMotion(diaryStatus,[{opacity:.35,transform:"translateY(3px)"},{opacity:1,transform:"translateY(0)"}]);
       const old=diaryActions.querySelector(".wb-diary-open");
       if(old)old.remove();
       const view=diaryActions.createEl("a",{cls:"wb-rhythm-link wb-diary-open",text:"查看当日日记 ↗",attr:{href:"#"}});
       view.addEventListener("click",e=>{e.preventDefault();app.workspace.openLinkText(path,"/",false);});
     }catch(e){
       diaryStatus.setText("保存失败，文字仍在输入框。请检查同步后重试。");
-    }finally{diarySave.disabled=false;}
+    }finally{diarySave.disabled=false;diarySave.removeAttribute("aria-busy");diarySave.setText("保存日记");}
   });
   // 月度层只保留一个方向。
   const monthKey=nowDate.slice(0,7);
@@ -1170,17 +1244,18 @@ async function render(){
     save.addEventListener("click",async()=>{
       const value=clean(mainInput.value);
       if(!value){error.setText("请先填写本月方向。");mainInput.focus();return;}
-      save.disabled=true;cancel.disabled=true;
+      save.disabled=true;cancel.disabled=true;save.setAttribute("aria-busy","true");save.setText("保存中…");
       try{
         const raw=await app.vault.read(monthGoalFile);
         const current=parseMonthlyGoal(list(raw,"月度目标"),monthKey);
         if(current.main!==goals.main)throw Error("计划已由其他设备修改，请刷新首页后重新编辑。");
         const next=rewriteMonthGoals(raw,monthKey,value);
         if(next!==raw)await app.vault.modify(monthGoalFile,next);
+        new Notice("本月方向已保存",1600);
         await render();
       }catch(e){
         error.setText(e.message?.startsWith("计划已由其他设备修改")?e.message:"保存失败，请检查同步后重试。");
-      }finally{save.disabled=false;cancel.disabled=false;}
+      }finally{save.disabled=false;cancel.disabled=false;save.removeAttribute("aria-busy");save.setText("保存");}
     });
   }
   // 当前北京时间时段的餐次标题始终显示；只使用今天已经完整写入的该餐3条推荐。
@@ -1222,7 +1297,18 @@ async function render(){
       dish.setText(currentChoices[index][0]);
     };
     choose(0);
-    swap.addEventListener("click",()=>choose(index+1));
+    let swapping=false;
+    swap.addEventListener("click",async()=>{
+      if(swapping)return;
+      if(!lifeCanAnimate(dish)){choose(index+1);return;}
+      swapping=true;
+      try{
+        await lifeMotion(dish,[{opacity:1},{opacity:0}],80);
+        if(!rhythmActive()||!dish.isConnected)return;
+        choose(index+1);
+        await lifeMotion(dish,[{opacity:0,transform:"translateY(3px)"},{opacity:1,transform:"translateY(0)"}],100);
+      }finally{swapping=false;}
+    });
   }
   // 单一生活记录入口：日记留在今日主卡中，记录日常、感受与成长发现。
   diaryToggle.addEventListener("click",()=>{
@@ -1688,9 +1774,14 @@ const enhanceExplore=()=>{
       summary.setAttribute("title","阅读全文");
       // 阻止 Obsidian 标题行自身的点击处理影响原生 details 开关。
       det.addEventListener("click",event=>event.stopPropagation());
+      let lastOpen=null,readingMotion=null;
       const sync=()=>{
         const children=Array.from(content.children),first=children.find(x=>x.tagName==="P");
         const open=det.open,currentMobile=editorialMobile();
+        const moving=lastOpen!==null&&lastOpen!==open&&card.isConnected&&typeof card.animate==="function"&&!card.ownerDocument.defaultView?.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
+        const from=moving?getComputedStyle(card).height:"";
+        if(lastOpen!==open&&readingMotion){readingMotion.cancel();readingMotion=null;}
+        lastOpen=open;
         card.classList.toggle("wb-explore-expanded",open);
         for(const x of children){
           const sources=x.classList.contains("wb-seed-sources");
@@ -1702,6 +1793,14 @@ const enhanceExplore=()=>{
         title.setAttribute("role","button");
         title.tabIndex=0;
         title.setAttribute("aria-expanded",String(open));
+        if(moving){
+          const to=getComputedStyle(card).height;
+          if(from!==to)try{
+            const anim=card.animate([{height:from,clipPath:"inset(0)"},{height:to,clipPath:"inset(0)"}],{duration:250,easing:"cubic-bezier(.2,.7,.2,1)"});
+            readingMotion=anim;
+            anim.finished.then(()=>{if(readingMotion===anim)readingMotion=null;},()=>{});
+          }catch(_){}
+        }
       };
       // 显式切换 open，避免手机端嵌套在 Callout 标题内时 summary 点击被宿主吞掉。
       summary.addEventListener("click",event=>{

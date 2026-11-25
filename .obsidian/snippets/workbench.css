@@ -5295,3 +5295,31 @@ body:not(.is-mobile) .workbench .wb-life-primary-card .wb-today-meta > .wb-meta-
 .workbench .wb-life-primary-card .wb-today-date.wb-date-number {
   font-size:var(--home-fs-title) !important;
 }
+
+/* 微动效：不改变静态视觉，状态转换与保存结果绑定。 */
+.workbench .wb-life-primary-card .wb-today-check-text {
+  transition:color 150ms ease,opacity 150ms ease;
+}
+.workbench .wb-life-support-panel .wb-week-focus-text,
+.workbench .wb-life-support-panel .wb-week-focus-meta {
+  transition:color 150ms ease,opacity 150ms ease;
+}
+.workbench :is(.wb-month-save,.wb-diary-save)[aria-busy="true"] {
+  cursor:progress;
+}
+/* 宽屏叠纸采用独立阅读列，保持原卡片比例而非拉满桌面。 */
+@container wb-home-content (min-width:768px) {
+  body:not(.is-mobile) .workbench .wb-reunion-section {
+    --wb-reunion-tail:26px;
+  }
+  body:not(.is-mobile) .workbench .wb-reunion-section .wb-reunion-note-wrap {
+    max-width:600px;
+    margin-inline:auto;
+  }
+}
+@media (prefers-reduced-motion:reduce) {
+  .workbench .wb-life-primary-card .wb-today-check-text,
+  .workbench .wb-life-support-panel :is(.wb-week-focus-text,.wb-week-focus-meta) {
+    transition:none !important;
+  }
+}
