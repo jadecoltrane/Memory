@@ -5682,7 +5682,7 @@ body:not(.is-mobile) .workbench:not(.wb-editorial-mobile) .wb-magazine-spread .w
     grid-template-columns:minmax(0,55%) minmax(0,1fr);
     column-gap:28px; align-items:stretch;
   }
-  /* 四张主卡均按实际内容高度，短侧在同一网格行内居中；目录固定四行，各64px。 */
+  /* 主卡按实际内容高度，短卡垂直居中；目录固定四行各64px，始终贴齐网格行顶部。 */
   body:not(.is-mobile) .workbench:not(.wb-editorial-mobile) .markdown-preview-sizer.wb-magazine-spread.wb-spread-wide .wb-spread-reunion:not(.wb-focus-off),
   body:not(.is-mobile) .workbench:not(.wb-editorial-mobile) .markdown-preview-sizer.wb-magazine-spread.wb-spread-wide > .wb-spread-row:not(.wb-focus-off) {
     align-self:center; height:auto !important; min-height:0 !important; min-width:0;
@@ -5699,7 +5699,7 @@ body:not(.is-mobile) .workbench:not(.wb-editorial-mobile) .wb-magazine-spread .w
   body:not(.is-mobile) .workbench:not(.wb-editorial-mobile) .markdown-preview-sizer.wb-magazine-spread.wb-spread-wide .wb-focus-switcher {
     --wb-focus-row-height:64px;
     display:flex; flex-direction:column; justify-content:space-between;
-    align-self:center; gap:0; min-width:0; width:100%;
+    align-self:start; gap:0; min-width:0; width:100%;
     box-sizing:border-box; height:calc(4 * var(--wb-focus-row-height)); margin:0;
   }
   body:not(.is-mobile) .workbench:not(.wb-editorial-mobile) .markdown-preview-sizer.wb-magazine-spread.wb-spread-wide .wb-focus-switcher button.wb-focus-switch {
