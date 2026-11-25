@@ -282,22 +282,18 @@ body.is-mobile .markdown-source-view.workbench .cm-editor > .cm-scroller {
 .workbench .cm-embed-block:has(.wb-header-diagnostics[hidden]) { display:none !important; }
 .workbench .wb-infobar {
   display:block;
-  grid-column:1;
+  grid-column:1 / -1;
   grid-row:1;
   min-width:0;
   padding:0;
   margin:0;
-  position:relative;
-  isolation:isolate;
 }
-/* 问候区纸感拱形底纹：只在问候与日期背后绘制，不占布局空间。 */
-.workbench .wb-infobar::before {
+/* 刊头共用整幅拱形底纹，问候与工具区形成一个整体。 */
+.workbench .wb-quicknav::before {
   content:"";
   position:absolute;
-  inset-block:0;
-  inset-inline-start:0;
-  inline-size:min(100%,220px);
-  border-radius:50% 50% 0 0 / 75% 75% 0 0;
+  inset:0;
+  border-radius:50% 50% 12px 12px / 44px 44px 12px 12px;
   background:color-mix(in srgb,var(--interactive-accent,var(--color-accent)) 5%,transparent);
   z-index:-1;
   pointer-events:none;
@@ -577,33 +573,47 @@ body.is-mobile .markdown-source-view.workbench .cm-editor > .cm-scroller {
   overflow-wrap: anywhere;
   font-family:var(--wb-editorial-title);
 }
-/* 上方刊头左右分栏，下方无框导航通栏。 */
+/* 问候独占上层，快捷入口和统计共享下层工具条。 */
 .workbench .wb-quicknav {
   --wb-header-tab-height:36px;
   --wb-header-stat-height:max(20px,calc(var(--home-fs-title) * 1.4));
   display:grid;
-  grid-template-columns:minmax(0,1fr) max-content;
+  grid-template-columns:minmax(0,1fr);
   grid-template-rows:auto auto;
-  column-gap:10px;
-  row-gap:8px;
+  row-gap:12px;
   align-items:center;
   margin-block:0;
-  padding-block-start:4px;
+  padding:12px 12px 8px;
+  position:relative;
+  isolation:isolate;
 }
 .workbench .wb-infobar .wb-date {
   margin:6px 0 0;
   padding:0;
 }
-.workbench .wb-header-tools { display:contents; }
-.workbench .wb-cards {
+.workbench .wb-header-tools {
   display:grid;
+  grid-column:1 / -1;
+  grid-row:2;
+  grid-template-columns:minmax(0,1fr) auto;
+  align-items:center;
+  gap:8px;
+  min-width:0;
+  padding:4px 8px;
+  box-sizing:border-box;
+  border:1px solid var(--wb-hairline);
+  border-radius:12px;
+  background:color-mix(in srgb,var(--wb-surface) 78%,transparent);
+}
+.workbench .wb-cards {
+  display:flex;
   grid-column:2;
   grid-row:1;
-  grid-template-columns:max-content;
-  justify-items:end;
+  flex-wrap:wrap;
+  justify-content:flex-end;
   align-items:center;
   align-self:center;
-  gap:2px;
+  gap:10px;
   min-width:0;
   margin:0;
   padding:0;
@@ -651,8 +661,8 @@ body.is-mobile .markdown-source-view.workbench .cm-editor > .cm-scroller {
 .workbench .wb-quick-icon svg { display:block; width:100%; height:100%; }
 .workbench .wb-recent-tools {
   display:flex;
-  grid-column:1 / -1;
-  grid-row:2;
+  grid-column:1;
+  grid-row:1;
   align-self:stretch;
   align-items:center;
   flex-wrap:wrap;
@@ -5579,23 +5589,41 @@ body:not(.is-mobile) .workbench .wb-life-primary-card .wb-today-meta > .wb-meta-
   cursor:pointer; -webkit-tap-highlight-color:transparent;
   transition:background-color 180ms ease,color 180ms ease,opacity 180ms ease;
 }
-/* 双层刊头：快捷入口与右侧统计共用14px线性图标、辅助文字色及4px图文间距。
-   高频入口常态清晰，不再降低整体透明度；无新增外框或布局占位。 */
+/* 一个共享工具条：三项快捷入口与三项统计横向并排，取消独立胶囊常态底。 */
 .workbench .wb-recent-tools > .wb-recent-link {
   width:auto;
   min-height:var(--wb-header-tab-height,36px);
   padding-inline:8px !important;
   white-space:nowrap;
   opacity:1;
-  border-radius:999px;
-  background:color-mix(in srgb,var(--interactive-accent,var(--color-accent)) 3%,transparent) !important;
+  border-radius:8px;
+  background:transparent !important;
 }
-@container (max-width:520px) {
+.workbench .wb-header-tools .wb-cards {
+  border-inline-start:1px solid var(--wb-hairline) !important;
+  padding-inline-start:12px;
+}
+.workbench .wb-header-tools .wb-card {
+  min-height:var(--wb-header-tab-height,36px);
+  padding-inline:4px;
+}
+@container (max-width:660px) {
+  .workbench .wb-header-tools { grid-template-columns:minmax(0,1fr); gap:4px; }
+  .workbench .wb-header-tools .wb-cards {
+    grid-column:1;
+    grid-row:2;
+    justify-content:space-around;
+    border-inline-start:0 !important;
+    border-block-start:1px solid var(--wb-hairline) !important;
+    padding:4px 0 0;
+  }
   .workbench .wb-recent-tools > .wb-recent-link { flex:1 1 0; padding-inline:4px !important; }
   .workbench .wb-recent-tools > .wb-recent-link .wb-lbl { overflow:visible; text-overflow:clip; }
 }
-@container (max-width:300px) {
-  .workbench .wb-recent-tools > .wb-recent-link { flex:0 0 auto; }
+@container (max-width:340px) {
+  .workbench .wb-quicknav { padding-inline:6px; }
+  .workbench .wb-header-tools { padding-inline:4px; }
+  .workbench .wb-recent-tools > .wb-recent-link { flex:1 1 auto; }
 }
 :is(body:not(.is-mobile) .workbench:not(.wb-editorial-mobile),body.is-mobile .workbench,.workbench.wb-editorial-mobile,.workbench) .markdown-preview-sizer.wb-magazine-spread.wb-spread-wide button.wb-focus-switch { padding-inline:12px !important; white-space:nowrap; text-align:left; }
 .workbench .wb-recent-tools > .wb-recent-link:is(.is-active,:active) {
