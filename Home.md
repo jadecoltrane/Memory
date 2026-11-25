@@ -1977,22 +1977,18 @@ const splitFeedAttribution=text=>{
 const feedArticleSource=node=>node.tagName==="P"&&(
   node.classList.contains("wb-feed-source-link")||/^原文[:：]/.test((node.textContent||"").trim())
 );
-const renderFeedArticleSource=node=>{
+const renderFeedArticleSource=(node,sourceRow)=>{
   const link=node.querySelector("a[href]");
   if(!link)return;
+  const attribution=sourceRow.querySelector(".wb-feed-attribution");
   node.classList.add("wb-feed-source-link");
-  link.classList.add("wb-feed-source-icon");
-  link.setAttribute("aria-label","查看原文");
+  link.classList.remove("wb-feed-source-icon");
+  link.classList.add("external-link");
+  link.setAttribute("aria-label",attribution?.textContent?attribution.textContent+"，查看原文":"查看原文");
   link.setAttribute("title","查看原文");
-  const svg=node.ownerDocument.createElementNS("http://www.w3.org/2000/svg","svg");
-  svg.setAttribute("viewBox","0 0 16 16");
-  svg.setAttribute("aria-hidden","true");
-  svg.setAttribute("focusable","false");
-  const path=node.ownerDocument.createElementNS("http://www.w3.org/2000/svg","path");
-  path.setAttribute("d","M9 3.5h3.5V7M12.5 3.5 7 9M7 3.5H4.5a1 1 0 0 0-1 1v7a1 1 0 0 0 1 1h7a1 1 0 0 0 1-1V9");
-  path.setAttribute("fill","none");path.setAttribute("stroke","currentColor");
-  path.setAttribute("stroke-width","1.25");path.setAttribute("stroke-linecap","round");path.setAttribute("stroke-linejoin","round");
-  svg.appendChild(path);link.replaceChildren(svg);node.replaceChildren(link);
+  // 与探索区「参考资料」一样使用 Obsidian 原生外链标记，不额外绘制 SVG 或按钮。
+  link.replaceChildren(attribution||node.ownerDocument.createTextNode("\u00a0"));
+  node.replaceChildren(link);
 };
 const feedReducedMotion=()=>window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
 const feedTracks=new WeakSet();
@@ -2143,7 +2139,7 @@ const enhanceFeed=()=>{
       for(const node of group.body){
         if(feedCategory(node)){node.remove();continue;}
         if(feedArticleSource(node)&&node.querySelector("a[href]")){
-          renderFeedArticleSource(node);sourceRow.appendChild(node);
+          renderFeedArticleSource(node,sourceRow);sourceRow.appendChild(node);
         }else body.appendChild(node);
       }
       items.push(item);
