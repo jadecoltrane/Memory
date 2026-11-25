@@ -4113,7 +4113,9 @@ body.is-mobile .workbench .wb-action-pill:not(:disabled):active,
 .workbench .wb-card .wb-num {
   display:inline-block;
   text-align:right;
-  /* 统计数字与月份数字共用下方日期数字排版。 */
+  /* 统计是辅助信息：沿用月份字形与字号，但不用强调色或加粗。 */
+  color:var(--wb-muted-text) !important;
+  font-weight:var(--wb-editorial-body-weight) !important;
 }
 /* 三个栏目眉题均在卡片之外，横线长度及下方留白严格共用。 */
 .workbench .wb-life-editorial-heading,
@@ -5317,7 +5319,6 @@ body:not(.is-mobile) .workbench .wb-life-primary-card .wb-today-meta > .wb-meta-
 
 /* 日期和月份保留加粗；页眉三项统计沿用原数字字重。 */
 .workbench .wb-today-date.wb-date-number,
-.workbench .wb-card .wb-num,
 .workbench .wb-life-support-panel .wb-month-inline-head > .wb-month-label > .wb-date-number,
 .workbench .wb-life-support-panel .wb-month-inline-head > .wb-month-label > span:not(.wb-date-number) {
   font-weight:700 !important;
@@ -5872,7 +5873,7 @@ body:not(.is-mobile) .markdown-source-view.workbench .cm-editor > .cm-scroller {
 .workbench .markdown-preview-sizer > :has(.wb-quicknav):has(+ :has(.wb-daily-painting)) {
   margin-block-end:-4px;
 }
-/* 月份单位、月份数字和页眉统计共用 Home 字体、字号与行高，保留原加粗及数字强调色。 */
+/* 月份单位、月份数字和页眉统计共用 Home 字体、字号与行高；统计独立使用常规字重与次级文字色。 */
 .workbench .wb-card .wb-num,
 .workbench .wb-life-support-panel .wb-month-inline-head > .wb-month-label,
 .workbench .wb-life-support-panel .wb-month-inline-head > .wb-month-label > span {
