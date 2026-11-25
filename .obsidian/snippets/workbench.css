@@ -674,11 +674,6 @@ body.is-mobile .markdown-source-view.workbench .cm-editor > .cm-scroller {
 }
 @media (hover:hover) and (pointer:fine) {
   .workbench .wb-card:hover { background:color-mix(in srgb,var(--interactive-accent) 5%,transparent) !important; }
-  .workbench .wb-recent-link:hover {
-    color:var(--wb-accent-text) !important;
-    background:color-mix(in srgb,var(--wb-accent) 10%,var(--wb-surface)) !important;
-    border-color:var(--wb-accent-line) !important;
-  }
 }
 .workbench .wb-card:active,
 .workbench .wb-card.is-active { background:color-mix(in srgb,var(--interactive-accent) 8%,transparent) !important; }
@@ -3737,6 +3732,7 @@ body.is-mobile .workbench .wb-action-pill:not(:disabled):active,
   border-color:var(--wb-accent-line) !important;
 }
 @media (hover:hover) and (pointer:fine) {
+  .workbench .wb-recent-tools > .wb-recent-link:not(:disabled):hover,
   .workbench .wb-action-pill:not(:disabled):hover {
     color:var(--wb-accent-text) !important;
     background:color-mix(in srgb,var(--wb-accent) 10%,var(--wb-surface)) !important;
