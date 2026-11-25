@@ -1021,3 +1021,31 @@ body:not(.is-mobile) .workspace-split.mod-right-split
   outline: 2px solid var(--background-modifier-border-focus);
   outline-offset: -2px;
 }
+
+/* 全部 Markdown 页面共享同一更淡的纸面。只染页面底层，不覆盖主题的
+   --background-primary，保持 Home 白卡、普通笔记的引用/代码块及其他控件原色。
+   --wb-page 仍专供既有生活卡片淡底，避免调页面时连带改变卡片。 */
+:is(.workspace-leaf-content[data-type="markdown"] > .view-content,.markdown-preview-view,.markdown-source-view) {
+  --jade-paper-tint:var(--jade-tint,var(--interactive-accent,var(--color-accent,var(--text-muted))));
+  --jade-paper-page:color-mix(in srgb,var(--background-primary) 99%,var(--jade-paper-tint) 1%);
+  background-color:var(--jade-paper-page) !important;
+  background-image:none !important;
+}
+@supports (color:oklch(from red 0.5 0.1 h)) {
+  :is(.workspace-leaf-content[data-type="markdown"] > .view-content,.markdown-preview-view,.markdown-source-view) {
+    /* 先去彩度得到近白中性纸面，再混入1%主题色，而非直接使用强调色相。 */
+    --jade-paper-page:color-mix(in oklab,oklch(from var(--background-primary) 0.989 0 h) 99%,var(--jade-paper-tint) 1%);
+  }
+}
+/* 夜间不染强调色、不提亮白卡；所有 Markdown 页沿用原中性深灰底。 */
+.theme-dark :is(.workspace-leaf-content[data-type="markdown"] > .view-content,.markdown-preview-view,.markdown-source-view) {
+  --jade-paper-page:var(--background-primary);
+}
+/* 编辑与阅读的内层滚动画布透出同一底色；不影响嵌入组件和侧栏。 */
+.workspace-leaf-content[data-type="markdown"] > .view-content > .markdown-reading-view,
+.markdown-source-view.mod-cm6 > .cm-editor,
+.markdown-source-view.mod-cm6 > .cm-editor > .cm-scroller {
+  background-color:transparent !important;
+  background-image:none !important;
+}
+
