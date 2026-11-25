@@ -3508,12 +3508,12 @@ body.is-mobile .workbench .wb-infobar .wb-greet,
 
 
 /* 手机探索区采用上文统一卡片样式。 */
-/* 「旧文与新的证据」使用编辑式引用：透明底、去点阵、浅紫细竖线。 */
+/* 「原笔记的判断」与「落点」共用 --wb-hairline 浅色引用竖线。 */
 .workbench .callout[data-callout="read"] .callout[data-callout="note"] {
   margin:12px 0 14px;
   padding:8px 0 8px 15px;
   border:0;
-  border-left:2px solid color-mix(in srgb,var(--wb-accent) 48%,transparent);
+  border-left:2px solid var(--wb-hairline);
   border-radius:0;
   background:transparent !important;
   background-image:none !important;
@@ -5324,6 +5324,11 @@ body:not(.is-mobile) .workbench .wb-life-primary-card .wb-today-meta > .wb-meta-
 .workbench .wb-life-support-panel .wb-month-inline-head > .wb-month-label > .wb-date-number,
 .workbench .wb-life-support-panel .wb-month-inline-head > .wb-month-label > span:not(.wb-date-number) {
   font-weight:700 !important;
+}
+/* 今日日期与月份数字使用原生主题强调色；页眉统计仍使用植物签名墨色。 */
+.workbench .wb-life-primary-card .wb-today-date.wb-date-number,
+.workbench .wb-life-support-panel .wb-month-inline-head > .wb-month-label > .wb-date-number {
+  color:var(--interactive-accent,var(--color-accent)) !important;
 }
 /* 今日日期与今日计划共用标题字号；不影响月份。 */
 .workbench .wb-life-primary-card .wb-today-date.wb-date-number {
