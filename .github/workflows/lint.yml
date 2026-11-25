@@ -16,11 +16,31 @@ on:
     branches: [main]
   workflow_dispatch: {}
 
+## 同一分支连续推送时，只保留最新一轮正在执行的体检；不同分支互不影响。
+concurrency:
+  group: memory-lint-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
 jobs:
   lint:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+
+      - name: 核对本次体检的提交和源码版本
+        shell: bash
+        run: |
+          set -euo pipefail
+          actual=$(git rev-parse HEAD)
+          printf '触发事件：%s\n预期提交：%s\n实际提交：%s\n' "$GITHUB_EVENT_NAME" "$GITHUB_SHA" "$actual"
+          test "$actual" = "$GITHUB_SHA"
+          sha256sum Home.md Meta/scripts/lint_memory.py Meta/scripts/test_lint_memory.py .github/workflows/lint.yml
 
       - uses: actions/setup-python@v5
         with:
@@ -41,6 +61,9 @@ jobs:
         run: |
           {
             echo "## 记忆库体检"
+            echo "触发提交：\`$GITHUB_SHA\`"
+            echo "运行编号：$GITHUB_RUN_ID（第 $GITHUB_RUN_ATTEMPT 次）"
+            echo "触发分支：$GITHUB_REF"
             echo "### 体检器回归测试"
             echo '```'
             cat /tmp/lint-tests.txt 2>/dev/null || echo "(未运行)"
