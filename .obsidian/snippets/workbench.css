@@ -4108,8 +4108,8 @@ body.is-mobile .workbench .wb-action-pill:not(:disabled):active,
 .workbench .wb-card .wb-num {
   display:inline-block;
   text-align:right;
-  /* 统计是辅助信息：沿用月份字形与字号，但不用强调色或加粗。 */
-  color:var(--wb-muted-text) !important;
+  /* 统计沿用月份字形、字号及主题色，但保持常规字重。 */
+  color:var(--wb-date-number-color) !important;
   font-weight:var(--wb-editorial-body-weight) !important;
 }
 /* 三个栏目眉题均在卡片之外，横线长度及下方留白严格共用。 */
