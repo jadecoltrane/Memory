@@ -1034,7 +1034,7 @@ body:not(.is-mobile) .workspace-split.mod-right-split
   outline-offset: -2px;
 }
 
-/* 浅色背景分区：普通页面纯白，Home 与两侧栏共享中性微染纸面。
+/* 浅色背景分区：所有 Markdown 页面（含 Home）纯白，仅两侧栏使用中性微染纸面。
    不改全局 --background-primary，避免改变卡片、控件及暗色配色。 */
 body.theme-light {
   --jade-paper-tint:var(--jade-tint,var(--interactive-accent,var(--color-accent,var(--text-muted))));
@@ -1051,10 +1051,6 @@ body.theme-light .workspace-split.mod-root {
 body.theme-light :is(.workspace-leaf-content[data-type="markdown"] > .view-content,.markdown-preview-view,.markdown-source-view) {
   background-color:white !important;
   background-image:none !important;
-}
-/* Home 的阅读和编辑视图及其外层画布保持旧混色；普通笔记不继承此选择器。 */
-body.theme-light :is(.markdown-preview-view.workbench,.markdown-source-view.workbench,.workspace-leaf-content[data-type="markdown"] > .view-content:has(> .markdown-reading-view > .markdown-preview-view.workbench,> .markdown-source-view.workbench)) {
-  background-color:var(--jade-paper-page) !important;
 }
 /* Border 桌面容器使用各自 split 变量；只在侧栏局部覆盖，不污染主编辑区。 */
 body.theme-light :is(.workspace-split.mod-left-split,.workspace-split.mod-right-split,.workspace-drawer) {
