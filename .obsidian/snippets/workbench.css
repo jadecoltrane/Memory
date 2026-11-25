@@ -5349,32 +5349,23 @@ body:not(.is-mobile) .workbench .wb-life-primary-card .wb-today-meta > .wb-meta-
   }
 }
 
-/* Botanical signature · 页眉唯一手绘签名；其余栏目保留原生文字和 Emoji。 */
+/* Botanical signature · 页末唯一手绘签名；其余栏目保留原生文字和 Emoji。 */
 .workbench {
   --wb-mark-ink:color-mix(in srgb,var(--text-muted) 76%,var(--wb-accent));
   --wb-mark-botanical:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2042%2034%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.35%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M20%2031%20C18%2023%2021%2015%2023%208%22%2F%3E%3Cpath%20d%3D%22M21%2023%20C16%2017%209%2017%207%2012%20C14%2011%2020%2015%2021%2023%22%2F%3E%3Cpath%20d%3D%22M20%2027%20C26%2019%2031%2019%2035%2017%20C34%2024%2028%2028%2020%2027%22%2F%3E%3Cpath%20d%3D%22M23%208%20C17%208%2014%203%2018%202%20C21%200%2024%203%2024%206%20C27%201%2031%202%2031%205%20C31%209%2027%2011%2023%208%22%2F%3E%3Cpath%20d%3D%22M23%208%20C27%2011%2028%2015%2024%2016%20C20%2015%2020%2011%2023%208%22%2F%3E%3Cpath%20d%3D%22M11%2029%20C13%2030%2015%2030%2016%2030%22%2F%3E%3C%2Fsvg%3E");
 }
-/* 页眉植物随主题微染；较窄页面移到日期末尾，不挤占问候及统计。 */
-.workbench .wb-infobar .wb-greet::after,
-.workbench .wb-infobar .wb-date::after {
+/* 首页全部内容之后，独立整行居中；随内容滚动，不固定在窗口上。 */
+.workbench .markdown-preview-sizer::after,
+.workbench.markdown-source-view.is-live-preview .cm-sizer::after {
   content:"";
-  display:inline-block;
-  width:38px;
-  height:30px;
-  margin-inline-start:9px;
-  vertical-align:middle;
+  display:block;
+  flex:0 0 100%;
+  order:99;
+  width:100%;
+  height:46px;
+  margin:4px auto 12px;
   background-color:color-mix(in srgb,var(--wb-mark-ink) 65%,var(--wb-accent));
-  -webkit-mask:var(--wb-mark-botanical) center / contain no-repeat;
-  mask:var(--wb-mark-botanical) center / contain no-repeat;
+  -webkit-mask:var(--wb-mark-botanical) center / 38px 30px no-repeat;
+  mask:var(--wb-mark-botanical) center / 38px 30px no-repeat;
   pointer-events:none;
-}
-.workbench .wb-infobar .wb-date::after { display:none; }
-@container wb-home-content (max-width:520px) {
-  .workbench .wb-infobar .wb-greet::after { display:none; }
-  .workbench .wb-infobar .wb-date::after { display:inline-block;width:24px;height:17px;margin-inline-start:6px; }
-}
-body.is-mobile .workbench .wb-infobar .wb-greet::after { display:none; }
-body.is-mobile .workbench .wb-infobar .wb-date::after { display:inline-block;width:24px;height:17px;margin-inline-start:6px; }
-@container wb-home-content (max-width:320px) {
-  .workbench .wb-infobar .wb-date::after { display:none !important; }
 }
