@@ -287,13 +287,17 @@ body.is-mobile .markdown-source-view.workbench .cm-editor > .cm-scroller {
   min-width:0;
   padding:0;
   margin:0;
+  position:relative;
+  isolation:isolate;
 }
-/* 刊头共用整幅拱形底纹，问候与工具区形成一个整体。 */
-.workbench .wb-quicknav::before {
+/* 拱形底纹仅在问候语和日期背后，不覆盖下方合并工具条。 */
+.workbench .wb-infobar::before {
   content:"";
   position:absolute;
-  inset:0;
-  border-radius:50% 50% 12px 12px / 44px 44px 12px 12px;
+  inset-block:0;
+  inset-inline-start:0;
+  inline-size:min(100%,220px);
+  border-radius:50% 50% 0 0 / 75% 75% 0 0;
   background:color-mix(in srgb,var(--interactive-accent,var(--color-accent)) 5%,transparent);
   z-index:-1;
   pointer-events:none;
