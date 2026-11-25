@@ -567,7 +567,7 @@ body.is-mobile .markdown-source-view.workbench .cm-editor > .cm-scroller {
   grid-template-columns:minmax(0,1fr) max-content;
   grid-template-rows:auto auto;
   column-gap:10px;
-  row-gap:14px;
+  row-gap:0; /* 入口自身已有垂直内距，不再叠加空行。 */
   align-items:end;
   margin-block:0;
 }
