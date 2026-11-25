@@ -2171,7 +2171,7 @@ body.is-mobile .workbench .wb-daily-painting-img {
   box-shadow: var(--wb-shadow-flat);
 }
 
-/* 左侧本身不再是一张白卡；真正的主卡就是内部渐变的「今日计划」。 */
+/* 左侧本身不再是一张白卡；内部「今日计划」统一使用纯色主题染色，禁止渐变。 */
 .workbench .wb-life-core.wb-life-mockup-layout > .wb-life-primary-card {
   display: flex;
   box-sizing: border-box;
@@ -2198,11 +2198,7 @@ body.is-mobile .workbench .wb-daily-painting-img {
   overflow: hidden;
   border: 0;
   border-radius: 22px;
-  background:
-    linear-gradient(160deg,
-      color-mix(in srgb, var(--wb-page) 92%, var(--wb-surface)) 0%,
-      color-mix(in srgb, var(--wb-page) 72%, var(--wb-surface)) 48%,
-      var(--wb-surface) 100%);
+  background:color-mix(in srgb,var(--wb-page) 82%,var(--wb-surface));
 }
 .workbench .wb-life-primary-card > .wb-today-plan > * {
   position: relative;
