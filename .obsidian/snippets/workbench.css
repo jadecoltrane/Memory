@@ -263,7 +263,7 @@ body.is-mobile .markdown-source-view.workbench .cm-editor > .cm-scroller {
 }
 
 
-/* 页眉与名画共用宽度；右侧统计跨左侧两行整体垂直居中。 */
+/* 刊头与名画共用宽度；统计只对齐问候和日期，近期入口独占通栏。 */
 .workbench :is(.wb-quicknav,.wb-panel) {
   width:100%;
   max-width:1120px;
@@ -281,7 +281,7 @@ body.is-mobile .markdown-source-view.workbench .cm-editor > .cm-scroller {
   grid-column:1;
   grid-row:1;
   min-width:0;
-  padding:12px 0 0;
+  padding:0;
   margin:0;
 }
 .workbench .wb-infobar .wb-info-left { min-width:0; }
@@ -559,7 +559,7 @@ body.is-mobile .markdown-source-view.workbench .cm-editor > .cm-scroller {
   overflow-wrap: anywhere;
   font-family:var(--wb-editorial-title);
 }
-/* 左侧问候与近期入口分两行，右侧统计保持纵排并相对左侧整体居中。 */
+/* 上方刊头左右分栏，下方无框导航通栏。 */
 .workbench .wb-quicknav {
   --wb-header-tab-height:36px;
   --wb-header-stat-height:max(20px,calc(var(--home-fs-title) * 1.4));
@@ -567,9 +567,10 @@ body.is-mobile .markdown-source-view.workbench .cm-editor > .cm-scroller {
   grid-template-columns:minmax(0,1fr) max-content;
   grid-template-rows:auto auto;
   column-gap:10px;
-  row-gap:0; /* 入口自身已有垂直内距，不再叠加空行。 */
-  align-items:end;
+  row-gap:8px;
+  align-items:center;
   margin-block:0;
+  padding-block-start:4px;
 }
 .workbench .wb-infobar .wb-date {
   margin:6px 0 0;
@@ -584,7 +585,7 @@ body.is-mobile .markdown-source-view.workbench .cm-editor > .cm-scroller {
 .workbench .wb-cards {
   display:grid;
   grid-column:2;
-  grid-row:1 / 3;
+  grid-row:1;
   grid-template-columns:max-content;
   justify-items:end;
   align-items:center;
@@ -637,11 +638,12 @@ body.is-mobile .markdown-source-view.workbench .cm-editor > .cm-scroller {
 .workbench .wb-quick-icon svg { display:block; width:100%; height:100%; }
 .workbench .wb-recent-tools {
   display:flex;
-  grid-column:1;
+  grid-column:1 / -1;
   grid-row:2;
-  align-self:end;
+  align-self:stretch;
+  align-items:center;
   flex-wrap:wrap;
-  justify-content:flex-start;
+  justify-content:space-between;
   position:relative;
   gap:4px;
   min-width:0;
@@ -5554,10 +5556,11 @@ body:not(.is-mobile) .workbench .wb-life-primary-card .wb-today-meta > .wb-meta-
   cursor:pointer; -webkit-tap-highlight-color:transparent;
   transition:background-color 180ms ease,color 180ms ease,opacity 180ms ease;
 }
-/* 页眉近期入口复用探索紧凑切换项的表面与状态；仍按内容自然宽度左对齐。 */
+/* 页眉近期入口复用探索紧凑切换项的表面与状态；通栏按内容自然宽度均匀分布。 */
 .workbench .wb-recent-tools > .wb-recent-link { width:auto; min-height:var(--wb-header-tab-height,36px); padding-inline:8px !important; white-space:nowrap; }
 /* 首项可见内容与问候、日期共用左边界；保留选中表面，不向容器外溢出。 */
 .workbench .wb-recent-tools > .wb-recent-link:first-child { padding-inline-start:0 !important; }
+.workbench .wb-recent-tools > .wb-recent-link:last-child { padding-inline-end:0 !important; }
 :is(body:not(.is-mobile) .workbench:not(.wb-editorial-mobile),body.is-mobile .workbench,.workbench.wb-editorial-mobile,.workbench) .markdown-preview-sizer.wb-magazine-spread.wb-spread-wide button.wb-focus-switch { padding-inline:12px !important; white-space:nowrap; text-align:left; }
 .workbench .wb-recent-tools > .wb-recent-link:is(.is-active,:active),
 :is(body:not(.is-mobile) .workbench:not(.wb-editorial-mobile),body.is-mobile .workbench,.workbench.wb-editorial-mobile,.workbench) .markdown-preview-sizer.wb-magazine-spread button.wb-focus-switch[aria-pressed="true"] {
@@ -5758,14 +5761,15 @@ body:not(.is-mobile) .markdown-source-view.workbench .cm-sizer {
 body:not(.is-mobile) .markdown-source-view.workbench .cm-editor > .cm-scroller {
   padding-top:8px !important;
 }
-body:not(.is-mobile) .workbench .wb-infobar {
-  padding-top:4px;
-}
-/* 标题/属性本身早已隐藏；空壳不再额外占一行 grid/flex 间距。
-   只隐藏空的零高 pusher，不改变 Obsidian 虚拟滚动的非零占位。 */
-body:not(.is-mobile) .markdown-preview-view.workbench .markdown-preview-sizer > .mod-header:not(:has(> :not(.inline-title,.metadata-container))),
-body:not(.is-mobile) .markdown-preview-view.workbench .markdown-preview-sizer > .markdown-preview-pusher:empty:is(:not([style]),[style="height: 0px;"],[style="height:0px;"],[style="height: 0px"],[style="height:0px"]) {
+/* 标题/属性本身早已隐藏；双端空壳不再额外占一行 grid/flex 间距。
+   手机64px悬浮操作安全净空仍保留；只隐藏明确空的零高 pusher。 */
+.markdown-preview-view.workbench .markdown-preview-sizer > .mod-header:not(:has(> :not(.inline-title,.metadata-container))),
+.markdown-preview-view.workbench .markdown-preview-sizer > .markdown-preview-pusher:empty:is(:not([style]),[style="height: 0px;"],[style="height:0px;"],[style="height: 0px"],[style="height:0px"]) {
   display:none !important;
+}
+/* 刊头后若直接为名画，局部把原20px栏目间距收至16px；不改变其他模块间距。 */
+.workbench .markdown-preview-sizer > :has(.wb-quicknav):has(+ :has(.wb-daily-painting)) {
+  margin-block-end:-4px;
 }
 /* 月份单位和数字明确共用 Home 字体、字号与行高，保留原加粗与各自颜色。 */
 .workbench .wb-life-support-panel .wb-month-inline-head > .wb-month-label,
