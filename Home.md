@@ -358,7 +358,6 @@ bimg.alt = String(p["painting-title"] ?? "每日画作");
 const caption = banner.createEl("div", { cls: "wb-daily-painting-side" });
 const artworkTitleText = String(p["painting-title"] ?? "").trim();
 const artworkTitleMatch = artworkTitleText.match(/^(.+?)《(.+?)》(?:\((.*?)\))?$/);
-caption.createEl("div", { cls: "wb-daily-painting-kicker", text: "🖼️ 今日展出" });
 if (artworkTitleMatch) {
   caption.createEl("div", { cls: "wb-daily-painting-name", text: artworkTitleMatch[2] });
   caption.createEl("div", { cls: "wb-daily-painting-artist", text: artworkTitleMatch[1] });
