@@ -379,7 +379,7 @@ const viewedPanel = (host) => {
   }
 };
 
-// 问候、日期、右上角三项线性统计与下方三个透明近期入口共用一个 DOM；不跨 Dataview 容器移动节点。
+// 问候与日期独占首行；近期入口和三项统计共用第二行工具栏，不跨 Dataview 容器移动节点。
 // Dataview 重新执行时，不在同一个嵌入容器重复保留快捷入口和面板。
 for(const old of dv.container.querySelectorAll(".wb-quicknav, .wb-panel"))old.remove();
 const quickNav = dv.container.createEl("div", { cls: "wb-quicknav" });
@@ -395,8 +395,9 @@ const tickDate = () => {
 };
 tickDate();
 dv.component.registerInterval(setInterval(tickDate, 15000));
-const bar = masthead.createEl("div", { cls: "wb-cards" });
-const recentLinks = quickNav.createEl("div", { cls: "wb-recent-tools" });
+const headerTools = quickNav.createEl("div", { cls: "wb-header-tools" });
+const recentLinks = headerTools.createEl("div", { cls: "wb-recent-tools" });
+const bar = headerTools.createEl("div", { cls: "wb-cards" });
 const panel = dv.container.createEl("div", { cls: "wb-panel" });
 panel.hidden = true;
 

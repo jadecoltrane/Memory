@@ -263,7 +263,7 @@ body.is-mobile .markdown-source-view.workbench .cm-editor > .cm-scroller {
 }
 
 
-/* 页眉与名画共用宽度，右侧统计不占独立行。 */
+/* 页眉与名画共用宽度；问候日期独占首行。 */
 .workbench :is(.wb-quicknav,.wb-panel) {
   width:100%;
   max-width:1120px;
@@ -277,10 +277,7 @@ body.is-mobile .markdown-source-view.workbench .cm-editor > .cm-scroller {
 .workbench .markdown-preview-sizer > *:has(.wb-header-diagnostics[hidden]),
 .workbench .cm-embed-block:has(.wb-header-diagnostics[hidden]) { display:none !important; }
 .workbench .wb-infobar {
-  display:grid;
-  grid-template-columns:minmax(0,1fr) auto;
-  align-items:start;
-  column-gap:10px;
+  display:block;
   padding:12px 0 0;
   margin:0;
 }
@@ -559,7 +556,7 @@ body.is-mobile .markdown-source-view.workbench .cm-editor > .cm-scroller {
   overflow-wrap: anywhere;
   font-family:var(--wb-editorial-title);
 }
-/* 右上角三项线性统计纵排；近期入口透明三列，以淡竖线分隔。 */
+/* 近期入口与三项线性统计共用横向工具栏。 */
 .workbench .wb-quicknav { display:block; margin-block:0; }
 .workbench .wb-infobar .wb-date {
   margin:6px 0 0;
@@ -570,16 +567,27 @@ body.is-mobile .markdown-source-view.workbench .cm-editor > .cm-scroller {
   line-height:1.4 !important;
   color:var(--text-muted);
 }
-.workbench .wb-cards {
-  display:grid;
-  grid-template-columns:max-content;
-  justify-content:end;
-  justify-items:end;
-  align-content:start;
+.workbench .wb-header-tools {
+  display:flex;
+  flex-wrap:wrap;
   align-items:center;
-  gap:2px;
+  justify-content:space-between;
+  column-gap:10px;
+  row-gap:4px;
+  margin:14px 0 0;
   min-width:0;
+}
+.workbench .wb-cards {
+  display:flex;
+  flex-wrap:wrap;
+  flex:0 1 auto;
+  justify-content:flex-end;
+  align-items:center;
+  gap:8px;
+  min-width:0;
+  max-width:100%;
   margin:0;
+  margin-inline-start:auto;
   padding:0;
   box-sizing:border-box;
   background:transparent !important;
@@ -629,8 +637,10 @@ body.is-mobile .markdown-source-view.workbench .cm-editor > .cm-scroller {
   justify-content:flex-start;
   position:relative;
   gap:4px;
-  align-self:stretch;
-  margin:14px 0 0;
+  flex:0 1 auto;
+  min-width:0;
+  max-width:100%;
+  margin:0;
 }
 .workbench .wb-recent-link {
   position:relative;
