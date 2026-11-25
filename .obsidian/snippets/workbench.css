@@ -5114,6 +5114,30 @@ body:not(.is-mobile) .workbench .wb-life-primary-card .wb-today-meta > .wb-meta-
   cursor:pointer;
   transition:transform 200ms ease;
 }
+/* 抽换只在本叠纸容器内发生；静止时不改变原双纸片边缘。 */
+.workbench .wb-reunion-section .wb-reunion-note:not(.wb-reunion-outgoing) {
+  touch-action:pan-y pinch-zoom;
+}
+.workbench .wb-reunion-section .wb-reunion-note-wrap.wb-reunion-motion {
+  clip-path:inset(-8px -20px -8px 0);
+}
+.workbench .wb-reunion-section .wb-reunion-note.wb-reunion-dragging {
+  transition:none !important;
+  user-select:none;
+  -webkit-user-select:none;
+}
+.workbench .wb-reunion-section .wb-reunion-note.wb-reunion-outgoing {
+  position:absolute !important;
+  inset:0 0 auto 0;
+  z-index:3;
+  overflow:hidden;
+  pointer-events:none !important;
+  transition:none !important;
+  user-select:none;
+}
+.workbench .wb-reunion-section .wb-reunion-note[aria-busy="true"] {
+  cursor:default;
+}
 .workbench .wb-reunion-section .wb-reunion-note-head {
   display:flex;
   align-items:center;

@@ -1297,7 +1297,7 @@ void render().catch(e=>{
 >
 > 原文：[查看原文](https://www.channelnewsasia.com/business/japan-cuts-view-consumer-spending-1st-time-2024-6577646)
 ```dataviewjs
-// 随机重逢:选中的笔记存 localStorage,重开页面保持不变,只有点↻才换一篇(存的那篇被删/改名则退回随机一篇)
+// 随机重逢:选中的笔记存 localStorage,重开页面保持不变,点↻或主动横滑才换一篇(存的那篇被删/改名则退回随机一篇)
 // 新闻和探索的独立渲染控制器；仅当前 Home 视图，不依赖统计或随机笔记数据。
 const editorialRoot=()=>dv.container.closest(".workbench")||
   dv.container.closest(".workspace-leaf")||dv.container;
@@ -1849,25 +1849,43 @@ const reunionCreated = pick => {
     return Number.isFinite(days)&&days>=0 ? days : null;
   } catch (_) { return null; }
 };
-const reunionAnimate = async (el,frames,duration) => {
-  if(window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches||typeof el.animate!=="function")return;
-  try { await el.animate(frames,{duration,easing:"ease"}).finished; } catch (_) {}
+const reunionView = dv.container.ownerDocument.defaultView || window;
+const reunionReduced = () => Boolean(reunionView.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches);
+let reunionBusy=false,reunionCurrent=null,reunionDrag=null,reunionSuppressUntil=0;
+const reunionAnimations=new Set();
+const reunionAnimate = async (el,frames,duration,easing="cubic-bezier(.22,.7,.25,1)") => {
+  if(reunionReduced()||editorialDisposed||typeof el.animate!=="function")return;
+  let animation;
+  try {
+    animation=el.animate(frames,{duration,easing});
+    reunionAnimations.add(animation);
+    await animation.finished;
+  } catch (_) {} finally { if(animation)reunionAnimations.delete(animation); }
 };
-const renderReunion = async (container, forceNew = false) => {
+const reunionPose = x => "translate3d("+x+"px,0,0) rotate("+(x*.025)+"deg)";
+const reunionResetDrag = () => {
+  reunionDrag=null;
+  reunionEl.classList.remove("wb-reunion-dragging");
+  reunionEl.style.removeProperty("transform");
+  reunionWrap.classList.remove("wb-reunion-motion");
+};
+const renderReunion = async (container, forceNew = false, direction = -1, startX = 0) => {
   const arr=pagesIn("Notes").array();
   if(!arr.length){
     container.replaceChildren();
     container.createEl("div",{cls:"wb-reunion-note-empty",text:"暂无可重逢的笔记"});
     container.onclick=null;
-    return;
+    reunionCurrent=null;
+    return false;
   }
-  let pick,cur=null;
-  try { cur=window.localStorage.getItem(REUNION_KEY); } catch (_) {}
+  let pick,cur=reunionCurrent;
+  if(!cur){try { cur=reunionView.localStorage.getItem(REUNION_KEY); } catch (_) {}}
   if(!forceNew&&cur)pick=arr.find(p=>p.file.path===cur);
   if(!pick){
     const pool=(forceNew&&cur&&arr.length>1)?arr.filter(p=>p.file.path!==cur):arr;
     pick=pool[Math.floor(Math.random()*pool.length)];
   }
+  if(forceNew&&pick.file.path===reunionCurrent)return false;
   // 先读取新摘录，再原位替换，避免刷新闪屏。
   const raw=await dv.io.load(pick.file.path).catch(()=>"");
   const body = (raw || "")
@@ -1879,13 +1897,33 @@ const renderReunion = async (container, forceNew = false) => {
     .trim();
   const para=body.split(/\n\s*\n/).map(s=>s.replace(/\s+/g," ").trim()).find(Boolean)||"";
   const snippet=para.slice(0,180).trim();
-  if(editorialDisposed)return;
-  try { window.localStorage.setItem(REUNION_KEY,pick.file.path); } catch (_) {}
+  if(editorialDisposed||!container.isConnected)return false;
+  const animateSwap=forceNew&&!reunionReduced()&&typeof container.animate==="function"&&Boolean(container.querySelector(".wb-reunion-note-main"));
+  let outgoing=null,oldHeight=0;
+  if(animateSwap){
+    // 保留真实旧卡外观作为临时上层；新内容在原卡渲染，避免只换文字的淡入。
+    oldHeight=container.offsetHeight;
+    outgoing=container.cloneNode(true);
+    outgoing.classList.remove("wb-reunion-dragging");
+    outgoing.classList.add("wb-reunion-outgoing");
+    outgoing.setAttribute("aria-hidden","true");
+    outgoing.setAttribute("inert","");
+    outgoing.removeAttribute("aria-busy");
+    outgoing.style.removeProperty("transform");
+    outgoing.style.height=oldHeight+"px";
+    for(const node of outgoing.querySelectorAll("button,[tabindex],a"))node.tabIndex=-1;
+    reunionWrap.classList.add("wb-reunion-motion");
+    reunionWrap.appendChild(outgoing);
+  }
+  reunionCurrent=pick.file.path;
+  try { reunionView.localStorage.setItem(REUNION_KEY,pick.file.path); } catch (_) {}
+  container.classList.remove("wb-reunion-dragging");
+  container.style.removeProperty("transform");
   container.replaceChildren();
   const head=container.createEl("div",{cls:"wb-reunion-note-head"});
   head.createEl("span",{cls:"wb-reunion-note-kicker",text:"🎲 随机重逢"});
   const reroll=head.createEl("button",{cls:"wb-reunion-note-refresh",attr:{type:"button","aria-label":"换一篇随机重逢",title:"换一篇随机重逢"}});
-  const glyph=reroll.createEl("span",{cls:"wb-reunion-note-glyph",text:"↻",attr:{"aria-hidden":"true"}});
+  reroll.createEl("span",{cls:"wb-reunion-note-glyph",text:"↻",attr:{"aria-hidden":"true"}});
   const main=container.createEl("div",{cls:"wb-reunion-note-main",attr:{role:"link",tabindex:"0","aria-label":"打开笔记："+pick.file.name}});
   main.createEl("div",{cls:"wb-reunion-note-title",text:pick.file.name});
   main.createEl("div",{cls:"wb-reunion-note-excerpt",text:snippet?snippet+(para.length>180?"…":""):"暂无可用摘录"});
@@ -1901,31 +1939,111 @@ const renderReunion = async (container, forceNew = false) => {
   const folder=String(pick.file.folder||"").split("/").filter(Boolean).pop();
   foot.createEl("span",{cls:"wb-reunion-note-mark",text:folder&&folder.toLowerCase()!=="notes"?folder:"笔记库"});
   container.onclick=event=>{
-    if(event.target.closest?.("button,a,input")||String(window.getSelection?.()||""))return;
+    if(reunionBusy||Date.now()<reunionSuppressUntil||event.target.closest?.("button,a,input")||String(reunionView.getSelection?.()||""))return;
     open(pick.file.path);
   };
   main.onkeydown=event=>{
-    if(event.key==="Enter"||event.key===" "){event.preventDefault();event.stopPropagation();open(pick.file.path);}
-  };
-  reroll.onclick=async event=>{
-    event.preventDefault();event.stopPropagation();
-    if(reroll.disabled)return;
-    const restoreFocus=document.activeElement===reroll;
-    reroll.disabled=true;container.setAttribute("aria-busy","true");
-    try {
-      await reunionAnimate(glyph,[{transform:"rotate(0deg)"},{transform:"rotate(360deg)"}],450);
-      await renderReunion(container,true);
-      if(restoreFocus)container.querySelector(".wb-reunion-note-refresh")?.focus({preventScroll:true});
-    } finally {
-      container.removeAttribute("aria-busy");
-      reroll.disabled=false;
+    if(event.key==="Enter"||event.key===" "){
+      event.preventDefault();event.stopPropagation();
+      if(!reunionBusy)open(pick.file.path);
+    }
+    if(event.key==="ArrowLeft"||event.key==="ArrowRight"){
+      event.preventDefault();event.stopPropagation();
+      void changeReunion(event.key==="ArrowLeft"?-1:1,0,"main");
     }
   };
-  if(forceNew){
-    const frames=[{opacity:.45},{opacity:1}];
-    void reunionAnimate(main,frames,200);
-    void reunionAnimate(foot,frames,200);
+  reroll.disabled=reunionBusy;
+  reroll.onclick=event=>{
+    event.preventDefault();event.stopPropagation();
+    if(!reroll.disabled)void changeReunion(-1,0,container.ownerDocument.activeElement===reroll?"refresh":null);
+  };
+  if(outgoing){
+    const distance=Math.max(54,Math.min(116,container.offsetWidth*.32));
+    const target=direction*distance;
+    // 上层滑出时，下层从既有背纸的12/14px偏移和轻倾位置归位。
+    try {
+      await Promise.all([
+        reunionAnimate(outgoing,[{transform:reunionPose(startX),opacity:1},{transform:"translate3d("+target+"px,-3px,0) rotate("+(direction*4)+"deg)",opacity:0}],260),
+        reunionAnimate(container,[{transform:"translate3d(12px,14px,0) rotate(1.35deg)"},{transform:"translate3d(0,0,0) rotate(0deg)"}],320),
+      ]);
+    } finally { outgoing.remove(); }
   }
+  return true;
+};
+// 刷新和横滑共用一把锁；先载入下一篇，旧卡在此期间仍保持可见。
+const changeReunion = async (direction=-1,startX=0,focusTarget=null) => {
+  if(reunionBusy||editorialDisposed||!reunionCurrent)return;
+  reunionBusy=true;
+  reunionSuppressUntil=Date.now()+500;
+  reunionEl.setAttribute("aria-busy","true");
+  const button=reunionEl.querySelector(".wb-reunion-note-refresh");
+  if(button)button.disabled=true;
+  try {
+    const changed=await renderReunion(reunionEl,true,direction,startX);
+    if(!changed&&startX&&!editorialDisposed){
+      await reunionAnimate(reunionEl,[{transform:reunionPose(startX)},{transform:reunionPose(0)}],180);
+    }
+    if(!editorialDisposed&&focusTarget){
+      reunionEl.querySelector(focusTarget==="refresh"?".wb-reunion-note-refresh":".wb-reunion-note-main")?.focus({preventScroll:true});
+    }
+  } catch (error) {
+    console.warn("Home reunion swipe failed",error);
+  } finally {
+    reunionResetDrag();
+    reunionEl.removeAttribute("aria-busy");
+    const currentButton=reunionEl.querySelector(".wb-reunion-note-refresh");
+    if(currentButton)currentButton.disabled=false;
+    reunionBusy=false;
+    reunionSuppressUntil=Date.now()+200;
+  }
+};
+const bindReunionSwipe = () => {
+  // 仅触摸/触控笔启动拖动；鼠标继续支持选择文字和点击刷新。
+  reunionEl.addEventListener("pointerdown",event=>{
+    if(reunionBusy||!reunionCurrent||reunionDrag||!event.isPrimary||!["touch","pen"].includes(event.pointerType)||event.target.closest?.("button,a,input"))return;
+    reunionDrag={id:event.pointerId,x:event.clientX,y:event.clientY,dx:0,pose:0,active:false};
+  },{passive:true});
+  reunionEl.addEventListener("pointermove",event=>{
+    const drag=reunionDrag;
+    if(!drag||drag.id!==event.pointerId||reunionBusy)return;
+    const dx=event.clientX-drag.x,dy=event.clientY-drag.y;
+    if(!drag.active){
+      if(Math.abs(dy)>10&&Math.abs(dy)>=Math.abs(dx)){reunionResetDrag();return;}
+      if(Math.abs(dx)<9||Math.abs(dx)<Math.abs(dy)*1.3)return;
+      drag.active=true;
+      reunionWrap.classList.add("wb-reunion-motion");
+      reunionEl.classList.add("wb-reunion-dragging");
+      try{reunionEl.setPointerCapture(event.pointerId);}catch(_){}
+    }
+    if(event.cancelable)event.preventDefault();
+    drag.dx=dx;
+    drag.pose=Math.sign(dx)*Math.min(42,Math.abs(dx)*.65);
+    if(!reunionReduced())reunionEl.style.transform=reunionPose(drag.pose);
+  },{passive:false});
+  const finish=async (event,cancelled=false)=>{
+    const drag=reunionDrag;
+    if(!drag||drag.id!==event.pointerId)return;
+    reunionDrag=null;
+    try{if(reunionEl.hasPointerCapture(event.pointerId))reunionEl.releasePointerCapture(event.pointerId);}catch(_){}
+    if(!drag.active){reunionResetDrag();return;}
+    reunionSuppressUntil=Date.now()+500;
+    if(!cancelled&&Math.abs(drag.dx)>=52){
+      await changeReunion(Math.sign(drag.dx),drag.pose);
+    }else{
+      reunionBusy=true;
+      try{await reunionAnimate(reunionEl,[{transform:reunionPose(drag.pose)},{transform:reunionPose(0)}],180);}
+      finally{reunionResetDrag();reunionBusy=false;reunionSuppressUntil=Date.now()+200;}
+    }
+  };
+  reunionEl.addEventListener("pointerup",event=>{void finish(event);});
+  reunionEl.addEventListener("pointercancel",event=>{void finish(event,true);});
+  reunionEl.addEventListener("lostpointercapture",event=>{void finish(event,true);});
+  dv.component?.register?.(()=>{
+    for(const animation of reunionAnimations)animation.cancel();
+    reunionAnimations.clear();
+    reunionResetDrag();
+    reunionWrap.querySelectorAll(".wb-reunion-outgoing").forEach(node=>node.remove());
+  });
 };
 // 独立整行板块；不改变后续三个探索 Callout 的位置。
 const reunionSection = dv.container.createEl("section", { cls: "wb-explore wb-reunion-section", attr: {"aria-label":"随机重逢"} });
@@ -1934,7 +2052,8 @@ const reunionWrap = reunionSection.createEl("div", { cls: "wb-reunion-note-wrap"
 // 背纸是真实独立 DOM 节点，不依赖负 z-index 或主题伪元素。
 reunionWrap.createEl("div", { cls: "wb-reunion-back-paper", attr: {"aria-hidden":"true"} });
 const reunionEl = reunionWrap.createEl("article", { cls: "wb-reunion-note" });
-renderReunion(reunionEl);
+bindReunionSwipe();
+renderReunion(reunionEl).catch(error=>console.warn("Home reunion load failed",error));
 dv.container.createEl("div", { cls: "wb-explore-heading wb-explore-only-heading", text: "TODAY'S EXPLORATION" });
 queueEditorial();
 ```
