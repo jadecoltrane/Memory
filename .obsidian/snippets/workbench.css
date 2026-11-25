@@ -4,7 +4,7 @@
   --home-tracking-section: .15em;
   --home-fs-hero: 26px;
   --home-fs-stat: 18px;
-  --wb-stat-number-font: "Baskerville", "Iowan Old Style", Georgia, "Times New Roman", serif;
+  --wb-stat-number-font: var(--wb-editorial-text);
   --wb-greeting-weight: 600;
   --home-fs-section: 12px;
   --home-fs-title: 15px;
@@ -20,9 +20,9 @@
   --font-ui-small:var(--home-fs-meta);
   --font-ui-medium:var(--home-fs-body);
   --font-ui-large:var(--home-fs-title);
-  /* Home 中文使用苹方；英文眉题与数字使用 Avenir Next，缺失时回退系统无衬线。 */
+  /* 仅英文栏目眉题使用 Avenir Next；其余英文和数字与正文共用字族。 */
   --wb-editorial-latin: "Avenir Next", Avenir, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  --wb-date-number-font: var(--wb-editorial-latin);
+  --wb-date-number-font: var(--wb-editorial-text);
   --wb-date-number-color: var(--wb-accent-text);
   --wb-diary-ink: color-mix(in srgb,var(--wb-date-number-color) 72%,var(--text-normal));
   /* Soft Multicolor：四个低饱和辅助色；仅局部数字、状态、标签与操作使用。
@@ -49,7 +49,7 @@
   --wb-editorial-preview-height: calc(2 * 1.6 * var(--home-fs-body));
   --wb-editorial-section-inline: 2px;
   /* 字族和字重独立于固定字号层级。 */
-  --wb-editorial-text: "PingFang SC", -apple-system, BlinkMacSystemFont, "Microsoft YaHei", "Noto Sans CJK SC", "Noto Sans SC", sans-serif;
+  --wb-editorial-text: "Baskerville", "Iowan Old Style", Georgia, "Times New Roman", "PingFang SC", -apple-system, BlinkMacSystemFont, "Microsoft YaHei", "Noto Sans CJK SC", "Noto Sans SC", sans-serif;
   --wb-editorial-title: var(--wb-editorial-text);
   --wb-editorial-ui: var(--wb-editorial-text);
   --wb-editorial-copy: var(--wb-editorial-text);
@@ -4084,7 +4084,7 @@ body.is-mobile .workbench .wb-action-pill:not(:disabled):active,
 }
 
 /* ===== HOME DESIGN TOKENS · 2026-11-24 ===== */
-/* 日期保留 Avenir Next；顶部统计仅继承等宽数字特性，字族另用等高衬线。 */
+/* 日期与统计统一使用正文的西文字族，保留等高等宽数字特性。 */
 .workbench .wb-card .wb-num,
 .workbench .wb-date-number {
   font-family:var(--wb-date-number-font) !important;
@@ -5054,7 +5054,7 @@ body:not(.is-mobile) .workbench .wb-life-primary-card .wb-today-meta > .wb-meta-
   --wb-reunion-tail:26px;
   --wb-reunion-paper:color-mix(in srgb,var(--wb-accent) 16%,var(--wb-card-surface));
   --wb-reunion-stamp-bg:color-mix(in srgb,var(--wb-accent) 9%,var(--wb-card-surface));
-  --wb-reunion-stamp-font:"Georgia","Times New Roman",serif;
+  --wb-reunion-stamp-font:var(--wb-editorial-text);
 }
 @supports (width:1cqi) {
   .workbench .wb-reunion-section { --wb-reunion-tail:max(26px,calc(1.2cqi + 19px)); }
@@ -5148,7 +5148,7 @@ body:not(.is-mobile) .workbench .wb-life-primary-card .wb-today-meta > .wb-meta-
 .workbench .wb-reunion-section .wb-reunion-note-refresh::after { content:none !important; display:none !important; }
 .workbench .wb-reunion-section .wb-reunion-note-glyph {
   display:inline-block;
-  font-family:var(--wb-editorial-latin) !important;
+  font-family:var(--wb-editorial-ui) !important;
   font-size:var(--home-fs-title) !important;
   font-weight:var(--wb-editorial-title-weight) !important;
   line-height:1.4 !important;
