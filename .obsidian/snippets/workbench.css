@@ -667,14 +667,8 @@ body.is-mobile .markdown-source-view.workbench .cm-editor > .cm-scroller {
   font-family:var(--wb-editorial-ui);
 }
 .workbench .wb-recent-tools > .wb-recent-link + .wb-recent-link::before {
-  content:"";
-  position:absolute;
-  inset-inline-start:0;
-  top:28%;
-  bottom:28%;
-  width:1px;
-  background:color-mix(in srgb,var(--text-muted) 20%,transparent);
-  pointer-events:none;
+  content:none !important;
+  display:none !important;
 }
 .workbench .wb-recent-arrow { display:none !important; }
 .workbench .wb-recent-link.is-active { color:var(--interactive-accent); }
