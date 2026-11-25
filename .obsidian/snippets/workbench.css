@@ -605,7 +605,7 @@ body.is-mobile .markdown-source-view.workbench .cm-editor > .cm-scroller {
   justify-content:flex-end;
   justify-self:end;
   align-items:center;
-  align-self:center;
+  align-self:end;
   gap:8px;
   min-width:0;
   margin:0;
@@ -5588,7 +5588,7 @@ body:not(.is-mobile) .workbench .wb-life-primary-card .wb-today-meta > .wb-meta-
   cursor:pointer; -webkit-tap-highlight-color:transparent;
   transition:background-color 180ms ease,color 180ms ease,opacity 180ms ease;
 }
-/* 快捷入口外框始终满宽。默认窄屏三等分，宽屏将横排统计合入右侧。 */
+/* 仅保留快捷入口上沿通栏细线；窄屏统计与日期基线对齐，宽屏统计随工具条居中。 */
 .workbench .wb-header-tools .wb-recent-tools {
   box-sizing:border-box;
   justify-self:stretch;
@@ -5599,9 +5599,10 @@ body:not(.is-mobile) .workbench .wb-life-primary-card .wb-today-meta > .wb-meta-
   justify-content:flex-start;
   gap:12px;
   padding:4px 8px;
-  border:1px solid var(--wb-hairline);
-  border-radius:12px;
-  background:color-mix(in srgb,var(--wb-surface) 78%,transparent);
+  border:0;
+  border-top:1px solid var(--wb-hairline);
+  border-radius:0;
+  background:transparent;
 }
 .workbench .wb-recent-label-short { display:none; }
 .workbench .wb-recent-tools > .wb-recent-link {
@@ -5627,6 +5628,12 @@ body:not(.is-mobile) .workbench .wb-life-primary-card .wb-today-meta > .wb-meta-
   padding-inline:4px !important;
 }
 .workbench .wb-cards .wb-card { flex:0 0 auto; }
+.workbench .wb-quicknav { row-gap:0; }
+.workbench .wb-header-tools .wb-recent-tools { padding-block-start:8px; }
+@container (min-width:560px) {
+  body:not(.is-mobile) .workbench:not(.wb-editorial-mobile) .wb-header-tools { padding-block-start:8px; }
+  body:not(.is-mobile) .workbench:not(.wb-editorial-mobile) .wb-header-tools .wb-recent-tools { padding-block-start:0; }
+}
 @container (max-width:559px) {
   .workbench .wb-cards { gap:5px; }
   .workbench .wb-cards .wb-card { gap:3px; }
@@ -5642,11 +5649,12 @@ body:not(.is-mobile) .workbench .wb-life-primary-card .wb-today-meta > .wb-meta-
     align-items:center;
     gap:12px;
     min-width:0;
-    padding:4px 8px;
+    padding:4px 0;
     box-sizing:border-box;
-    border:1px solid var(--wb-hairline);
-    border-radius:12px;
-    background:color-mix(in srgb,var(--wb-surface) 78%,transparent);
+    border:0;
+    border-top:1px solid var(--wb-hairline);
+    border-radius:0;
+    background:transparent;
   }
   body:not(.is-mobile) .workbench:not(.wb-editorial-mobile) .wb-header-tools .wb-recent-tools {
     display:flex;
@@ -5666,6 +5674,7 @@ body:not(.is-mobile) .workbench .wb-life-primary-card .wb-today-meta > .wb-meta-
   body:not(.is-mobile) .workbench:not(.wb-editorial-mobile) .wb-header-tools .wb-cards {
     grid-column:2;
     grid-row:1;
+    align-self:center;
     gap:10px;
   }
 }
