@@ -23,6 +23,10 @@
   --wb-date-number-font: var(--wb-editorial-text);
   --wb-date-number-color: var(--wb-accent-text);
   --wb-diary-ink: color-mix(in srgb,var(--wb-date-number-color) 72%,var(--text-normal));
+  /* NEWS 分类的墨色和微底在 Home 根节点解析，避免探索子树重定义主题色造成偏色。 */
+  --wb-news-label-ink:var(--wb-diary-ink);
+  --wb-news-label-accent:var(--wb-accent);
+  --wb-news-label-bg:color-mix(in srgb,var(--wb-news-label-accent) 8%,var(--background-primary));
   /* Soft Multicolor：四个低饱和辅助色；仅局部数字、状态、标签与操作使用。
      小字使用较深同色墨色，淡底与主题页面独立。 */
   --wb-sage: #769985;
@@ -3924,8 +3928,8 @@ body.is-mobile .workbench .wb-action-pill:not(:disabled):active,
 .workbench .wb-feed-card-category {
   font-family:var(--wb-editorial-ui);
   font-weight:var(--wb-editorial-body-weight);
-  color:var(--wb-diary-ink);
-  background:color-mix(in srgb,var(--wb-accent) 8%,var(--background-primary));
+  color:var(--wb-news-label-ink);
+  background:var(--wb-news-label-bg);
   padding:2px 8px;
   border-radius:999px;
   white-space:nowrap;
@@ -5060,7 +5064,7 @@ body:not(.is-mobile) .workbench .wb-life-primary-card .wb-today-meta > .wb-meta-
   --wb-reunion-radius:16px;
   --wb-reunion-tail:26px;
   --wb-reunion-paper:color-mix(in srgb,var(--wb-accent) 16%,var(--wb-card-surface));
-  --wb-reunion-stamp-bg:color-mix(in srgb,var(--wb-accent) 9%,var(--wb-card-surface));
+  --wb-reunion-stamp-bg:var(--wb-news-label-bg);
   --wb-reunion-stamp-font:var(--wb-editorial-text);
 }
 @supports (width:1cqi) {
@@ -5226,7 +5230,7 @@ body:not(.is-mobile) .workbench .wb-life-primary-card .wb-today-meta > .wb-meta-
   cursor:pointer;
 }
 .workbench .wb-reunion-section :is(.wb-reunion-note-stamp,.wb-reunion-note-stamp span) {
-  color:var(--wb-diary-ink) !important;
+  color:var(--wb-news-label-ink) !important;
 }
 .workbench .wb-reunion-section .wb-reunion-note-stamp .wb-reunion-note-date {
   font-family:var(--wb-reunion-stamp-font) !important;
@@ -5241,7 +5245,7 @@ body:not(.is-mobile) .workbench .wb-life-primary-card .wb-today-meta > .wb-meta-
 }
 @media (hover:hover) and (pointer:fine) {
   .workbench .wb-reunion-section .wb-reunion-note-stamp:hover {
-    background:color-mix(in srgb,var(--wb-accent) 14%,var(--wb-card-surface)) !important;
+    background:color-mix(in srgb,var(--wb-news-label-accent) 14%,var(--background-primary)) !important;
   }
 }
 @container (max-width:520px) {
@@ -5561,10 +5565,13 @@ body:not(.is-mobile) .workbench .wb-life-primary-card .wb-today-meta > .wb-meta-
 /* 首项可见内容与问候、日期共用左边界；保留选中表面，不向容器外溢出。 */
 .workbench .wb-recent-tools > .wb-recent-link:first-child { padding-inline-start:0 !important; }
 :is(body:not(.is-mobile) .workbench:not(.wb-editorial-mobile),body.is-mobile .workbench,.workbench.wb-editorial-mobile,.workbench) .markdown-preview-sizer.wb-magazine-spread.wb-spread-wide button.wb-focus-switch { padding-inline:12px !important; white-space:nowrap; text-align:left; }
-.workbench .wb-recent-tools > .wb-recent-link:is(.is-active,:active),
-:is(body:not(.is-mobile) .workbench:not(.wb-editorial-mobile),body.is-mobile .workbench,.workbench.wb-editorial-mobile,.workbench) .markdown-preview-sizer.wb-magazine-spread button.wb-focus-switch[aria-pressed="true"] {
+.workbench .wb-recent-tools > .wb-recent-link:is(.is-active,:active) {
   color:var(--text-accent,var(--interactive-accent)) !important; opacity:1;
   background:color-mix(in srgb,var(--interactive-accent,var(--color-accent)) 8%,transparent) !important;
+}
+:is(body:not(.is-mobile) .workbench:not(.wb-editorial-mobile),body.is-mobile .workbench,.workbench.wb-editorial-mobile,.workbench) .markdown-preview-sizer.wb-magazine-spread button.wb-focus-switch[aria-pressed="true"] {
+  color:var(--wb-news-label-ink) !important; opacity:1;
+  background:var(--wb-news-label-bg) !important;
 }
 :is(body:not(.is-mobile) .workbench:not(.wb-editorial-mobile),body.is-mobile .workbench,.workbench.wb-editorial-mobile,.workbench) .markdown-preview-sizer.wb-magazine-spread button.wb-focus-switch:focus-visible { outline:2px solid var(--interactive-accent); outline-offset:2px; }
 @media (hover:hover) and (pointer:fine) {
@@ -5814,12 +5821,12 @@ body:not(.is-mobile) .workbench:not(.wb-editorial-mobile) .wb-magazine-spread .w
   body:not(.is-mobile) .workbench:not(.wb-editorial-mobile) .markdown-preview-sizer.wb-magazine-spread.wb-spread-wide .wb-focus-switcher button.wb-focus-switch .wb-focus-directory-title:empty { display:none; }
   body:not(.is-mobile) .workbench:not(.wb-editorial-mobile) .markdown-preview-sizer.wb-magazine-spread.wb-spread-wide .wb-focus-switcher button.wb-focus-switch[aria-pressed="true"] {
     opacity:1; background:transparent !important;
-    color:var(--text-accent,var(--interactive-accent)) !important;
+    color:var(--wb-news-label-ink) !important;
   }
-  body:not(.is-mobile) .workbench:not(.wb-editorial-mobile) .markdown-preview-sizer.wb-magazine-spread.wb-spread-wide .wb-focus-switcher button.wb-focus-switch[aria-pressed="true"] .wb-focus-directory-label { color:var(--text-accent,var(--interactive-accent)) !important; }
+  body:not(.is-mobile) .workbench:not(.wb-editorial-mobile) .markdown-preview-sizer.wb-magazine-spread.wb-spread-wide .wb-focus-switcher button.wb-focus-switch[aria-pressed="true"] .wb-focus-directory-label { color:var(--wb-news-label-ink) !important; }
   body:not(.is-mobile) .workbench:not(.wb-editorial-mobile) .markdown-preview-sizer.wb-magazine-spread.wb-spread-wide .wb-focus-switcher button.wb-focus-switch[aria-pressed="true"]::before {
     content:""; position:absolute; inset-inline-start:0; top:8px; bottom:8px; width:2px;
-    border-radius:2px; background:var(--interactive-accent,var(--color-accent)); pointer-events:none;
+    border-radius:2px; background:var(--wb-news-label-ink); pointer-events:none;
   }
   body:not(.is-mobile) .workbench:not(.wb-editorial-mobile) .markdown-preview-sizer.wb-magazine-spread.wb-spread-wide .wb-focus-switcher button.wb-focus-switch:focus-visible { opacity:1; outline:2px solid var(--interactive-accent); outline-offset:-2px; }
   @media (hover:hover) and (pointer:fine) {
