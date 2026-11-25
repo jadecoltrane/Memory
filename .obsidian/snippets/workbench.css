@@ -5777,6 +5777,7 @@ body.is-mobile .workbench .wb-life-core.wb-life-tabbed > .wb-life-support-panel 
   }
   body:not(.is-mobile) .workbench .wb-life-tabbed:has(> .wb-life-support-panel) .wb-recent-native .wb-recent-link:not(.wb-month-return) .wb-lbl { display:none; }
   body:not(.is-mobile) .workbench .wb-life-tabbed:has(> .wb-life-support-panel) .wb-recent-native .wb-month-return .wb-lbl {
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
     writing-mode:horizontal-tb; overflow:visible;
     white-space:nowrap; line-height:1.3 !important;
     color:var(--wb-text-accent-ink) !important;
