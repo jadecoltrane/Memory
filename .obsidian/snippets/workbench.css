@@ -579,11 +579,6 @@ body.is-mobile .markdown-source-view.workbench .cm-editor > .cm-scroller {
 .workbench .wb-infobar .wb-date {
   margin:6px 0 0;
   padding:0;
-  font-family:var(--wb-editorial-ui);
-  font-size:var(--home-fs-meta) !important;
-  font-weight:var(--wb-editorial-body-weight);
-  line-height:1.4 !important;
-  color:var(--text-muted);
 }
 .workbench .wb-header-tools { display:contents; }
 .workbench .wb-cards {
@@ -4708,7 +4703,6 @@ body.is-mobile .workbench .wb-life-support-panel .wb-week-progress.wb-action-pil
   font-weight:var(--wb-editorial-body-weight) !important;
 }
 /* 次级信息采用实际辅助字号，不在较小的父级字号上重复乘比例。 */
-.workbench .wb-infobar .wb-date,
 .workbench .wb-life-primary-card .wb-training-value > .wb-training-duration {
   font-family:var(--wb-editorial-ui) !important;
   font-weight:var(--wb-editorial-body-weight) !important;
@@ -4893,7 +4887,8 @@ body:not(.is-mobile) .workbench .wb-life-primary-card .wb-training-value > .wb-t
   line-height:1.4 !important;
 }
 
-/* 辅助信息与空态提示共用同一排版，不再把今日空态当正文。 */
+/* 页眉完整日期、名画辅助信息与空态提示共用同一套实际字形参数。 */
+.workbench .wb-infobar .wb-date,
 .workbench .wb-daily-painting .wb-daily-painting-artist,
 .workbench .wb-daily-painting .wb-daily-painting-meta,
 .workbench .wb-daily-painting .wb-painting-guide > summary,
@@ -4902,6 +4897,13 @@ body:not(.is-mobile) .workbench .wb-life-primary-card .wb-training-value > .wb-t
   font-family:var(--wb-editorial-text) !important;
   font-size:var(--home-fs-meta) !important;
   font-weight:var(--wb-editorial-body-weight) !important;
+  font-style:normal !important;
+  font-stretch:normal !important;
+  font-synthesis:none !important;
+  font-variant:normal !important;
+  font-variant-numeric:lining-nums tabular-nums !important;
+  font-feature-settings:"lnum" 1,"tnum" 1 !important;
+  font-optical-sizing:auto !important;
   line-height:1.4 !important;
   color:var(--wb-muted-text);
   -webkit-text-size-adjust:100%;
