@@ -1846,7 +1846,7 @@ const enhanceExplore=()=>{
 // 有关四个模块的结构变化，合并到下一帧；处理自身 DOM 变更时暂停观察，避免自激循环。
 let editorialDisposed=false,editorialHost=null,editorialObserver=null,editorialFrame=0;
 // 只给阅读模式的既有渲染节点标记布局角色，不移动 Markdown、Dataview 或链接 DOM。
-// 容器宽度是断点依据；窗口缩放、侧栏收放均能触发，移动设备始终保留原布局。
+// 内容区960px切换宽屏与紧凑双卡；手机强制紧凑，节点未就绪才回退原结构。
 let spreadSizer=null,spreadObserver=null,spreadWide=null,spreadMarks=[];
 const clearSpread=()=>{
   for(const [node,cls] of spreadMarks)node.classList.remove(cls);
@@ -1860,7 +1860,7 @@ const detachSpread=()=>{
 const spreadIsWide=sizer=>{
   if(!sizer||editorialMobile())return false;
   const style=sizer.ownerDocument.defaultView.getComputedStyle(sizer);
-  return sizer.clientWidth-(parseFloat(style.paddingLeft)||0)-(parseFloat(style.paddingRight)||0)>=768;
+  return sizer.clientWidth-(parseFloat(style.paddingLeft)||0)-(parseFloat(style.paddingRight)||0)>=960;
 };
 const syncSpreadLayout=()=>{
   const sizer=dv.container.closest(".markdown-preview-sizer");
@@ -1876,7 +1876,6 @@ const syncSpreadLayout=()=>{
     }
   }
   spreadWide=spreadIsWide(sizer);
-  if(!spreadWide){clearSpread();return;}
   const reunion=dv.container.querySelector(":scope > .wb-reunion-section");
   const heading=dv.container.querySelector(":scope > .wb-explore-only-heading");
   if(!reunion||!heading){clearSpread();return;}
@@ -1893,7 +1892,7 @@ const syncSpreadLayout=()=>{
   });
   if(rows.some(row=>!row)||new Set(rows.map(row=>row.wrapper)).size!==3){clearSpread();return;}
   // 仅当四个区域真实存在且分属独立顶层块时启用；未就绪时不隐藏任何内容。
-  const next=[[sizer,"wb-magazine-spread"],...chain.map(node=>[node,"wb-spread-pass"]),[heading,"wb-spread-heading"],[reunion,"wb-spread-reunion"],...rows.flatMap(({kind,wrapper})=>[[wrapper,"wb-spread-row"],[wrapper,"wb-spread-"+kind]])];
+  const next=[[sizer,"wb-magazine-spread"],[sizer,spreadWide?"wb-spread-wide":"wb-spread-compact"],...chain.map(node=>[node,"wb-spread-pass"]),[heading,"wb-spread-heading"],[reunion,"wb-spread-reunion"],...rows.flatMap(({kind,wrapper})=>[[wrapper,"wb-spread-row"],[wrapper,"wb-spread-"+kind]])];
   if(next.length===spreadMarks.length&&next.every(([node,cls],i)=>node===spreadMarks[i][0]&&cls===spreadMarks[i][1]&&node.classList.contains(cls)))return;
   clearSpread();
   spreadMarks=next;
