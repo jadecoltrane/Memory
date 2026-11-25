@@ -624,15 +624,19 @@ body.is-mobile .markdown-source-view.workbench .cm-editor > .cm-scroller {
 }
 .workbench .wb-quick-icon svg { display:block; width:100%; height:100%; }
 .workbench .wb-recent-tools {
-  display:grid;
+  display:flex;
+  flex-wrap:wrap;
+  justify-content:flex-start;
   position:relative;
-  grid-template-columns:repeat(3,minmax(0,1fr));
   gap:8px;
   align-self:stretch;
   margin:14px 0 0;
 }
 .workbench .wb-recent-link {
   position:relative;
+  flex:0 0 auto;
+  width:auto;
+  max-width:100%;
   display:flex;
   align-items:center;
   justify-content:center;
