@@ -1809,7 +1809,7 @@ const enhanceExplore=()=>{
         card.classList.toggle("wb-explore-expanded",open);
         for(const x of children){
           const sources=x.classList.contains("wb-seed-sources");
-          const desktopReading=spreadIsWide(card.closest(".markdown-preview-sizer"));
+          const desktopReading=Boolean(card.closest(".markdown-preview-view.workbench"));
           x.hidden=sources?(!desktopReading&&(open||(currentMobile&&kind==="read"))):(!open&&!(x.tagName==="H4"||x===first));
         }
         summary.setAttribute("aria-label",open?"收起正文":"阅读全文");
@@ -1845,10 +1845,20 @@ const enhanceExplore=()=>{
 // 手机可能在首次成功后因切换视图/滚动而重新创建 Callout。只观察当前 Home 视图内
 // 有关四个模块的结构变化，合并到下一帧；处理自身 DOM 变更时暂停观察，避免自激循环。
 let editorialDisposed=false,editorialHost=null,editorialObserver=null,editorialFrame=0;
-// 只给阅读模式的既有渲染节点标记布局角色，不移动 Markdown、Dataview 或链接 DOM。
-// 内容区960px切换宽屏与紧凑双卡；手机强制紧凑，节点未就绪才回退原结构。
-let spreadSizer=null,spreadObserver=null,spreadWide=null,spreadMarks=[];
+// 单卡聚焦：保留四个真实渲染节点及其事件，不搬动 Markdown 或重建内容。
+const focusOptions=[["reunion","🎲 重逢","随机重逢"],["draw","🎴 抽卡","今日抽卡"],["seed","🌱 延伸","今日延伸"],["read","📖 一读","今日一读"]];
+const focusKey="jade-home-explore-active";
+let focusActive="reunion";
+try{
+  const saved=window.localStorage.getItem(focusKey);
+  if(focusOptions.some(([key])=>key===saved))focusActive=saved;
+}catch(_){}
+let spreadSizer=null,spreadObserver=null,spreadWide=null,spreadMarks=[],focusPanels=[],focusSwitch=null,focusMotion=null;
 const clearSpread=()=>{
+  focusMotion?.cancel();focusMotion=null;
+  for(const {node} of focusPanels)node.classList.remove("wb-focus-off");
+  focusPanels=[];
+  focusSwitch?.remove();focusSwitch=null;
   for(const [node,cls] of spreadMarks)node.classList.remove(cls);
   spreadMarks=[];
 };
@@ -1860,7 +1870,27 @@ const detachSpread=()=>{
 const spreadIsWide=sizer=>{
   if(!sizer||editorialMobile())return false;
   const style=sizer.ownerDocument.defaultView.getComputedStyle(sizer);
-  return sizer.clientWidth-(parseFloat(style.paddingLeft)||0)-(parseFloat(style.paddingRight)||0)>=960;
+  return sizer.clientWidth-(parseFloat(style.paddingLeft)||0)-(parseFloat(style.paddingRight)||0)>=768;
+};
+const activateExplore=(key,animate=false)=>{
+  if(!focusPanels.some(item=>item.key===key))return;
+  const changed=focusActive!==key;
+  focusActive=key;
+  try{window.localStorage.setItem(focusKey,key);}catch(_){}
+  focusMotion?.cancel();focusMotion=null;
+  for(const {key:id,node} of focusPanels)node.classList.toggle("wb-focus-off",id!==key);
+  for(const btn of focusSwitch?.querySelectorAll("button[data-focus-key]")||[]){
+    const selected=btn.dataset.focusKey===key;
+    btn.setAttribute("aria-pressed",String(selected));
+  }
+  const panel=focusPanels.find(item=>item.key===key)?.node;
+  if(changed&&animate&&panel?.animate&&!panel.ownerDocument.defaultView?.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches){
+    try{
+      const animation=panel.animate([{opacity:0.55},{opacity:1}],{duration:180,easing:"ease-out"});
+      focusMotion=animation;
+      animation.finished.then(()=>{if(focusMotion===animation)focusMotion=null;},()=>{});
+    }catch(_){}
+  }
 };
 const syncSpreadLayout=()=>{
   const sizer=dv.container.closest(".markdown-preview-sizer");
@@ -1891,12 +1921,20 @@ const syncSpreadLayout=()=>{
     return wrapper&&wrapper!==top?{kind,wrapper}:null;
   });
   if(rows.some(row=>!row)||new Set(rows.map(row=>row.wrapper)).size!==3){clearSpread();return;}
-  // 仅当四个区域真实存在且分属独立顶层块时启用；未就绪时不隐藏任何内容。
   const next=[[sizer,"wb-magazine-spread"],[sizer,spreadWide?"wb-spread-wide":"wb-spread-compact"],...chain.map(node=>[node,"wb-spread-pass"]),[heading,"wb-spread-heading"],[reunion,"wb-spread-reunion"],...rows.flatMap(({kind,wrapper})=>[[wrapper,"wb-spread-row"],[wrapper,"wb-spread-"+kind]])];
-  if(next.length===spreadMarks.length&&next.every(([node,cls],i)=>node===spreadMarks[i][0]&&cls===spreadMarks[i][1]&&node.classList.contains(cls)))return;
+  if(focusSwitch?.isConnected&&next.length===spreadMarks.length&&next.every(([node,cls],i)=>node===spreadMarks[i][0]&&cls===spreadMarks[i][1]&&node.classList.contains(cls)))return;
+  const hadFocus=focusSwitch?.contains(sizer.ownerDocument.activeElement);
   clearSpread();
   spreadMarks=next;
   for(const [node,cls] of spreadMarks)node.classList.add(cls);
+  focusPanels=[{key:"reunion",node:reunion},...rows.map(({kind,wrapper})=>({key:kind,node:wrapper}))];
+  focusSwitch=dv.container.createEl("nav",{cls:"wb-focus-switcher",attr:{"aria-label":"今日探索切换"}});
+  for(const [key,label,fullLabel] of focusOptions){
+    const btn=focusSwitch.createEl("button",{cls:"wb-focus-switch",text:label,attr:{type:"button","data-focus-key":key,"aria-label":fullLabel,"aria-pressed":"false",title:fullLabel}});
+    btn.onclick=event=>{event.preventDefault();event.stopPropagation();activateExplore(key,true);};
+  }
+  activateExplore(focusActive);
+  if(hadFocus)focusSwitch.querySelector('button[aria-pressed="true"]')?.focus({preventScroll:true});
 };
 const editorialOwner=Symbol.for("jade.home.editorial.controller");
 const isEditorialMutation=record=>{
@@ -2238,7 +2276,7 @@ const bindReunionSwipe = () => {
     reunionWrap.querySelectorAll(".wb-reunion-outgoing").forEach(node=>node.remove());
   });
 };
-// 双端共用今日探索眉题；重逢为第一项，桌面由 syncSpreadLayout 标记为共享网格。
+// 双端共用今日探索眉题；默认重逢，syncSpreadLayout 负责单卡聚焦。
 dv.container.createEl("div", { cls: "wb-explore-heading wb-explore-only-heading", text: "TODAY'S EXPLORATION" });
 const reunionSection = dv.container.createEl("section", { cls: "wb-explore wb-reunion-section", attr: {"aria-label":"随机重逢"} });
 const reunionWrap = reunionSection.createEl("div", { cls: "wb-reunion-note-wrap" });
