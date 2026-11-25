@@ -26,20 +26,8 @@
   --wb-news-label-ink:var(--wb-diary-ink);
   --wb-news-label-accent:var(--wb-accent);
   --wb-news-label-bg:color-mix(in srgb,var(--wb-news-label-accent) 8%,var(--background-primary));
-  /* Soft Multicolor：四个低饱和辅助色；仅局部数字、状态、标签与操作使用。
-     小字使用较深同色墨色，淡底与主题页面独立。 */
-  --wb-sage: #769985;
-  --wb-blue: #7897bc;
-  --wb-lavender: #a08dbb;
-  --wb-apricot: #c49670;
-  --wb-sage-ink: #4e745c;
-  --wb-blue-ink: #506f97;
-  --wb-lavender-ink: #755b96;
-  --wb-apricot-ink: #94613d;
-  --wb-sage-wash: color-mix(in srgb,var(--wb-sage) 12%,var(--wb-surface));
-  --wb-blue-wash: color-mix(in srgb,var(--wb-blue) 12%,var(--wb-surface));
-  --wb-lavender-wash: color-mix(in srgb,var(--wb-lavender) 12%,var(--wb-surface));
-  --wb-apricot-wash: color-mix(in srgb,var(--wb-apricot) 12%,var(--wb-surface));
+  /* 动态第二点缀色：不支持相对 OKLCH 时回退中性墨色，不硬编码色相。 */
+  --wb-secondary-accent:var(--text-muted);
   --wb-date-number-weight: 500;
   --wb-date-pair-gap: 8px;
   --wb-editorial-card-radius: 18px;
@@ -98,18 +86,6 @@
 
 .theme-dark .workbench {
   --wb-diary-ink: var(--text-normal);
-  --wb-sage: #a1bfaa;
-  --wb-blue: #9bb8db;
-  --wb-lavender: #bba8d4;
-  --wb-apricot: #d8b092;
-  --wb-sage-ink: #b0cbb7;
-  --wb-blue-ink: #b5cbe5;
-  --wb-lavender-ink: #cfbce6;
-  --wb-apricot-ink: #e3c0a3;
-  --wb-sage-wash: color-mix(in srgb,var(--wb-sage) 13%,var(--background-primary));
-  --wb-blue-wash: color-mix(in srgb,var(--wb-blue) 13%,var(--background-primary));
-  --wb-lavender-wash: color-mix(in srgb,var(--wb-lavender) 13%,var(--background-primary));
-  --wb-apricot-wash: color-mix(in srgb,var(--wb-apricot) 13%,var(--background-primary));
   --wb-small-control-border: rgba(255,255,255,.09);
   --wb-small-control-shadow: 0 1px 2px rgba(0,0,0,.18);
   --wb-chevron-color:var(--wb-muted-text);
@@ -142,6 +118,17 @@
     --wb-accent-text: oklch(from var(--wb-accent) 0.8 min(c, 0.1) h);
     --wb-accent-soft: oklch(from var(--wb-accent) 0.4 0.05 h / 0.45);
     --wb-accent-line: oklch(from var(--wb-accent) 0.65 min(c, 0.09) h / 0.5);
+  }
+}
+
+/* 主题色 +150° 的低彩度分裂互补色；浅色墨色偏深，暗色提高明度。
+   根节点解析后供所有 Home 组件继承，灰色主题不凭空增加彩度。 */
+@supports (color:oklch(from red 0.56 min(c, 0.075) calc(h + 150))) {
+  .workbench {
+    --wb-secondary-accent:oklch(from var(--interactive-accent,var(--color-accent)) 0.56 min(c, 0.075) calc(h + 150));
+  }
+  .theme-dark .workbench {
+    --wb-secondary-accent:oklch(from var(--interactive-accent,var(--color-accent)) 0.78 min(c, 0.075) calc(h + 150));
   }
 }
 
@@ -2831,12 +2818,12 @@ body.is-mobile .workbench .wb-life-primary-card .wb-today-meta > .wb-meta-group 
   max-width:100%;
   min-width:0;
   padding:5px 8px 5px 9px;
-  border:1px solid color-mix(in srgb,var(--wb-accent) 10%,var(--wb-hairline));
+  border:1px solid color-mix(in srgb,var(--wb-secondary-accent) 15%,var(--wb-hairline));
   border-radius:999px;
-  background:color-mix(in srgb,var(--wb-accent) 4%,var(--wb-surface));
+  background:color-mix(in srgb,var(--wb-secondary-accent) 5%,var(--background-primary));
 }
 .workbench .wb-life-primary-card .wb-today-progress-check {
-  color:var(--wb-sage);
+  color:var(--wb-secondary-accent);
   font-family:var(--wb-editorial-ui);
   font-weight:var(--wb-editorial-title-weight);
 }
@@ -3076,7 +3063,7 @@ body.is-mobile .workbench .wb-life-primary-card .wb-today-meta > .wb-meta-group 
   background:#5B5B69;
 }
 .workbench .wb-life-support-panel .wb-week-dot.is-active {
-  background:var(--wb-accent-text);
+  background:var(--wb-secondary-accent);
 }
 .workbench .wb-life-support-panel .wb-week-dot.is-future {
   opacity:1;
@@ -5356,7 +5343,7 @@ body:not(.is-mobile) .workbench .wb-life-primary-card .wb-today-meta > .wb-meta-
 /* Botanical signature · 页末唯一手绘签名；其余栏目保留原生文字和 Emoji。 */
 .workbench {
   --wb-mark-ink:color-mix(in srgb,var(--text-muted) 76%,var(--wb-accent));
-  /* 文字与植物签名共享最终墨色；不改变主题强调色及背景、边框令牌。 */
+  /* 原主题色文字保留既有柔和墨色；植物签名改用动态第二点缀色。 */
   --wb-text-accent-ink:color-mix(in srgb,var(--wb-mark-ink) 65%,var(--wb-accent));
   --wb-mark-botanical:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2042%2034%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.35%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M20%2031%20C18%2023%2021%2015%2023%208%22%2F%3E%3Cpath%20d%3D%22M21%2023%20C16%2017%209%2017%207%2012%20C14%2011%2020%2015%2021%2023%22%2F%3E%3Cpath%20d%3D%22M20%2027%20C26%2019%2031%2019%2035%2017%20C34%2024%2028%2028%2020%2027%22%2F%3E%3Cpath%20d%3D%22M23%208%20C17%208%2014%203%2018%202%20C21%200%2024%203%2024%206%20C27%201%2031%202%2031%205%20C31%209%2027%2011%2023%208%22%2F%3E%3Cpath%20d%3D%22M23%208%20C27%2011%2028%2015%2024%2016%20C20%2015%2020%2011%2023%208%22%2F%3E%3Cpath%20d%3D%22M11%2029%20C13%2030%2015%2030%2016%2030%22%2F%3E%3C%2Fsvg%3E");
 }
@@ -5370,7 +5357,7 @@ body:not(.is-mobile) .workbench .wb-life-primary-card .wb-today-meta > .wb-meta-
   width:100%;
   height:46px;
   margin:4px auto 12px;
-  background-color:var(--wb-text-accent-ink);
+  background-color:var(--wb-secondary-accent);
   -webkit-mask:var(--wb-mark-botanical) center / 38px 30px no-repeat;
   mask:var(--wb-mark-botanical) center / 38px 30px no-repeat;
   pointer-events:none;
@@ -5686,6 +5673,11 @@ body:not(.is-mobile) .workbench .wb-life-primary-card .wb-today-meta > .wb-meta-
 .workbench .callout:is([data-callout="draw"],[data-callout="seed"],[data-callout="read"],[data-callout="note"]) > .callout-title > .callout-title-inner {
   word-spacing:4px !important;
 }
+/* 生活灵感标题少量使用第二点缀色；空状态与具体建议正文保持中性色。 */
+.workbench .wb-life-primary-card .wb-today-meta > :is(.wb-training-group,.wb-meal-group:not(.is-empty)) .wb-meta-title,
+.workbench .wb-life-primary-card .wb-meal-group:not(.is-empty) .wb-meal-mobile-label {
+  color:var(--wb-secondary-accent) !important;
+}
 /* 两张新阅读卡独立造型，保留同一排版系统、真实来源和原有开合。 */
 :is(body:not(.is-mobile) .workbench:not(.wb-editorial-mobile),body.is-mobile .workbench,.workbench.wb-editorial-mobile,.workbench) .markdown-preview-sizer.wb-magazine-spread > .wb-spread-row .callout:is([data-callout="seed"],[data-callout="read"]) {
   position:relative; isolation:isolate; box-sizing:border-box;
@@ -5735,7 +5727,7 @@ body:not(.is-mobile) .workbench .wb-life-primary-card .wb-today-meta > .wb-meta-
   content:"" !important; display:block !important; position:absolute; z-index:2;
   top:3px; left:50%; width:56px; height:14px; border-radius:2px;
   transform:translateX(-50%) rotate(-2deg);
-  background:color-mix(in srgb,var(--interactive-accent,var(--color-accent)) 14%,transparent);
+  background:color-mix(in srgb,var(--wb-secondary-accent) 24%,transparent);
   pointer-events:none;
 }
 :is(body:not(.is-mobile) .workbench:not(.wb-editorial-mobile),body.is-mobile .workbench,.workbench.wb-editorial-mobile,.workbench) .markdown-preview-sizer.wb-magazine-spread > .wb-spread-row .callout[data-callout="read"] {
