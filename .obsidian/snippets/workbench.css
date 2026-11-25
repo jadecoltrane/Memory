@@ -5598,19 +5598,13 @@ body:not(.is-mobile) .workbench .wb-life-primary-card .wb-today-meta > .wb-meta-
 @container (max-width:859px) {
   .workbench .wb-art-editorial-heading { max-width:760px; }
 }
-/* EVERYDAY 原生单实例：窄屏标题下方，宽屏生活卡右侧三项横排并就地展开。 */
+/* EVERYDAY：同一张生活总卡内的书签页签。紧凑布局在卡片上方横排；宽屏右侧贴边。 */
 .workbench .wb-quicknav { grid-template-rows:auto; row-gap:0; }
 .workbench .wb-cards .wb-card { flex:0 0 auto; }
-/* 仅对历史版本遗留、跨块搬运的入口做兼容清理；新版不创建它们。 */
 .workbench .wb-recent-section:not(.wb-recent-native) { display:none !important; }
-.workbench .wb-everyday-body {
-  display:grid;
-  grid-template-columns:minmax(0,1fr);
-  gap:var(--wb-editorial-section-gap);
-  align-items:start;
-  min-width:0;
-}
-.workbench :is(.wb-life-quick-slot,.wb-everyday-main) { min-width:0; }
+.workbench .wb-everyday-body,
+.workbench .wb-everyday-main,
+.workbench .wb-life-quick-slot { min-width:0; width:100%; }
 .workbench .wb-recent-native { width:100%; min-width:0; box-sizing:border-box; margin:0; }
 .workbench .wb-recent-native .wb-recent-tools {
   box-sizing:border-box;
@@ -5644,38 +5638,80 @@ body:not(.is-mobile) .workbench .wb-life-primary-card .wb-today-meta > .wb-meta-
   .workbench .wb-cards .wb-card { gap:3px; }
   .workbench .wb-cards .wb-num { min-inline-size:0; }
 }
-/* 使用实际 EVERYDAY 容器宽度而非屏幕宽度；900px 起为生活卡与快捷侧栏预留空间。 */
-@container wb-everyday (min-width:900px) {
-  body:not(.is-mobile) .workbench .wb-everyday-body {
-    grid-template-columns:minmax(0,1fr) minmax(250px,26%);
-    gap:20px;
-  }
-  body:not(.is-mobile) .workbench .wb-everyday-main { grid-column:1; grid-row:1; }
-  body:not(.is-mobile) .workbench .wb-life-quick-slot { grid-column:2; grid-row:1; }
-  body:not(.is-mobile) .workbench .wb-recent-native .wb-recent-tools { gap:4px; }
-  body:not(.is-mobile) .workbench .wb-recent-native .wb-recent-link {
-    padding-inline:8px 3px !important;
-    justify-content:center;
+/* 仅当真实生活正文就绪且正文容器足够宽时，启用贴边页签。
+   display:contents 仅改变同一总卡内的盒树，不移动、复制或重新生成入口。 */
+@container wb-everyday (min-width:820px) {
+  body:not(.is-mobile) .workbench .wb-life-core.wb-life-tabbed:has(> .wb-life-support-panel) {
     position:relative;
+    grid-template-columns:minmax(0,1.65fr) minmax(240px,.95fr) 36px;
+    grid-template-rows:auto;
+    gap:0;
+    align-items:stretch;
+    padding:10px 0 10px 10px;
   }
-  /* 与宽屏探索目录同款：选中只保留标题墨色和2px主题竖线。
-     使用 ::after 避免历史按钮分隔符 ::before 的 display:none !important。 */
-  body:not(.is-mobile) .workbench .wb-recent-native .wb-recent-link:is(.is-active,[aria-expanded="true"],:active) {
-    opacity:1;
-    color:var(--text-normal) !important;
-    background:transparent !important;
+  body:not(.is-mobile) .workbench .wb-life-tabbed:has(> .wb-life-support-panel) > .wb-life-quick-slot,
+  body:not(.is-mobile) .workbench .wb-life-tabbed:has(> .wb-life-support-panel) .wb-recent-native { display:contents; }
+  body:not(.is-mobile) .workbench .wb-life-tabbed > .wb-life-primary-card {
+    grid-column:1; grid-row:1; align-self:stretch;
   }
-  body:not(.is-mobile) .workbench .wb-recent-native .wb-recent-link:is(.is-active,[aria-expanded="true"],:active)::after {
-    content:"";
+  body:not(.is-mobile) .workbench .wb-life-tabbed > .wb-life-primary-card > .wb-today-plan {
+    height:100%; min-height:0;
+  }
+  body:not(.is-mobile) .workbench .wb-life-tabbed > .wb-life-primary-card .wb-today-plan > .wb-today-meta {
+    margin-top:auto; padding-top:20px;
+  }
+  body:not(.is-mobile) .workbench .wb-life-tabbed > .wb-life-support-panel {
+    grid-column:2; grid-row:1;
+    padding:18px clamp(16px,2.5vw,30px) 16px !important;
+  }
+  /* 右侧月周内容仍参与尺寸计算，列表覆盖其原位置而不改变总卡高度。 */
+  body:not(.is-mobile) .workbench .wb-life-tabbed:has(.wb-recent-native > .wb-panel:not([hidden])) > .wb-life-support-panel {
+    visibility:hidden; pointer-events:none;
+  }
+  body:not(.is-mobile) .workbench .wb-life-tabbed:has(> .wb-life-support-panel) .wb-recent-native > .wb-panel {
     position:absolute;
-    inset-inline-start:0;
-    top:8px;
-    bottom:8px;
-    width:2px;
-    border-radius:2px;
-    background:var(--interactive-accent,var(--color-accent));
-    pointer-events:none;
+    grid-column:2; grid-row:1;
+    inset:0;
+    width:auto; max-width:none; min-width:0; min-height:0;
+    margin:0; padding:18px clamp(16px,2.5vw,30px) 16px;
+    overflow:auto; overscroll-behavior:contain;
+    box-sizing:border-box;
   }
+  /* 页签沿共享外框右侧贴合。整条轨道只占36px，无单独浮动卡、阴影或胶囊。 */
+  body:not(.is-mobile) .workbench .wb-life-tabbed:has(> .wb-life-support-panel) .wb-recent-native .wb-recent-tools {
+    grid-column:3; grid-row:1;
+    display:flex; flex-direction:column; flex-wrap:nowrap;
+    align-self:stretch; align-items:stretch; justify-content:flex-start;
+    width:36px; min-width:36px; gap:0; padding:0;
+    margin:-10px 0;
+    border-inline-start:1px solid var(--wb-card-border);
+    border-radius:0 var(--wb-editorial-card-radius) var(--wb-editorial-card-radius) 0;
+    overflow:hidden;
+    background:color-mix(in srgb,var(--wb-accent) 3%,var(--wb-surface));
+  }
+  body:not(.is-mobile) .workbench .wb-life-tabbed:has(> .wb-life-support-panel) .wb-recent-native .wb-recent-link {
+    flex:1 0 auto;
+    display:flex; flex-direction:column; justify-content:center;
+    width:100%; min-height:92px; gap:6px;
+    padding:9px 3px !important; border-radius:0;
+    border-block-end:1px solid var(--wb-card-border) !important;
+    opacity:.8;
+  }
+  body:not(.is-mobile) .workbench .wb-life-tabbed .wb-recent-native .wb-recent-link:last-child { border-block-end:0 !important; }
+  body:not(.is-mobile) .workbench .wb-life-tabbed .wb-recent-native .wb-lbl {
+    writing-mode:vertical-rl; text-orientation:upright; overflow:visible;
+    line-height:1.3 !important;
+  }
+  body:not(.is-mobile) .workbench .wb-life-tabbed .wb-recent-native .wb-recent-link:is(.is-active,[aria-expanded="true"],:active) {
+    opacity:1; color:var(--text-normal) !important;
+    background:var(--wb-surface) !important;
+  }
+  body:not(.is-mobile) .workbench .wb-life-tabbed .wb-recent-native .wb-recent-link:is(.is-active,[aria-expanded="true"],:active)::after {
+    content:""; position:absolute; inset-inline-end:0; inset-block:8px;
+    width:2px; border-radius:2px;
+    background:var(--interactive-accent,var(--color-accent)); pointer-events:none;
+  }
+  body:not(.is-mobile) .workbench .wb-life-tabbed .wb-recent-native .wb-recent-link:focus-visible { outline-offset:-2px; }
 }
 @container (max-width:340px) {
   .workbench .wb-recent-native .wb-recent-tools { gap:4px; }
