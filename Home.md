@@ -354,13 +354,15 @@ if(coverPage["painting-url"]){
   const viewer=quickNav.createEl("dialog",{cls:"wb-art-viewer wb-cover-viewer",attr:{"aria-label":"沉浸赏画",autofocus:""}});
   const toolbar=viewer.createEl("div",{cls:"wb-art-viewer-toolbar"});
   const close=toolbar.createEl("button",{cls:"wb-art-viewer-control",text:"关闭",attr:{type:"button","aria-label":"关闭赏画"}});
-  const viewport=viewer.createEl("div",{cls:"wb-art-viewer-viewport",attr:{tabindex:"0","aria-label":"画作浏览区，可滚动查看放大图像"}});
+  // 关闭按钮留在独立工具栏，长导览只滚动正文；两者不争夺手机安全区域。
+  const viewerBody=viewer.createEl("div",{cls:"wb-art-viewer-body"});
+  const viewport=viewerBody.createEl("div",{cls:"wb-art-viewer-viewport",attr:{tabindex:"0","aria-label":"画作浏览区，可滚动查看放大图像"}});
   const full=viewport.createEl("img",{cls:"wb-art-viewer-image",attr:{alt:coverTitle}});
-  viewer.createEl("div",{cls:"wb-art-viewer-caption",text:coverTitle});
+  viewerBody.createEl("div",{cls:"wb-art-viewer-caption",text:coverTitle});
   const viewerIntro=String(coverPage["painting-intro"]??"").trim();
   const viewerText=String(coverPage["painting-guide"]??"").trim();
   if(viewerIntro||viewerText){
-    const guide=viewer.createEl("section",{cls:"wb-painting-guide wb-art-viewer-guide",attr:{"aria-label":"看懂这幅画"}});
+    const guide=viewerBody.createEl("section",{cls:"wb-painting-guide wb-art-viewer-guide",attr:{"aria-label":"看懂这幅画"}});
     guide.createEl("div",{cls:"wb-art-viewer-guide-title",text:"看懂这幅画"});
     if(viewerIntro)guide.createEl("p",{text:viewerIntro});
     for(const row of viewerText.split("\n").filter(Boolean)){
@@ -413,6 +415,7 @@ if(coverPage["painting-url"]){
     restoreKeyboardFocus=event.detail===0;
     full.src=coverImage.currentSrc||coverImage.src;
     setZoom(false);
+    viewerBody.scrollTop=0;
     try{
       if(typeof viewer.showModal!=="function")throw Error("Native modal unavailable");
       viewer.showModal();
@@ -696,11 +699,13 @@ if(p["painting-url"]&&typeof artDoc.createElement("dialog").showModal==="functio
   const viewer=banner.createEl("dialog",{cls:"wb-art-viewer",attr:{"aria-label":"沉浸赏画",autofocus:""}});
   const toolbar=viewer.createEl("div",{cls:"wb-art-viewer-toolbar"});
   const close=toolbar.createEl("button",{cls:"wb-art-viewer-control",text:"关闭",attr:{type:"button","aria-label":"关闭赏画"}});
-  const viewport=viewer.createEl("div",{cls:"wb-art-viewer-viewport",attr:{tabindex:"0","aria-label":"画作浏览区，可滚动查看放大图像"}});
+  // 关闭按钮留在独立工具栏，长导览只滚动正文；两者不争夺手机安全区域。
+  const viewerBody=viewer.createEl("div",{cls:"wb-art-viewer-body"});
+  const viewport=viewerBody.createEl("div",{cls:"wb-art-viewer-viewport",attr:{tabindex:"0","aria-label":"画作浏览区，可滚动查看放大图像"}});
   const full=viewport.createEl("img",{cls:"wb-art-viewer-image",attr:{alt:bimg.alt}});
-  viewer.createEl("div",{cls:"wb-art-viewer-caption",text:bimg.alt});
+  viewerBody.createEl("div",{cls:"wb-art-viewer-caption",text:bimg.alt});
   if(guide||intro){
-    const viewerGuide=viewer.createEl("section",{cls:"wb-painting-guide wb-art-viewer-guide",attr:{"aria-label":"看懂这幅画"}});
+    const viewerGuide=viewerBody.createEl("section",{cls:"wb-painting-guide wb-art-viewer-guide",attr:{"aria-label":"看懂这幅画"}});
     viewerGuide.createEl("div",{cls:"wb-art-viewer-guide-title",text:"看懂这幅画"});
     if(intro)viewerGuide.createEl("p",{text:intro});
     renderGuideRows(viewerGuide);
@@ -732,6 +737,7 @@ if(p["painting-url"]&&typeof artDoc.createElement("dialog").showModal==="functio
     artTrigger=trigger;
     full.src=bimg.currentSrc||bimg.src;
     setZoom(false);
+    viewerBody.scrollTop=0;
     try{viewer.showModal();viewer.focus({preventScroll:true});}catch(_){}
   };
   imgWrap.classList.add("wb-art-interactive");
