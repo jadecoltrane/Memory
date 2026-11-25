@@ -263,7 +263,7 @@ body.is-mobile .markdown-source-view.workbench .cm-editor > .cm-scroller {
 }
 
 
-/* 页眉与名画共用宽度；问候日期独占首行。 */
+/* 页眉与名画共用宽度；右侧统计跨两行，底项对齐近期入口。 */
 .workbench :is(.wb-quicknav,.wb-panel) {
   width:100%;
   max-width:1120px;
@@ -278,6 +278,9 @@ body.is-mobile .markdown-source-view.workbench .cm-editor > .cm-scroller {
 .workbench .cm-embed-block:has(.wb-header-diagnostics[hidden]) { display:none !important; }
 .workbench .wb-infobar {
   display:block;
+  grid-column:1;
+  grid-row:1;
+  min-width:0;
   padding:12px 0 0;
   margin:0;
 }
@@ -556,8 +559,18 @@ body.is-mobile .markdown-source-view.workbench .cm-editor > .cm-scroller {
   overflow-wrap: anywhere;
   font-family:var(--wb-editorial-title);
 }
-/* 近期入口与三项线性统计共用横向工具栏。 */
-.workbench .wb-quicknav { display:block; margin-block:0; }
+/* 左侧问候与近期入口分两行，右侧统计保持纵排；末项中心与近期入口末行中心对齐。 */
+.workbench .wb-quicknav {
+  --wb-header-tab-height:36px;
+  --wb-header-stat-height:max(20px,calc(var(--home-fs-title) * 1.4));
+  display:grid;
+  grid-template-columns:minmax(0,1fr) max-content;
+  grid-template-rows:auto auto;
+  column-gap:10px;
+  row-gap:14px;
+  align-items:end;
+  margin-block:0;
+}
 .workbench .wb-infobar .wb-date {
   margin:6px 0 0;
   padding:0;
@@ -567,28 +580,21 @@ body.is-mobile .markdown-source-view.workbench .cm-editor > .cm-scroller {
   line-height:1.4 !important;
   color:var(--text-muted);
 }
-.workbench .wb-header-tools {
-  display:flex;
-  flex-wrap:wrap;
-  align-items:center;
-  justify-content:space-between;
-  column-gap:10px;
-  row-gap:4px;
-  margin:14px 0 0;
-  min-width:0;
-}
+.workbench .wb-header-tools { display:contents; }
 .workbench .wb-cards {
-  display:flex;
-  flex-wrap:wrap;
-  flex:0 1 auto;
-  justify-content:flex-end;
+  display:grid;
+  grid-column:2;
+  grid-row:1 / 3;
+  grid-template-columns:max-content;
+  justify-items:end;
   align-items:center;
-  gap:8px;
+  align-self:end;
+  gap:2px;
   min-width:0;
-  max-width:100%;
   margin:0;
-  margin-inline-start:auto;
   padding:0;
+  /* 与末行 36px 入口中心线对齐，统计项之间仍保持原 2px 间距。 */
+  padding-block-end:max(0px,calc((var(--wb-header-tab-height) - var(--wb-header-stat-height)) / 2));
   box-sizing:border-box;
   background:transparent !important;
   border:0 !important;
@@ -603,7 +609,7 @@ body.is-mobile .markdown-source-view.workbench .cm-editor > .cm-scroller {
   gap:4px;
   width:fit-content;
   min-width:0;
-  min-height:20px;
+  min-height:var(--wb-header-stat-height,20px);
   margin:0;
   padding:0;
   box-sizing:border-box;
@@ -633,11 +639,13 @@ body.is-mobile .markdown-source-view.workbench .cm-editor > .cm-scroller {
 .workbench .wb-quick-icon svg { display:block; width:100%; height:100%; }
 .workbench .wb-recent-tools {
   display:flex;
+  grid-column:1;
+  grid-row:2;
+  align-self:end;
   flex-wrap:wrap;
   justify-content:flex-start;
   position:relative;
   gap:4px;
-  flex:0 1 auto;
   min-width:0;
   max-width:100%;
   margin:0;
@@ -5549,7 +5557,7 @@ body:not(.is-mobile) .workbench .wb-life-primary-card .wb-today-meta > .wb-meta-
   transition:background-color 180ms ease,color 180ms ease,opacity 180ms ease;
 }
 /* 页眉近期入口复用探索紧凑切换项的表面与状态；仍按内容自然宽度左对齐。 */
-.workbench .wb-recent-tools > .wb-recent-link { width:auto; padding-inline:8px !important; white-space:nowrap; }
+.workbench .wb-recent-tools > .wb-recent-link { width:auto; min-height:var(--wb-header-tab-height,36px); padding-inline:8px !important; white-space:nowrap; }
 /* 首项可见内容与问候、日期共用左边界；保留选中表面，不向容器外溢出。 */
 .workbench .wb-recent-tools > .wb-recent-link:first-child { padding-inline-start:0 !important; }
 :is(body:not(.is-mobile) .workbench:not(.wb-editorial-mobile),body.is-mobile .workbench,.workbench.wb-editorial-mobile,.workbench) .markdown-preview-sizer.wb-magazine-spread.wb-spread-wide button.wb-focus-switch { padding-inline:12px !important; white-space:nowrap; text-align:left; }
