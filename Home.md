@@ -190,16 +190,7 @@ const edges = all.reduce((n, pg) => n + pg.file.outlinks.length, 0);
 // 一次 clone 或 checkout 会把它整批刷成"刚才",拿它兜底等于把没写 created 的老笔记
 // 全算成新增(2026-09-02 就是这么虚报的)。没写 created 就不算新增——宁可少算,
 // 不能把"我不知道它什么时候建的"读成"它是今天建的"
-const ctimeOf = (pg) => pg.created?.ts ?? (pg.created ? new Date(String(pg.created)).getTime() : 0);
 const mtimeOf = (pg) => pg.file.mtime?.ts ?? 0;
-// 「最新笔记」按 created 倒序取最新的 8 篇,不设时间窗口:按窗口算的话,
-// 安静的一周数字是 0、面板是空的;按条数截,点开总能看到最近写了什么。
-// 只要 8 篇、不要「展开全部」——取够 8 篇正好等于 renderRows 的默认上限,按钮就不会出现
-const LATEST_LIMIT = 8;
-const latestPages = [...notes.array(), ...works.array()]
-  .filter(pg => ctimeOf(pg) > 0)
-  .sort((a, b) => ctimeOf(b) - ctimeOf(a))
-  .slice(0, LATEST_LIMIT);
 const fmt = (ms) => {
   if (!ms) return "";
   const d = new Date(ms);
@@ -331,55 +322,7 @@ const conceptsPanel = (host) => {
   });
 };
 
-const latestPanel = (host) => renderRows(host, latestPages, (pg) => fmt(ctimeOf(pg)));
-// 这颗胶囊切的是"今天"这一天,不是"最近 N 条"——按条数截会在改得多的那天把早上的挤掉,
-// 按当天零点截才保证一天之内动过的一条都不漏。右列给时刻不给日期:同一天里每行日期都一样,
-// 时刻才分得出先后
-const startOfToday = (() => { const d = new Date(); d.setHours(0, 0, 0, 0); return d.getTime(); })();
-const hhmm = (ms) => {
-  if (!ms) return "";
-  const d = new Date(ms);
-  return `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
-};
-const editedToday = [...all, ...works.array()]
-  .filter((pg) => mtimeOf(pg) >= startOfToday)
-  .sort((a, b) => mtimeOf(b) - mtimeOf(a));
-const recentPanel = (host) => {
-  // 空态要说清是"今天没动过"而不是"库里没内容",否则看起来像 Dataview 又漏索引了
-  if (!editedToday.length) {
-    host.createEl("div", { cls: "wb-panel-empty", text: "今天还没动过任何一条" });
-    return;
-  }
-  renderRows(host, editedToday, (pg) => hhmm(mtimeOf(pg)));
-  host.createEl("div", { cls: "wb-panel-caption", text: `🕘 今天编辑过 ${editedToday.length} 条` });
-};
-
-// 最近浏览读 Obsidian 自己的最近打开列表(每台设备各记各的),不另存任何文件。
-// 要在点开面板那一刻现读:列表随时在变,建页面时读一次的话,面板里永远是刷新前的。
-// 只留 md、去掉 Home 自己(工作台是每次打开的起点,留着会永远占第一位)、
-// 在库里已经不存在的路径(改名/删除后列表里会残留)也要滤掉。
-// 根目录的文件也不要:库里的内容都在文件夹下,根目录只有 Home 和规则文件,
-// 手机本地多出来的根目录同名副本(点了找不到目标的链接会新建)会因为一直没被重开而沉在末行
-const RECENT_LIMIT = 8;
-const recentViewed = () => (app.workspace.getLastOpenFiles?.() ?? [])
-  .filter((p) => p.toLowerCase().endsWith(".md") && p.includes("/"))
-  .map((p) => app.vault.getAbstractFileByPath(p))
-  .filter(Boolean)
-  .slice(0, RECENT_LIMIT);
-const viewedPanel = (host) => {
-  const files = recentViewed();
-  if (!files.length) { host.createEl("div", { cls: "wb-panel-empty", text: "还没有浏览记录" }); return; }
-  const listEl = host.createEl("div");
-  for (const f of files) {
-    const row = listEl.createEl("div", { cls: "wb-panel-row" });
-    row.createEl("span", { cls: "wb-panel-row-title", text: f.basename });
-    // 右列给顶层文件夹:这份列表没有打开时刻,编辑时间又会把"看过"误读成"改过"
-    row.createEl("span", { cls: "wb-panel-row-date", text: f.path.split("/").length > 1 ? f.path.split("/")[0] : "" });
-    row.onclick = () => open(f.path);
-  }
-};
-
-// 问候与横排统计留在刊头；近期入口仅挂载到同一 Home 视图的 EVERYDAY 稳定插槽。
+// 问候与横排统计留在刊头；近期入口由 EVERYDAY 自己渲染，不跨块搬运。
 // Dataview 重新执行时，不在同一个嵌入容器重复保留快捷入口和面板。
 for(const old of dv.container.querySelectorAll(".wb-quicknav, .wb-panel"))old.remove();
 const quickNav = dv.container.createEl("div", { cls: "wb-quicknav" });
@@ -398,34 +341,8 @@ dv.component.registerInterval(setInterval(tickDate, 15000));
 const headerTools = quickNav.createEl("div", { cls: "wb-header-tools" });
 const bar = headerTools.createEl("div", { cls: "wb-cards" });
 const headerPanel = dv.container.createEl("div", { cls: "wb-panel" });
-const recentSection = dv.container.createEl("div", { cls: "wb-recent-section" });
-const recentLinks = recentSection.createEl("div", { cls: "wb-recent-tools" });
-const recentPanelHost = recentSection.createEl("div", { cls: "wb-panel" });
-headerPanel.hidden = recentPanelHost.hidden = true;
-let panel = headerPanel;
-// 仅迁移本实例真实节点，保留监听器与展开状态。观察器只在初次挂载时观察文档，之后限定当前 Home 视图。
-const headerDoc = dv.container.ownerDocument;
-let observedScope = null;
-const attachRecent = () => {
-  const view = dv.container.closest(".markdown-preview-view.workbench, .markdown-source-view.workbench");
-  const scope = view || headerDoc.body;
-  if (scope && scope !== observedScope) {
-    recentObserver.disconnect();
-    recentObserver.observe(scope,{childList:true,subtree:true});
-    observedScope=scope;
-  }
-  const slot = view && view.querySelector(".wb-everyday-recent-slot");
-  const target = slot || dv.container;
-  if(recentSection.parentElement !== target) target.appendChild(recentSection);
-};
-const recentObserver = new MutationObserver(attachRecent);
-attachRecent();
-dv.component.register(()=>{
-  recentObserver.disconnect();
-  panelMotion?.cancel();
-  recentSection.remove();
-});
-
+headerPanel.hidden = true;
+const panel = headerPanel;
 let panelMotion=null;
 const panelReduced=()=>Boolean(panel.ownerDocument.defaultView?.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches);
 const panelState=()=>panel.hidden?{height:"0px",marginTop:"0px",opacity:"0"}:{
@@ -442,6 +359,17 @@ const animatePanel=(from,to,closing)=>{
 };
 
 let activeCard = null;
+const panelEvent="jade-home-panel-open";
+const panelDoc=dv.container.ownerDocument;
+const panelView=node=>node?.closest?.(".markdown-preview-view.workbench, .markdown-source-view.workbench");
+const closeOther=event=>{
+  if(!activeCard||!panelView(event.target)||panelView(event.target)!==panelView(panel)||panel.contains(event.target)||activeCard===event.target)return;
+  if(panelMotion){panelMotion.cancel();panelMotion=null;}
+  activeCard.classList.remove("is-active");activeCard.setAttribute("aria-expanded","false");activeCard=null;
+  panel.hidden=true;panel.inert=true;panel.innerHTML="";
+};
+panelDoc.addEventListener(panelEvent,closeOther);
+dv.component.register(()=>{panelDoc.removeEventListener(panelEvent,closeOther);panelMotion?.cancel();});
 // 本地内联 SVG：三种线性图标共用 currentColor，不依赖外部图片或插件。
 const statIconPaths = {
   book: ["M4 19.5A2.5 2.5 0 0 1 6.5 17H20", "M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2Z","M8 6h8"],
@@ -463,51 +391,27 @@ const setQuickIcon = (card, icon, lbl, num = null) => {
   appendStatIcon(card, icon);
   if (num !== null) card.createEl("span", { cls: "wb-num", text: String(num), attr: { "aria-hidden": "true" } });
 };
-const addTab = (icon, num, lbl, render, host = bar, style = "wb-card") => {
-  const card = host.createEl("div", { cls: style });
-  card.setAttribute("role", "button");card.tabIndex = 0;
-  card.setAttribute("aria-expanded", "false");
-  if (style === "wb-card") {
-    setQuickIcon(card, icon, lbl, num);
-  } else {
-    const name = num === null ? lbl : lbl + " " + String(num);
-    card.setAttribute("aria-label", name);
-    card.setAttribute("title", name);
-    card.createEl("span", { cls: "wb-num", text: icon, attr: { "aria-hidden": "true" } });
-    const label = card.createEl("span", { cls: "wb-lbl" });
-    label.createEl("span", { cls: "wb-recent-label-full", text: lbl });
-    label.createEl("span", { cls: "wb-recent-label-short", text: ({"最新笔记":"最新","最近浏览":"最新","今日编辑":"今日"})[lbl] ?? lbl, attr: {"aria-hidden":"true"} });
-  }
-  const toggle = () => {
-    const destination = style === "wb-card" ? headerPanel : recentPanelHost;
-    if(panelMotion){panelMotion.cancel();panelMotion=null;}
-    if(panel !== destination){
-      panel.hidden=true; panel.inert=true; panel.innerHTML="";
-      panel=destination;
-    }
+const addTab = (icon, num, lbl, render) => {
+  const card = bar.createEl("div", { cls:"wb-card" });
+  card.setAttribute("role","button");card.tabIndex=0;
+  card.setAttribute("aria-expanded","false");
+  setQuickIcon(card,icon,lbl,num);
+  const toggle=()=>{
     const from=panelState();
-    if (activeCard === card) {
-      activeCard = null;
-      card.classList.remove("is-active");card.setAttribute("aria-expanded", "false");
-      panel.inert=true;
-      animatePanel(from,{height:"0px",marginTop:"0px",opacity:"0"},true);
-      return;
+    if(panelMotion){panelMotion.cancel();panelMotion=null;}
+    if(activeCard===card){
+      activeCard=null;card.classList.remove("is-active");card.setAttribute("aria-expanded","false");
+      panel.inert=true;animatePanel(from,{height:"0px",marginTop:"0px",opacity:"0"},true);return;
     }
-    if (activeCard) {activeCard.classList.remove("is-active");activeCard.setAttribute("aria-expanded", "false");}
-    activeCard = card;
-    card.classList.add("is-active");card.setAttribute("aria-expanded", "true");
-    panel.innerHTML="";
-    panel.hidden = false;
-    panel.inert=false;
-    render(panel);
+    if(activeCard){activeCard.classList.remove("is-active");activeCard.setAttribute("aria-expanded","false");}
+    card.dispatchEvent(new CustomEvent(panelEvent,{bubbles:true}));
+    activeCard=card;card.classList.add("is-active");card.setAttribute("aria-expanded","true");
+    panel.innerHTML="";panel.hidden=false;panel.inert=false;render(panel);
     animatePanel({...from,opacity:from.height==="0px"?"0":".65"},panelState(),false);
   };
-  card.addEventListener("click", toggle);
-  card.addEventListener("keydown", e => {
-    if (e.key === "Enter" || e.key === " ") {e.preventDefault();toggle();}
-  });
+  card.addEventListener("click",toggle);
+  card.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();toggle();}});
 };
-
 addTab("book", notes.length + works.length, "笔记", notesPanel);
 addTab("bulb", concepts.length, "概念", conceptsPanel);
 
@@ -518,9 +422,7 @@ setQuickIcon(linksCard, "link", "双链", edges);
 linksCard.onclick = openGraph;
 linksCard.addEventListener("keydown", e => {if (e.key === "Enter" || e.key === " ") {e.preventDefault();openGraph();}});
 
-addTab("🌱", null, "最新笔记", latestPanel, recentLinks, "wb-recent-link");
-addTab("👀", null, "最近浏览", viewedPanel, recentLinks, "wb-recent-link");
-addTab("📝", editedToday.length, "今日编辑", recentPanel, recentLinks, "wb-recent-link");
+
 
 
 ```
@@ -756,9 +658,11 @@ const rhythmRegistry=window.__jadeWorkbenchRhythmRoots||
 for(const old of rhythmHost.querySelectorAll(".wb-habits"))old.remove();
 const root=dv.container.createEl("div",{cls:"wb-habits"});
 const everydayHeading=root.createEl("div",{cls:"wb-life-editorial-heading",text:"EVERYDAY"});
-const recentSlot=root.createEl("div",{cls:"wb-everyday-recent-slot"});
-const resetLifeBody=()=>{for(const child of Array.from(root.children))if(child!==everydayHeading&&child!==recentSlot)child.remove();};
-root.createEl("div",{cls:"wb-rhythm-loading",text:"正在加载今日概览…",attr:{"aria-live":"polite"}});
+const everydayBody=root.createEl("div",{cls:"wb-everyday-body"});
+const recentSlot=everydayBody.createEl("div",{cls:"wb-life-quick-slot"});
+const lifeBody=everydayBody.createEl("div",{cls:"wb-everyday-main"});
+const resetLifeBody=()=>lifeBody.empty();
+lifeBody.createEl("div",{cls:"wb-rhythm-loading",text:"正在加载今日概览…",attr:{"aria-live":"polite"}});
 const rhythmInstance={root};
 rhythmRegistry.set(rhythmHost,rhythmInstance);
 // 实例身份+Dataview 的 dispose 才是生命周期边界；root.isConnected 在首次挂载前可能为 false。
@@ -770,6 +674,195 @@ if(dv.component?.register)dv.component.register(()=>{
     root.remove();
   }
 });
+// EVERYDAY 唯一近期入口实例；直接在稳定插槽内创建，不从其他 Dataview 块移动节点。
+(() => {
+const open = (path) => app.workspace.openLinkText(path, "/", false);
+// 同上:文件夹源对大小写敏感,靠不住,统一用小写前缀比
+const pagesIn = (top) => {
+  const prefix = top.toLowerCase() + "/";
+  return dv.pages().where((p) => p.file.path.toLowerCase().startsWith(prefix));
+};
+const notes = pagesIn("Notes"), concepts = pagesIn("Concepts");
+// Works/ 的稿子算进笔记数、笔记面板、最新笔记和今日编辑;不进双链数和随机重逢(那两处只算想通的东西)。
+// README 是目录说明,不是稿子
+const works = pagesIn("Works").where((p) => p.file.name.replace(/\.md$/i, "").toLowerCase() !== "readme");
+
+const all = [...notes.array(), ...concepts.array()];
+
+// 只认 frontmatter 的 created,不退回 file.ctime:文件系统时间戳是 git 写文件那一刻,
+// 一次 clone 或 checkout 会把它整批刷成"刚才",拿它兜底等于把没写 created 的老笔记
+// 全算成新增(2026-09-02 就是这么虚报的)。没写 created 就不算新增——宁可少算,
+// 不能把"我不知道它什么时候建的"读成"它是今天建的"
+const ctimeOf = (pg) => pg.created?.ts ?? (pg.created ? new Date(String(pg.created)).getTime() : 0);
+const mtimeOf = (pg) => pg.file.mtime?.ts ?? 0;
+// 「最新笔记」按 created 倒序取最新的 8 篇,不设时间窗口:按窗口算的话,
+// 安静的一周数字是 0、面板是空的;按条数截,点开总能看到最近写了什么。
+// 只要 8 篇、不要「展开全部」——取够 8 篇正好等于 renderRows 的默认上限,按钮就不会出现
+const LATEST_LIMIT = 8;
+const latestPages = [...notes.array(), ...works.array()]
+  .filter(pg => ctimeOf(pg) > 0)
+  .sort((a, b) => ctimeOf(b) - ctimeOf(a))
+  .slice(0, LATEST_LIMIT);
+const fmt = (ms) => {
+  if (!ms) return "";
+  const d = new Date(ms);
+  return `${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+};
+
+// 默认只画前 limit 条,超出的用"展开全部(N)"收着;数组本身已 <= limit 时这个按钮不会出现
+const renderRows = (host, arr, rightOf, limit = 8) => {
+  if (!arr.length) { host.createEl("div", { cls: "wb-panel-empty", text: "还没有内容" }); return; }
+  const listEl = host.createEl("div");
+  let expanded = false;
+  const draw = () => {
+    listEl.innerHTML = "";
+    const shown = expanded ? arr : arr.slice(0, limit);
+    for (const pg of shown) {
+      const row = listEl.createEl("div", { cls: "wb-panel-row" });
+      row.createEl("span", { cls: "wb-panel-row-title", text: pg.file.name });
+      row.createEl("span", { cls: "wb-panel-row-date", text: rightOf(pg) });
+      row.onclick = () => open(pg.file.path);
+    }
+  };
+  draw();
+  if (arr.length > limit) {
+    const more = host.createEl("div", { cls: "wb-panel-more", text: `展开全部(${arr.length})` });
+    more.onclick = () => {
+      expanded = !expanded;
+      more.setText(expanded ? "收起" : `展开全部(${arr.length})`);
+      draw();
+    };
+  }
+};
+
+
+const latestPanel = (host) => renderRows(host, latestPages, (pg) => fmt(ctimeOf(pg)));
+// 这颗胶囊切的是"今天"这一天,不是"最近 N 条"——按条数截会在改得多的那天把早上的挤掉,
+// 按当天零点截才保证一天之内动过的一条都不漏。右列给时刻不给日期:同一天里每行日期都一样,
+// 时刻才分得出先后
+const startOfToday = (() => { const d = new Date(); d.setHours(0, 0, 0, 0); return d.getTime(); })();
+const hhmm = (ms) => {
+  if (!ms) return "";
+  const d = new Date(ms);
+  return `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
+};
+const editedToday = [...all, ...works.array()]
+  .filter((pg) => mtimeOf(pg) >= startOfToday)
+  .sort((a, b) => mtimeOf(b) - mtimeOf(a));
+const recentPanel = (host) => {
+  // 空态要说清是"今天没动过"而不是"库里没内容",否则看起来像 Dataview 又漏索引了
+  if (!editedToday.length) {
+    host.createEl("div", { cls: "wb-panel-empty", text: "今天还没动过任何一条" });
+    return;
+  }
+  renderRows(host, editedToday, (pg) => hhmm(mtimeOf(pg)));
+  host.createEl("div", { cls: "wb-panel-caption", text: `🕘 今天编辑过 ${editedToday.length} 条` });
+};
+
+// 最近浏览读 Obsidian 自己的最近打开列表(每台设备各记各的),不另存任何文件。
+// 要在点开面板那一刻现读:列表随时在变,建页面时读一次的话,面板里永远是刷新前的。
+// 只留 md、去掉 Home 自己(工作台是每次打开的起点,留着会永远占第一位)、
+// 在库里已经不存在的路径(改名/删除后列表里会残留)也要滤掉。
+// 根目录的文件也不要:库里的内容都在文件夹下,根目录只有 Home 和规则文件,
+// 手机本地多出来的根目录同名副本(点了找不到目标的链接会新建)会因为一直没被重开而沉在末行
+const RECENT_LIMIT = 8;
+const recentViewed = () => (app.workspace.getLastOpenFiles?.() ?? [])
+  .filter((p) => p.toLowerCase().endsWith(".md") && p.includes("/"))
+  .map((p) => app.vault.getAbstractFileByPath(p))
+  .filter(Boolean)
+  .slice(0, RECENT_LIMIT);
+const viewedPanel = (host) => {
+  const files = recentViewed();
+  if (!files.length) { host.createEl("div", { cls: "wb-panel-empty", text: "还没有浏览记录" }); return; }
+  const listEl = host.createEl("div");
+  for (const f of files) {
+    const row = listEl.createEl("div", { cls: "wb-panel-row" });
+    row.createEl("span", { cls: "wb-panel-row-title", text: f.basename });
+    // 右列给顶层文件夹:这份列表没有打开时刻,编辑时间又会把"看过"误读成"改过"
+    row.createEl("span", { cls: "wb-panel-row-date", text: f.path.split("/").length > 1 ? f.path.split("/")[0] : "" });
+    row.onclick = () => open(f.path);
+  }
+};
+
+
+const recentSection=recentSlot.createEl("div",{cls:"wb-recent-section wb-recent-native"});
+const recentLinks=recentSection.createEl("div",{cls:"wb-recent-tools"});
+const panel=recentSection.createEl("div",{cls:"wb-panel"});
+panel.hidden=true;
+let panelMotion=null;
+const panelReduced=()=>Boolean(panel.ownerDocument.defaultView?.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches);
+const panelState=()=>panel.hidden?{height:"0px",marginTop:"0px",opacity:"0"}:{
+  height:getComputedStyle(panel).height,marginTop:getComputedStyle(panel).marginTop,opacity:getComputedStyle(panel).opacity
+};
+const animatePanel=(from,to,closing)=>{
+  const finish=()=>{if(closing&&!activeCard){panel.hidden=true;panel.innerHTML="";}panel.inert=Boolean(closing&&!activeCard);};
+  if(panelReduced()||typeof panel.animate!=="function"||!panel.isConnected){finish();return;}
+  try{
+    const anim=panel.animate([{...from,clipPath:"inset(0)"},{...to,clipPath:"inset(0)"}],{duration:250,easing:"cubic-bezier(.2,.7,.2,1)",fill:"both"});
+    panelMotion=anim;
+    anim.finished.then(()=>{if(panelMotion===anim){finish();panelMotion=null;anim.cancel();}},()=>{});
+  }catch(_){finish();}
+};
+
+let activeCard = null;
+
+const panelEvent="jade-home-panel-open";
+const panelDoc=dv.container.ownerDocument;
+const panelView=node=>node?.closest?.(".markdown-preview-view.workbench, .markdown-source-view.workbench");
+const closeOther=event=>{
+  if(!activeCard||!panelView(event.target)||panelView(event.target)!==panelView(panel)||panel.contains(event.target)||activeCard===event.target)return;
+  if(panelMotion){panelMotion.cancel();panelMotion=null;}
+  activeCard.classList.remove("is-active");activeCard.setAttribute("aria-expanded","false");activeCard=null;
+  panel.hidden=true;panel.inert=true;panel.innerHTML="";
+};
+panelDoc.addEventListener(panelEvent,closeOther);
+dv.component.register(()=>{panelDoc.removeEventListener(panelEvent,closeOther);panelMotion?.cancel();});
+
+const addTab = (icon, num, lbl, render) => {
+  const card = recentLinks.createEl("div", { cls: "wb-recent-link" });
+  card.setAttribute("role", "button");card.tabIndex = 0;
+  card.setAttribute("aria-expanded", "false");
+  {
+    const name = num === null ? lbl : lbl + " " + String(num);
+    card.setAttribute("aria-label", name);
+    card.setAttribute("title", name);
+    card.createEl("span", { cls: "wb-num", text: icon, attr: { "aria-hidden": "true" } });
+    const label = card.createEl("span", { cls: "wb-lbl" });
+    label.createEl("span", { cls: "wb-recent-label-full", text: lbl });
+    label.createEl("span", { cls: "wb-recent-label-short", text: ({"最新笔记":"最新","最近浏览":"最新","今日编辑":"今日"})[lbl] ?? lbl, attr: {"aria-hidden":"true"} });
+  }
+  const toggle = () => {
+    if(panelMotion){panelMotion.cancel();panelMotion=null;}
+    const from=panelState();
+    if (activeCard === card) {
+      activeCard = null;
+      card.classList.remove("is-active");card.setAttribute("aria-expanded", "false");
+      panel.inert=true;
+      animatePanel(from,{height:"0px",marginTop:"0px",opacity:"0"},true);
+      return;
+    }
+    if (activeCard) {activeCard.classList.remove("is-active");activeCard.setAttribute("aria-expanded", "false");}
+    card.dispatchEvent(new CustomEvent(panelEvent,{bubbles:true}));
+    activeCard = card;
+    card.classList.add("is-active");card.setAttribute("aria-expanded", "true");
+    panel.innerHTML="";
+    panel.hidden = false;
+    panel.inert=false;
+    render(panel);
+    animatePanel({...from,opacity:from.height==="0px"?"0":".65"},panelState(),false);
+  };
+  card.addEventListener("click", toggle);
+  card.addEventListener("keydown", e => {
+    if (e.key === "Enter" || e.key === " ") {e.preventDefault();toggle();}
+  });
+};
+
+
+addTab("🌱", null, "最新笔记", latestPanel);
+addTab("👀", null, "最近浏览", viewedPanel);
+addTab("📝", editedToday.length, "今日编辑", recentPanel);
+})();
+
 function list(text,section){
   const lines=text.split(/\r?\n/),start=lines.findIndex(s=>s.trim()==="## "+section);
   if(start<0)throw Error("缺少栏目："+section);
@@ -854,7 +947,7 @@ async function render(){
   if(!rhythmActive())return;
   // 「相关页面」在 Home 底部默认收起，不继承上次展开状态。
   // 异步读取时保留现有内容或加载提示，只有成功拿到最新数据才清屏重画。
-  if(!weekFile){resetLifeBody();label(root,"请先同步每周计划文件。");return;}
+  if(!weekFile){resetLifeBody();label(lifeBody,"请先同步每周计划文件。");return;}
   let weekTasks,dayTasks,fitnessText="";
   try{
     if(!weekFile)throw Error("Missing weekly file");
@@ -864,7 +957,7 @@ async function render(){
   }catch(e){
     if(thisRender===renderSerial&&rhythmActive()){
       resetLifeBody();
-      label(root,"生活节奏暂时无法读取，请确认「每周计划」已同步。");
+      label(lifeBody,"生活节奏暂时无法读取，请确认「每周计划」已同步。");
     }
     console.warn("Home 生活节奏读取失败",e);
     return;
@@ -892,7 +985,7 @@ async function render(){
   const day=new Date(dateUTC).getUTCDay();
   const weekMonday=new Date(dateUTC-((day+6)%7)*86400000).toISOString().slice(0,10);
   // EVERYDAY 使用「今日主视觉卡 + 月度辅助信息面板」；数据来源和交互逻辑保持不变。
-  const lifeCore=root.createEl("div",{cls:"wb-life-core wb-life-mockup-layout"});
+  const lifeCore=lifeBody.createEl("div",{cls:"wb-life-core wb-life-mockup-layout"});
   const todayArea=lifeCore.createEl("section",{cls:"wb-life-section wb-life-today wb-life-primary-card"});
   const todayPlan=todayArea.createEl("section",{cls:"wb-today-plan"});
   const todayHead=todayPlan.createEl("div",{cls:"wb-today-head"});
@@ -1644,7 +1737,7 @@ dv.component.registerInterval(setInterval(()=>{
 void render().catch(e=>{
   if(rhythmActive()){
     resetLifeBody();
-    label(root,"今日概览暂时无法显示，请重新打开首页。");
+    label(lifeBody,"今日概览暂时无法显示，请重新打开首页。");
   }
   console.warn("Home 生活节奏渲染失败",e);
 });

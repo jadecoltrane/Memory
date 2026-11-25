@@ -5597,64 +5597,65 @@ body:not(.is-mobile) .workbench .wb-life-primary-card .wb-today-meta > .wb-meta-
 @container (max-width:859px) {
   .workbench .wb-art-editorial-heading { max-width:760px; }
 }
-/* 问候与横排统计留在首行，EVERYDAY 下方仅保留三个无框快捷入口。 */
+/* EVERYDAY 原生单实例：窄屏标题下方，宽屏生活卡右侧三项横排并就地展开。 */
 .workbench .wb-quicknav { grid-template-rows:auto; row-gap:0; }
 .workbench .wb-cards .wb-card { flex:0 0 auto; }
-.workbench .wb-everyday-recent-slot:empty { display:none; }
-.workbench .wb-recent-section {
+/* 仅对历史版本遗留、跨块搬运的入口做兼容清理；新版不创建它们。 */
+.workbench .wb-recent-section:not(.wb-recent-native) { display:none !important; }
+.workbench .wb-everyday-body {
+  display:grid;
+  grid-template-columns:minmax(0,1fr);
+  gap:var(--wb-editorial-section-gap);
+  align-items:start;
   min-width:0;
-  width:100%;
-  max-width:1120px;
-  box-sizing:border-box;
-  margin:0 auto var(--wb-editorial-section-gap);
 }
-.workbench .wb-recent-section .wb-recent-tools {
+.workbench :is(.wb-life-quick-slot,.wb-everyday-main) { min-width:0; }
+.workbench .wb-recent-native { width:100%; min-width:0; box-sizing:border-box; margin:0; }
+.workbench .wb-recent-native .wb-recent-tools {
   box-sizing:border-box;
-  display:flex;
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
   width:100%;
-  flex-wrap:nowrap;
-  justify-content:flex-start;
-  gap:12px;
+  gap:6px;
   padding:0;
   border:0;
   background:transparent;
 }
 .workbench .wb-recent-label-short { display:none; }
 .workbench .wb-recent-tools > .wb-recent-link {
-  flex:0 0 auto;
-  width:auto;
+  width:100%;
   min-height:var(--wb-header-tab-height,36px);
-  padding-inline:8px !important;
+  padding-inline:4px !important;
   white-space:nowrap;
   opacity:.65;
   border-radius:8px;
   background:transparent !important;
 }
+.workbench .wb-recent-native .wb-panel {
+  margin:8px 0 0;
+  width:100%;
+  min-width:0;
+}
+.workbench .wb-recent-native .wb-panel-row { min-width:0; }
+.workbench .wb-recent-native .wb-panel-row-title { min-width:0; overflow:hidden; text-overflow:ellipsis; }
 @container (max-width:559px) {
   .workbench .wb-cards { gap:5px; }
   .workbench .wb-cards .wb-card { gap:3px; }
   .workbench .wb-cards .wb-num { min-inline-size:0; }
-  .workbench .wb-recent-section .wb-recent-tools {
-    display:grid;
-    grid-template-columns:repeat(3,minmax(0,1fr));
-    gap:6px;
+}
+@container (min-width:1120px) {
+  body:not(.is-mobile) .workbench:not(.wb-editorial-mobile) .wb-everyday-body {
+    grid-template-columns:minmax(0,1fr) minmax(280px,26%);
+    gap:20px;
   }
-  .workbench .wb-recent-section .wb-recent-link { width:100%; padding-inline:4px !important; }
-}
-body.is-mobile .workbench .wb-recent-section .wb-recent-tools,
-.workbench.wb-editorial-mobile .wb-recent-section .wb-recent-tools {
-  display:grid;
-  grid-template-columns:repeat(3,minmax(0,1fr));
-  gap:6px;
-}
-body.is-mobile .workbench .wb-recent-section .wb-recent-link,
-.workbench.wb-editorial-mobile .wb-recent-section .wb-recent-link {
-  width:100%;
-  padding-inline:4px !important;
+  body:not(.is-mobile) .workbench:not(.wb-editorial-mobile) .wb-everyday-main { grid-column:1; grid-row:1; }
+  body:not(.is-mobile) .workbench:not(.wb-editorial-mobile) .wb-life-quick-slot { grid-column:2; grid-row:1; }
+  body:not(.is-mobile) .workbench:not(.wb-editorial-mobile) .wb-recent-native .wb-recent-tools { gap:4px; }
+  body:not(.is-mobile) .workbench:not(.wb-editorial-mobile) .wb-recent-native .wb-recent-link { padding-inline:3px !important; }
 }
 @container (max-width:340px) {
-  .workbench .wb-recent-section .wb-recent-tools { gap:4px; }
-  .workbench .wb-recent-section .wb-recent-link { padding-inline:2px !important; gap:3px; }
+  .workbench .wb-recent-native .wb-recent-tools { gap:4px; }
+  .workbench .wb-recent-native .wb-recent-link { padding-inline:2px !important; gap:3px; }
   .workbench .wb-recent-label-full { display:none; }
   .workbench .wb-recent-label-short { display:inline; }
 }
@@ -5669,7 +5670,11 @@ body.is-mobile .workbench .wb-recent-section .wb-recent-link,
 }
 :is(body:not(.is-mobile) .workbench:not(.wb-editorial-mobile),body.is-mobile .workbench,.workbench.wb-editorial-mobile,.workbench) .markdown-preview-sizer.wb-magazine-spread button.wb-focus-switch:focus-visible { outline:2px solid var(--interactive-accent); outline-offset:2px; }
 @media (hover:hover) and (pointer:fine) {
-  .workbench .wb-recent-tools > .wb-recent-link:hover { opacity:1; }
+  .workbench .wb-recent-tools > .wb-recent-link:hover {
+    opacity:1;
+    color:var(--text-normal) !important;
+    background:var(--wb-news-label-bg) !important;
+  }
   :is(body:not(.is-mobile) .workbench:not(.wb-editorial-mobile),body.is-mobile .workbench,.workbench.wb-editorial-mobile,.workbench) .markdown-preview-sizer.wb-magazine-spread button.wb-focus-switch:hover { opacity:1; }
 }
 @media (prefers-reduced-motion:reduce) {
