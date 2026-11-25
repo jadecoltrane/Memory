@@ -5028,7 +5028,7 @@ body:not(.is-mobile) .workbench .wb-life-primary-card .wb-today-meta > .wb-meta-
 }
 
 /* NEWS / TODAY'S EXPLORATION：标签贴近标题，收起摘要严格两行，展开全文。 */
-:is(.workbench,body.is-mobile .workbench,.workbench.wb-editorial-mobile,body:not(.is-mobile) .workbench:not(.wb-editorial-mobile)) .callout:is([data-callout="draw"],[data-callout="seed"],[data-callout="read"]) > .callout-title {
+:is(.workbench,body.is-mobile .workbench,.workbench.wb-editorial-mobile,body:not(.is-mobile) .workbench:not(.wb-editorial-mobile)) .callout:is([data-callout="draw"],[data-callout="seed"],[data-callout="read"]):where(:not(.wb-ticket)) > .callout-title {
   height:auto !important;
   min-height:0 !important;
   margin:0 0 var(--wb-editorial-label-gap) !important;
@@ -5394,11 +5394,12 @@ body:not(.is-mobile) .workbench .wb-life-primary-card .wb-today-meta > .wb-meta-
   border-radius:16px !important;
   background:var(--wb-card-surface) !important;
   box-shadow:0 2px 8px color-mix(in srgb,var(--text-normal) 4%,transparent) !important;
-  overflow:hidden !important; transform:none !important; cursor:default;
+  overflow:visible !important; transform:none !important; cursor:default;
 }
-.workbench .callout[data-callout="draw"].wb-ticket.wb-explore-entry > .callout-title {
-  flex:0 0 auto; margin:0 !important; padding:16px 16px 0 !important;
-  width:100%; background:none !important;
+:is(.workbench,body.is-mobile .workbench,.workbench.wb-editorial-mobile,body:not(.is-mobile) .workbench:not(.wb-editorial-mobile)) .callout[data-callout="draw"].wb-ticket.wb-explore-entry > .callout-title {
+  box-sizing:border-box; flex:0 0 auto; height:auto !important; min-height:0 !important;
+  margin:0 !important; padding:16px 16px 0 !important;
+  width:100% !important; background:none !important;
 }
 .workbench .callout[data-callout="draw"].wb-ticket.wb-explore-entry > .callout-content {
   display:flex !important; flex-direction:column; flex:1 1 auto;
@@ -5421,11 +5422,12 @@ body:not(.is-mobile) .workbench .wb-life-primary-card .wb-today-meta > .wb-meta-
   color:var(--text-muted) !important; white-space:normal !important; overflow-wrap:anywhere;
 }
 .workbench .callout[data-callout="draw"].wb-ticket.wb-explore-entry .wb-draw-sources a { color:var(--text-muted) !important; font-size:inherit !important; }
-/* 缺口填充取真实 Home 画布色；外层裁切为半圆。 */
+/* 缺口填充取真实 Home 画布色，跨过卡片边框以遮住边缘；副券自身收圆角。 */
 .workbench .callout[data-callout="draw"].wb-ticket.wb-explore-entry .wb-ticket-stub {
   display:block !important; visibility:visible !important; opacity:1 !important;
   position:relative; flex:0 0 auto; min-height:0; margin-top:auto; padding:12px 16px;
-  border-top:1px dashed var(--wb-hairline);
+  border-top:1px dashed var(--wb-card-border);
+  border-radius:0 0 15px 15px;
   background:color-mix(in srgb,var(--wb-accent) 5%,transparent);
   cursor:pointer; -webkit-tap-highlight-color:transparent;
 }
