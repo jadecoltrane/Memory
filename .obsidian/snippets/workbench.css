@@ -6175,7 +6175,16 @@ body:not(.is-mobile) .markdown-source-view.workbench .cm-editor > .cm-scroller {
   background:transparent !important; color:var(--wb-cover-ink) !important; cursor:zoom-in;
   touch-action:manipulation;
 }
-.workbench .wb-quicknav.wb-cover-ready .wb-cover-open:focus-visible { outline:2px solid var(--wb-cover-ink); outline-offset:-4px; }
+/* 封面不是有框按钮。任何焦点/按压状态均不得描画整幅画的外框；键盘焦点仅标在右下赏画图标。 */
+.workbench .wb-quicknav.wb-cover-ready > .wb-cover-stage,
+.workbench .wb-quicknav.wb-cover-ready .wb-cover-stage > .wb-cover-image,
+.workbench .wb-quicknav.wb-cover-ready .wb-cover-stage > button.wb-cover-open,
+.workbench .wb-quicknav.wb-cover-ready .wb-cover-stage > button.wb-cover-open:is(:focus,:focus-visible,:active,:hover) {
+  border:0 !important; outline:none !important; box-shadow:none !important;
+}
+.workbench .wb-quicknav.wb-cover-ready .wb-cover-open:focus-visible > .wb-cover-expand {
+  outline:2px solid currentColor; outline-offset:2px;
+}
 .workbench .wb-quicknav.wb-cover-ready .wb-cover-expand {
   position:absolute; inset-inline-end:var(--wb-cover-inset); bottom:var(--wb-cover-inset);
   display:grid; place-items:center; width:32px; height:32px; border-radius:50%;

@@ -392,15 +392,25 @@ if(coverPage["painting-url"]){
   full.addEventListener("keydown",event=>{
     if(event.key==="Enter"||event.key===" "){event.preventDefault();setZoom(!viewport.classList.contains("is-zoomed"));}
   });
-  const restoreFocus=()=>{setZoom(false);if(coverButton.isConnected)coverButton.focus({preventScroll:true});};
+  // 触屏/鼠标关闭后不保留整幅画的按钮焦点；键盘关闭仍恢复到赏画入口。
+  let restoreKeyboardFocus=false;
+  const restoreFocus=()=>{
+    setZoom(false);
+    if(!coverButton.isConnected)return;
+    if(restoreKeyboardFocus)coverButton.focus({preventScroll:true});
+    else if(coverDoc.activeElement===coverButton)coverButton.blur();
+  };
+  viewer.addEventListener("pointerdown",()=>{restoreKeyboardFocus=false;});
+  viewer.addEventListener("keydown",()=>{restoreKeyboardFocus=true;});
   const closeViewer=()=>{
     if(!viewer.hasAttribute("open"))return;
     if(viewer.hasAttribute("data-wb-nonmodal")){viewer.removeAttribute("open");restoreFocus();}
     else if(typeof viewer.close==="function")viewer.close();
     else{viewer.removeAttribute("open");restoreFocus();}
   };
-  coverButton.addEventListener("click",()=>{
+  coverButton.addEventListener("click",event=>{
     if(viewer.hasAttribute("open"))return;
+    restoreKeyboardFocus=event.detail===0;
     full.src=coverImage.currentSrc||coverImage.src;
     setZoom(false);
     try{
