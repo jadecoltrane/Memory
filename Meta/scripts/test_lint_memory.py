@@ -25,6 +25,38 @@ class MarkdownLinkDetectionTests(unittest.TestCase):
         )
         self.assertEqual(self.links(sample), ["Notes/真实笔记", "Concepts/真实概念"])
 
+    def test_actual_home_dataview_blocks_and_real_broken_link(self):
+        # Use the checked-out Home.md, not just a synthetic Markdown fragment.
+        # Inject the exact historical false positive into every Dataview block.
+        original = (lint.ROOT / "Home.md").read_text(encoding="utf-8")
+        import re
+
+        opener = r"(?m)^\x60{3}dataviewjs[ \t]*\r?\n"
+        code_block = r"(?ms)^\x60{3}dataviewjs[ \t]*\r?\n.*?^\x60{3}[ \t]*$"
+        outside = re.sub(code_block, "\n", original)
+        expected = self.links(outside)
+        self.assertTrue(expected, "Home prose links must remain visible to lint")
+        self.assertEqual(self.links(original), expected)
+
+        probe = 'const lintProbe = [["feed",enhanceFeed],["explore",enhanceExplore]];\n'
+        injected, count = re.subn(opener, lambda match: match.group(0) + probe, original)
+        self.assertGreater(count, 0)
+        self.assertEqual(self.links(injected), expected)
+
+        broken = "Notes/__lint_regression_missing_home_link__"
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            page = root / "Home.md"
+            page.write_text(injected + "\n\n[[" + broken + "]]\n", encoding="utf-8")
+            known = {target.strip() for target in expected}
+            with (
+                mock.patch.object(lint, "ROOT", root),
+                mock.patch.object(lint, "errors", []),
+                mock.patch.object(lint, "warnings", []),
+            ):
+                lint.check_links(page, known, known, set())
+                self.assertEqual(lint.errors, [f"Home.md: 断链 [[{broken}]]"])
+
     def test_tilde_fences_are_also_code(self):
         sample = (
             "~~~javascript\n"
