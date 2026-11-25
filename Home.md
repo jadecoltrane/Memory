@@ -8,19 +8,16 @@ painting-guide: "背景:马奈1863年创作这幅油画，当时法国官方沙�
 ---
 
 ```dataviewjs
-// 信息条：只显示问候与日期，不再创建时钟。
+// 信息条：只显示问候；日期与统计在下一独立 DataviewJS 块共行。
 const bar = dv.container.createEl("div", { cls: "wb-infobar" });
 const left = bar.createEl("div", { cls: "wb-info-left" });
 const greetEl = left.createEl("div", { cls: "wb-greet" });
-const dateEl = left.createEl("div", { cls: "wb-date" });
-const wd = ["周日", "周一", "周二", "周三", "周四", "周五", "周六"];
 const tick = () => {
   const d = new Date(), h = d.getHours();
   greetEl.setText(h < 5 ? "夜深了，Jade" : h < 11 ? "早安，Jade" : h < 13 ? "午安，Jade" : h < 18 ? "下午好，Jade" : "晚上好，Jade");
-  dateEl.setText(`${d.getFullYear()} 年 ${d.getMonth() + 1} 月 ${d.getDate()} 日 · ${wd[d.getDay()]}`);
 };
 tick();
-// 保留问候与日期自动更新。
+// 保留问候自动更新。
 dv.component.registerInterval(setInterval(tick, 15000));
 ```
 
@@ -249,11 +246,20 @@ const viewedPanel = (host) => {
   }
 };
 
-// 四个图标统计按钮一排；下方恢复两个带文字的近期阅读入口。
+// 日期与四项紧凑内联统计；下方为自适应微雾近期入口。
 // Dataview 重新执行时，不在同一个嵌入容器重复保留快捷入口和面板。
 for(const old of dv.container.querySelectorAll(".wb-quicknav, .wb-panel"))old.remove();
 const quickNav = dv.container.createEl("div", { cls: "wb-quicknav" });
-const bar = quickNav.createEl("div", { cls: "wb-cards" });
+const metaRow = quickNav.createEl("div", { cls: "wb-header-meta" });
+const dateEl = metaRow.createEl("div", { cls: "wb-date" });
+const wd = ["周日", "周一", "周二", "周三", "周四", "周五", "周六"];
+const tickDate = () => {
+  const d = new Date();
+  dateEl.setText(`${d.getFullYear()} 年 ${d.getMonth() + 1} 月 ${d.getDate()} 日 · ${wd[d.getDay()]}`);
+};
+tickDate();
+dv.component.registerInterval(setInterval(tickDate, 15000));
+const bar = metaRow.createEl("div", { cls: "wb-cards" });
 const recentLinks = quickNav.createEl("div", { cls: "wb-recent-tools" });
 const panel = dv.container.createEl("div", { cls: "wb-panel" });
 panel.hidden = true;
@@ -277,7 +283,6 @@ const addTab = (icon, num, lbl, render, host = bar, style = "wb-card") => {
     card.setAttribute("title", lbl);
     card.createEl("span", { cls: "wb-num", text: icon, attr: { "aria-hidden": "true" } });
     card.createEl("span", { cls: "wb-lbl", text: lbl });
-    card.createEl("span", { cls: "wb-recent-arrow", text: "›", attr: { "aria-hidden": "true" } });
   }
   const toggle = () => {
     panel.innerHTML = "";
