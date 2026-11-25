@@ -5376,9 +5376,6 @@ body:not(.is-mobile) .workbench .wb-life-primary-card .wb-today-meta > .wb-meta-
   --wb-diary-ink:var(--text-accent,var(--interactive-accent));
   --wb-link-blue:var(--link-external-color,var(--text-accent));
   --wb-link-blue-hover:var(--link-external-color-hover,var(--text-accent));
-  --home-fs-ticket-question:16px;
-  --home-fs-ticket-hint:13px;
-  --home-fs-ticket-answer:13.5px;
   --wb-ticket-page:var(--jade-home-paper,color-mix(in srgb,var(--background-primary) 96%,var(--interactive-accent,var(--color-accent)) 4%));
 }
 /* 迟到或旧缓存的原生 Callout 也不显示展开箭头。 */
@@ -5401,27 +5398,39 @@ body:not(.is-mobile) .workbench .wb-life-primary-card .wb-today-meta > .wb-meta-
   margin:0 !important; padding:16px 16px 0 !important;
   width:100% !important; background:none !important;
 }
+:is(.workbench,body.is-mobile .workbench,.workbench.wb-editorial-mobile,body:not(.is-mobile) .workbench:not(.wb-editorial-mobile)) .callout[data-callout="draw"].wb-ticket.wb-explore-entry > .callout-title :is(.callout-title-inner,.callout-title-inner *) {
+  font-family:var(--wb-editorial-ui) !important; font-size:var(--home-fs-meta) !important;
+  font-weight:var(--wb-editorial-body-weight) !important; line-height:1.4 !important;
+}
 .workbench .callout[data-callout="draw"].wb-ticket.wb-explore-entry > .callout-content {
   display:flex !important; flex-direction:column; flex:1 1 auto;
   min-width:0; margin:0 !important; padding:0 !important; overflow:visible !important;
 }
-.workbench .callout[data-callout="draw"].wb-ticket.wb-explore-entry > .callout-content > ol {
-  padding:var(--wb-editorial-label-gap) 16px 0 !important; margin:0 !important; min-width:0;
+:is(.workbench,body.is-mobile .workbench,.workbench.wb-editorial-mobile,body:not(.is-mobile) .workbench:not(.wb-editorial-mobile)) .callout[data-callout="draw"].wb-ticket.wb-explore-entry > .callout-content > ol {
+  padding:0 16px !important; padding-block-start:var(--wb-editorial-label-gap) !important;
+  margin:0 !important; min-width:0;
 }
-.workbench .callout[data-callout="draw"].wb-ticket.wb-explore-entry > .callout-content > ol > li:first-child,
-.workbench .callout[data-callout="draw"].wb-ticket.wb-explore-entry > .callout-content > ol > li:first-child > p {
+:is(.workbench,body.is-mobile .workbench,.workbench.wb-editorial-mobile,body:not(.is-mobile) .workbench:not(.wb-editorial-mobile)) .callout[data-callout="draw"].wb-ticket.wb-explore-entry > .callout-content > ol > li:first-child,
+:is(.workbench,body.is-mobile .workbench,.workbench.wb-editorial-mobile,body:not(.is-mobile) .workbench:not(.wb-editorial-mobile)) .callout[data-callout="draw"].wb-ticket.wb-explore-entry > .callout-content > ol > li:first-child :is(p,span,a,strong,b,em,i),
+:is(.workbench,body.is-mobile .workbench,.workbench.wb-editorial-mobile,body:not(.is-mobile) .workbench:not(.wb-editorial-mobile)) .callout[data-callout="draw"].wb-ticket.wb-explore-entry:not(:has(> .callout-content > ol)) > .callout-content > h4,
+:is(.workbench,body.is-mobile .workbench,.workbench.wb-editorial-mobile,body:not(.is-mobile) .workbench:not(.wb-editorial-mobile)) .callout[data-callout="draw"].wb-ticket.wb-explore-entry:not(:has(> .callout-content > ol)) > .callout-content > h4 :is(span,a,strong,b,em,i) {
   margin:0 !important; padding:0 !important;
   font-family:var(--wb-editorial-title) !important;
-  font-size:var(--home-fs-ticket-question) !important;
-  font-weight:600 !important; line-height:1.5 !important;
+  font-size:var(--home-fs-title) !important;
+  font-weight:var(--wb-editorial-title-weight) !important; line-height:1.4 !important;
   color:var(--text-normal) !important; overflow-wrap:anywhere;
 }
 .workbench .callout[data-callout="draw"].wb-ticket.wb-explore-entry > .callout-content > .wb-draw-sources {
-  padding:0 16px 16px !important; margin:8px 0 0 !important;
+  padding:0 16px 16px !important; margin:var(--wb-editorial-title-body-gap) 0 0 !important;
   font-family:var(--wb-editorial-ui) !important; font-size:var(--home-fs-meta) !important;
   color:var(--text-muted) !important; white-space:normal !important; overflow-wrap:anywhere;
 }
-.workbench .callout[data-callout="draw"].wb-ticket.wb-explore-entry .wb-draw-sources a { color:var(--text-muted) !important; font-size:inherit !important; }
+.workbench .callout[data-callout="draw"].wb-ticket.wb-explore-entry .wb-draw-sources :is(p,span,a,strong,b,em,i),
+.workbench .callout[data-callout="draw"].wb-ticket.wb-explore-entry .wb-draw-sources {
+  color:var(--text-muted) !important; font-family:var(--wb-editorial-ui) !important;
+  font-size:var(--home-fs-meta) !important; font-weight:var(--wb-editorial-body-weight) !important;
+  line-height:1.4 !important;
+}
 /* 缺口填充取真实 Home 画布色，跨过卡片边框以遮住边缘；副券自身收圆角。 */
 .workbench .callout[data-callout="draw"].wb-ticket.wb-explore-entry .wb-ticket-stub {
   display:block !important; visibility:visible !important; opacity:1 !important;
@@ -5441,30 +5450,30 @@ body:not(.is-mobile) .workbench .wb-life-primary-card .wb-today-meta > .wb-meta-
 .workbench .callout[data-callout="draw"].wb-ticket.wb-explore-entry button.wb-ticket-toggle {
   display:block !important; visibility:visible !important; opacity:1 !important;
   appearance:none; width:100%; height:auto !important;
-  min-height:24px !important; max-height:none !important; margin:0 !important; padding:0 !important; border:0 !important;
+  min-height:0 !important; max-height:none !important; margin:0 !important; padding:0 !important; border:0 !important;
   border-radius:0 !important; background:none !important; box-shadow:none !important;
   color:var(--text-accent,var(--interactive-accent)) !important;
-  font-family:var(--wb-editorial-ui) !important; font-size:var(--home-fs-ticket-hint) !important;
+  font-family:var(--wb-editorial-ui) !important; font-size:var(--home-fs-meta) !important;
   font-weight:var(--wb-editorial-body-weight) !important;
-  line-height:1.5 !important; text-align:left; white-space:normal; cursor:pointer;
+  line-height:1.4 !important; text-align:left; white-space:normal; cursor:pointer;
 }
 .workbench .callout[data-callout="draw"].wb-ticket.wb-explore-entry button.wb-ticket-toggle::before,
 .workbench .callout[data-callout="draw"].wb-ticket.wb-explore-entry button.wb-ticket-toggle::after { content:none !important; display:none !important; }
 .workbench .callout[data-callout="draw"].wb-ticket.wb-explore-entry button.wb-ticket-toggle:focus-visible { outline:2px solid var(--interactive-accent); outline-offset:2px; }
-.workbench .callout[data-callout="draw"].wb-ticket.wb-explore-entry .wb-draw-answer-body { padding:8px 0 0 !important; }
+.workbench .callout[data-callout="draw"].wb-ticket.wb-explore-entry .wb-draw-answer-body { padding:var(--wb-editorial-title-body-gap) 0 0 !important; }
 .workbench .callout[data-callout="draw"].wb-ticket.wb-explore-entry .wb-draw-answer-body,
 .workbench .callout[data-callout="draw"].wb-ticket.wb-explore-entry .wb-draw-answer-body :is(p,li,span,a,strong,em) {
-  font-size:var(--home-fs-ticket-answer) !important; line-height:1.6 !important;
+  font-family:var(--wb-editorial-copy) !important; font-weight:var(--wb-editorial-body-weight) !important;
+  font-size:var(--home-fs-body) !important; line-height:1.6 !important;
   color:var(--text-muted) !important; overflow-wrap:anywhere;
 }
 @media (prefers-reduced-motion:reduce) {
   .workbench .callout[data-callout="draw"].wb-ticket.wb-explore-entry .wb-draw-answer-panel { transition:none !important; }
 }
 /* 票根问题尚无列表时保留原标题；源码兜底的多行答案不压成一行。 */
-.workbench .callout[data-callout="draw"].wb-ticket:not(:has(> .callout-content > ol)) > .callout-content > h4 {
+:is(.workbench,body.is-mobile .workbench,.workbench.wb-editorial-mobile,body:not(.is-mobile) .workbench:not(.wb-editorial-mobile)) .callout[data-callout="draw"].wb-ticket.wb-explore-entry:not(:has(> .callout-content > ol)) > .callout-content > h4 {
   display:block !important; padding:var(--wb-editorial-label-gap) 16px 0 !important;
-  font-size:var(--home-fs-ticket-question) !important; font-weight:600 !important;
-  line-height:1.5 !important; color:var(--text-normal) !important;
+  margin:0 !important;
 }
 .workbench .callout[data-callout="draw"].wb-ticket .wb-ticket-fallback { white-space:pre-wrap; }
 /* 桌面阅读区：仅现有角色参与网格，不移动 Markdown 块。 */
