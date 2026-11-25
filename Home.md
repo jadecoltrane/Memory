@@ -1725,10 +1725,42 @@ const enhanceDraw=(card,title,content)=>{
     inner.toggleAttribute("inert",!open);
     if(open)void ensureAnswer();
   };
-  button.onclick=event=>{event.preventDefault();event.stopPropagation();setOpen(!card.classList.contains("wb-draw-answer-open"));};
+  // 原生阅读/编辑手势与票根交互隔离。只在副券内拦截，不阻止滚动、选字或真实链接。
+  const isNativeControl=event=>Boolean(event.target.closest?.("a,input,textarea,select,[contenteditable=true],button:not(.wb-ticket-toggle)"));
+  const hasSelection=()=>Boolean(String(card.ownerDocument.defaultView.getSelection?.()||""));
+  const toggleAnswer=()=>setOpen(!card.classList.contains("wb-draw-answer-open"));
+  for(const type of ["pointerdown","pointerup","mousedown","mouseup","touchstart","touchend","touchcancel"]){
+    stub.addEventListener(type,event=>{
+      if(isNativeControl(event))return;
+      // 不取消触摸默认行为，保留纵向滚动与浏览器合成的正常 click。
+      event.stopPropagation();
+    },{passive:true});
+  }
+  stub.addEventListener("dblclick",event=>{
+    if(isNativeControl(event))return;
+    event.stopPropagation();
+    if(event.target.closest?.(".wb-ticket-toggle")||!event.target.closest?.(".wb-draw-answer-body"))event.preventDefault();
+  });
+  // 键盘激活仍走按钮原生 click；避免编辑器全局快捷键抢走 Enter/空格。
+  for(const type of ["keydown","keyup"]){
+    button.addEventListener(type,event=>{
+      if(event.key==="Enter"||event.key===" ")event.stopPropagation();
+    });
+  }
+  let lastToggleAt=-Infinity;
+  const handleToggle=event=>{
+    event.preventDefault();event.stopPropagation();
+    const now=card.ownerDocument.defaultView.performance.now();
+    // 过滤同一短间隔的重复点击，尤其是手机快速连点。
+    if(event.detail>1||now-lastToggleAt<260)return;
+    lastToggleAt=now;
+    toggleAnswer();
+  };
+  button.onclick=handleToggle;
   stub.onclick=event=>{
-    if(event.target.closest?.("a,button,input,textarea,select")||String(card.ownerDocument.defaultView.getSelection?.()||""))return;
-    event.preventDefault();event.stopPropagation();button.click();
+    if(isNativeControl(event)||event.target.closest?.(".wb-ticket-toggle"))return;
+    if(hasSelection()){event.stopPropagation();return;}
+    handleToggle(event);
   };
   drawBindings.set(stub,{title,content,attachAnswer});
   setOpen(wasOpen);
@@ -2045,6 +2077,7 @@ const mountEditorialOnce=()=>{
     try{enhanceFeed();}catch(e){console.warn("Home feed 初始化失败",e);}
     try{enhanceExplore();}catch(e){console.warn("Home explore 初始化失败",e);}
     try{syncSpreadLayout();}catch(e){clearSpread();console.warn("Home magazine layout failed",e);}
+    try{ensureInitialReunion();}catch(e){console.warn("Home reunion initialization failed",e);}
   }finally{
     if(!editorialDisposed&&editorialHost?.isConnected)editorialObserver?.observe(editorialHost,{childList:true,subtree:true,characterData:true});
   }
@@ -2052,7 +2085,6 @@ const mountEditorialOnce=()=>{
 // 仅用于宿主尚未挂载时的有限启动兜底；挂载后由事件驱动，不做轮询。
 const editorialTimers=[450,1200,4000].map(delay=>window.setTimeout(mountEditorialOnce,delay));
 dv.component?.register?.(disposeEditorial);
-mountEditorialOnce();
 // 从当前源文件识别合法的少于四条新闻，不依赖 RSS、网络或任何统计卡。
 Promise.resolve().then(async()=>{
   const file=app.vault.getAbstractFileByPath(dv.current().file.path);
@@ -2309,7 +2341,28 @@ const reunionWrap = reunionSection.createEl("div", { cls: "wb-reunion-note-wrap"
 reunionWrap.createEl("div", { cls: "wb-reunion-back-paper", attr: {"aria-hidden":"true"} });
 const reunionEl = reunionWrap.createEl("article", { cls: "wb-reunion-note" });
 bindReunionSwipe();
-renderReunion(reunionEl).catch(error=>console.warn("Home reunion load failed",error));
+// Dataview 可能先构造离线节点、再插入实时预览或阅读 DOM；未挂载时不丢弃唯一的初始化机会。
+reunionEl.createEl("div",{cls:"wb-reunion-note-empty",text:"正在读取随机重逢…"});
+let initialReunionLoading=false,initialReunionReady=false;
+const ensureInitialReunion=()=>{
+  if(editorialDisposed||initialReunionLoading||initialReunionReady||!reunionEl.isConnected)return;
+  initialReunionLoading=true;
+  void renderReunion(reunionEl).then(()=>{
+    // 成功或确实没有笔记均为有效状态；异步期间卸载则交给后续挂载检查重试。
+    initialReunionReady=reunionEl.isConnected&&Boolean(reunionEl.querySelector(".wb-reunion-note-main")||reunionEl.textContent.trim()==="暂无可重逢的笔记");
+  }).catch(error=>{
+    if(!editorialDisposed&&reunionEl.isConnected){
+      reunionEl.replaceChildren();
+      reunionEl.createEl("div",{cls:"wb-reunion-note-empty",text:"随机重逢暂未加载，请重新打开首页"});
+      initialReunionReady=true;
+    }
+    console.warn("Home reunion load failed",error);
+  }).finally(()=>{
+    initialReunionLoading=false;
+    if(!editorialDisposed&&!initialReunionReady&&reunionEl.isConnected)queueEditorial();
+  });
+};
+mountEditorialOnce();
 queueEditorial();
 ```
 

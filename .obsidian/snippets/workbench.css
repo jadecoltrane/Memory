@@ -5460,6 +5460,11 @@ body:not(.is-mobile) .workbench .wb-life-primary-card .wb-today-meta > .wb-meta-
 .workbench .callout[data-callout="draw"].wb-ticket.wb-explore-entry button.wb-ticket-toggle::before,
 .workbench .callout[data-callout="draw"].wb-ticket.wb-explore-entry button.wb-ticket-toggle::after { content:none !important; display:none !important; }
 .workbench .callout[data-callout="draw"].wb-ticket.wb-explore-entry button.wb-ticket-toggle:focus-visible { outline:2px solid var(--interactive-accent); outline-offset:2px; }
+
+/* 票根按钮保留单击、滚动与捏合缩放，禁用浏览器双击缩放；不修改票根视觉。 */
+.workbench .callout[data-callout="draw"].wb-ticket.wb-explore-entry .wb-ticket-stub,
+.workbench .callout[data-callout="draw"].wb-ticket.wb-explore-entry button.wb-ticket-toggle { touch-action:manipulation; }
+
 .workbench .callout[data-callout="draw"].wb-ticket.wb-explore-entry .wb-draw-answer-body { padding:var(--wb-editorial-title-body-gap) 0 0 !important; }
 .workbench .callout[data-callout="draw"].wb-ticket.wb-explore-entry .wb-draw-answer-body,
 .workbench .callout[data-callout="draw"].wb-ticket.wb-explore-entry .wb-draw-answer-body :is(p,li,span,a,strong,em) {
