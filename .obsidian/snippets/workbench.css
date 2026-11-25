@@ -5633,6 +5633,12 @@ body:not(.is-mobile) .workbench .wb-life-primary-card .wb-today-meta > .wb-meta-
   border-radius:8px;
   background:transparent !important;
 }
+/* 三个近期列表共享八行预算，短列表和空态也保留相同空间。 */
+.workbench .wb-life-tabbed {
+  --wb-recent-row-size:max(36px,calc(var(--home-fs-body) * 1.6 + 14px),calc(var(--home-fs-meta) * 1.6 + 14px));
+  --wb-recent-list-size:calc(8 * var(--wb-recent-row-size));
+  --wb-recent-footer-size:calc(12px + var(--home-fs-meta) * 1.4);
+}
 .workbench .wb-recent-native .wb-panel {
   margin:8px 0 0;
   width:100%;
@@ -5640,10 +5646,24 @@ body:not(.is-mobile) .workbench .wb-life-primary-card .wb-today-meta > .wb-meta-
   display:flex;
   flex-direction:column;
 }
+.workbench .wb-recent-native :is(.wb-recent-list,.wb-panel-empty) {
+  box-sizing:border-box;
+  flex:0 0 auto;
+  min-block-size:var(--wb-recent-list-size);
+}
+.workbench .wb-recent-native .wb-panel-row {
+  box-sizing:border-box;
+  block-size:var(--wb-recent-row-size);
+  min-block-size:var(--wb-recent-row-size);
+  align-items:center;
+}
+.workbench .wb-recent-native .wb-panel-row-date { white-space:nowrap; }
 .workbench .wb-recent-native .wb-recent-footer {
   flex:0 0 auto;
   margin:auto 0 0;
   padding:12px 0 0;
+  box-sizing:border-box;
+  min-block-size:var(--wb-recent-footer-size);
   text-align:center;
 }
 .workbench .wb-recent-native .wb-panel-row { min-width:0; }
@@ -5665,6 +5685,8 @@ body.is-mobile .workbench .wb-life-core.wb-life-tabbed > .wb-life-support-panel 
 @container wb-everyday (min-width:820px) {
   body:not(.is-mobile) .workbench .wb-life-core.wb-life-tabbed:has(> .wb-life-support-panel) {
     position:relative;
+    --wb-recent-row-size:max(32px,calc(var(--home-fs-body) * 1.6 + 8px),calc(var(--home-fs-meta) * 1.6 + 8px));
+    --wb-recent-panel-size:calc(var(--wb-recent-list-size) + var(--wb-recent-footer-size) + 34px);
     grid-template-columns:minmax(0,1.65fr) minmax(240px,.95fr) 36px;
     grid-template-rows:auto;
     gap:0;
@@ -5709,7 +5731,8 @@ body.is-mobile .workbench .wb-life-core.wb-life-tabbed > .wb-life-support-panel 
     position:relative;
     grid-column:2; grid-row:1;
     align-self:stretch; justify-self:stretch;
-    width:100% !important; max-width:none !important; min-width:0; min-height:0;
+    width:100% !important; max-width:none !important; min-width:0;
+    min-block-size:var(--wb-recent-panel-size);
     margin:0 !important; padding:18px clamp(12px,2vw,24px) 16px;
     display:flex; flex-direction:column; justify-content:flex-start;
     overflow:visible; box-sizing:border-box;
@@ -5718,11 +5741,11 @@ body.is-mobile .workbench .wb-life-core.wb-life-tabbed > .wb-life-support-panel 
     display:flex; flex-direction:column; gap:0; min-width:0; width:100%;
   }
   body:not(.is-mobile) .workbench .wb-life-tabbed .wb-recent-native .wb-panel-row {
-    box-sizing:border-box; min-height:32px; padding:4px 0; align-items:center;
+    box-sizing:border-box; min-height:var(--wb-recent-row-size); padding:4px 0; align-items:center;
     gap:10px;
   }
   body:not(.is-mobile) .workbench .wb-life-tabbed > .wb-life-support-panel {
-    min-block-size:288px;
+    min-block-size:max(288px,var(--wb-recent-panel-size));
   }
   body:not(.is-mobile) .workbench .wb-life-tabbed .wb-recent-native .wb-panel-empty {
     text-align:center;
