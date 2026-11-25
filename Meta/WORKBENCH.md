@@ -1,3 +1,5 @@
+**2026-11-25 全局字族与 Home 统一（最新）**：`border-reading.css` 定义唯一共享 `--jade-font-text`（原 Home Baskerville / Iowan Old Style / Georgia / Times New Roman / PingFang SC / 系统回退完整顺序）和 `--jade-font-section`（原 Avenir Next / Avenir / 系统无衬线回退）；全局 `--font-text` 指向共享正文，原界面 `--font-interface` 及文件树等既有规则继续继承；Home 的 `--wb-editorial-text` 与 `--wb-editorial-latin` 改为引用共享变量，保留英文栏目眉题专用 Avenir Next 与其余文字、数字原字族。普通笔记阅读/编辑、标题、文件树、侧栏与界面共享正文家族，代码等宽字体、各自字号/字重/行高、Emoji、主题原始样式及背景不改。设备实际字体取决于系统已安装字族；静态一致性检查通过，未实测客户端。
+
 **2026-11-25 全库背景职责归位（最新）**：经用户确认，将通用 Markdown 阅读／编辑页面的 `--jade-paper-page` 及相关底层绘制规则从 `workbench.css` 原样迁至已启用的 `border-reading.css`，唯一维护位置为后者。99%中性近白＋1%主题强调色公式、深色适配、选择器、声明均不变；`workbench.css` 保留 Home 专属布局及生活卡片 `--wb-page` 令牌。原 Border 主题源码、普通笔记排版、Home 内容及其他样式均不改。静态迁移一致性检查通过，未实测客户端。
 
 **2026-11-25 全库中性微染纸面（最新，覆盖前版浅色纸面公式）**：浅色 Markdown 阅读／编辑页面（含 Home）统一以去彩度的主题主背景为近白中性底（相对 OKLCH L=0.989、C=0），再以 OKLab 混合1%当前主题强调色，兼容回退为99%主题主背景＋1%强调色。比旧 L=0.982/C=0.005 更浅、更中性，不新增固定 Hex/RGB 色值；深色仍用原主题主背景，白卡、生活卡片配色、其他组件和排版均不变。静态差异检查通过，未实测客户端。

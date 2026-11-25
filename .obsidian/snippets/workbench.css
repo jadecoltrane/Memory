@@ -22,7 +22,7 @@
   --font-ui-medium:var(--home-fs-body);
   --font-ui-large:var(--home-fs-title);
   /* 仅英文栏目眉题使用 Avenir Next；其余英文和数字与正文共用字族。 */
-  --wb-editorial-latin: "Avenir Next", Avenir, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --wb-editorial-latin: var(--jade-font-section,sans-serif);
   --wb-date-number-font: var(--wb-editorial-text);
   --wb-date-number-color: var(--wb-accent-text);
   --wb-diary-ink: color-mix(in srgb,var(--wb-date-number-color) 72%,var(--text-normal));
@@ -51,7 +51,7 @@
   --wb-editorial-preview-height: calc(2 * 1.6 * var(--home-fs-body));
   --wb-editorial-section-inline: 2px;
   /* 字族和字重独立于固定字号层级。 */
-  --wb-editorial-text: "Baskerville", "Iowan Old Style", Georgia, "Times New Roman", "PingFang SC", -apple-system, BlinkMacSystemFont, "Microsoft YaHei", "Noto Sans CJK SC", "Noto Sans SC", sans-serif;
+  --wb-editorial-text: var(--jade-font-text,var(--font-text));
   --wb-editorial-title: var(--wb-editorial-text);
   --wb-editorial-ui: var(--wb-editorial-text);
   --wb-editorial-copy: var(--wb-editorial-text);
