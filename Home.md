@@ -343,9 +343,11 @@ const bar = headerTools.createEl("div", { cls: "wb-cards" });
 // 首屏封面与赏画窗口在同一区块独立构建；不依赖容器已挂载、阅读模式或后续 Dataview 区块。
 const coverPage=dv.current();
 if(coverPage["painting-url"]){
-  const coverImage=quickNav.createEl("img",{cls:"wb-cover-image",attr:{alt:"","aria-hidden":"true"}});
+  // 画面独立占一行：刊头在上、作品署名在下，统计仍叠在画面右上。
+  const coverStage=quickNav.createEl("div",{cls:"wb-cover-stage"});
+  const coverImage=coverStage.createEl("img",{cls:"wb-cover-image",attr:{alt:"","aria-hidden":"true"}});
   const coverTitle=String(coverPage["painting-title"]??"每日画作").trim();
-  const coverButton=quickNav.createEl("button",{cls:"wb-cover-open",attr:{type:"button","aria-label":"沉浸欣赏："+coverTitle,"aria-haspopup":"dialog"}});
+  const coverButton=coverStage.createEl("button",{cls:"wb-cover-open",attr:{type:"button","aria-label":"沉浸欣赏："+coverTitle,"aria-haspopup":"dialog"}});
   coverButton.createEl("span",{cls:"wb-cover-expand",text:"⤢",attr:{"aria-hidden":"true"}});
   // 赏画直接绑定当前封面，不等待第三个 Dataview 区块或跨区块事件。
   const coverDoc=quickNav.ownerDocument;
@@ -425,7 +427,7 @@ if(coverPage["painting-url"]){
   canvas.width=128;canvas.height=128;
   const ctx=canvas.getContext("2d",{willReadFrequently:true});
   let frame=0,disposed=false;
-  const targets=".wb-greet,.wb-date,.wb-cards .wb-card,.wb-cover-title,.wb-cover-byline,.wb-cover-expand";
+  const targets=".wb-cards .wb-card,.wb-cover-expand";
   const luminance=(r,g,b)=>{
     const linear=n=>{const x=n/255;return x<=.04045?x/12.92:((x+.055)/1.055)**2.4;};
     return .2126*linear(r)+.7152*linear(g)+.0722*linear(b);
