@@ -485,7 +485,7 @@ body.is-mobile .markdown-source-view.workbench .cm-editor > .cm-scroller {
 .workbench .wb-reunion-tag {
   font-weight:var(--wb-editorial-body-weight);
   
-  color: var(--wb-accent-text);
+  color:var(--wb-text-accent-ink);
   background: var(--wb-accent-soft);
   padding: 4px 11px;
   border-radius: 999px;
@@ -773,7 +773,7 @@ body.is-mobile .markdown-source-view.workbench .cm-editor > .cm-scroller {
 .workbench .wb-panel-more {
   padding: 6px 10px 2px;
   font-weight:var(--wb-editorial-body-weight);
-  color: var(--wb-accent-text);
+  color:var(--wb-text-accent-ink);
   text-align: center;
   cursor: pointer;
   font-family:var(--wb-editorial-ui);
@@ -809,7 +809,7 @@ body.is-mobile .markdown-source-view.workbench .cm-editor > .cm-scroller {
 }
 .workbench .wb-cat-num {
   font-weight:var(--wb-date-number-weight);
-  color: var(--wb-accent);
+  color:var(--wb-text-accent-ink);
   font-family:var(--wb-date-number-font);
 }
 .workbench .wb-cat-name {
@@ -857,7 +857,7 @@ body.is-mobile .markdown-source-view.workbench .cm-editor > .cm-scroller {
   --callout-title-weight: var(--wb-editorial-body-weight);
   font-weight:var(--wb-editorial-body-weight);
   
-  color: var(--wb-accent-text);
+  color:var(--wb-text-accent-ink);
   background: var(--wb-accent-soft);
   padding: 4px 11px;
   border-radius: 999px;
@@ -904,13 +904,13 @@ body.is-mobile .markdown-source-view.workbench .cm-editor > .cm-scroller {
   color:var(--wb-muted-text) !important;
 }
 
-/* Home 的正文内外链跟随 Obsidian 当前主题强调色，保留点线和外链图标。
+/* Home 的主题色内链改为植物签名墨色，外链保留后续独立规则；保留点线和外链图标。
    不影响图片链接与胶囊标签。 */
 .workbench a:is(.internal-link, .external-link):not(:has(img)),
 .workbench .callout a[href]:not(.tag):not(:has(img)),
 .markdown-source-view.workbench :is(.cm-hmd-internal-link, .cm-link, .cm-url,
   .cm-hmd-internal-link a, .cm-link a, .cm-url a) {
-  color: var(--text-accent, var(--wb-accent)) !important;
+  color:var(--wb-text-accent-ink) !important;
   font-weight: inherit !important;
   text-decoration-line: underline !important;
   text-decoration-style: dotted !important;
@@ -919,7 +919,7 @@ body.is-mobile .markdown-source-view.workbench .cm-editor > .cm-scroller {
   text-underline-offset: 3px !important;
 }
 .workbench .callout a:hover {
-  color: var(--text-accent-hover, var(--text-accent, var(--wb-accent))) !important;
+  color:var(--wb-text-accent-ink) !important;
   text-decoration-line: underline !important;
   text-decoration-style: dotted !important;
   text-decoration-color: currentColor !important;
@@ -1023,7 +1023,7 @@ body.is-mobile .markdown-source-view.workbench .cm-editor > .cm-scroller {
   margin: 2.4em 0 0.9em;
   font-weight:var(--wb-editorial-title-weight);
   
-  color: var(--wb-accent-text);
+  color:var(--wb-text-accent-ink);
   border: none;
   clear: both;
   font-family:var(--wb-editorial-ui);
@@ -1054,7 +1054,7 @@ body.is-mobile .markdown-source-view.workbench .cm-editor > .cm-scroller {
   padding: 3px 9px;
   border-radius: 9px;
   background: var(--wb-accent-soft);
-  color: var(--wb-accent-text);
+  color:var(--wb-text-accent-ink);
   white-space: nowrap;
   font-weight:var(--wb-editorial-body-weight);
   font-family:var(--wb-editorial-ui);
@@ -1127,7 +1127,7 @@ body.is-mobile .markdown-source-view.workbench .cm-editor > .cm-scroller {
   font-family:var(--wb-editorial-ui);
 }
 @media (hover: hover) and (pointer: fine) {
-  .workbench .wb-rhythm-link:hover { color: var(--wb-accent-text); }
+  .workbench .wb-rhythm-link:hover { color:var(--wb-text-accent-ink); }
 }
 /* 习惯打卡是数据源：仅在这页隐藏机器属性，不改其他笔记宽度与属性显示。 */
 .markdown-preview-view.growth-data .metadata-container,
@@ -1252,7 +1252,7 @@ body.is-mobile .markdown-source-view.workbench .cm-editor > .cm-scroller {
   font-weight:var(--wb-editorial-body-weight);
   font-family:var(--wb-editorial-ui);
 }
-.workbench .wb-month-add-direction { justify-self: start; color: var(--wb-accent-text); }
+.workbench .wb-month-add-direction { justify-self: start; color:var(--wb-text-accent-ink); }
 .workbench .wb-month-inline-actions {
   display: flex;
   align-items: center;
@@ -1267,7 +1267,7 @@ body.is-mobile .markdown-source-view.workbench .cm-editor > .cm-scroller {
   border-radius: 8px;
   background: var(--wb-accent-soft);
   box-shadow: none;
-  color: var(--wb-accent-text);
+  color:var(--wb-text-accent-ink);
   font: inherit;
   font-weight:var(--wb-editorial-body-weight);
   cursor: pointer;
@@ -2556,9 +2556,9 @@ body.is-mobile .workbench .wb-life-primary-card .wb-today-meta > .wb-meta-group 
   font-family:var(--wb-editorial-ui);
 }
 .workbench .wb-today-inline-edit .wb-month-cancel { color:var(--wb-muted-text); }
-.workbench .wb-today-inline-edit .wb-month-save { color:var(--wb-accent-text); }
+.workbench .wb-today-inline-edit .wb-month-save { color:var(--wb-text-accent-ink); }
 @media (hover:hover) and (pointer:fine) {
-  .workbench .wb-today-inline-edit :is(.wb-today-schedule,.wb-month-save):hover { color:var(--interactive-accent); }
+  .workbench .wb-today-inline-edit :is(.wb-today-schedule,.wb-month-save):hover { color:var(--wb-text-accent-ink); }
   .workbench .wb-today-inline-edit .wb-today-remove:hover { color:var(--text-normal); }
 }
 
@@ -2603,7 +2603,7 @@ body.is-mobile .workbench .wb-life-primary-card .wb-today-meta > .wb-meta-group 
   gap:var(--wb-date-pair-gap);
 }
 .workbench .wb-date-number {
-  color:var(--wb-date-number-color) !important;
+  color:var(--wb-text-accent-ink) !important;
   font-family:var(--wb-date-number-font) !important;
   font-weight:var(--wb-date-number-weight) !important;
   font-variant-numeric:lining-nums tabular-nums;
@@ -2796,7 +2796,7 @@ body.is-mobile .workbench .wb-life-primary-card .wb-today-meta > .wb-meta-group 
   width:15px;
   height:15px;
   margin:0;
-  accent-color:var(--interactive-accent);
+  accent-color:var(--wb-text-accent-ink);
   cursor:pointer;
 }
 .workbench .wb-life-primary-card .wb-today-check-row.is-completed .wb-today-check-text {
@@ -2923,7 +2923,7 @@ body.is-mobile .workbench .wb-life-primary-card .wb-today-meta > .wb-meta-group 
   border-radius:999px !important;
   background:color-mix(in srgb,var(--wb-accent) 8%,transparent) !important;
   box-shadow:none !important;
-  color:var(--wb-accent-text) !important;
+  color:var(--wb-text-accent-ink) !important;
   text-align:center;
 }
 .workbench .wb-life-primary-card .wb-today-diary > .wb-life-quick-trigger:hover {
@@ -3097,13 +3097,13 @@ body.is-mobile .workbench .wb-life-primary-card .wb-today-meta > .wb-meta-group 
   border-radius:999px !important;
   background:#F5F3FF !important;
   box-shadow:none !important;
-  color:var(--wb-accent-text);
+  color:var(--wb-text-accent-ink);
   text-align:center;
   font-weight:var(--wb-editorial-body-weight) !important;
   font-family:var(--wb-editorial-ui);
 }
 .workbench .wb-life-support-panel .wb-week-progress:hover {
-  color:var(--wb-accent-text);
+  color:var(--wb-text-accent-ink);
   background:#EEE9FF !important;
 }
 .workbench .wb-life-support-panel .wb-week-progress:focus-visible {
@@ -3216,7 +3216,7 @@ body.is-mobile .workbench .wb-life-support-panel .wb-week-progress {
 /* 手机无悬停：轻灰常驻，仅实际按下或键盘聚焦时提升为紫色。 */
 body.is-mobile .workbench .wb-life-support-panel .wb-week-progress:not(:disabled):active,
 body.is-mobile .workbench .wb-life-support-panel .wb-week-progress:focus-visible {
-  color:var(--wb-accent-text);
+  color:var(--wb-text-accent-ink);
   background:color-mix(in srgb,var(--wb-accent) 10%,var(--wb-surface)) !important;
   border-color:var(--wb-accent-line) !important;
 }
@@ -3322,7 +3322,7 @@ body.is-mobile.theme-dark .workbench .wb-life-primary-card .wb-today-meta > .wb-
     border-color:color-mix(in srgb,var(--wb-hairline) 90%,transparent) !important;
   }
   body:not(.is-mobile) .workbench .wb-life-support-panel .wb-week-progress:not(:disabled):hover {
-    color:var(--wb-accent-text);
+    color:var(--wb-text-accent-ink);
     background:color-mix(in srgb,var(--wb-accent) 10%,var(--wb-surface)) !important;
     border-color:var(--wb-accent-line) !important;
   }
@@ -3426,7 +3426,7 @@ body.is-mobile.theme-dark .workbench .wb-life-primary-card .wb-today-meta > .wb-
   cursor:pointer;
 }
 .workbench .wb-life-support-panel .wb-week-inline-ops > button:not(:disabled):hover {
-  color:var(--wb-accent-text);
+  color:var(--wb-text-accent-ink);
 }
 /* 点过推进：保留进度点和事项行，右侧灰态提示今天已经做过。 */
 .workbench .wb-life-support-panel .wb-week-progress.is-recorded:disabled {
@@ -3490,7 +3490,7 @@ body.is-mobile.theme-dark .workbench .wb-life-primary-card .wb-today-meta > .wb-
   font-weight:var(--wb-editorial-body-weight);
 }
 .workbench .wb-life-support-panel .wb-week-undo:not(:disabled):hover {
-  color:var(--wb-accent-text);
+  color:var(--wb-text-accent-ink);
 }
 /* 让手机端二级操作有足够触控区域，但不增加常驻按钮。 */
 body.is-mobile .workbench .wb-life-support-panel .wb-week-inline-ops > button {
@@ -3632,7 +3632,7 @@ body.is-mobile .workbench .wb-explore-native > summary:active,
 .workbench.wb-editorial-mobile .wb-explore-native > summary:active,
 body.is-mobile .workbench .wb-explore-native > summary:focus-visible,
 .workbench.wb-editorial-mobile .wb-explore-native > summary:focus-visible {
-  color:var(--wb-accent-text) !important;
+  color:var(--wb-text-accent-ink) !important;
   background:color-mix(in srgb,var(--wb-accent) 10%,var(--wb-surface)) !important;
   border-color:var(--wb-accent-line) !important;
 }
@@ -3732,13 +3732,13 @@ body.is-mobile .workbench .wb-explore-native > summary:focus-visible,
 body.is-mobile .workbench .wb-action-pill:not(:disabled):active,
 .workbench.wb-editorial-mobile .wb-action-pill:not(:disabled):active,
 .workbench .wb-action-pill:focus-visible {
-  color:var(--wb-accent-text) !important;
+  color:var(--wb-text-accent-ink) !important;
   background:color-mix(in srgb,var(--wb-accent) 10%,var(--wb-surface)) !important;
   border-color:var(--wb-accent-line) !important;
 }
 @media (hover:hover) and (pointer:fine) {
   .workbench .wb-action-pill:not(:disabled):hover {
-    color:var(--wb-accent-text) !important;
+    color:var(--wb-text-accent-ink) !important;
     background:color-mix(in srgb,var(--wb-accent) 10%,var(--wb-surface)) !important;
     border-color:var(--wb-accent-line) !important;
   }
@@ -3917,13 +3917,13 @@ body.is-mobile .workbench .wb-action-pill:not(:disabled):active,
   font-family:var(--wb-date-number-font);
   font-variant-numeric:lining-nums tabular-nums;
   font-weight:var(--wb-date-number-weight);
-  color:var(--wb-diary-ink);
+  color:var(--wb-text-accent-ink);
 }
 .workbench .wb-feed-card-dot { color:var(--wb-diary-ink);  }
 .workbench .wb-feed-card-category {
   font-family:var(--wb-editorial-ui);
   font-weight:var(--wb-editorial-body-weight);
-  color:var(--wb-news-label-ink);
+  color:var(--wb-text-accent-ink);
   background:var(--wb-news-label-bg);
   padding:2px 8px;
   border-radius:999px;
@@ -4097,7 +4097,7 @@ body.is-mobile .workbench .wb-action-pill:not(:disabled):active,
 .workbench .wb-card .wb-num,
 .workbench .wb-date-number {
   font-family:var(--wb-date-number-font) !important;
-  color:var(--wb-date-number-color) !important;
+  color:var(--wb-text-accent-ink) !important;
   font-weight:var(--wb-date-number-weight) !important;
   font-variant-numeric:lining-nums tabular-nums !important;
   font-feature-settings:"lnum" 1,"tnum" 1 !important;
@@ -4109,7 +4109,7 @@ body.is-mobile .workbench .wb-action-pill:not(:disabled):active,
   display:inline-block;
   text-align:right;
   /* 统计沿用月份字形、字号及主题色，但保持常规字重。 */
-  color:var(--wb-date-number-color) !important;
+  color:var(--wb-text-accent-ink) !important;
   font-weight:var(--wb-editorial-body-weight) !important;
 }
 /* 三个栏目眉题均在卡片之外，横线长度及下方留白严格共用。 */
@@ -4149,13 +4149,13 @@ body.is-mobile .workbench .wb-life-core.wb-life-mockup-layout {
 /* 保持 24/11 主题色；写日记的文字独立加深以改善白底上的对比。 */
 .workbench .wb-life-primary-card .wb-today-diary > .wb-life-quick-trigger {
   background:rgba(255,255,255,.8) !important;
-  color:var(--wb-diary-ink) !important;
+  color:var(--wb-text-accent-ink) !important;
   border-color:color-mix(in srgb,var(--wb-date-number-color) 20%,transparent) !important;
 }
 .workbench .wb-life-primary-card .wb-today-diary > .wb-life-quick-trigger:hover { background:#fff !important; }
 .theme-dark .workbench .wb-life-primary-card .wb-today-diary > .wb-life-quick-trigger {
   background:var(--background-primary) !important;
-  color:var(--wb-diary-ink) !important;
+  color:var(--wb-text-accent-ink) !important;
 }
 
 /* 探索区：卡片内侧统一对齐，桌面双列、窄屏单列保持原样。 */
@@ -4245,7 +4245,7 @@ body.is-mobile .workbench .wb-life-support-panel .wb-week-progress.wb-action-pil
 .workbench .wb-explore-native > summary.wb-action-pill:focus-visible,
 .workbench .wb-life-support-panel .wb-week-progress.wb-action-pill:not(:disabled):active,
 .workbench .wb-life-support-panel .wb-week-progress.wb-action-pill:focus-visible {
-  color:var(--wb-accent-text) !important;
+  color:var(--wb-text-accent-ink) !important;
   background:color-mix(in srgb,var(--wb-accent) 10%,var(--wb-surface)) !important;
   border-color:var(--wb-accent-line) !important;
 }
@@ -5240,7 +5240,7 @@ body:not(.is-mobile) .workbench .wb-life-primary-card .wb-today-meta > .wb-meta-
   cursor:pointer;
 }
 .workbench .wb-reunion-section :is(.wb-reunion-note-stamp,.wb-reunion-note-stamp span) {
-  color:var(--wb-news-label-ink) !important;
+  color:var(--wb-text-accent-ink) !important;
 }
 .workbench .wb-reunion-section .wb-reunion-note-stamp .wb-reunion-note-date {
   font-family:var(--wb-reunion-stamp-font) !important;
@@ -5351,6 +5351,8 @@ body:not(.is-mobile) .workbench .wb-life-primary-card .wb-today-meta > .wb-meta-
 /* Botanical signature · 页末唯一手绘签名；其余栏目保留原生文字和 Emoji。 */
 .workbench {
   --wb-mark-ink:color-mix(in srgb,var(--text-muted) 76%,var(--wb-accent));
+  /* 文字与植物签名共享最终墨色；不改变主题强调色及背景、边框令牌。 */
+  --wb-text-accent-ink:color-mix(in srgb,var(--wb-mark-ink) 65%,var(--wb-accent));
   --wb-mark-botanical:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2042%2034%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.35%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M20%2031%20C18%2023%2021%2015%2023%208%22%2F%3E%3Cpath%20d%3D%22M21%2023%20C16%2017%209%2017%207%2012%20C14%2011%2020%2015%2021%2023%22%2F%3E%3Cpath%20d%3D%22M20%2027%20C26%2019%2031%2019%2035%2017%20C34%2024%2028%2028%2020%2027%22%2F%3E%3Cpath%20d%3D%22M23%208%20C17%208%2014%203%2018%202%20C21%200%2024%203%2024%206%20C27%201%2031%202%2031%205%20C31%209%2027%2011%2023%208%22%2F%3E%3Cpath%20d%3D%22M23%208%20C27%2011%2028%2015%2024%2016%20C20%2015%2020%2011%2023%208%22%2F%3E%3Cpath%20d%3D%22M11%2029%20C13%2030%2015%2030%2016%2030%22%2F%3E%3C%2Fsvg%3E");
 }
 /* 首页全部内容之后，独立整行居中；随内容滚动，不固定在窗口上。 */
@@ -5363,7 +5365,7 @@ body:not(.is-mobile) .workbench .wb-life-primary-card .wb-today-meta > .wb-meta-
   width:100%;
   height:46px;
   margin:4px auto 12px;
-  background-color:color-mix(in srgb,var(--wb-mark-ink) 65%,var(--wb-accent));
+  background-color:var(--wb-text-accent-ink);
   -webkit-mask:var(--wb-mark-botanical) center / 38px 30px no-repeat;
   mask:var(--wb-mark-botanical) center / 38px 30px no-repeat;
   pointer-events:none;
@@ -5461,7 +5463,7 @@ body:not(.is-mobile) .workbench .wb-life-primary-card .wb-today-meta > .wb-meta-
   appearance:none; width:100%; height:auto !important;
   min-height:0 !important; max-height:none !important; margin:0 !important; padding:0 !important; border:0 !important;
   border-radius:0 !important; background:none !important; box-shadow:none !important;
-  color:var(--text-accent,var(--interactive-accent)) !important;
+  color:var(--wb-text-accent-ink) !important;
   font-family:var(--wb-editorial-ui) !important; font-size:var(--home-fs-meta) !important;
   font-weight:var(--wb-editorial-body-weight) !important;
   line-height:1.4 !important; text-align:left; white-space:normal; cursor:pointer;
@@ -5576,11 +5578,11 @@ body:not(.is-mobile) .workbench .wb-life-primary-card .wb-today-meta > .wb-meta-
 .workbench .wb-recent-tools > .wb-recent-link:first-child { padding-inline-start:0 !important; }
 :is(body:not(.is-mobile) .workbench:not(.wb-editorial-mobile),body.is-mobile .workbench,.workbench.wb-editorial-mobile,.workbench) .markdown-preview-sizer.wb-magazine-spread.wb-spread-wide button.wb-focus-switch { padding-inline:12px !important; white-space:nowrap; text-align:left; }
 .workbench .wb-recent-tools > .wb-recent-link:is(.is-active,:active) {
-  color:var(--text-accent,var(--interactive-accent)) !important; opacity:1;
+  color:var(--wb-text-accent-ink) !important; opacity:1;
   background:color-mix(in srgb,var(--interactive-accent,var(--color-accent)) 8%,transparent) !important;
 }
 :is(body:not(.is-mobile) .workbench:not(.wb-editorial-mobile),body.is-mobile .workbench,.workbench.wb-editorial-mobile,.workbench) .markdown-preview-sizer.wb-magazine-spread button.wb-focus-switch[aria-pressed="true"] {
-  color:var(--wb-news-label-ink) !important; opacity:1;
+  color:var(--wb-text-accent-ink) !important; opacity:1;
   background:var(--wb-news-label-bg) !important;
 }
 :is(body:not(.is-mobile) .workbench:not(.wb-editorial-mobile),body.is-mobile .workbench,.workbench.wb-editorial-mobile,.workbench) .markdown-preview-sizer.wb-magazine-spread button.wb-focus-switch:focus-visible { outline:2px solid var(--interactive-accent); outline-offset:2px; }
@@ -5837,9 +5839,9 @@ body:not(.is-mobile) .workbench:not(.wb-editorial-mobile) .wb-magazine-spread .w
   body:not(.is-mobile) .workbench:not(.wb-editorial-mobile) .markdown-preview-sizer.wb-magazine-spread.wb-spread-wide .wb-focus-switcher button.wb-focus-switch .wb-focus-directory-title:empty { display:none; }
   body:not(.is-mobile) .workbench:not(.wb-editorial-mobile) .markdown-preview-sizer.wb-magazine-spread.wb-spread-wide .wb-focus-switcher button.wb-focus-switch[aria-pressed="true"] {
     opacity:1; background:transparent !important;
-    color:var(--wb-news-label-ink) !important;
+    color:var(--wb-text-accent-ink) !important;
   }
-  body:not(.is-mobile) .workbench:not(.wb-editorial-mobile) .markdown-preview-sizer.wb-magazine-spread.wb-spread-wide .wb-focus-switcher button.wb-focus-switch[aria-pressed="true"] .wb-focus-directory-label { color:var(--wb-news-label-ink) !important; }
+  body:not(.is-mobile) .workbench:not(.wb-editorial-mobile) .markdown-preview-sizer.wb-magazine-spread.wb-spread-wide .wb-focus-switcher button.wb-focus-switch[aria-pressed="true"] .wb-focus-directory-label { color:var(--wb-text-accent-ink) !important; }
   body:not(.is-mobile) .workbench:not(.wb-editorial-mobile) .markdown-preview-sizer.wb-magazine-spread.wb-spread-wide .wb-focus-switcher button.wb-focus-switch[aria-pressed="true"]::before {
     content:""; position:absolute; inset-inline-start:0; top:8px; bottom:8px; width:2px;
     border-radius:2px; background:var(--wb-news-label-ink); pointer-events:none;
