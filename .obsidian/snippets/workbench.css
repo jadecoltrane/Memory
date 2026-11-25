@@ -5540,6 +5540,8 @@ body:not(.is-mobile) .workbench .wb-life-primary-card .wb-today-meta > .wb-meta-
 }
 /* 页眉近期入口复用探索紧凑切换项的表面与状态；仍按内容自然宽度左对齐。 */
 .workbench .wb-recent-tools > .wb-recent-link { width:auto; padding-inline:8px !important; white-space:nowrap; }
+/* 首项可见内容与问候、日期共用左边界；保留选中表面，不向容器外溢出。 */
+.workbench .wb-recent-tools > .wb-recent-link:first-child { padding-inline-start:0 !important; }
 :is(body:not(.is-mobile) .workbench:not(.wb-editorial-mobile),body.is-mobile .workbench,.workbench.wb-editorial-mobile,.workbench) .markdown-preview-sizer.wb-magazine-spread.wb-spread-wide button.wb-focus-switch { padding-inline:12px !important; white-space:nowrap; text-align:left; }
 .workbench .wb-recent-tools > .wb-recent-link:is(.is-active,:active),
 :is(body:not(.is-mobile) .workbench:not(.wb-editorial-mobile),body.is-mobile .workbench,.workbench.wb-editorial-mobile,.workbench) .markdown-preview-sizer.wb-magazine-spread button.wb-focus-switch[aria-pressed="true"] {
