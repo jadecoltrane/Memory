@@ -5750,7 +5750,7 @@ body.is-mobile .workbench .wb-life-core.wb-life-tabbed > .wb-life-support-panel 
   body:not(.is-mobile) .workbench .wb-life-tabbed .wb-recent-native .wb-panel-empty {
     text-align:center;
   }
-  /* 两组贴边 D 形页签：左缘平直、右缘圆弧，组间不绘制外框。 */
+  /* 四个页签合为一组并贴顶：左缘平直，仅整组右上、右下圆弧。 */
   body:not(.is-mobile) .workbench .wb-life-tabbed:has(> .wb-life-support-panel) .wb-recent-native .wb-recent-tools {
     grid-column:3; grid-row:1;
     display:flex; flex-direction:column; flex-wrap:nowrap;
@@ -5781,20 +5781,16 @@ body.is-mobile .workbench .wb-life-core.wb-life-tabbed > .wb-life-support-panel 
     background:color-mix(in srgb,var(--wb-accent) 3%,var(--wb-surface)) !important;
     opacity:.8; transition:none !important;
   }
-  /* 顶部独立 D 形，左边绝不做圆角。 */
+  /* 月份与三个图标连续排列，仅保留整组的顶部圆角和边框。 */
   body:not(.is-mobile) .workbench .wb-life-tabbed:has(> .wb-life-support-panel) .wb-recent-native .wb-month-return {
     display:flex; flex:0 0 calc(3 * var(--wb-icon-tab-height));
     min-height:calc(3 * var(--wb-icon-tab-height));
     align-items:center; justify-content:center; text-align:center;
-    margin-block-end:auto !important;
+    margin-block-end:0 !important;
     border-top:1px solid var(--wb-card-border) !important;
-    border-radius:0 36px 36px 0 !important;
+    border-radius:0 36px 0 0 !important;
   }
-  /* 底部三个图标组成一个完整轮廓：首项右上、末项右下圆弧，中间平直。 */
-  body:not(.is-mobile) .workbench .wb-life-tabbed:has(> .wb-life-support-panel) .wb-recent-native .wb-month-return + .wb-recent-link {
-    border-top:1px solid var(--wb-card-border) !important;
-    border-top-right-radius:36px !important;
-  }
+  /* 相邻项共享一条横向分隔线，末项收圆。 */
   body:not(.is-mobile) .workbench .wb-life-tabbed:has(> .wb-life-support-panel) .wb-recent-native .wb-recent-link:last-child {
     border-bottom-right-radius:36px !important;
   }
