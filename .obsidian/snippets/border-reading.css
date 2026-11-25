@@ -1031,13 +1031,13 @@ body:not(.is-mobile) .workspace-split.mod-right-split
   outline-offset: -2px;
 }
 
-/* 浅色左右侧面板使用独立的 1% 动态主题微染；今日计划保留原纸色。
+/* 浅色左右侧面板使用独立的 2% 动态主题微染；今日计划保留原纸色。
    不改变顶部标签栏及暗色模式。 */
 body.theme-light {
   --jade-plan-tint:var(--jade-tint,var(--interactive-accent,var(--color-accent)));
   --jade-plan-page:color-mix(in srgb,var(--jade-plan-tint) 4%,#f7f7f9);
   --jade-plan-paper:color-mix(in srgb,var(--jade-plan-page) 82%,#ffffff);
-  --jade-sidebar-paper:color-mix(in srgb,white 99%,var(--interactive-accent,var(--color-accent)) 1%);
+  --jade-sidebar-paper:color-mix(in srgb,white 98%,var(--interactive-accent,var(--color-accent)) 2%);
 }
 @supports (color: oklch(from red 0.5 0.1 h)) {
   body.theme-light {
@@ -1058,7 +1058,7 @@ body.theme-light .workspace-split:is(.mod-left-split,.mod-right-split) .workspac
   background-color:var(--jade-sidebar-paper) !important;
 }
 
-/* 浅色普通 Markdown 与 Home 画布纯白；左右侧栏单独使用 1% 主题微染。
+/* 浅色普通 Markdown 与 Home 画布纯白；左右侧栏单独使用 2% 主题微染。
    不改全局 --background-primary，避免改变卡片、控件及暗色配色。 */
 body.theme-light .workspace-split.mod-root {
   --background-mod-root-split:white !important;

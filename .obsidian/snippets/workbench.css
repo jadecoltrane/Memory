@@ -5066,7 +5066,7 @@ body:not(.is-mobile) .workbench .wb-life-primary-card .wb-today-meta > .wb-meta-
 .workbench .wb-reunion-section {
   --wb-reunion-radius:16px;
   --wb-reunion-tail:26px;
-  --wb-reunion-paper:color-mix(in srgb,var(--wb-accent) 16%,var(--wb-card-surface));
+  --wb-reunion-paper:var(--jade-plan-paper,color-mix(in srgb,var(--wb-accent) 16%,var(--wb-card-surface)));
   --wb-reunion-stamp-bg:var(--wb-news-label-bg);
   --wb-reunion-stamp-font:var(--wb-editorial-text);
 }
