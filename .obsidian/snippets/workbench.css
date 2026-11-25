@@ -1,13 +1,11 @@
 .workbench {
-  /* Home 五档通用字号；页眉统计另设唯一展示数字令牌。不随设备或主题字号缩放。 */
+  /* Home 四个实际字号：26/15/14/12px；栏目眉题与辅助共用12px。不随设备或主题字号缩放。 */
   --home-tracking-text: 0;
   --home-tracking-section: .15em;
   --home-fs-hero: 26px;
-  --home-fs-stat: 14.5px;
-  --home-fs-header-date: 13px;
   --wb-stat-number-font: var(--wb-editorial-text);
   --wb-greeting-weight: 600;
-  --home-fs-section: 12px;
+  --home-fs-section: var(--home-fs-meta);
   --home-fs-title: 15px;
   --home-fs-body: 14px;
   --home-fs-meta: 12px;
@@ -567,7 +565,7 @@ body.is-mobile .markdown-source-view.workbench .cm-editor > .cm-scroller {
   margin:6px 0 0;
   padding:0;
   font-family:var(--wb-editorial-ui);
-  font-size:var(--home-fs-header-date) !important;
+  font-size:var(--home-fs-meta) !important;
   font-weight:var(--wb-editorial-body-weight);
   line-height:1.4 !important;
   color:var(--text-muted);
@@ -4919,7 +4917,7 @@ body:not(.is-mobile) .workbench .wb-life-primary-card .wb-training-value > .wb-t
 }
 
 .workbench .wb-card .wb-num {
-  font-size:var(--home-fs-stat) !important;
+  font-size:var(--home-fs-title) !important;
   line-height:1.4 !important;
 }
 .workbench .wb-date-number {

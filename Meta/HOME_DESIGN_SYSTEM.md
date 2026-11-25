@@ -1,6 +1,6 @@
 # Home Design System — 私人刊物设计规范
 
-版本：1.9 · 2026-11-25
+版本：2.0 · 2026-11-25
 适用：Obsidian Home（阅读模式为视觉验收基准，实时预览兼容；桌面与手机）。
 基线：main 的 fa073f037680b71b5330ec625742fada1be3ab38；用户在 2026-11-25 的多轮样式裁决、当前 Home.md、workbench.css、border-reading.css 及 WORKBENCH.md 的最新有效说明。
 状态：当前设计基线，已按源码核对主要令牌和结构，非客户端视觉验收报告。下列「约束」指导后续修改，不表示历史 CSS 已全部清理。
@@ -34,17 +34,16 @@
 
 共享字族由 border-reading.css 的 `--jade-font-text` 维护，Home 通过 `--wb-editorial-text` 引用。西文、栏目、数字优先 Baskerville；回退链为 Iowan Old Style、Georgia、Times New Roman、PingFang SC、系统字体、Microsoft YaHei、Noto Sans CJK SC、Noto Sans SC、sans-serif（实际命中受设备字体覆盖范围影响）。中文优先使用可用的中文回退字族；不引入独立宋体、Avenir Next 栏目字体或新的网络字体。代码仍用原等宽字体。
 
-五档通用字号 + 两个已批准的页眉专用令牌：
+四档实际字号，全部组件共用；栏目眉题保留语义别名，不另设字号：
 
-| 用途 | CSS 令牌 | 当前值 | 字重/行高 |
+| 层级与用途 | CSS 令牌 | 当前值 | 字重/行高 |
 |---|---|---:|---|
 | 问候语 | --home-fs-hero | 26px | 600 / 1.4 |
-| 英文栏目眉题 | --home-fs-section | 12px | 保留栏目现行字重；大写，字距 .15em |
-| 卡片/画作/新闻/探索主标题 | --home-fs-title | 15px | 500 / 1.4 |
+| 卡片、画作、新闻、探索主标题、右上统计数字 | --home-fs-title | 15px | 500 / 1.4（NEWS 标题 1.45） |
 | 正文、摘要、待办 | --home-fs-body | 14px | 400 / 1.6 |
-| 日期辅助信息、分类、来源、按钮 | --home-fs-meta | 12px | 常规；按钮沿用已有语义字重 |
-| 右上统计数字 | --home-fs-stat | 14.5px | 500 / 1.4 |
-| 页眉完整日期 | --home-fs-header-date | 13px | 400 / 1.4 |
+| 英文栏目眉题、页眉完整日期、辅助信息、分类、来源、按钮 | --home-fs-meta | 12px | 常规 400 / 1.4；栏目与按钮保留原语义字重，眉题大写、字距 .15em |
+
+栏目眉题 --home-fs-section 引用 --home-fs-meta。取消页眉统计与完整日期的独立字号令牌，分别归入标题与辅助层；其他字号、字重、字体和行距保持不变。
 
 日期与统计保留 `lining-nums tabular-nums`（及 lnum/tnum 特性）。今日计划前的日期数字与标题同为15px，数字700；月份数字和「月」同为14px、700、1.4行高且明确使用共享字族。两者是用户指定的例外，不把所有数字都加粗。右上统计数字右对齐，保留3ch最小数字槽，自然扩展。不能将「月」或其他中文单位排除在字体体系之外。
 
