@@ -21,8 +21,7 @@
   --font-ui-small:var(--home-fs-meta);
   --font-ui-medium:var(--home-fs-body);
   --font-ui-large:var(--home-fs-title);
-  /* 仅英文栏目眉题使用 Avenir Next；其余英文和数字与正文共用字族。 */
-  --wb-editorial-latin: var(--jade-font-section,sans-serif);
+  /* 栏目眉题与正文、数字共用全局字族。 */
   --wb-date-number-font: var(--wb-editorial-text);
   --wb-date-number-color: var(--wb-accent-text);
   --wb-diary-ink: color-mix(in srgb,var(--wb-date-number-color) 72%,var(--text-normal));
@@ -4612,7 +4611,7 @@ body.is-mobile .workbench .wb-life-support-panel .wb-week-progress.wb-action-pil
   font-weight:var(--wb-editorial-title-weight) !important;
 }
 .workbench :is(.wb-life-editorial-heading,.callout[data-callout="feed"] > .callout-title > .callout-title-inner,.wb-explore-heading) {
-  font-family:var(--wb-editorial-latin) !important;
+  font-family:var(--wb-editorial-text) !important;
   font-weight:var(--wb-editorial-title-weight) !important;
 }
 .workbench :is(.wb-explore .wb-reunion-tag,.callout:is([data-callout="draw"],[data-callout="seed"],[data-callout="read"]) > .callout-title > .callout-title-inner) {
