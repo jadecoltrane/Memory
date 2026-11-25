@@ -5740,7 +5740,7 @@ body:not(.is-mobile) .workbench .wb-life-primary-card .wb-today-meta > .wb-meta-
   content:"“" !important; display:block !important; position:absolute; z-index:0; top:8px; right:14px;
   font-family:var(--wb-editorial-text) !important; font-size:calc(4 * var(--home-fs-body)) !important;
   font-weight:var(--wb-editorial-body-weight) !important; line-height:1 !important;
-  color:color-mix(in srgb,var(--interactive-accent,var(--color-accent)) 8%,transparent);
+  color:color-mix(in srgb,var(--interactive-accent,var(--color-accent)) 15%,transparent);
   pointer-events:none;
 }
 /* 左卡右上角的无框刷新；窄窗/手机仍为整卡点击与滑动，胶囊仍只打开原笔记。 */
