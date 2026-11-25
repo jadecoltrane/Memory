@@ -5892,11 +5892,11 @@ body:not(.is-mobile) .markdown-source-view.workbench .cm-editor > .cm-scroller {
   line-height:1.4 !important;
 }
 
-/* NEWS 报刊剪报：仅边框、圆角与标题。双线多出的2px由内距补偿，保留文字原始内边界及卡片宽度。 */
+/* NEWS 报刊剪报：1px 单线，恢复16px内距，保留文字内边界及卡片宽度。 */
 .workbench .wb-feed-carousel-mode .wb-feed-item {
-  border:3px double color-mix(in srgb,var(--wb-card-border) 72%,transparent) !important;
+  border:1px solid color-mix(in srgb,var(--wb-card-border) 72%,transparent) !important;
   border-radius:9px !important;
-  padding:14px;
+  padding:16px;
 }
 .workbench .wb-feed-carousel-mode .wb-feed-headline,
 .workbench .wb-feed-carousel-mode .wb-feed-headline :where(span,strong,b,em,i,a) {
