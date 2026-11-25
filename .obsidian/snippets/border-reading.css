@@ -1031,7 +1031,7 @@ body:not(.is-mobile) .workspace-split.mod-right-split
   outline-offset: -2px;
 }
 
-/* 浅色 Markdown 页面（含 Home）纯白；侧栏背景不作自定义，沿用当前主题。
+/* 浅色普通 Markdown 页面纯白；Home 专属微染见下方，侧栏背景不作自定义。
    不改全局 --background-primary，避免改变卡片、控件及暗色配色。 */
 body.theme-light .workspace-split.mod-root {
   --background-mod-root-split:white !important;
@@ -1043,6 +1043,12 @@ body.theme-light :is(.workspace-leaf-content[data-type="markdown"] > .view-conte
 /* 夜间沿用原中性深灰底与侧栏主题色。 */
 .theme-dark :is(.workspace-leaf-content[data-type="markdown"] > .view-content,.markdown-preview-view,.markdown-source-view) {
   background-color:var(--background-primary) !important;
+  background-image:none !important;
+}
+/* 仅 Home 的阅读/编辑画布与对应外层容器微染；不覆盖全局主题主背景，卡片继续使用原表面色。 */
+body :is(.markdown-preview-view.workbench,.markdown-source-view.workbench,.workspace-leaf-content[data-type="markdown"] > .view-content:has(> .markdown-reading-view > .markdown-preview-view.workbench,> .markdown-source-view.workbench)) {
+  --jade-home-paper:color-mix(in srgb,var(--background-primary) 96%,var(--interactive-accent,var(--color-accent)) 4%);
+  background-color:var(--jade-home-paper) !important;
   background-image:none !important;
 }
 /* 编辑与阅读的内层滚动画布透出同一底色；不影响嵌入组件和侧栏。 */

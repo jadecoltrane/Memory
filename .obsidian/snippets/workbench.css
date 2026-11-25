@@ -5504,3 +5504,35 @@ body:not(.is-mobile) .workbench:not(.wb-editorial-mobile) .wb-magazine-spread .w
     transform:none !important;
   }
 }
+
+/* 桌面 Home 页眉：收紧视图与内容容器叠加的顶部留白，手机悬浮按钮净空不动。 */
+body:not(.is-mobile) .workspace-leaf-content[data-type="markdown"] > .view-content:has(> .markdown-reading-view > .markdown-preview-view.workbench,> .markdown-source-view.workbench) {
+  padding-top:0 !important;
+}
+body:not(.is-mobile) .markdown-preview-view.workbench {
+  padding-top:8px !important;
+}
+body:not(.is-mobile) .markdown-preview-view.workbench .markdown-preview-sizer,
+body:not(.is-mobile) .markdown-source-view.workbench .cm-sizer {
+  padding-top:0 !important;
+  margin-top:0 !important;
+}
+body:not(.is-mobile) .markdown-source-view.workbench .cm-editor > .cm-scroller {
+  padding-top:8px !important;
+}
+body:not(.is-mobile) .workbench .wb-infobar {
+  padding-top:4px;
+}
+/* 标题/属性本身早已隐藏；空壳不再额外占一行 grid/flex 间距。
+   只隐藏空的零高 pusher，不改变 Obsidian 虚拟滚动的非零占位。 */
+body:not(.is-mobile) .markdown-preview-view.workbench .markdown-preview-sizer > .mod-header:not(:has(> :not(.inline-title,.metadata-container))),
+body:not(.is-mobile) .markdown-preview-view.workbench .markdown-preview-sizer > .markdown-preview-pusher:empty:is(:not([style]),[style="height: 0px;"],[style="height:0px;"],[style="height: 0px"],[style="height:0px"]) {
+  display:none !important;
+}
+/* 月份单位和数字明确共用 Home 字体、字号与行高，保留原加粗与各自颜色。 */
+.workbench .wb-life-support-panel .wb-month-inline-head > .wb-month-label,
+.workbench .wb-life-support-panel .wb-month-inline-head > .wb-month-label > span {
+  font-family:var(--wb-editorial-text) !important;
+  font-size:var(--home-fs-body) !important;
+  line-height:1.4 !important;
+}
