@@ -5617,6 +5617,8 @@ body:not(.is-mobile) .workbench .wb-life-primary-card .wb-today-meta > .wb-meta-
   background:transparent;
 }
 .workbench .wb-recent-label-short { display:none; }
+/* 紧凑布局保持原三个入口；当月返回由再次点击当前入口完成。 */
+.workbench .wb-recent-native .wb-month-return { display:none; }
 .workbench .wb-recent-tools > .wb-recent-link {
   width:100%;
   min-height:var(--wb-header-tab-height,36px);
@@ -5690,17 +5692,25 @@ body:not(.is-mobile) .workbench .wb-life-primary-card .wb-today-meta > .wb-meta-
     background:color-mix(in srgb,var(--wb-accent) 3%,var(--wb-surface));
   }
   body:not(.is-mobile) .workbench .wb-life-tabbed:has(> .wb-life-support-panel) .wb-recent-native .wb-recent-link {
-    flex:1 0 auto;
+    flex:0 0 40px;
     display:flex; flex-direction:column; justify-content:center;
-    width:100%; min-height:92px; gap:6px;
-    padding:9px 3px !important; border-radius:0;
+    width:100%; min-height:40px; gap:0;
+    padding:6px 3px !important; border-radius:0;
     border-block-end:1px solid var(--wb-card-border) !important;
-    opacity:.8;
+    opacity:.8; transition:none !important;
   }
   body:not(.is-mobile) .workbench .wb-life-tabbed .wb-recent-native .wb-recent-link:last-child { border-block-end:0 !important; }
-  body:not(.is-mobile) .workbench .wb-life-tabbed .wb-recent-native .wb-lbl {
+  /* 当月固定在轨道顶部，三个原 Emoji 固定在底部；页签不滑动。 */
+  body:not(.is-mobile) .workbench .wb-life-tabbed:has(> .wb-life-support-panel) .wb-recent-native .wb-month-return {
+    display:flex; flex:0 0 60px; min-height:60px; margin-block-end:auto !important;
+  }
+  body:not(.is-mobile) .workbench .wb-life-tabbed:has(> .wb-life-support-panel) .wb-recent-native .wb-recent-link:not(.wb-month-return) .wb-lbl { display:none; }
+  body:not(.is-mobile) .workbench .wb-life-tabbed:has(> .wb-life-support-panel) .wb-recent-native .wb-month-return .wb-lbl {
     writing-mode:vertical-rl; text-orientation:upright; overflow:visible;
     line-height:1.3 !important;
+  }
+  body:not(.is-mobile) .workbench .wb-life-tabbed:has(> .wb-life-support-panel) .wb-recent-native .wb-month-return + .wb-recent-link {
+    border-block-start:1px solid var(--wb-card-border) !important;
   }
   body:not(.is-mobile) .workbench .wb-life-tabbed .wb-recent-native .wb-recent-link:is(.is-active,[aria-expanded="true"],:active) {
     opacity:1; color:var(--text-normal) !important;

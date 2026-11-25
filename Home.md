@@ -791,26 +791,31 @@ const recentSection=recentSlot.createEl("div",{cls:"wb-recent-section wb-recent-
 const recentLinks=recentSection.createEl("div",{cls:"wb-recent-tools"});
 const panel=recentSection.createEl("div",{cls:"wb-panel"});
 panel.hidden=true;
-// 页签原位切换仅淡入；不动画高度，宽屏月度区域保留布局尺寸。
-let panelMotion=null;
-const panelReduced=()=>Boolean(panel.ownerDocument.defaultView?.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches);
-const fadePanel=()=>{
-  if(panelReduced()||typeof panel.animate!=="function"||!panel.isConnected)return;
-  try{const anim=panel.animate([{opacity:0},{opacity:1}],{duration:180,easing:"ease-out"});panelMotion=anim;anim.finished.then(()=>{if(panelMotion===anim)panelMotion=null;},()=>{});}catch(_){}
+// 当月为默认页；固定页签不滑动、不播放切换动画。
+let activeCard=null;
+const monthTab=recentLinks.createEl("div",{cls:"wb-recent-link wb-month-return is-active",attr:{role:"button",tabindex:"0","aria-label":"返回当月计划","aria-pressed":"true",title:"当月计划"}});
+monthTab.createEl("span",{cls:"wb-lbl",text:"当月"});
+const syncMonthTab=()=>{
+  monthTab.classList.toggle("is-active",!activeCard);
+  monthTab.setAttribute("aria-pressed",String(!activeCard));
 };
-let activeCard = null;
-
+const showMonth=()=>{
+  if(activeCard){activeCard.classList.remove("is-active");activeCard.setAttribute("aria-expanded","false");}
+  activeCard=null;
+  panel.hidden=true;panel.inert=true;panel.innerHTML="";
+  syncMonthTab();
+};
+monthTab.addEventListener("click",showMonth);
+monthTab.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();showMonth();}});
 const panelEvent="jade-home-panel-open";
 const panelDoc=dv.container.ownerDocument;
 const panelView=node=>node?.closest?.(".markdown-preview-view.workbench, .markdown-source-view.workbench");
 const closeOther=event=>{
   if(!activeCard||!panelView(event.target)||panelView(event.target)!==panelView(panel)||panel.contains(event.target)||activeCard===event.target)return;
-  if(panelMotion){panelMotion.cancel();panelMotion=null;}
-  activeCard.classList.remove("is-active");activeCard.setAttribute("aria-expanded","false");activeCard=null;
-  panel.hidden=true;panel.inert=true;panel.innerHTML="";
+  showMonth();
 };
 panelDoc.addEventListener(panelEvent,closeOther);
-dv.component.register(()=>{panelDoc.removeEventListener(panelEvent,closeOther);panelMotion?.cancel();});
+dv.component.register(()=>{panelDoc.removeEventListener(panelEvent,closeOther);});
 
 const addTab = (icon, num, lbl, render) => {
   const card = recentLinks.createEl("div", { cls: "wb-recent-link" });
@@ -826,23 +831,17 @@ const addTab = (icon, num, lbl, render) => {
     label.createEl("span", { cls: "wb-recent-label-short", text: ({"最新笔记":"最新","最近浏览":"最新","今日编辑":"今日"})[lbl] ?? lbl, attr: {"aria-hidden":"true"} });
   }
   const toggle = () => {
-    if(panelMotion){panelMotion.cancel();panelMotion=null;}
-    if (activeCard === card) {
-      activeCard = null;
-      card.classList.remove("is-active");card.setAttribute("aria-expanded", "false");
-      panel.hidden=true;panel.inert=true;panel.innerHTML="";
-      return;
-    }
+    if (activeCard === card) {showMonth();return;}
     if (activeCard) {activeCard.classList.remove("is-active");activeCard.setAttribute("aria-expanded", "false");}
     card.dispatchEvent(new CustomEvent(panelEvent,{bubbles:true}));
     activeCard = card;
+    syncMonthTab();
     card.classList.add("is-active");card.setAttribute("aria-expanded", "true");
     panel.innerHTML="";
     panel.hidden = false;
     panel.inert=false;
     render(panel);
     panel.scrollTop=0;
-    fadePanel();
   };
   card.addEventListener("click", toggle);
   card.addEventListener("keydown", e => {
