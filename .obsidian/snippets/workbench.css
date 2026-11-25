@@ -3987,7 +3987,7 @@ body.is-mobile .workbench .wb-action-pill:not(:disabled):active,
 }
 /* 预留高度移到整段折叠内容末端，而不是短标题与摘要之间。 */
 .workbench .wb-feed-carousel-mode .wb-feed-item:not(.is-open) .wb-feed-head {
-  min-height:calc(var(--wb-feed-meta-row-height) + var(--wb-feed-meta-title-gap) + 2 * 1.4 * var(--home-fs-title) + var(--wb-editorial-title-body-gap) + 2 * 1.6 * var(--home-fs-body)) !important;
+  min-height:calc(var(--wb-feed-meta-row-height) + var(--wb-feed-meta-title-gap) + 2 * 1.45 * var(--home-fs-title) + var(--wb-editorial-title-body-gap) + 2 * 1.6 * var(--home-fs-body)) !important;
 }
 .workbench .wb-feed-carousel-mode .wb-feed-item.is-open .wb-feed-headline {
   display:block;
@@ -4529,7 +4529,7 @@ body.is-mobile .workbench .wb-life-support-panel .wb-week-progress.wb-action-pil
   body:not(.is-mobile) .workbench:not(.wb-editorial-mobile) .wb-feed-carousel-mode .wb-feed-end-spacer { display:none; }
   /* 双卡等高：按两行标题与两行统一字号摘要计算；短标题后不插入空行。 */
   body:not(.is-mobile) .workbench:not(.wb-editorial-mobile) .wb-feed-carousel-mode .wb-feed-item:not(.is-open) .wb-feed-head {
-    height:calc(var(--wb-feed-meta-row-height) + var(--wb-feed-meta-title-gap) + 2 * 1.4 * var(--home-fs-title) + var(--wb-editorial-title-body-gap) + 2 * 1.6 * var(--home-fs-body)) !important;
+    height:calc(var(--wb-feed-meta-row-height) + var(--wb-feed-meta-title-gap) + 2 * 1.45 * var(--home-fs-title) + var(--wb-editorial-title-body-gap) + 2 * 1.6 * var(--home-fs-body)) !important;
   }
   body:not(.is-mobile) .workbench:not(.wb-editorial-mobile) .wb-feed-carousel-mode .wb-feed-card-meta {
     flex:0 0 auto;
@@ -5765,4 +5765,17 @@ body:not(.is-mobile) .markdown-preview-view.workbench .markdown-preview-sizer > 
   font-family:var(--wb-editorial-text) !important;
   font-size:var(--home-fs-body) !important;
   line-height:1.4 !important;
+}
+
+/* NEWS 报刊剪报：仅边框、圆角与标题。双线多出的2px由内距补偿，保留文字原始内边界及卡片宽度。 */
+.workbench .wb-feed-carousel-mode .wb-feed-item {
+  border:3px double color-mix(in srgb,var(--wb-card-border) 72%,transparent) !important;
+  border-radius:9px !important;
+  padding:14px;
+}
+.workbench .wb-feed-carousel-mode .wb-feed-headline,
+.workbench .wb-feed-carousel-mode .wb-feed-headline :where(span,strong,b,em,i,a) {
+  font-family:var(--wb-editorial-text) !important;
+  font-weight:var(--wb-editorial-title-weight) !important;
+  line-height:1.45 !important;
 }
