@@ -6154,3 +6154,34 @@ body:not(.is-mobile) .markdown-source-view.workbench .cm-editor > .cm-scroller {
 
 /* Home 阅读模式禁用浏览器双击缩放，保留横纵滚动及双指缩放；不触及编辑器。 */
 .markdown-preview-view.workbench { touch-action:manipulation; }
+
+/* 紧凑探索与 EVERYDAY 共用整体细边框。原始 Dataview/Callout 节点不移动，
+   两个相邻网格项共用同一连续外轮廓，抵消现有20px网格行距；桌面目录不变。 */
+:is(body:not(.is-mobile) .workbench:not(.wb-editorial-mobile),body.is-mobile .workbench,.workbench.wb-editorial-mobile,.workbench) .markdown-preview-sizer.wb-magazine-spread.wb-spread-compact .wb-focus-switcher {
+  box-sizing:border-box;
+  border:1px solid var(--wb-card-border) !important;
+  border-bottom:0 !important;
+  border-radius:var(--wb-editorial-card-radius) var(--wb-editorial-card-radius) 0 0;
+  background:var(--wb-surface);
+  padding:8px 8px 6px;
+  margin:0 0 -20px !important;
+  gap:4px;
+}
+:is(body:not(.is-mobile) .workbench:not(.wb-editorial-mobile),body.is-mobile .workbench,.workbench.wb-editorial-mobile,.workbench) .markdown-preview-sizer.wb-magazine-spread.wb-spread-compact .wb-spread-reunion:not(.wb-focus-off),
+:is(body:not(.is-mobile) .workbench:not(.wb-editorial-mobile),body.is-mobile .workbench,.workbench.wb-editorial-mobile,.workbench) .markdown-preview-sizer.wb-magazine-spread.wb-spread-compact > .wb-spread-row:not(.wb-focus-off) {
+  box-sizing:border-box;
+  border:1px solid var(--wb-card-border) !important;
+  border-top:0 !important;
+  border-radius:0 0 var(--wb-editorial-card-radius) var(--wb-editorial-card-radius) !important;
+  background:var(--wb-surface) !important;
+  padding:0 8px 8px !important;
+  margin:0 !important;
+}
+:is(body:not(.is-mobile) .workbench:not(.wb-editorial-mobile),body.is-mobile .workbench,.workbench.wb-editorial-mobile,.workbench) .markdown-preview-sizer.wb-magazine-spread.wb-spread-compact .wb-spread-reunion:not(.wb-focus-off) {
+  padding-bottom:calc(8px + var(--wb-spread-tail)) !important;
+}
+.workbench .wb-reunion-section .wb-reunion-retry {
+  align-self:flex-start;
+  margin-top:8px !important;
+  cursor:pointer;
+}

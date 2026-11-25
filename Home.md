@@ -2481,11 +2481,35 @@ const reunionCreated = pick => {
   } catch (_) { return null; }
 };
 const reunionView = dv.container.ownerDocument.defaultView || window;
+// 内容实例的生命周期与栏目布局控制器分离；布局接管不应取消仍有效的内容首载。
+let reunionDisposed=false;
+dv.component?.register?.(()=>{reunionDisposed=true;});
+const reunionReadWithin=async (read,ms=4000)=>{
+  let timer;
+  try{
+    return await Promise.race([
+      Promise.resolve().then(read),
+      new Promise((_,reject)=>{timer=reunionView.setTimeout(()=>reject(new Error("重逢笔记读取超时")),ms);})
+    ]);
+  }finally{if(timer!==undefined)reunionView.clearTimeout(timer);}
+};
+const readReunionNote=async path=>{
+  const file=app.vault.getAbstractFileByPath(path);
+  if(file){
+    try{
+      const raw=await reunionReadWithin(()=>app.vault.cachedRead(file));
+      if(typeof raw==="string")return raw;
+    }catch(error){console.warn("Home reunion vault read fallback",error);}
+  }
+  const raw=await reunionReadWithin(()=>dv.io.load(path));
+  if(typeof raw!=="string")throw new Error("重逢笔记内容尚未同步");
+  return raw;
+};
 const reunionReduced = () => Boolean(reunionView.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches);
 let reunionBusy=false,reunionCurrent=null,reunionDrag=null,reunionSuppressUntil=0;
 const reunionAnimations=new Set();
 const reunionAnimate = async (el,frames,duration,easing="cubic-bezier(.22,.7,.25,1)") => {
-  if(reunionReduced()||editorialDisposed||typeof el.animate!=="function")return;
+  if(reunionReduced()||reunionDisposed||typeof el.animate!=="function")return;
   let animation;
   try {
     animation=el.animate(frames,{duration,easing});
@@ -2504,8 +2528,7 @@ const renderReunion = async (container, forceNew = false, direction = -1, startX
   const arr=pagesIn("Notes").array();
   if(!arr.length){
     container.replaceChildren();
-    container.createEl("div",{cls:"wb-reunion-note-empty",text:"暂无可重逢的笔记"});
-    container.onclick=null;
+    showReunionStatus("暂无可重逢的笔记","empty");
     reunionCurrent=null;
     return false;
   }
@@ -2518,7 +2541,7 @@ const renderReunion = async (container, forceNew = false, direction = -1, startX
   }
   if(forceNew&&pick.file.path===reunionCurrent)return false;
   // 先读取新摘录，再原位替换，避免刷新闪屏。
-  const raw=await dv.io.load(pick.file.path).catch(()=>"");
+  const raw=await readReunionNote(pick.file.path);
   const body = (raw || "")
     .replace(/^---[\s\S]*?---\s*/, "")
     .replace(/^#{1,6}\s+.*$/gm, "")
@@ -2528,7 +2551,7 @@ const renderReunion = async (container, forceNew = false, direction = -1, startX
     .trim();
   const para=body.split(/\n\s*\n/).map(s=>s.replace(/\s+/g," ").trim()).find(Boolean)||"";
   const snippet=para; // 由实际可用宽度与四行 CSS 限制摘录，不提前按字符截断。
-  if(editorialDisposed||!container.isConnected)return false;
+  if(reunionDisposed)return false;
   const animateSwap=forceNew&&!reunionReduced()&&typeof container.animate==="function"&&Boolean(container.querySelector(".wb-reunion-note-main"));
   let outgoing=null,oldHeight=0,oldWrapHeight=0;
   if(animateSwap){
@@ -2622,16 +2645,16 @@ const renderReunion = async (container, forceNew = false, direction = -1, startX
 };
 // 卡片点击和横滑共用一把锁；先载入下一篇，旧卡在此期间仍保持可见。
 const changeReunion = async (direction=-1,startX=0,focusTarget=null) => {
-  if(reunionBusy||editorialDisposed||!reunionCurrent)return;
+  if(reunionBusy||reunionDisposed||!reunionCurrent)return;
   reunionBusy=true;
   reunionSuppressUntil=Date.now()+500;
   reunionEl.setAttribute("aria-busy","true");
   try {
     const changed=await renderReunion(reunionEl,true,direction,startX);
-    if(!changed&&startX&&!editorialDisposed){
+    if(!changed&&startX&&!reunionDisposed){
       await reunionAnimate(reunionEl,[{transform:reunionPose(startX)},{transform:reunionPose(0)}],180);
     }
-    if(!editorialDisposed&&focusTarget){
+    if(!reunionDisposed&&focusTarget){
       reunionEl.querySelector(focusTarget==="refresh"?".wb-reunion-note-refresh":".wb-reunion-note-main")?.focus({preventScroll:true});
     }
   } catch (error) {
@@ -2701,27 +2724,42 @@ const reunionWrap = reunionSection.createEl("div", { cls: "wb-reunion-note-wrap"
 reunionWrap.createEl("div", { cls: "wb-reunion-back-paper", attr: {"aria-hidden":"true"} });
 const reunionEl = reunionWrap.createEl("article", { cls: "wb-reunion-note" });
 bindReunionSwipe();
-// Dataview 可能先构造离线节点、再插入实时预览或阅读 DOM；未挂载时不丢弃唯一的初始化机会。
-reunionEl.createEl("div",{cls:"wb-reunion-note-empty",text:"正在读取随机重逢…"});
+// 首载直接在本内容实例执行；离线构造的真实节点也可安全填入文本，不等待栏目挂载或观察器。
 let initialReunionLoading=false,initialReunionReady=false;
+const showReunionStatus=(message,state)=>{
+  if(reunionDisposed)return;
+  reunionEl.replaceChildren();
+  reunionEl.onclick=null;
+  reunionEl.dataset.reunionState=state;
+  reunionEl.createEl("div",{cls:"wb-reunion-note-empty",text:message,attr:{role:"status"}});
+  if(state!=="loading"){
+    const retry=reunionEl.createEl("button",{cls:"wb-reunion-retry wb-action-pill",text:"重试",attr:{type:"button","aria-label":"重新读取随机重逢"}});
+    retry.onclick=event=>{event.stopPropagation();initialReunionReady=false;ensureInitialReunion();};
+  }
+};
 const ensureInitialReunion=()=>{
-  if(editorialDisposed||initialReunionLoading||initialReunionReady||!reunionEl.isConnected)return;
+  if(reunionDisposed||initialReunionLoading||initialReunionReady)return;
   initialReunionLoading=true;
+  showReunionStatus("正在读取随机重逢…","loading");
+  reunionEl.setAttribute("aria-busy","true");
   void renderReunion(reunionEl).then(()=>{
-    // 成功或确实没有笔记均为有效状态；异步期间卸载则交给后续挂载检查重试。
-    initialReunionReady=reunionEl.isConnected&&Boolean(reunionEl.querySelector(".wb-reunion-note-main")||reunionEl.textContent.trim()==="暂无可重逢的笔记");
+    if(reunionDisposed)return;
+    if(reunionEl.querySelector(".wb-reunion-note-main"))reunionEl.dataset.reunionState="ready";
+    else if(reunionEl.dataset.reunionState!=="empty")showReunionStatus("随机重逢暂未加载","error");
   }).catch(error=>{
-    if(!editorialDisposed&&reunionEl.isConnected){
-      reunionEl.replaceChildren();
-      reunionEl.createEl("div",{cls:"wb-reunion-note-empty",text:"随机重逢暂未加载，请重新打开首页"});
-      initialReunionReady=true;
+    if(!reunionDisposed){
+      reunionCurrent=null;
+      showReunionStatus("随机重逢暂未加载，请重试","error");
     }
     console.warn("Home reunion load failed",error);
   }).finally(()=>{
     initialReunionLoading=false;
-    if(!editorialDisposed&&!initialReunionReady&&reunionEl.isConnected)queueEditorial();
+    initialReunionReady=true;
+    reunionEl.removeAttribute("aria-busy");
+    if(!reunionDisposed&&!editorialDisposed)syncFocusDirectory();
   });
 };
+ensureInitialReunion();
 mountEditorialOnce();
 queueEditorial();
 ```
