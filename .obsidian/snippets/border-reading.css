@@ -1031,8 +1031,26 @@ body:not(.is-mobile) .workspace-split.mod-right-split
   outline-offset: -2px;
 }
 
-/* 浅色普通 Markdown 纯白，Home 专属微染见下方；侧栏背景不作自定义。
-   不改全局 --background-primary，避免改变卡片、控件及暗色配色。 */
+/* Stationery & Journal · 浅色公共界面框架采用奶油纸。
+   侧栏与顶部栏是公共界面，普通 Markdown 正文及深色模式不改。 */
+body.theme-light {
+  --jade-journal-canvas:#FAF7F2;
+  --jade-journal-chrome:#F5F1EA;
+  --jade-journal-chrome-alt:#F0EBE3;
+  --jade-journal-border:#E8E2D9;
+}
+body.theme-light :is(.workspace-split.mod-left-split,.workspace-split.mod-right-split,.workspace-ribbon,.workspace-tab-header-container,.titlebar,.view-header,.mobile-navbar,.mobile-toolbar,.mobile-tab-switcher) {
+  --background-secondary:var(--jade-journal-chrome) !important;
+  --background-secondary-alt:var(--jade-journal-chrome-alt) !important;
+  --background-modifier-border:var(--jade-journal-border) !important;
+  --background-modifier-border-muted:var(--jade-journal-border) !important;
+  --titlebar-background:var(--jade-journal-chrome) !important;
+  --titlebar-background-focused:var(--jade-journal-chrome) !important;
+  --tab-container-background:var(--jade-journal-chrome) !important;
+  background-color:var(--jade-journal-chrome) !important;
+  background-image:none !important;
+}
+/* 浅色普通 Markdown 保留纯白；不覆盖全局强调色。 */
 body.theme-light .workspace-split.mod-root {
   --background-mod-root-split:white !important;
 }
@@ -1045,14 +1063,14 @@ body.theme-light :is(.workspace-leaf-content[data-type="markdown"] > .view-conte
   background-color:var(--background-primary) !important;
   background-image:none !important;
 }
-/* Home 阅读/编辑及外层画布：浅色白底混3%主题色，暗色维持原4%微染。不覆盖全局背景或卡片表面。 */
+/* Home 阅读/编辑及外层画布：浅色暖纸，暗色维持原4%微染；票根孔洞引用同一画布。 */
 body :is(.markdown-preview-view.workbench,.markdown-source-view.workbench,.workspace-leaf-content[data-type="markdown"] > .view-content:has(> .markdown-reading-view > .markdown-preview-view.workbench,> .markdown-source-view.workbench)) {
   --jade-home-paper:color-mix(in srgb,var(--background-primary) 96%,var(--interactive-accent,var(--color-accent)) 4%);
   background-color:var(--jade-home-paper) !important;
   background-image:none !important;
 }
 body.theme-light :is(.markdown-preview-view.workbench,.markdown-source-view.workbench,.workspace-leaf-content[data-type="markdown"] > .view-content:has(> .markdown-reading-view > .markdown-preview-view.workbench,> .markdown-source-view.workbench)) {
-  --jade-home-paper:color-mix(in srgb,white 97%,var(--interactive-accent,var(--color-accent)) 3%);
+  --jade-home-paper:var(--jade-journal-canvas);
 }
 /* 编辑与阅读的内层滚动画布透出同一底色；不影响嵌入组件和侧栏。 */
 .workspace-leaf-content[data-type="markdown"] > .view-content > .markdown-reading-view,
