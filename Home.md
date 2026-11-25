@@ -1820,6 +1820,60 @@ const enhanceExplore=()=>{
 // 手机可能在首次成功后因切换视图/滚动而重新创建 Callout。只观察当前 Home 视图内
 // 有关四个模块的结构变化，合并到下一帧；处理自身 DOM 变更时暂停观察，避免自激循环。
 let editorialDisposed=false,editorialHost=null,editorialObserver=null,editorialFrame=0;
+// 只给阅读模式的既有渲染节点标记布局角色，不移动 Markdown、Dataview 或链接 DOM。
+// 容器宽度是断点依据；窗口缩放、侧栏收放均能触发，移动设备始终保留原布局。
+let spreadSizer=null,spreadObserver=null,spreadWide=null,spreadMarks=[];
+const clearSpread=()=>{
+  for(const [node,cls] of spreadMarks)node.classList.remove(cls);
+  spreadMarks=[];
+};
+const detachSpread=()=>{
+  clearSpread();
+  spreadObserver?.disconnect();spreadObserver=null;
+  spreadSizer=null;spreadWide=null;
+};
+const spreadIsWide=sizer=>{
+  if(!sizer||editorialMobile())return false;
+  const style=sizer.ownerDocument.defaultView.getComputedStyle(sizer);
+  return sizer.clientWidth-(parseFloat(style.paddingLeft)||0)-(parseFloat(style.paddingRight)||0)>=768;
+};
+const syncSpreadLayout=()=>{
+  const sizer=dv.container.closest(".markdown-preview-sizer");
+  if(!sizer||!sizer.closest(".markdown-preview-view.workbench")||!sizer.isConnected){detachSpread();return;}
+  if(spreadSizer!==sizer){
+    detachSpread();spreadSizer=sizer;
+    const RO=sizer.ownerDocument.defaultView.ResizeObserver;
+    if(typeof RO==="function"){
+      spreadObserver=new RO(()=>{
+        if(spreadSizer===sizer&&spreadIsWide(sizer)!==spreadWide)queueEditorial();
+      });
+      spreadObserver.observe(sizer);
+    }
+  }
+  spreadWide=spreadIsWide(sizer);
+  if(!spreadWide){clearSpread();return;}
+  const reunion=dv.container.querySelector(":scope > .wb-reunion-section");
+  const heading=dv.container.querySelector(":scope > .wb-explore-only-heading");
+  if(!reunion||!heading){clearSpread();return;}
+  const chain=[];
+  for(let node=dv.container;node&&node!==sizer;node=node.parentElement)chain.push(node);
+  const top=chain[chain.length-1];
+  if(!top||top.parentElement!==sizer){clearSpread();return;}
+  const rows=["draw","seed","read"].map(kind=>{
+    const cards=[...sizer.querySelectorAll('.callout[data-callout="'+kind+'"]')];
+    if(cards.length!==1)return null;
+    let wrapper=cards[0];
+    while(wrapper&&wrapper.parentElement!==sizer)wrapper=wrapper.parentElement;
+    return wrapper&&wrapper!==top?{kind,wrapper}:null;
+  });
+  if(rows.some(row=>!row)||new Set(rows.map(row=>row.wrapper)).size!==3){clearSpread();return;}
+  // 仅当四个区域真实存在且分属独立顶层块时启用；未就绪时不隐藏任何内容。
+  const next=[[sizer,"wb-magazine-spread"],...chain.map(node=>[node,"wb-spread-pass"]),[heading,"wb-spread-heading"],[reunion,"wb-spread-reunion"],...rows.flatMap(({kind,wrapper})=>[[wrapper,"wb-spread-row"],[wrapper,"wb-spread-"+kind]])];
+  if(next.length===spreadMarks.length&&next.every(([node,cls],i)=>node===spreadMarks[i][0]&&cls===spreadMarks[i][1]&&node.classList.contains(cls)))return;
+  clearSpread();
+  spreadMarks=next;
+  for(const [node,cls] of spreadMarks)node.classList.add(cls);
+};
 const editorialOwner=Symbol.for("jade.home.editorial.controller");
 const isEditorialMutation=record=>{
   const target=record.target.nodeType===1?record.target:record.target.parentElement;
@@ -1867,6 +1921,7 @@ const queueEditorial=()=>{
   editorialFrame=window.requestAnimationFrame(()=>{editorialFrame=0;mountEditorialOnce();});
 };
 const detachEditorialHost=()=>{
+  detachSpread();
   editorialObserver?.disconnect();editorialObserver=null;
   if(editorialHost){
     editorialHost.removeEventListener("click",handleExploreTitleClick);
@@ -1904,6 +1959,7 @@ const mountEditorialOnce=()=>{
     try{setEditorialPlatform();}catch(e){console.warn("Home 平台样式初始化失败",e);}
     try{enhanceFeed();}catch(e){console.warn("Home feed 初始化失败",e);}
     try{enhanceExplore();}catch(e){console.warn("Home explore 初始化失败",e);}
+    try{syncSpreadLayout();}catch(e){clearSpread();console.warn("Home magazine layout failed",e);}
   }finally{
     if(!editorialDisposed&&editorialHost?.isConnected)editorialObserver?.observe(editorialHost,{childList:true,subtree:true,characterData:true});
   }
@@ -2023,6 +2079,13 @@ const renderReunion = async (container, forceNew = false, direction = -1, startX
   container.replaceChildren();
   const head=container.createEl("div",{cls:"wb-reunion-note-head"});
   head.createEl("span",{cls:"wb-reunion-note-kicker",text:"🎲 随机重逢"});
+  const refresh=head.createEl("button",{cls:"wb-reunion-note-refresh",text:"↻",attr:{type:"button","aria-label":"换一篇随机重逢",title:"换一篇"}});
+  refresh.onclick=event=>{
+    event.preventDefault();event.stopPropagation();
+    if(reunionBusy)return;
+    const focus=container.ownerDocument.activeElement===refresh||event.detail===0?"refresh":null;
+    void changeReunion(-1,0,focus);
+  };
   const main=container.createEl("div",{cls:"wb-reunion-note-main",attr:{role:"button",tabindex:"0","aria-label":"换一篇随机重逢，当前："+pick.file.name}});
   main.createEl("div",{cls:"wb-reunion-note-title",text:pick.file.name});
   main.createEl("div",{cls:"wb-reunion-note-excerpt",text:snippet?snippet+(para.length>180?"…":""):"暂无可用摘录"});
@@ -2092,7 +2155,7 @@ const changeReunion = async (direction=-1,startX=0,focusTarget=null) => {
       await reunionAnimate(reunionEl,[{transform:reunionPose(startX)},{transform:reunionPose(0)}],180);
     }
     if(!editorialDisposed&&focusTarget){
-      reunionEl.querySelector(".wb-reunion-note-main")?.focus({preventScroll:true});
+      reunionEl.querySelector(focusTarget==="refresh"?".wb-reunion-note-refresh":".wb-reunion-note-main")?.focus({preventScroll:true});
     }
   } catch (error) {
     console.warn("Home reunion swipe failed",error);
@@ -2153,7 +2216,7 @@ const bindReunionSwipe = () => {
     reunionWrap.querySelectorAll(".wb-reunion-outgoing").forEach(node=>node.remove());
   });
 };
-// 独立整行板块；不改变后续三个探索 Callout 的位置。
+// 原始 DOM 顺序保留给手机；桌面由 syncSpreadLayout 标记为共享网格。
 const reunionSection = dv.container.createEl("section", { cls: "wb-explore wb-reunion-section", attr: {"aria-label":"随机重逢"} });
 reunionSection.createEl("div", { cls: "wb-explore-heading", text: "RANDOM REUNION" });
 const reunionWrap = reunionSection.createEl("div", { cls: "wb-reunion-note-wrap" });

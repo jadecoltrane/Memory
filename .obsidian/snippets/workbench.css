@@ -5332,16 +5332,6 @@ body:not(.is-mobile) .workbench .wb-life-primary-card .wb-today-meta > .wb-meta-
 .workbench :is(.wb-month-save,.wb-diary-save)[aria-busy="true"] {
   cursor:progress;
 }
-/* 宽屏叠纸采用独立阅读列，保持原卡片比例而非拉满桌面。 */
-@container wb-home-content (min-width:768px) {
-  body:not(.is-mobile) .workbench .wb-reunion-section {
-    --wb-reunion-tail:26px;
-  }
-  body:not(.is-mobile) .workbench .wb-reunion-section .wb-reunion-note-wrap {
-    max-width:600px;
-    margin-inline:auto;
-  }
-}
 @media (prefers-reduced-motion:reduce) {
   .workbench .wb-life-primary-card .wb-today-check-text,
   .workbench .wb-life-support-panel :is(.wb-week-focus-text,.wb-week-focus-meta) {
@@ -5368,4 +5358,149 @@ body:not(.is-mobile) .workbench .wb-life-primary-card .wb-today-meta > .wb-meta-
   -webkit-mask:var(--wb-mark-botanical) center / 38px 30px no-repeat;
   mask:var(--wb-mark-botanical) center / 38px 30px no-repeat;
   pointer-events:none;
+}
+
+/* Desktop editorial spread · 原始 DOM 不重排，只对已验证的网格角色生效。
+   其他模块继续占满原内容宽度，页末签名保留在整页之后。 */
+.workbench .wb-reunion-note-refresh { display:none !important; }
+body:not(.is-mobile) .workbench:not(.wb-editorial-mobile) .markdown-preview-sizer.wb-magazine-spread {
+  display:grid !important;
+  grid-template-columns:38% 1fr;
+  gap:20px 36px;
+  align-items:start;
+  align-content:start;
+}
+body:not(.is-mobile) .workbench:not(.wb-editorial-mobile) .wb-magazine-spread > * {
+  grid-column:1 / -1;
+  min-width:0;
+}
+body:not(.is-mobile) .workbench:not(.wb-editorial-mobile) .wb-magazine-spread .wb-spread-pass {
+  display:contents !important;
+}
+/* 两个原栏目共享一个大眉题；左卡内保留 🎲 随机重逢。 */
+body:not(.is-mobile) .workbench:not(.wb-editorial-mobile) .wb-magazine-spread .wb-spread-heading {
+  grid-column:1 / -1;
+  order:1;
+  margin:0 0 -8px !important;
+  min-width:0;
+}
+body:not(.is-mobile) .workbench:not(.wb-editorial-mobile) .wb-magazine-spread .wb-spread-reunion {
+  grid-column:1;
+  grid-row:span 3;
+  order:2;
+  align-self:start;
+  width:100%;
+  min-width:0;
+  margin:0 !important;
+  --wb-reunion-tail:26px;
+}
+body:not(.is-mobile) .workbench:not(.wb-editorial-mobile) .wb-magazine-spread .wb-spread-reunion > .wb-explore-heading {
+  display:none !important;
+}
+body:not(.is-mobile) .workbench:not(.wb-editorial-mobile) .wb-magazine-spread .wb-spread-reunion .wb-reunion-note-wrap {
+  width:100%;
+  max-width:100%;
+  margin:0;
+}
+/* 右列纵向列表：两条边框属于行容器，展开或按压不改变线条。 */
+body:not(.is-mobile) .workbench:not(.wb-editorial-mobile) .markdown-preview-sizer.wb-magazine-spread > .wb-spread-row {
+  grid-column:2;
+  align-self:start;
+  width:100% !important;
+  max-width:none !important;
+  min-width:0;
+  margin:0 !important;
+  padding:0 !important;
+  border:0 !important;
+  background:none !important;
+  box-shadow:none !important;
+}
+body:not(.is-mobile) .workbench:not(.wb-editorial-mobile) .markdown-preview-sizer.wb-magazine-spread > .wb-spread-draw { order:3; }
+body:not(.is-mobile) .workbench:not(.wb-editorial-mobile) .markdown-preview-sizer.wb-magazine-spread > .wb-spread-seed { order:4; }
+body:not(.is-mobile) .workbench:not(.wb-editorial-mobile) .markdown-preview-sizer.wb-magazine-spread > .wb-spread-read { order:5; }
+body:not(.is-mobile) .workbench:not(.wb-editorial-mobile) .markdown-preview-sizer.wb-magazine-spread > :is(.wb-spread-draw,.wb-spread-seed) {
+  padding-bottom:18px !important;
+  border-bottom:1px solid var(--background-modifier-border-muted,var(--background-modifier-border)) !important;
+}
+body:not(.is-mobile) .workbench:not(.wb-editorial-mobile) .markdown-preview-sizer.wb-magazine-spread > .wb-spread-read ~ :not(.wb-spread-row) {
+  order:6;
+}
+/* 明暗均直接使用当前主题变量；局部覆盖历史固定色辅助令牌。 */
+body:not(.is-mobile) .workbench:not(.wb-editorial-mobile) .wb-magazine-spread :is(.wb-spread-heading,.wb-spread-reunion,.wb-spread-row .callout:is([data-callout="draw"],[data-callout="seed"],[data-callout="read"])) {
+  --wb-accent:var(--interactive-accent,var(--color-accent));
+  --wb-accent-text:var(--text-accent,var(--interactive-accent));
+  --wb-accent-line:var(--interactive-accent,var(--color-accent));
+  --wb-surface:var(--background-primary);
+  --wb-card-surface:var(--background-primary);
+  --wb-card-border:var(--background-modifier-border);
+  --wb-hairline:var(--background-modifier-border-muted,var(--background-modifier-border));
+  --wb-small-control-border:var(--background-modifier-border);
+  --wb-small-control-shadow:none;
+  --wb-diary-ink:var(--text-accent,var(--interactive-accent));
+  --wb-link-blue:var(--link-external-color,var(--text-accent));
+  --wb-link-blue-hover:var(--link-external-color-hover,var(--text-accent));
+}
+body:not(.is-mobile) .workbench:not(.wb-editorial-mobile) .wb-magazine-spread .wb-spread-row .callout:is([data-callout="draw"],[data-callout="seed"],[data-callout="read"]) {
+  width:100%;
+  max-width:none;
+  min-width:0;
+  margin:0 !important;
+  padding:0 !important;
+  border:0 !important;
+  border-radius:0 !important;
+  background:none !important;
+  box-shadow:none !important;
+  transform:none !important;
+  overflow:visible;
+}
+/* 仍为整行可点击；桌面只让栏目文字提供反馈，不恢复彩色卡片。 */
+@media (hover:hover) and (pointer:fine) {
+  body:not(.is-mobile) .workbench:not(.wb-editorial-mobile) .wb-magazine-spread .wb-spread-row .callout.wb-explore-entry:hover > .callout-title > .callout-title-inner {
+    color:var(--text-accent,var(--interactive-accent)) !important;
+  }
+}
+body:not(.is-mobile) .workbench:not(.wb-editorial-mobile) .wb-magazine-spread .wb-spread-row .callout.wb-explore-entry:active:not(:has(a:active,button:active,input:active,textarea:active,select:active)) > .callout-title > .callout-title-inner {
+  color:var(--text-accent,var(--interactive-accent)) !important;
+}
+/* 左卡右上角的无框刷新；窄窗/手机仍为整卡点击与滑动，胶囊仍只打开原笔记。 */
+body:not(.is-mobile) .workbench:not(.wb-editorial-mobile) .wb-magazine-spread .wb-spread-reunion button.wb-reunion-note-refresh {
+  appearance:none;
+  -webkit-appearance:none;
+  display:inline-flex !important;
+  flex:0 0 28px;
+  align-items:center;
+  justify-content:center;
+  width:28px !important;
+  min-width:28px !important;
+  height:28px !important;
+  min-height:28px !important;
+  padding:0 !important;
+  margin:0 !important;
+  border:0 !important;
+  border-radius:0 !important;
+  box-shadow:none !important;
+  background:none !important;
+  color:var(--text-muted) !important;
+  font-size:var(--home-fs-title) !important;
+  line-height:1 !important;
+  cursor:pointer;
+  transition:color 150ms ease,transform 150ms var(--wb-ease);
+}
+body:not(.is-mobile) .workbench:not(.wb-editorial-mobile) .wb-magazine-spread .wb-spread-reunion button.wb-reunion-note-refresh:is(:hover,:active,:focus-visible) {
+  color:var(--text-accent,var(--interactive-accent)) !important;
+  background:none !important;
+  box-shadow:none !important;
+}
+body:not(.is-mobile) .workbench:not(.wb-editorial-mobile) .wb-magazine-spread .wb-spread-reunion button.wb-reunion-note-refresh:active {
+  transform:rotate(-20deg);
+}
+body:not(.is-mobile) .workbench:not(.wb-editorial-mobile) .wb-magazine-spread .wb-spread-reunion button.wb-reunion-note-refresh:focus-visible {
+  outline:2px solid var(--interactive-accent);
+  outline-offset:2px;
+}
+@media (prefers-reduced-motion:reduce) {
+  .workbench .wb-magazine-spread .wb-reunion-note-refresh {
+    transition:none !important;
+    transform:none !important;
+  }
 }
