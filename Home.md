@@ -340,16 +340,66 @@ tickDate();
 dv.component.registerInterval(setInterval(tickDate, 15000));
 const headerTools = quickNav.createEl("div", { cls: "wb-header-tools" });
 const bar = headerTools.createEl("div", { cls: "wb-cards" });
-// 首屏封面：沿用同一条每日画作数据。独立 Dataview 块只通过同一阅读视图的事件协作，不搬运 DOM。
-const coverPage=dv.current(),coverRoot=quickNav.closest(".markdown-preview-view.workbench");
-if(coverRoot&&coverPage["painting-url"]){
+// 首屏封面与赏画窗口在同一区块独立构建；不依赖容器已挂载、阅读模式或后续 Dataview 区块。
+const coverPage=dv.current();
+if(coverPage["painting-url"]){
   const coverImage=quickNav.createEl("img",{cls:"wb-cover-image",attr:{alt:"","aria-hidden":"true"}});
   const coverTitle=String(coverPage["painting-title"]??"每日画作").trim();
   const coverButton=quickNav.createEl("button",{cls:"wb-cover-open",attr:{type:"button","aria-label":"沉浸欣赏："+coverTitle,"aria-haspopup":"dialog"}});
   coverButton.createEl("span",{cls:"wb-cover-expand",text:"⤢",attr:{"aria-hidden":"true"}});
+  // 赏画直接绑定当前封面，不等待第三个 Dataview 区块或跨区块事件。
+  const coverDoc=quickNav.ownerDocument;
+  const viewer=quickNav.createEl("dialog",{cls:"wb-art-viewer wb-cover-viewer",attr:{"aria-label":"沉浸赏画"}});
+  const toolbar=viewer.createEl("div",{cls:"wb-art-viewer-toolbar"});
+  const zoom=toolbar.createEl("button",{cls:"wb-art-viewer-control",text:"放大",attr:{type:"button","aria-pressed":"false","aria-label":"放大画作"}});
+  const close=toolbar.createEl("button",{cls:"wb-art-viewer-control",text:"关闭",attr:{type:"button","aria-label":"关闭赏画"}});
+  const viewport=viewer.createEl("div",{cls:"wb-art-viewer-viewport",attr:{tabindex:"0","aria-label":"画作浏览区，可滚动查看放大图像"}});
+  const full=viewport.createEl("img",{cls:"wb-art-viewer-image",attr:{alt:coverTitle}});
+  viewer.createEl("div",{cls:"wb-art-viewer-caption",text:coverTitle});
+  const viewerIntro=String(coverPage["painting-intro"]??"").trim();
+  const viewerText=String(coverPage["painting-guide"]??"").trim();
+  if(viewerIntro||viewerText){
+    const guide=viewer.createEl("details",{cls:"wb-painting-guide wb-art-viewer-guide"});
+    guide.createEl("summary",{text:"看懂这幅画"});
+    if(viewerIntro)guide.createEl("p",{text:viewerIntro});
+    for(const row of viewerText.split("\n").filter(Boolean)){
+      const m=row.match(/^([^::]+)[::](.*)$/);
+      const para=guide.createEl("p");
+      if(m&&m[1]==="资料")para.classList.add("wb-painting-guide-source");
+      if(m){para.createEl("strong",{text:m[1]+" "});para.appendText(m[2].trim());}
+      else para.setText(row);
+    }
+  }
+  const setZoom=on=>{
+    viewport.classList.toggle("is-zoomed",on);
+    zoom.setAttribute("aria-pressed",String(on));
+    zoom.setAttribute("aria-label",on?"还原画作":"放大画作");
+    zoom.setText(on?"还原":"放大");
+    viewport.scrollTop=0;viewport.scrollLeft=0;
+  };
+  const restoreFocus=()=>{setZoom(false);if(coverButton.isConnected)coverButton.focus({preventScroll:true});};
+  const closeViewer=()=>{
+    if(!viewer.hasAttribute("open"))return;
+    if(viewer.hasAttribute("data-wb-nonmodal")){viewer.removeAttribute("open");restoreFocus();}
+    else if(typeof viewer.close==="function")viewer.close();
+    else{viewer.removeAttribute("open");restoreFocus();}
+  };
   coverButton.addEventListener("click",()=>{
-    coverRoot.dispatchEvent(new CustomEvent("jade-home-art-open",{detail:{trigger:coverButton}}));
+    if(viewer.hasAttribute("open"))return;
+    full.src=coverImage.currentSrc||coverImage.src;
+    setZoom(false);
+    try{
+      if(typeof viewer.showModal!=="function")throw Error("Native modal unavailable");
+      viewer.showModal();
+    }catch(_){viewer.setAttribute("data-wb-nonmodal","");viewer.setAttribute("open","");}
+    close.focus({preventScroll:true});
   });
+  zoom.addEventListener("click",()=>setZoom(zoom.getAttribute("aria-pressed")!=="true"));
+  close.addEventListener("click",closeViewer);
+  viewer.addEventListener("click",event=>{if(event.target===viewer)closeViewer();});
+  viewer.addEventListener("keydown",event=>{if(event.key==="Escape"&&viewer.hasAttribute("data-wb-nonmodal")){event.preventDefault();closeViewer();}});
+  viewer.addEventListener("close",restoreFocus);
+  dv.component?.register?.(()=>{if(viewer.hasAttribute("open"))closeViewer();viewer.remove();});
   const credit=quickNav.createEl("div",{cls:"wb-cover-credit"});
   const match=coverTitle.match(/^(.+?)《(.+?)》(?:\((.*?)\))?$/);
   credit.createEl("div",{cls:"wb-cover-title",text:match?match[2]:coverTitle});
@@ -357,7 +407,18 @@ if(coverRoot&&coverPage["painting-url"]){
   if(match)creditMeta.createEl("div",{cls:"wb-cover-byline",text:[match[1],match[3]?.replace(/、/g," · ")].filter(Boolean).join(" · ")});
   // 从 cover 实际裁切区域逐项取样；不改变原图，不加文字底色或遮罩。
   // 原图独立正常加载，跨域取样失败时用差值混合自动反色，不影响显示。
-  const view=quickNav.ownerDocument.defaultView;
+  // 图像就绪独立于任何可选取色 API；取样异常不能导致封面或统计区退回旧版。
+  let queueSample=()=>{};
+  const ready=()=>{
+    quickNav.classList.toggle("wb-cover-ready",coverImage.complete&&coverImage.naturalWidth>0);
+    queueSample();
+  };
+  coverImage.addEventListener("load",ready);
+  coverImage.addEventListener("error",()=>{quickNav.classList.remove("wb-cover-ready","wb-cover-sampled");});
+  coverImage.src=String(coverPage["painting-url"]);
+  ready();
+  try{
+  const view=quickNav.ownerDocument.defaultView||window;
   const sampleImage=new view.Image();
   sampleImage.crossOrigin="anonymous";
   const canvas=quickNav.ownerDocument.createElement("canvas");
@@ -403,13 +464,7 @@ if(coverRoot&&coverPage["painting-url"]){
       quickNav.classList.add("wb-cover-sampled");
     }catch(_){resetInk();}
   };
-  const queueSample=()=>{if(!disposed&&!frame)frame=view.requestAnimationFrame(sampleCover);};
-  const ready=()=>{
-    quickNav.classList.toggle("wb-cover-ready",coverImage.complete&&coverImage.naturalWidth>0);
-    queueSample();
-  };
-  coverImage.addEventListener("load",ready);
-  coverImage.addEventListener("error",()=>{quickNav.classList.remove("wb-cover-ready");resetInk();});
+  queueSample=()=>{if(!disposed&&!frame)frame=view.requestAnimationFrame(sampleCover);};
   sampleImage.addEventListener("load",queueSample);
   sampleImage.addEventListener("error",resetInk);
   const observer=typeof view.ResizeObserver==="function"?new view.ResizeObserver(queueSample):null;
@@ -424,9 +479,9 @@ if(coverRoot&&coverPage["painting-url"]){
     if(frame)view.cancelAnimationFrame(frame);
     sampleImage.removeEventListener("load",queueSample);sampleImage.removeEventListener("error",resetInk);
   });
-  coverImage.src=String(coverPage["painting-url"]);
   sampleImage.src=coverImage.src;
-  ready();
+  queueSample();
+  }catch(_){quickNav.classList.remove("wb-cover-sampled");}
 }
 const headerPanel = dv.container.createEl("div", { cls: "wb-panel" });
 headerPanel.hidden = true;
@@ -656,14 +711,7 @@ if(p["painting-url"]&&typeof artDoc.createElement("dialog").showModal==="functio
   close.addEventListener("click",()=>viewer.close());
   viewer.addEventListener("click",event=>{if(event.target===viewer)viewer.close();});
   viewer.addEventListener("close",()=>{setZoom(false);if(artTrigger?.isConnected&&artTrigger.getClientRects().length)artTrigger.focus({preventScroll:true});});
-  const coverRoot=banner.closest(".markdown-preview-view.workbench");
-  const onCoverOpen=event=>{
-    const trigger=event.detail?.trigger;
-    if(trigger?.matches?.(".wb-cover-open")&&coverRoot?.contains(trigger))openArt(trigger);
-  };
-  coverRoot?.addEventListener("jade-home-art-open",onCoverOpen);
   dv.component?.register?.(()=>{
-    coverRoot?.removeEventListener("jade-home-art-open",onCoverOpen);
     if(viewer.open)viewer.close();viewer.remove();imgWrap.classList.remove("wb-art-interactive");
   });
 }
