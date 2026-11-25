@@ -5637,7 +5637,7 @@ body.is-mobile .workbench .wb-life-core.wb-life-tabbed > .wb-life-support-panel 
     border-right:1px solid var(--wb-card-border) !important;
     border-bottom:1px solid var(--wb-card-border) !important;
     background:color-mix(in srgb,var(--wb-accent) 3%,var(--wb-surface)) !important;
-    opacity:.8; transition:background-color 180ms ease,color 180ms ease,opacity 180ms ease !important;
+    opacity:.8; transition:var(--wb-recent-motion,background-color 180ms ease,color 180ms ease,opacity 180ms ease) !important;
   }
   /* 月份与三个图标连续排列，仅保留整组的顶部圆角和边框。 */
   body:not(.is-mobile) .workbench .wb-life-tabbed:has(> .wb-life-support-panel) .wb-recent-native .wb-month-return {
@@ -6131,5 +6131,5 @@ body:not(.is-mobile) .markdown-source-view.workbench .cm-editor > .cm-scroller {
   .workbench .wb-ticket.wb-explore-entry.wb-draw-answer-open .wb-draw-answer-body { translate:0 0; }
 }
 @media (prefers-reduced-motion:reduce) {
-  .workbench .wb-life-tabbed:has(> .wb-life-support-panel) .wb-recent-native .wb-recent-link { transition:none !important; }
+  .workbench { --wb-recent-motion:none; }
 }
