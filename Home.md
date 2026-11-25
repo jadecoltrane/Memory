@@ -2360,17 +2360,10 @@ const enhanceExplore=()=>{
           sources.createEl("span",{text:"来源 · "});
           links.forEach((a,i)=>{
             if(i)sources.appendChild(document.createTextNode(" · "));
-            // 内部来源保留真实标题，长标题自然换行；不以「原笔记」代替实际笔记。
+            // 来源快捷入口只保留短标签；原文中长链接或误解析的文字不应撑开收起态。
             const link=a.cloneNode(true),original=(a.textContent||"").trim();
-            const internal=a.classList.contains("internal-link")||a.hasAttribute("data-href");
-            if(internal){
-              let target=a.getAttribute("data-href")||a.getAttribute("href")||"";
-              try{target=decodeURIComponent(target);}catch(_){}
-              const name=target.split("#")[0].split("/").pop().replace(/\.md$/i,"");
-              link.textContent=original&&!/^(?:原笔记|笔记|原文|来源|参考资料)$/.test(original)?original:(name||original);
-            }else{
-              link.textContent=original.length<=18?original:"参考资料";
-            }
+            link.textContent=i===0?(original.length<=12?original:"原笔记"):
+              (original.length<=18?original:"参考资料");
             sources.appendChild(link);
           });
         }
@@ -2914,7 +2907,7 @@ queueEditorial();
 > #### 留着退换权，为什么反而可能更不满意？
 > [[Notes/个人/日常/家里怎么排-买大件先比较更换成本|家里怎么排——买大件先比较更换成本]] 来自关于审美变化与消费的会话推演，原笔记把可逆性作为预算判据，而非已经验证的心理规律。
 >
-> > [!note] 📄 《家里怎么排——买大件先比较更换成本》的判断
+> > [!note] 📄 原笔记的判断
 > > 更换代价越高，越值得在购买前问清它能用多久、换风格后是否还想保留，以及预算能否承受。
 >
 > [事实，已联网核查] Gilbert与Ebert（2002）在摄影实验中，让参与者保留一张自己拍摄的照片，一组可以在几天内换成另一张，另一组的选择不可更改。不可更改组对保留照片的相对喜爱程度增长得更多。这表明在特定实验条件下，能够改变选择并不必然带来更好的选择体验。
