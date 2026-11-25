@@ -514,6 +514,43 @@ const imgWrap = banner.createEl("div", { cls: "wb-daily-painting-imgwrap" });
 const bimg = imgWrap.createEl("img", { cls: "wb-daily-painting-img" });
 if (p["painting-url"]) bimg.src = p["painting-url"];
 bimg.alt = String(p["painting-title"] ?? "每日画作");
+// 主动赏画：原生模态对话框管理焦点、Escape 和背景交互；不接管触摸滚动或捏合。
+const artDoc=banner.ownerDocument;
+if(p["painting-url"]&&typeof artDoc.createElement("dialog").showModal==="function"){
+  const viewer=banner.createEl("dialog",{cls:"wb-art-viewer",attr:{"aria-label":"沉浸赏画"}});
+  const toolbar=viewer.createEl("div",{cls:"wb-art-viewer-toolbar"});
+  const zoom=toolbar.createEl("button",{cls:"wb-art-viewer-control",text:"放大",attr:{type:"button","aria-pressed":"false","aria-label":"放大画作"}});
+  const close=toolbar.createEl("button",{cls:"wb-art-viewer-control",text:"关闭",attr:{type:"button","aria-label":"关闭赏画"}});
+  const viewport=viewer.createEl("div",{cls:"wb-art-viewer-viewport",attr:{tabindex:"0","aria-label":"画作浏览区，可滚动查看放大图像"}});
+  const full=viewport.createEl("img",{cls:"wb-art-viewer-image",attr:{alt:bimg.alt}});
+  viewer.createEl("div",{cls:"wb-art-viewer-caption",text:bimg.alt});
+  const setZoom=on=>{
+    viewport.classList.toggle("is-zoomed",on);
+    zoom.setAttribute("aria-pressed",String(on));
+    zoom.setAttribute("aria-label",on?"还原画作":"放大画作");
+    zoom.setText(on?"还原":"放大");
+    viewport.scrollTop=0;viewport.scrollLeft=0;
+  };
+  const openArt=()=>{
+    if(viewer.open||!viewer.isConnected)return;
+    full.src=bimg.currentSrc||bimg.src;
+    setZoom(false);
+    try{viewer.showModal();close.focus({preventScroll:true});}catch(_){}
+  };
+  imgWrap.classList.add("wb-art-interactive");
+  imgWrap.setAttribute("role","button");imgWrap.tabIndex=0;
+  imgWrap.setAttribute("aria-label","沉浸欣赏："+bimg.alt);
+  imgWrap.setAttribute("aria-haspopup","dialog");
+  imgWrap.addEventListener("click",openArt);
+  imgWrap.addEventListener("keydown",event=>{
+    if(event.key==="Enter"||event.key===" "){event.preventDefault();openArt();}
+  });
+  zoom.addEventListener("click",()=>setZoom(zoom.getAttribute("aria-pressed")!=="true"));
+  close.addEventListener("click",()=>viewer.close());
+  viewer.addEventListener("click",event=>{if(event.target===viewer)viewer.close();});
+  viewer.addEventListener("close",()=>{setZoom(false);if(imgWrap.isConnected)imgWrap.focus({preventScroll:true});});
+  dv.component?.register?.(()=>{if(viewer.open)viewer.close();viewer.remove();});
+}
 // 原作保持完整比例、不裁切；衬纸与画框只由 CSS 呈现，不改动作品图像。
 const caption = banner.createEl("div", { cls: "wb-daily-painting-side" });
 const artworkTitleText = String(p["painting-title"] ?? "").trim();
@@ -1542,7 +1579,7 @@ async function render(){
       const date=beijingDay();
       const {path}=await ensureDiaryFile(date,entry);
       diaryInput.value="";
-      diaryStatus.setText("已保存至 "+date+"，可继续写。");
+      diaryStatus.setText("✓ 已保存至 "+date+"，可继续写。");
       void lifeMotion(diaryStatus,[{opacity:.35,transform:"translateY(3px)"},{opacity:1,transform:"translateY(0)"}]);
       const old=diaryActions.querySelector(".wb-diary-open");
       if(old)old.remove();
@@ -1955,6 +1992,20 @@ const enhanceFeed=()=>{
         if(distance<best){best=distance;nearest=i;}
       }
       active=nearest;
+      // 分页外观按相邻吸附点间的真实滚动距离连续插值；语义仍为最近页。
+      const maxScroll=Math.max(0,track.scrollWidth-track.clientWidth);
+      const anchors=items.flatMap((item,i)=>i%size===0?[{i,x:Math.max(0,Math.min(maxScroll,offset(item)))}]:[]);
+      const position=Math.max(0,Math.min(maxScroll,track.scrollLeft));
+      let left=anchors[0],right=anchors[0],fraction=0;
+      for(let a=1;a<anchors.length;a++){
+        right=anchors[a];
+        if(position<=right.x||a===anchors.length-1){
+          left=anchors[a-1];
+          const distance=right.x-left.x;
+          fraction=distance>0?Math.max(0,Math.min(1,(position-left.x)/distance)):0;
+          break;
+        }
+      }
       current.textContent=String(Math.floor(active/size)+1);
       total.textContent=" / "+Math.ceil(items.length/size);
       dots.forEach((dot,i)=>{
@@ -1966,6 +2017,9 @@ const enhanceFeed=()=>{
           dot.setAttribute("aria-label",size===2?"第 "+(i/size+1)+" 页新闻":"第 "+(i+1)+" 条新闻");
         }else dot.setAttribute("aria-hidden","true");
         dot.classList.toggle("is-active",i===active);
+        const weight=left?.i===right?.i?(i===active?1:0):i===left?.i?1-fraction:i===right?.i?fraction:0;
+        dot.style.setProperty("--wb-dot-width",(4+10*weight).toFixed(2)+"px");
+        dot.style.setProperty("--wb-dot-ink",(100*weight).toFixed(1)+"%");
         if(i===active)dot.setAttribute("aria-current","true");else dot.removeAttribute("aria-current");
       });
     };
