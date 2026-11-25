@@ -2698,6 +2698,7 @@ body.is-mobile .workbench .wb-life-primary-card .wb-today-meta > .wb-meta-group 
   color:var(--wb-muted-text);
 }
 .workbench .wb-life-primary-card .wb-meta-title,
+.workbench .wb-recent-native .wb-recent-footer,
 .workbench .wb-life-primary-card .wb-meal-mobile-label,
 .workbench .wb-life-support-panel .wb-week-focus-title {
   color:var(--wb-muted-text);
@@ -4671,7 +4672,7 @@ body.is-mobile .workbench .wb-life-support-panel .wb-week-progress.wb-action-pil
   font-family:var(--wb-editorial-ui) !important;
   font-weight:var(--wb-editorial-body-weight) !important;
 }
-.workbench :is(.wb-life-primary-card .wb-meta-title,.wb-life-primary-card .wb-meal-mobile-label,.wb-life-support-panel .wb-week-focus-title) {
+.workbench :is(.wb-life-primary-card .wb-meta-title,.wb-life-primary-card .wb-meal-mobile-label,.wb-life-support-panel .wb-week-focus-title,.wb-recent-native .wb-recent-footer) {
   font-family:var(--wb-editorial-ui) !important;
   font-weight:var(--wb-editorial-body-weight) !important;
 }
@@ -4894,7 +4895,7 @@ body.is-mobile .workbench .wb-life-support-panel .wb-week-progress.wb-action-pil
 .workbench :is(.wb-explore .wb-reunion-head .wb-reunion-reroll,.callout[data-callout="draw"] > .callout-title .wb-draw-answer-toggle.wb-action-pill,.callout:is([data-callout="seed"],[data-callout="read"]) > .callout-title .wb-explore-native > summary.wb-action-pill),
 .workbench :is(.wb-explore .wb-reunion-tag,.callout:is([data-callout="draw"],[data-callout="seed"],[data-callout="read"]) > .callout-title > .callout-title-inner),
 .workbench :is(.wb-life-primary-card .wb-meta-action,.wb-life-primary-card .wb-meal-heading-swap,.wb-life-primary-card .wb-today-diary > .wb-life-quick-trigger,.wb-life-support-panel .wb-month-board-link,.wb-life-support-panel .wb-week-progress.wb-action-pill,.wb-feed-card-category),
-.workbench :is(.wb-life-primary-card .wb-meta-title,.wb-life-primary-card .wb-meal-mobile-label,.wb-life-support-panel .wb-week-focus-title),
+.workbench :is(.wb-life-primary-card .wb-meta-title,.wb-life-primary-card .wb-meal-mobile-label,.wb-life-support-panel .wb-week-focus-title,.wb-recent-native .wb-recent-footer),
 .workbench :is(.wb-seed-sources,.wb-feed-carousel-mode .wb-feed-source,.wb-life-support-panel .wb-week-focus-meta,.wb-daily-painting-meta),
 .workbench :where(button,summary,label,small,sub,sup,select),
 body:not(.is-mobile) .workbench .wb-life-primary-card .wb-training-value > .wb-training-duration {
@@ -5636,6 +5637,14 @@ body:not(.is-mobile) .workbench .wb-life-primary-card .wb-today-meta > .wb-meta-
   margin:8px 0 0;
   width:100%;
   min-width:0;
+  display:flex;
+  flex-direction:column;
+}
+.workbench .wb-recent-native .wb-recent-footer {
+  flex:0 0 auto;
+  margin:auto 0 0;
+  padding:12px 0 0;
+  text-align:center;
 }
 .workbench .wb-recent-native .wb-panel-row { min-width:0; }
 .workbench .wb-recent-native .wb-panel-row-title { min-width:0; overflow:hidden; text-overflow:ellipsis; }

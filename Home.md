@@ -834,7 +834,8 @@ const addTab = (icon, num, lbl, render) => {
     panel.hidden = false;
     panel.inert=false;
     render(panel);
-
+    // 与训练、餐食灵感共用辅助标题样式；每次切换仅创建当前栏目标题。
+    panel.createEl("div",{cls:"wb-meta-title wb-recent-footer",text:icon+" "+lbl});
   };
   card.addEventListener("click", toggle);
   card.addEventListener("keydown", e => {
