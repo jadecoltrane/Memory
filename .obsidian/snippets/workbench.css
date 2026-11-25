@@ -5297,7 +5297,10 @@ body:not(.is-mobile) .workbench .wb-life-primary-card .wb-today-meta > .wb-meta-
   }
 }
 
-/* 月份单位「月」加粗；日期数字及其他标题不变。 */
-.workbench .wb-life-support-panel .wb-month-inline-head > .wb-month-label > span:not(.wb-date-number) {
+/* 日期、月份及页眉三项统计数字与月份单位统一加粗；不影响其他数字。 */
+.workbench .wb-today-date.wb-date-number,
+.workbench .wb-life-support-panel .wb-month-inline-head > .wb-month-label > .wb-date-number,
+.workbench .wb-life-support-panel .wb-month-inline-head > .wb-month-label > span:not(.wb-date-number),
+.workbench .wb-cards .wb-card .wb-num {
   font-weight:700 !important;
 }
