@@ -1487,13 +1487,6 @@ const enhanceFeed=()=>{
       return style.scrollSnapAlign==="none"&&twoFit?2:1;
     };
     let active=initialIndex,frame=0,lastWidth=0,lastSize=0;
-    const setOpen=(item,open)=>{
-      item.classList.toggle("is-open",open);
-      item.querySelector(".wb-feed-head").setAttribute("aria-expanded",String(open));
-      // chevron follows is-open; the parent button retains aria-expanded.
-      item.querySelector(".wb-feed-detail").setAttribute("aria-hidden",String(!open));
-      item.querySelector(".wb-feed-detail-inner").toggleAttribute("inert",!open);
-    };
     const offset=item=>item.getBoundingClientRect().left-track.getBoundingClientRect().left+track.scrollLeft-(parseFloat(getComputedStyle(track).paddingLeft)||0);
     const updatePage=()=>{
       frame=0;
@@ -1518,8 +1511,6 @@ const enhanceFeed=()=>{
         dot.classList.toggle("is-active",i===active);
         if(i===active)dot.setAttribute("aria-current","true");else dot.removeAttribute("aria-current");
       });
-      // 同页两卡可以任选一张展开；仅离开当前页时收起旧详情。
-      for(let i=0;i<items.length;i++)if((i<active||i>=active+size)&&items[i].classList.contains("is-open"))setOpen(items[i],false);
     };
     const go=(index,instant=false)=>{
       const size=pageSize(),start=Math.floor(Math.max(0,Math.min(items.length-1,index))/size)*size;
@@ -1527,8 +1518,9 @@ const enhanceFeed=()=>{
       if(item)track.scrollTo({left:offset(item),behavior:instant||feedReducedMotion()?"auto":"smooth"});
     };
     groups.forEach((group,index)=>{
-      const item=track.createEl("section",{cls:"wb-feed-item"});
-      const head=item.createEl("button",{cls:"wb-feed-head",attr:{type:"button","aria-expanded":"false","aria-label":group.headline}});
+      // 全文为静态阅读内容，不再创建按钮或维护开合状态。
+      const item=track.createEl("section",{cls:"wb-feed-item is-open wb-feed-full"});
+      const head=item.createEl("div",{cls:"wb-feed-head"});
       const meta=head.createEl("span",{cls:"wb-feed-card-meta"});
       const left=meta.createEl("span",{cls:"wb-feed-card-meta-left"});
       const category=group.category||group.body.map(feedCategory).find(Boolean)||"";
@@ -1540,9 +1532,8 @@ const enhanceFeed=()=>{
       const paragraph=group.body.find(node=>node.tagName==="P"&&!feedCategory(node)&&!/^原文[:：]/.test((node.textContent||"").trim())&&(node.textContent||"").trim());
       const raw=(paragraph?.textContent||"").replace(/\s+/g," ").trim();
       const {source,summary}=splitFeedAttribution(raw);
-      head.createEl("span",{cls:"wb-feed-preview",text:summary,attr:{"aria-hidden":"true"}});
-      const detail=item.createEl("div",{cls:"wb-feed-detail",attr:{"aria-hidden":"true"}});
-      const inner=detail.createEl("div",{cls:"wb-feed-detail-inner",attr:{inert:""}});
+      const detail=item.createEl("div",{cls:"wb-feed-detail"});
+      const inner=detail.createEl("div",{cls:"wb-feed-detail-inner"});
       const body=inner.createEl("div",{cls:"wb-feed-detail-body"});
       const sourceRow=inner.createEl("div",{cls:"wb-feed-source"});
       // 仅在纯文本段落中移出明确归属；复杂 Markdown 原样保留，避免破坏链接或强调。
@@ -1558,20 +1549,7 @@ const enhanceFeed=()=>{
           node.classList.add("wb-feed-source-link");sourceRow.appendChild(node);
         }else body.appendChild(node);
       }
-      const toggle=()=>{
-        const willOpen=!item.classList.contains("is-open");
-        for(const other of items)setOpen(other,false);
-        setOpen(item,willOpen);
-        if(willOpen&&(index<active||index>=active+pageSize()))go(index);
-      };
-      head.addEventListener("click",event=>{event.stopPropagation();toggle();});
-      // 卡片空白和详情正文也可点击；保留原文链接、文本选择及按钮的原生行为。
-      item.addEventListener("click",event=>{
-        if(event.target.closest?.("a,button,input,textarea,select")||String(window.getSelection?.()||""))return;
-        toggle();
-      });
       items.push(item);
-      setOpen(item,false);
       const dot=pagination.createEl("button",{cls:"wb-feed-page-dot"+(index===0?" is-active":""),attr:{type:"button","aria-label":"第 "+(index+1)+" 条新闻"}});
       if(index===0)dot.setAttribute("aria-current","true");
       dot.addEventListener("click",()=>go(index));dots.push(dot);
@@ -1766,7 +1744,6 @@ const enhanceDraw=(card,title,content)=>{
   setOpen(wasOpen);
 };
 // 今日探索仍沿用自身原生 details；按真实 DOM 重新同步，避免迟到的正文漏掉。
-const readingSync=new WeakMap();
 const enhanceExplore=()=>{
   for(const kind of ["draw","seed","read"]){
     for(const card of editorialRoot().querySelectorAll('.callout[data-callout="'+kind+'"]')){
@@ -1815,62 +1792,13 @@ const enhanceExplore=()=>{
           });
         }
       }
-      const previous=title.querySelector(".wb-explore-native");
-      const existingSync=previous&&readingSync.get(previous);
-      if(existingSync?.content===content){existingSync.sync();continue;}
-      // 延伸与一读首次显示即展开；已有开合状态在切换及重渲染时保留。
-      const wasOpen=previous?Boolean(previous.open):true;
-      previous?.remove();
-      // 桌面不设置 hidden，按容器宽度用 CSS 控制；手机沿用逐段显隐。
-      for(const node of Array.from(content.children))node.hidden=false;
-      card.classList.remove("wb-explore-expanded");
-      const det=title.createEl("details",{cls:"wb-explore-native"});
-      det.open=wasOpen;
-      const summary=det.createEl("summary",{cls:"wb-action-pill"});
-      summary.setAttribute("aria-label","阅读全文");
-      summary.setAttribute("title","阅读全文");
-      // 阻止 Obsidian 标题行自身的点击处理影响原生 details 开关。
-      det.addEventListener("click",event=>event.stopPropagation());
-      let lastOpen=null,readingMotion=null;
-      const sync=()=>{
-        const children=Array.from(content.children),first=children.find(x=>x.tagName==="P");
-        const open=det.open,currentMobile=editorialMobile();
-        const moving=lastOpen!==null&&lastOpen!==open&&!spreadIsWide(card.closest(".markdown-preview-sizer"))&&card.isConnected&&typeof card.animate==="function"&&!card.ownerDocument.defaultView?.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
-        const from=moving?getComputedStyle(card).height:"";
-        if(lastOpen!==open&&readingMotion){readingMotion.cancel();readingMotion=null;}
-        lastOpen=open;
-        card.classList.toggle("wb-explore-expanded",open);
-        for(const x of children){
-          const sources=x.classList.contains("wb-seed-sources");
-          const desktopReading=Boolean(card.closest(".markdown-preview-view.workbench"));
-          x.hidden=sources?(!desktopReading&&(open||(currentMobile&&kind==="read"))):(!open&&!(x.tagName==="H4"||x===first));
-        }
-        summary.setAttribute("aria-label",open?"收起正文":"阅读全文");
-        summary.setAttribute("title",open?"收起正文":"阅读全文");
-        summary.setAttribute("aria-expanded",String(open));
-        title.setAttribute("role","button");
-        title.tabIndex=0;
-        title.setAttribute("aria-expanded",String(open));
-        if(moving){
-          const to=getComputedStyle(card).height;
-          if(from!==to)try{
-            const anim=card.animate([{height:from,clipPath:"inset(0)"},{height:to,clipPath:"inset(0)"}],{duration:250,easing:"cubic-bezier(.2,.7,.2,1)"});
-            readingMotion=anim;
-            anim.finished.then(()=>{if(readingMotion===anim)readingMotion=null;},()=>{});
-          }catch(_){}
-        }
-      };
-      // 显式切换 open，避免手机端嵌套在 Callout 标题内时 summary 点击被宿主吞掉。
-      summary.addEventListener("click",event=>{
-        event.preventDefault();
-        event.stopPropagation();
-        det.open=!det.open;
-        sync();
-      });
-      det.addEventListener("toggle",sync);
-      card.classList.add("wb-explore-entry","wb-explore-"+kind,"wb-icons-ready");
-      readingSync.set(det,{content,sync});
-      sync();
+      // 两张阅读卡始终全文；清除旧版 details 与隐藏状态，不保留伪开关。
+      title.querySelector(".wb-explore-native")?.remove();
+      if(title.getAttribute("role")==="button")title.removeAttribute("role");
+      title.removeAttribute("tabindex");
+      title.removeAttribute("aria-expanded");
+      for(const node of content.children)node.hidden=false;
+      card.classList.add("wb-explore-entry","wb-explore-"+kind,"wb-icons-ready","wb-explore-expanded","wb-reading-full");
       }catch(e){console.warn("Home "+kind+" native details enhancement failed",e);}
     }
   }
@@ -2010,28 +1938,8 @@ const handleExploreTitleClick=event=>{
     if(!card.querySelector(".wb-feed-track"))mountEditorialOnce();
     return;
   }
-  // 卡片空白、标题、正文均可开合；链接、原生控件和文字选择保持原有行为。
-  if(event.target.closest("a,button,input,textarea,select,.wb-explore-native")||String(window.getSelection?.()||""))return;
-  const title=card.querySelector(":scope > .callout-title");
-  if(!title)return;
-  if(kind==="draw"){
-    if(!card.querySelector(".wb-ticket-stub"))mountEditorialOnce();
-    return;
-  }
-  let details=title.querySelector(".wb-explore-native");
-  if(!details){mountEditorialOnce();details=title.querySelector(".wb-explore-native");}
-  if(!details)return;
-  event.preventDefault();
-  event.stopPropagation();
-  details.open=!details.open;
-  details.dispatchEvent(new Event("toggle"));
-};
-const handleExploreKeydown=event=>{
-  if(event.key!=="Enter"&&event.key!==" ")return;
-  if(!event.target.matches?.('.callout-title[role="button"]'))return;
-  if(!event.target.closest(editorialSelector))return;
-  event.preventDefault();
-  event.target.click();
+  // 延伸、一读只阅读；抽卡副券继续独立处理开合。
+  if(kind==="draw"&&!card.querySelector(".wb-ticket-stub"))mountEditorialOnce();
 };
 const queueEditorial=()=>{
   if(editorialDisposed||editorialFrame)return;
@@ -2042,7 +1950,6 @@ const detachEditorialHost=()=>{
   editorialObserver?.disconnect();editorialObserver=null;
   if(editorialHost){
     editorialHost.removeEventListener("click",handleExploreTitleClick);
-    editorialHost.removeEventListener("keydown",handleExploreKeydown);
     if(editorialHost[editorialOwner]===disposeEditorial)delete editorialHost[editorialOwner];
   }
   editorialHost=null;
@@ -2066,7 +1973,6 @@ const mountEditorialOnce=()=>{
     editorialHost=host;
     host[editorialOwner]=disposeEditorial;
     host.addEventListener("click",handleExploreTitleClick);
-    host.addEventListener("keydown",handleExploreKeydown);
     if(typeof MutationObserver==="function")editorialObserver=new MutationObserver(records=>{
       if(!editorialDisposed&&records.some(isEditorialMutation))queueEditorial();
     });

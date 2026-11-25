@@ -5779,3 +5779,34 @@ body:not(.is-mobile) .markdown-preview-view.workbench .markdown-preview-sizer > 
   font-weight:var(--wb-editorial-title-weight) !important;
   line-height:1.45 !important;
 }
+
+/* NEWS 与两张阅读卡：始终完整呈现，撤销旧开合状态的点击反馈；保留所有轮播与探索切换。 */
+.workbench .wb-feed-carousel-mode .wb-feed-item.wb-feed-full,
+.workbench .wb-feed-carousel-mode .wb-feed-item.wb-feed-full:active {
+  cursor:default; background:var(--wb-feed-paper); transform:none;
+}
+.workbench .wb-feed-carousel-mode .wb-feed-full .wb-feed-head { cursor:default; }
+.workbench .wb-feed-carousel-mode .wb-feed-full .wb-feed-headline {
+  display:block !important; -webkit-line-clamp:unset !important; max-height:none !important; overflow:visible !important;
+}
+.workbench .wb-feed-carousel-mode .wb-feed-full > .wb-feed-detail {
+  display:block; opacity:1; visibility:visible; pointer-events:auto; transition:none;
+}
+.workbench .wb-feed-carousel-mode .wb-feed-full .wb-feed-detail-inner { overflow:visible; }
+:is(.workbench,body.is-mobile .workbench,.workbench.wb-editorial-mobile,body:not(.is-mobile) .workbench:not(.wb-editorial-mobile)) .callout[data-callout="feed"]:not(.wb-feed-frontpage-mode) > .callout-content > p { display:block !important; }
+:is(.workbench,body.is-mobile .workbench,.workbench.wb-editorial-mobile,body:not(.is-mobile) .workbench:not(.wb-editorial-mobile)) .callout:is([data-callout="seed"],[data-callout="read"]).wb-reading-full,
+:is(.workbench,body.is-mobile .workbench,.workbench.wb-editorial-mobile,body:not(.is-mobile) .workbench:not(.wb-editorial-mobile)) .callout:is([data-callout="seed"],[data-callout="read"]).wb-reading-full > .callout-title {
+  cursor:default !important;
+}
+.workbench .callout:is([data-callout="seed"],[data-callout="read"]).wb-reading-full:is(:hover,:active) {
+  transform:none !important; transition:none !important;
+}
+:is(.workbench,body.is-mobile .workbench,.workbench.wb-editorial-mobile,body:not(.is-mobile) .workbench:not(.wb-editorial-mobile)) .callout:is([data-callout="seed"],[data-callout="read"]).wb-reading-full > .callout-content {
+  max-height:none !important; overflow:visible !important;
+}
+:is(.workbench,body.is-mobile .workbench,.workbench.wb-editorial-mobile,body:not(.is-mobile) .workbench:not(.wb-editorial-mobile)) .callout:is([data-callout="seed"],[data-callout="read"]).wb-reading-full > .callout-content > :is(h4,p) {
+  display:block !important; -webkit-line-clamp:unset !important; max-height:none !important; overflow:visible !important;
+}
+:is(.workbench,body.is-mobile .workbench,.workbench.wb-editorial-mobile,body:not(.is-mobile) .workbench:not(.wb-editorial-mobile)) .callout:is([data-callout="seed"],[data-callout="read"]).wb-reading-full > .callout-content > .wb-seed-sources:not([hidden]) {
+  display:block !important; white-space:normal !important; overflow-wrap:anywhere;
+}
