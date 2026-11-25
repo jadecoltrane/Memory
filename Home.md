@@ -2413,7 +2413,7 @@ const renderReunion = async (container, forceNew = false, direction = -1, startX
     .replace(/[#>*\x60_]/g, "")
     .trim();
   const para=body.split(/\n\s*\n/).map(s=>s.replace(/\s+/g," ").trim()).find(Boolean)||"";
-  const snippet=para.slice(0,180).trim();
+  const snippet=para; // 由实际可用宽度与四行 CSS 限制摘录，不提前按字符截断。
   if(editorialDisposed||!container.isConnected)return false;
   const animateSwap=forceNew&&!reunionReduced()&&typeof container.animate==="function"&&Boolean(container.querySelector(".wb-reunion-note-main"));
   let outgoing=null,oldHeight=0,oldWrapHeight=0;
@@ -2451,7 +2451,7 @@ const renderReunion = async (container, forceNew = false, direction = -1, startX
   };
   const main=container.createEl("div",{cls:"wb-reunion-note-main",attr:{role:"button",tabindex:"0","aria-label":"换一篇随机重逢，当前："+pick.file.name}});
   main.createEl("div",{cls:"wb-reunion-note-title",text:pick.file.name});
-  main.createEl("div",{cls:"wb-reunion-note-excerpt",text:snippet?snippet+(para.length>180?"…":""):"暂无可用摘录"});
+  main.createEl("div",{cls:"wb-reunion-note-excerpt",text:snippet||"暂无可用摘录"});
   const foot=container.createEl("div",{cls:"wb-reunion-note-foot"});
   const stamp=foot.createEl("button",{cls:"wb-reunion-note-stamp",attr:{type:"button","aria-label":"打开原笔记："+pick.file.name,title:"打开原笔记"}});
   stamp.onclick=event=>{
