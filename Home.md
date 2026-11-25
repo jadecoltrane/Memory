@@ -353,7 +353,15 @@ if(coverRoot&&coverPage["painting-url"]){
   const credit=quickNav.createEl("div",{cls:"wb-cover-credit"});
   const match=coverTitle.match(/^(.+?)《(.+?)》(?:\((.*?)\))?$/);
   credit.createEl("div",{cls:"wb-cover-title",text:match?match[2]:coverTitle});
-  if(match)credit.createEl("div",{cls:"wb-cover-byline",text:[match[1],match[3]?.replace(/、/g," · ")].filter(Boolean).join(" · ")});
+  const creditMeta=credit.createEl("div",{cls:"wb-cover-credit-meta"});
+  if(match)creditMeta.createEl("div",{cls:"wb-cover-byline",text:[match[1],match[3]?.replace(/、/g," · ")].filter(Boolean).join(" · ")});
+  if(String(coverPage["painting-guide"]??"").trim()||String(coverPage["painting-intro"]??"").trim()){
+    const guideButton=creditMeta.createEl("button",{cls:"wb-cover-guide",text:"看懂这幅画",attr:{type:"button","aria-expanded":String(Boolean(coverRoot.querySelector(".wb-painting-guide[open]")))}});
+    guideButton.addEventListener("click",event=>{
+      event.stopPropagation();
+      coverRoot.dispatchEvent(new CustomEvent("jade-home-art-guide",{detail:{trigger:guideButton}}));
+    });
+  }
   const ready=()=>quickNav.classList.toggle("wb-cover-ready",coverImage.complete&&coverImage.naturalWidth>0);
   coverImage.addEventListener("load",ready);
   coverImage.addEventListener("error",()=>quickNav.classList.remove("wb-cover-ready"));
@@ -604,12 +612,14 @@ if (guide||intro) {
   const guideSummary=det.createEl("summary", { text: "看懂这幅画" });
   // 原生 details 保留键盘点击；在切换后测自然高度，合上动画完成才隐藏正文。
   let guideMotion=null,guideWanted=det.open;
-  guideSummary.addEventListener("click",event=>{
-    event.preventDefault();
+  const guideRoot=det.closest(".markdown-preview-view.workbench");
+  const syncCoverGuide=()=>guideRoot?.querySelector(".wb-cover-guide")?.setAttribute("aria-expanded",String(guideWanted));
+  const toggleGuide=()=>{
     const from=getComputedStyle(det).height;
     if(guideMotion){guideMotion.cancel();guideMotion=null;}
     guideWanted=!guideWanted;
     const opening=guideWanted;
+    syncCoverGuide();
     det.open=opening;
     if(det.ownerDocument.defaultView?.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches||typeof det.animate!=="function")return;
     const to=getComputedStyle(det).height;
@@ -619,6 +629,17 @@ if (guide||intro) {
       guideMotion=anim;
       anim.finished.then(()=>{if(guideMotion===anim){det.open=opening;guideMotion=null;anim.cancel();}},()=>{});
     }catch(_){det.open=opening;}
+  };
+  guideSummary.addEventListener("click",event=>{event.preventDefault();toggleGuide();});
+  const onCoverGuide=event=>{
+    const trigger=event.detail?.trigger;
+    if(trigger?.matches?.(".wb-cover-guide")&&guideRoot?.contains(trigger))toggleGuide();
+  };
+  guideRoot?.addEventListener("jade-home-art-guide",onCoverGuide);
+  syncCoverGuide();
+  dv.component?.register?.(()=>{
+    guideRoot?.removeEventListener("jade-home-art-guide",onCoverGuide);
+    guideMotion?.cancel();
   });
   if(intro)det.createEl("p",{cls:"wb-cover-intro",text:intro});
   for (const row of guide.split("\n").filter(Boolean)) {
