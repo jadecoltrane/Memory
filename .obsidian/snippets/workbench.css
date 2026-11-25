@@ -5514,13 +5514,21 @@ body:not(.is-mobile) .workbench .wb-life-primary-card .wb-today-meta > .wb-meta-
   --wb-recent-list-size:calc(8 * var(--wb-recent-row-size));
   --wb-recent-footer-size:calc(12px + var(--home-fs-meta) * 1.4);
 }
+/* 近期索引纸卡：一个轻描边容器，不给单条笔记增加卡片或投影。 */
 .workbench .wb-recent-native .wb-panel {
-  margin:8px 0 0;
+  box-sizing:border-box;
+  margin:8px 0 8px;
+  padding:8px 10px 12px;
   width:100%;
   min-width:0;
   display:flex;
   flex-direction:column;
+  background:var(--wb-card-surface);
+  border:1px solid var(--wb-card-border);
+  border-radius:12px;
+  box-shadow:none;
 }
+body.is-mobile .workbench .wb-recent-native .wb-panel { margin-block-end:10px; }
 .workbench .wb-recent-native :is(.wb-recent-list,.wb-panel-empty) {
   box-sizing:border-box;
   flex:0 0 auto;
@@ -5531,8 +5539,14 @@ body:not(.is-mobile) .workbench .wb-life-primary-card .wb-today-meta > .wb-meta-
   block-size:var(--wb-recent-row-size);
   min-block-size:var(--wb-recent-row-size);
   align-items:center;
+  border-radius:0;
+  border-bottom:1px solid var(--wb-hairline);
 }
-.workbench .wb-recent-native .wb-panel-row-date { white-space:nowrap; }
+.workbench .wb-recent-native .wb-panel-row:last-child { border-bottom:0; }
+.workbench .wb-recent-native .wb-panel-row-date {
+  white-space:nowrap;
+  color:color-mix(in srgb,var(--wb-muted-text) 85%,var(--text-faint,var(--wb-muted-text)) 15%);
+}
 .workbench .wb-recent-native .wb-recent-footer {
   flex:0 0 auto;
   margin:auto 0 0;
@@ -5606,9 +5620,9 @@ body.is-mobile .workbench .wb-life-core.wb-life-tabbed > .wb-life-support-panel 
     position:relative;
     grid-column:2; grid-row:1;
     align-self:stretch; justify-self:stretch;
-    width:100% !important; max-width:none !important; min-width:0;
+    width:calc(100% - 24px) !important; max-width:none !important; min-width:0;
     min-block-size:var(--wb-recent-panel-size);
-    margin:0 !important; padding:18px clamp(12px,2vw,24px) 16px;
+    margin:0 12px !important; padding:17px clamp(8px,1.2vw,16px) 15px;
     display:flex; flex-direction:column; justify-content:flex-start;
     overflow:visible; box-sizing:border-box;
   }
