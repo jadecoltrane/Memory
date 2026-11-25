@@ -769,6 +769,10 @@ body.is-mobile .markdown-source-view.workbench .cm-editor > .cm-scroller {
   .workbench .wb-panel-row:hover {
     background: var(--wb-accent-soft);
   }
+  /* EVERYDAY 列表仅保留极轻的纸面反馈，不影响刊头统计面板。 */
+  .workbench .wb-recent-native .wb-panel-row:hover {
+    background:color-mix(in srgb,var(--wb-accent) 3%,transparent) !important;
+  }
 }
 .workbench .wb-panel-row-title {
   flex: 1 1 0;
@@ -5720,8 +5724,8 @@ body:not(.is-mobile) .workbench .wb-life-primary-card .wb-today-meta > .wb-meta-
   /* 月份与底部图标之间只保留细竖线：弹性占位不染底色，不参与点击。 */
   body:not(.is-mobile) .workbench .wb-life-tabbed:has(> .wb-life-support-panel) .wb-recent-native .wb-recent-tools::before {
     content:""; display:block; order:1; flex:1 1 0;
-    align-self:flex-start; inline-size:0; min-block-size:0;
-    border-inline-start:1px solid var(--wb-card-border);
+    align-self:flex-start; inline-size:1px; min-block-size:0;
+    background:var(--wb-card-border);
     pointer-events:none;
   }
   body:not(.is-mobile) .workbench .wb-life-tabbed:has(> .wb-life-support-panel) .wb-recent-native .wb-recent-link { order:2; }
@@ -5730,8 +5734,8 @@ body:not(.is-mobile) .workbench .wb-life-primary-card .wb-today-meta > .wb-meta-
   }
   /* 月份与最新笔记为向内容区凸出的半圆弧，其余图标沿用平直边。 */
   body:not(.is-mobile) .workbench .wb-life-tabbed:has(> .wb-life-support-panel) .wb-recent-native :is(.wb-month-return,.wb-month-return + .wb-recent-link) {
-    border-start-start-radius:999px;
-    border-end-start-radius:999px;
+    border-top-left-radius:999px !important;
+    border-bottom-left-radius:999px !important;
   }
   body:not(.is-mobile) .workbench .wb-life-tabbed:has(> .wb-life-support-panel) .wb-recent-native .wb-recent-link:not(.wb-month-return) .wb-lbl { display:none; }
   body:not(.is-mobile) .workbench .wb-life-tabbed:has(> .wb-life-support-panel) .wb-recent-native .wb-month-return .wb-lbl {
@@ -5741,12 +5745,21 @@ body:not(.is-mobile) .workbench .wb-life-primary-card .wb-today-meta > .wb-meta-
   body:not(.is-mobile) .workbench .wb-life-tabbed:has(> .wb-life-support-panel) .wb-recent-native .wb-month-return + .wb-recent-link {
     border-block-start:1px solid var(--wb-card-border) !important;
   }
-  body:not(.is-mobile) .workbench .wb-life-tabbed .wb-recent-native .wb-recent-link:is(.is-active,[aria-expanded="true"],:active) {
+  /* 同一作用域内明确常态、悬停、选中优先级；选中优先于悬停。 */
+  @media (hover:hover) and (pointer:fine) {
+    body:not(.is-mobile) .workbench .wb-life-tabbed:has(> .wb-life-support-panel) .wb-recent-native .wb-recent-link:not(.is-active):hover {
+      opacity:1;
+      color:var(--text-normal) !important;
+      background:color-mix(in srgb,var(--wb-accent) 8%,var(--wb-surface)) !important;
+    }
+  }
+  body:not(.is-mobile) .workbench .wb-life-tabbed:has(> .wb-life-support-panel) .wb-recent-native .wb-recent-link:is(.is-active,[aria-expanded="true"],:active) {
     opacity:1; color:var(--text-normal) !important;
     background:var(--wb-surface) !important;
   }
-  body:not(.is-mobile) .workbench .wb-life-tabbed .wb-recent-native .wb-recent-link:is(.is-active,[aria-expanded="true"],:active)::after {
-    content:""; position:absolute; inset-inline-start:1px; inset-block:10px;
+  body:not(.is-mobile) .workbench .wb-life-tabbed:has(> .wb-life-support-panel) .wb-recent-native .wb-recent-link:is(.is-active,[aria-expanded="true"],:active)::after {
+    content:""; position:absolute;
+    left:1px; right:auto; top:10px; bottom:10px;
     width:2px; border-radius:2px;
     background:var(--interactive-accent,var(--color-accent)); pointer-events:none;
   }
