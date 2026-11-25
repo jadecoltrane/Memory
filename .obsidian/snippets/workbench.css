@@ -6142,13 +6142,19 @@ body.is-mobile .workbench dialog.wb-art-viewer button.wb-art-viewer-control {
 .workbench dialog.wb-art-viewer button.wb-art-viewer-control:focus-visible { border-color:var(--interactive-accent) !important; }
 .workbench .wb-art-viewer-viewport:focus-visible { outline:2px solid var(--interactive-accent); outline-offset:2px; }
 .workbench .wb-art-viewer-viewport { flex:0 0 auto; min-height:0; max-height:max(80px,calc(var(--wb-art-safe-height) - 112px)); overflow:auto; overscroll-behavior:auto; touch-action:auto; }
+.workbench .wb-art-viewer-image-hit {
+  display:block; width:fit-content; max-width:100%; margin-inline:auto;
+  cursor:zoom-in; touch-action:auto; -webkit-touch-callout:none;
+}
+.workbench .wb-art-viewer-image-hit:focus-visible { outline:2px solid var(--interactive-accent); outline-offset:-2px; }
 .workbench .wb-art-viewer-image {
   display:block; margin:auto; width:auto; height:auto; max-width:100%;
   max-height:max(80px,calc(var(--wb-art-safe-height) - 112px)); object-fit:contain;
+  pointer-events:none !important; user-select:none; -webkit-user-drag:none;
 }
-.workbench .wb-art-viewer-image[role="button"] { cursor:zoom-in; }
-.workbench .wb-art-viewer-image[role="button"]:focus-visible { outline:2px solid var(--interactive-accent); outline-offset:-2px; }
-.workbench .wb-art-viewer-viewport.is-zoomed .wb-art-viewer-image { width:200%; max-width:none; max-height:none; margin:0; cursor:zoom-out; }
+.workbench .wb-art-viewer-viewport.is-zoomed .wb-art-viewer-image-hit { width:200%; max-width:none; margin:0; cursor:zoom-out; }
+.workbench .wb-art-viewer-viewport.is-zoomed .wb-art-viewer-image { width:100%; max-width:none; max-height:none; margin:0; }
+.workbench .wb-art-interactive > .wb-daily-painting-img { pointer-events:none !important; -webkit-user-drag:none; }
 .workbench .wb-art-viewer-caption { flex:0 0 auto; text-align:center; font-size:var(--home-fs-meta); line-height:1.4; color:var(--text-muted); }
 @keyframes wb-art-open { from { opacity:0; transform:scale(.985); } to { opacity:1; transform:scale(1); } }
 @media (prefers-reduced-motion:no-preference) {
