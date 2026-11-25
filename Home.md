@@ -1620,23 +1620,55 @@ const enhanceFeed=()=>{
   }
 };
 // 今日抽卡：内部按钮保留开关状态；界面不显示独立展开箭头。
-// 票根主券保留首题、来源；副券单独控制真实参考答案。
+// 票根入口独立于答案渲染时序；兼容旧版面板缓存及晚到的原生段落。
+function isDrawAnswerText(value){
+  return /^参考答案\s*[:：]\s*\S/.test(String(value||"").trim());
+}
+// 原生答案节点优先；仅在无法找到节点时，按当前 Home 源码的 draw 段兜底，不跨 Callout 取答案。
+function readDrawAnswerSource(raw){
+  const lines=String(raw||"").split(/\r?\n/);
+  let inside=false,answer=[];
+  for(const line of lines){
+    if(/^\s*>\s*\[!draw\](?:[+-])?(?:\s|$)/i.test(line)){inside=true;continue;}
+    if(!inside)continue;
+    if(!/^\s*>/.test(line)||/^\s*>\s*\[![\w-]+\]/.test(line))break;
+    const body=line.replace(/^\s*>\s?/,"");
+    if(!answer.length){
+      const normalized=body.replace(/^\s*\*\*参考答案\s*[:：]?\*\*\s*[:：]?\s*/,"参考答案：");
+      if(/^参考答案\s*[:：]/.test(normalized.trim()))answer.push(normalized.trim());
+    }else answer.push(body);
+  }
+  return answer.join("\n").trim();
+}
 const drawBindings=new WeakMap();
+const findRenderedDrawAnswer=content=>[...content.querySelectorAll("p")].find(node=>
+  !node.closest(".wb-ticket-stub,.wb-draw-sources,.wb-draw-answer-preview")&&isDrawAnswerText(node.textContent));
 const enhanceDraw=(card,title,content)=>{
-  const ol=content.querySelector(":scope > ol"),question=ol?.firstElementChild;
-  if(!question)return;
+  const ol=content.querySelector(":scope > ol"),question=ol?.firstElementChild||content.querySelector(":scope > h4");
   const oldStub=content.querySelector(":scope > .wb-ticket-stub");
   const binding=oldStub&&drawBindings.get(oldStub);
-  if(binding?.title===title&&binding?.question===question&&oldStub.contains(binding.answer)){
-    card.classList.add("wb-explore-entry","wb-explore-draw","wb-ticket");
+  if(binding?.title===title&&binding?.content===content){
+    const late=findRenderedDrawAnswer(content);
+    if(late)binding.attachAnswer(late);
     return;
   }
-  const wasOpen=Boolean(oldStub&&card.classList.contains("wb-draw-answer-open"));
-  const restored=oldStub?.querySelector(".wb-draw-answer-body > p");
-  if(restored)content.insertBefore(restored,oldStub);
+  // 在删除旧副券之前先取回真实答案，包括旧版本放在直接子面板中的答案。
+  const legacyPanel=content.querySelector(":scope > .wb-draw-answer-panel");
+  const restored=oldStub?.querySelector(".wb-draw-answer-body > p")||legacyPanel?.querySelector(".wb-draw-answer-body > p");
+  const wasOpen=Boolean((oldStub||legacyPanel)&&card.classList.contains("wb-draw-answer-open"));
+  if(restored&&!restored.classList.contains("wb-ticket-fallback"))content.insertBefore(restored,oldStub||legacyPanel);
   oldStub?.remove();
-  const answer=Array.from(content.children).find(x=>x.tagName==="P"&&/^参考答案[:：]\s*\S/.test((x.textContent||"").trim()));
-  if(!answer)return;
+  legacyPanel?.remove();
+  content.querySelector(":scope > .wb-draw-answer-preview")?.remove();
+  title.querySelector(".wb-draw-answer-toggle")?.remove();
+  // 去除旧问题节点上的点击监听，避免与新副券重复触发。
+  if(question?.classList.contains("wb-draw-question-toggle")){
+    const clean=question.cloneNode(true);
+    clean.classList.remove("wb-draw-question-toggle");
+    for(const attr of ["role","tabindex","aria-expanded"])clean.removeAttribute(attr);
+    question.replaceWith(clean);
+  }
+  const answer=findRenderedDrawAnswer(content);
   const source=Array.from(content.children).find(x=>x.tagName==="P"&&x!==answer&&x.querySelector("a.internal-link[href],a[data-href]"));
   const link=source?.querySelector("a[href],a[data-href]");
   let row=content.querySelector(":scope > .wb-draw-sources");
@@ -1646,28 +1678,59 @@ const enhanceDraw=(card,title,content)=>{
   }
   if(row&&source)source.classList.add("wb-draw-original-source");
   if(row)content.appendChild(row);
-  Array.from(ol.children).slice(1).forEach(x=>{x.hidden=true;});
+  if(ol)Array.from(ol.children).slice(1).forEach(x=>{x.hidden=true;});
   card.classList.add("wb-explore-entry","wb-explore-draw","wb-ticket");
   title.removeAttribute("role");title.removeAttribute("tabindex");title.removeAttribute("aria-expanded");
+  // 即使正文尚未渲染完成，也生成可见、可点击的副券。
   const stub=content.createEl("div",{cls:"wb-ticket-stub"});
   const button=stub.createEl("button",{cls:"wb-ticket-toggle",text:"点击翻看参考答案",attr:{type:"button","aria-expanded":"false"}});
   const panel=stub.createEl("div",{cls:"wb-draw-answer-panel",attr:{"aria-hidden":"true"}});
   const inner=panel.createEl("div",{cls:"wb-draw-answer-inner",attr:{inert:""}});
   const body=inner.createEl("div",{cls:"wb-draw-answer-body"});
-  body.appendChild(answer);
+  let actual=null,loading=false;
+  const attachAnswer=node=>{
+    if(!node||node===actual)return;
+    body.replaceChildren(node);
+    node.hidden=false;actual=node;
+  };
+  if(answer)attachAnswer(answer);
+  const ensureAnswer=async()=>{
+    if(actual||loading)return;
+    const native=findRenderedDrawAnswer(content);
+    if(native){attachAnswer(native);return;}
+    loading=true;
+    body.textContent="正在读取参考答案…";
+    try{
+      const file=app.vault.getAbstractFileByPath(dv.current().file.path);
+      const raw=file?await app.vault.cachedRead(file):"";
+      if(!stub.isConnected||drawBindings.get(stub)?.content!==content||actual)return;
+      const late=findRenderedDrawAnswer(content);
+      if(late){attachAnswer(late);return;}
+      const text=readDrawAnswerSource(raw);
+      if(text&&isDrawAnswerText(text)){
+        const p=content.ownerDocument.createElement("p");
+        p.className="wb-ticket-fallback";p.textContent=text;
+        attachAnswer(p);
+      }else body.textContent="当前抽卡没有可读取的参考答案，请稍后再试或查看原笔记。";
+    }catch(error){
+      if(stub.isConnected&&!actual)body.textContent="参考答案读取失败，请收起后重试。";
+      console.warn("Home draw answer fallback failed",error);
+    }finally{loading=false;}
+  };
   const setOpen=open=>{
     card.classList.toggle("wb-draw-answer-open",open);
     button.textContent=open?"收起参考答案":"点击翻看参考答案";
     button.setAttribute("aria-expanded",String(open));
     panel.setAttribute("aria-hidden",String(!open));
     inner.toggleAttribute("inert",!open);
+    if(open)void ensureAnswer();
   };
   button.onclick=event=>{event.preventDefault();event.stopPropagation();setOpen(!card.classList.contains("wb-draw-answer-open"));};
   stub.onclick=event=>{
     if(event.target.closest?.("a,button,input,textarea,select")||String(card.ownerDocument.defaultView.getSelection?.()||""))return;
     event.preventDefault();event.stopPropagation();button.click();
   };
-  drawBindings.set(stub,{title,question,answer});
+  drawBindings.set(stub,{title,content,attachAnswer});
   setOpen(wasOpen);
 };
 // 今日探索仍沿用自身原生 details；按真实 DOM 重新同步，避免迟到的正文漏掉。

@@ -5423,7 +5423,8 @@ body:not(.is-mobile) .workbench .wb-life-primary-card .wb-today-meta > .wb-meta-
 .workbench .callout[data-callout="draw"].wb-ticket.wb-explore-entry .wb-draw-sources a { color:var(--text-muted) !important; font-size:inherit !important; }
 /* 缺口填充取真实 Home 画布色；外层裁切为半圆。 */
 .workbench .callout[data-callout="draw"].wb-ticket.wb-explore-entry .wb-ticket-stub {
-  position:relative; flex:0 0 auto; margin-top:auto; padding:12px 16px;
+  display:block !important; visibility:visible !important; opacity:1 !important;
+  position:relative; flex:0 0 auto; min-height:0; margin-top:auto; padding:12px 16px;
   border-top:1px dashed var(--wb-hairline);
   background:color-mix(in srgb,var(--wb-accent) 5%,transparent);
   cursor:pointer; -webkit-tap-highlight-color:transparent;
@@ -5436,8 +5437,9 @@ body:not(.is-mobile) .workbench .wb-life-primary-card .wb-today-meta > .wb-meta-
 .workbench .callout[data-callout="draw"].wb-ticket.wb-explore-entry .wb-ticket-stub::before { left:-9px; }
 .workbench .callout[data-callout="draw"].wb-ticket.wb-explore-entry .wb-ticket-stub::after { right:-9px; }
 .workbench .callout[data-callout="draw"].wb-ticket.wb-explore-entry button.wb-ticket-toggle {
-  display:block !important; appearance:none; width:100%; height:auto !important;
-  min-height:24px; margin:0 !important; padding:0 !important; border:0 !important;
+  display:block !important; visibility:visible !important; opacity:1 !important;
+  appearance:none; width:100%; height:auto !important;
+  min-height:24px !important; max-height:none !important; margin:0 !important; padding:0 !important; border:0 !important;
   border-radius:0 !important; background:none !important; box-shadow:none !important;
   color:var(--text-accent,var(--interactive-accent)) !important;
   font-family:var(--wb-editorial-ui) !important; font-size:var(--home-fs-ticket-hint) !important;
@@ -5456,6 +5458,13 @@ body:not(.is-mobile) .workbench .wb-life-primary-card .wb-today-meta > .wb-meta-
 @media (prefers-reduced-motion:reduce) {
   .workbench .callout[data-callout="draw"].wb-ticket.wb-explore-entry .wb-draw-answer-panel { transition:none !important; }
 }
+/* 票根问题尚无列表时保留原标题；源码兜底的多行答案不压成一行。 */
+.workbench .callout[data-callout="draw"].wb-ticket:not(:has(> .callout-content > ol)) > .callout-content > h4 {
+  display:block !important; padding:var(--wb-editorial-label-gap) 16px 0 !important;
+  font-size:var(--home-fs-ticket-question) !important; font-weight:600 !important;
+  line-height:1.5 !important; color:var(--text-normal) !important;
+}
+.workbench .callout[data-callout="draw"].wb-ticket .wb-ticket-fallback { white-space:pre-wrap; }
 /* 桌面阅读区：仅现有角色参与网格，不移动 Markdown 块。 */
 body:not(.is-mobile) .workbench:not(.wb-editorial-mobile) .markdown-preview-sizer.wb-magazine-spread { display:grid !important; grid-template-columns:1fr 1fr; gap:20px; align-items:stretch; align-content:start; }
 body:not(.is-mobile) .workbench:not(.wb-editorial-mobile) .wb-magazine-spread > * { grid-column:1 / -1; min-width:0; }
