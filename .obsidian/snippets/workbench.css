@@ -2585,6 +2585,7 @@ body.is-mobile .workbench .wb-life-primary-card .wb-today-meta > .wb-meta-group 
   display:grid;
   grid-template-columns:minmax(0,1fr);
   container-type:inline-size;
+  container-name:wb-everyday;
   box-sizing:border-box;
   width:100%;
   min-width:0;
@@ -5643,15 +5644,38 @@ body:not(.is-mobile) .workbench .wb-life-primary-card .wb-today-meta > .wb-meta-
   .workbench .wb-cards .wb-card { gap:3px; }
   .workbench .wb-cards .wb-num { min-inline-size:0; }
 }
-@container (min-width:1120px) {
-  body:not(.is-mobile) .workbench:not(.wb-editorial-mobile) .wb-everyday-body {
-    grid-template-columns:minmax(0,1fr) minmax(280px,26%);
+/* 使用实际 EVERYDAY 容器宽度而非屏幕宽度；900px 起为生活卡与快捷侧栏预留空间。 */
+@container wb-everyday (min-width:900px) {
+  body:not(.is-mobile) .workbench .wb-everyday-body {
+    grid-template-columns:minmax(0,1fr) minmax(250px,26%);
     gap:20px;
   }
-  body:not(.is-mobile) .workbench:not(.wb-editorial-mobile) .wb-everyday-main { grid-column:1; grid-row:1; }
-  body:not(.is-mobile) .workbench:not(.wb-editorial-mobile) .wb-life-quick-slot { grid-column:2; grid-row:1; }
-  body:not(.is-mobile) .workbench:not(.wb-editorial-mobile) .wb-recent-native .wb-recent-tools { gap:4px; }
-  body:not(.is-mobile) .workbench:not(.wb-editorial-mobile) .wb-recent-native .wb-recent-link { padding-inline:3px !important; }
+  body:not(.is-mobile) .workbench .wb-everyday-main { grid-column:1; grid-row:1; }
+  body:not(.is-mobile) .workbench .wb-life-quick-slot { grid-column:2; grid-row:1; }
+  body:not(.is-mobile) .workbench .wb-recent-native .wb-recent-tools { gap:4px; }
+  body:not(.is-mobile) .workbench .wb-recent-native .wb-recent-link {
+    padding-inline:8px 3px !important;
+    justify-content:center;
+    position:relative;
+  }
+  /* 与宽屏探索目录同款：选中只保留标题墨色和2px主题竖线。
+     使用 ::after 避免历史按钮分隔符 ::before 的 display:none !important。 */
+  body:not(.is-mobile) .workbench .wb-recent-native .wb-recent-link:is(.is-active,[aria-expanded="true"],:active) {
+    opacity:1;
+    color:var(--text-normal) !important;
+    background:transparent !important;
+  }
+  body:not(.is-mobile) .workbench .wb-recent-native .wb-recent-link:is(.is-active,[aria-expanded="true"],:active)::after {
+    content:"";
+    position:absolute;
+    inset-inline-start:0;
+    top:8px;
+    bottom:8px;
+    width:2px;
+    border-radius:2px;
+    background:var(--interactive-accent,var(--color-accent));
+    pointer-events:none;
+  }
 }
 @container (max-width:340px) {
   .workbench .wb-recent-native .wb-recent-tools { gap:4px; }
