@@ -53,7 +53,7 @@
 
 ## 4. 色彩和表面
 
-- Home 画布：浅色模式纯白（`--jade-home-paper:#fff`），取消原4%主题染色；深色模式保留原 `color-mix(in srgb,var(--background-primary) 96%,var(--interactive-accent,var(--color-accent)) 4%)`。仅作用于 Home 阅读/编辑与对应外层；票根孔洞同步引用画布颜色以维持镂空效果，不改变卡片表面、边框、局部强调色或侧栏。
+- Home 画布：浅色模式为97%纯白与3%当前主题强调色混合（`--jade-home-paper:color-mix(in srgb,white 97%,var(--interactive-accent,var(--color-accent)) 3%)`）；深色模式保留原 `color-mix(in srgb,var(--background-primary) 96%,var(--interactive-accent,var(--color-accent)) 4%)`。仅作用于 Home 阅读/编辑与对应外层；票根孔洞同步引用画布颜色以维持镂空效果，不改变卡片表面、边框、局部强调色或侧栏。
 - 普通 Markdown 浅色纯白，深色沿用原主题主背景；侧栏无专门背景覆盖，交由 Border 主题决定。
 - 通用卡片表面和细框优先 `--wb-card-surface`（主题主背景）、`--wb-card-border`（主题边框色）。保留 EVERYDAY 原有主题染色，不因为画布改色而连带重配。主标题/关键文本使用 `--text-normal`；正文/摘要、日期/来源/标签通过共享阅读色或次级色令牌区分。新建颜色语义时优先参考主文字75%和55%的动态混色，避免太浅；不要以此未经授权覆盖当前各组件。
 - 唯一强调色来源是当前主题；页眉统计数字与月份数字共用 `--wb-date-number-color`，新闻分类共用现行主题色语义，不按分类分配彩虹色。NEWS 分类、随机重逢时间印记与探索选中标签统一引用 Home 根节点解析的 `--wb-news-label-ink` 和 `--wb-news-label-bg`（保留 NEWS 原墨色及8%主题色微底）；宽屏目录的2px选中竖线与标签同墨色，正文标题仍用主文字色。不得在探索子树重新取原始亮强调色造成色差。颜色只能引用主题变量、透明或动态 color-mix；SVG 遮罩的黑白仅为遮罩几何，不是可见固定色。
