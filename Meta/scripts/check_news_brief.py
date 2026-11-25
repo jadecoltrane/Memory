@@ -21,7 +21,10 @@ HOME = ROOT / "Home.md"
 CANDIDATES = ROOT / ".news-candidates.md"
 
 TITLE_RE = re.compile(r"^> \[!feed\][+-]? 简讯\s*$")
-REUNION_RE = re.compile(r"^```dataviewjs\n// 随机重逢", re.M)
+DV_BLOCK_RE = re.compile(r"^```dataviewjs[ \t]*\n(.*?)^```[ \t]*$", re.M | re.S)
+RHYTHM_MARK = "// 🌿 生活节奏："
+ART_MARK = 'const artHeading = dv.container.createEl("div", { cls: "wb-life-editorial-heading wb-art-editorial-heading", text: "DAILY ART" });'
+REUNION_MARK = "// 随机重逢:"
 ARTICLE_LINK_RE = re.compile(r"^原文：\[查看原文\]\((https://[^)\s]+)\)$")
 LINK_RE = re.compile(r"https?://|www\.|\[[^\]]+\]\([^)]+\)")
 EMPTY_MARK = "今日未抓到"
@@ -167,13 +170,19 @@ def main() -> int:
 
     before = "\n".join(text.split("\n")[:s]).rstrip("\n")
     after = "\n".join(text.split("\n")[e:]).lstrip("\n")
-    rhythm_start = before.rfind("```dataviewjs\n// 🌿 生活节奏")
-    if rhythm_start < 0 or before.rfind("```dataviewjs\n") != rhythm_start or not before.endswith("\n```"):
-        errs.append("简讯必须紧接生活节奏 DataviewJS 块(只许空行)")
-    if not after.startswith("```dataviewjs\n// 随机重逢"):
+    # 块内允许已有防双击前导代码；以完整代码块与独立业务标记验证真实顺序。
+    before_blocks = list(DV_BLOCK_RE.finditer(before))
+    if (
+        len(before_blocks) < 2
+        or RHYTHM_MARK not in before_blocks[-2].group(1)
+        or ART_MARK not in before_blocks[-1].group(1)
+        or before[before_blocks[-2].end():before_blocks[-1].start()].strip()
+        or before[before_blocks[-1].end():].strip()
+    ):
+        errs.append("简讯前必须依次紧接生活节奏、画作 DataviewJS 块(只许空行)")
+    following = DV_BLOCK_RE.match(after)
+    if not following or REUNION_MARK not in following.group(1):
         errs.append("简讯后必须紧接随机重逢 DataviewJS 块(只许空行)")
-    if not REUNION_RE.search(after):
-        errs.append("缺少后续随机重逢 DataviewJS 块")
 
     items = split_items(body)
     joined = "\n".join(body)

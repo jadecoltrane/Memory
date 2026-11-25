@@ -496,233 +496,6 @@ linksCard.addEventListener("keydown", e => {if (e.key === "Enter" || e.key === "
     if(--guard.refs===0)guard.dispose();
   });
 })();
-const p = dv.current();
-// closest(".workbench") 而非 querySelector——reading/source 两个视图容器都在 DOM 里,querySelector 只会拿第一个,可能拿到隐藏的那个
-const root = dv.container.closest(".workbench");
-
-// 清掉历史版本用 setProperty 写在容器上的内联变量。这两个变量的定义已经搬回 CSS,
-// 但内联值挂在 DOM 元素上,删掉写它的代码并不会让它消失——只要视图不被重建就一直
-// 压着 CSS 里的新值(2026-08-16:胶囊死活不变色就是 --wb-accent 还留着画作取的土黄)。
-// 每次渲染主动 remove 一次,不用靠用户重启 Obsidian
-root?.style.removeProperty("--wb-accent");
-root?.style.removeProperty("--wb-page-gradient");
-
-const artHeading = dv.container.createEl("div", { cls: "wb-life-editorial-heading wb-art-editorial-heading", text: "DAILY ART" });
-const banner = dv.container.createEl("div", { cls: "wb-daily-painting" });
-// 美术馆式陈列：左侧原作装裱在展墙上，右侧以作品墙签呈现信息；布局由 CSS 响应式控制。
-const imgWrap = banner.createEl("div", { cls: "wb-daily-painting-imgwrap" });
-const bimg = imgWrap.createEl("img", { cls: "wb-daily-painting-img" });
-if (p["painting-url"]) bimg.src = p["painting-url"];
-bimg.alt = String(p["painting-title"] ?? "每日画作");
-// 主动赏画：由非 IMG 点击层独占打开/缩放；不接管触摸滚动或捏合。
-const artDoc=banner.ownerDocument;
-if(p["painting-url"]&&typeof artDoc.createElement("dialog").showModal==="function"){
-  const viewer=banner.createEl("dialog",{cls:"wb-art-viewer",attr:{"aria-label":"沉浸赏画",autofocus:""}});
-  const toolbar=viewer.createEl("div",{cls:"wb-art-viewer-toolbar"});
-  const zoom=toolbar.createEl("button",{cls:"wb-art-viewer-control",text:"放大",attr:{type:"button","aria-pressed":"false","aria-label":"放大画作"}});
-  const close=toolbar.createEl("button",{cls:"wb-art-viewer-control",text:"关闭",attr:{type:"button","aria-label":"关闭赏画"}});
-  const viewport=viewer.createEl("div",{cls:"wb-art-viewer-viewport",attr:{tabindex:"0","aria-label":"画作浏览区，可滚动查看放大图像"}});
-  const imageHit=viewport.createEl("div",{cls:"wb-art-viewer-image-hit",attr:{role:"button",tabindex:"0","aria-label":"放大画作："+bimg.alt,"aria-pressed":"false"}});
-  const full=imageHit.createEl("img",{cls:"wb-art-viewer-image",attr:{alt:bimg.alt,draggable:"false","aria-hidden":"true"}});
-  full.style.pointerEvents="none";
-  viewer.createEl("div",{cls:"wb-art-viewer-caption",text:bimg.alt});
-  const consume=event=>{if(event.cancelable)event.preventDefault();event.stopImmediatePropagation();};
-  let keyboardFocus=false;
-  const setZoom=(on,event)=>{
-    const rect=full.getBoundingClientRect();
-    const fx=event&&rect.width?Math.max(0,Math.min(1,(event.clientX-rect.left)/rect.width)):.5;
-    const fy=event&&rect.height?Math.max(0,Math.min(1,(event.clientY-rect.top)/rect.height)):.5;
-    viewport.classList.toggle("is-zoomed",on);
-    zoom.setAttribute("aria-pressed",String(on));
-    zoom.setAttribute("aria-label",on?"还原画作":"放大画作");
-    zoom.setText(on?"还原":"放大");
-    imageHit.setAttribute("aria-pressed",String(on));
-    imageHit.setAttribute("aria-label",(on?"还原画作：":"放大画作：")+bimg.alt);
-    if(on){
-      viewport.scrollLeft=full.offsetWidth*fx-viewport.clientWidth/2;
-      viewport.scrollTop=full.offsetHeight*fy-viewport.clientHeight/2;
-    }else{viewport.scrollTop=0;viewport.scrollLeft=0;}
-  };
-  const openArt=fromKeyboard=>{
-    if(viewer.open||!viewer.isConnected)return;
-    keyboardFocus=fromKeyboard;
-    full.src=bimg.currentSrc||bimg.src;
-    setZoom(false);
-    try{
-      viewer.showModal();
-      viewer.focus({preventScroll:true});
-    }catch(_){}
-  };
-  imgWrap.classList.add("wb-art-interactive");
-  imgWrap.setAttribute("role","button");imgWrap.tabIndex=0;
-  imgWrap.setAttribute("aria-label","沉浸欣赏："+bimg.alt);
-  imgWrap.setAttribute("aria-haspopup","dialog");
-  // IMG 本身不接收指针，避免宿主图片查看器把同一次点击解释为原生预览。
-  bimg.style.pointerEvents="none";bimg.draggable=false;
-  imgWrap.addEventListener("click",event=>{consume(event);openArt(event.detail===0);});
-  imgWrap.addEventListener("dblclick",consume);
-  imgWrap.addEventListener("contextmenu",consume);
-  imgWrap.addEventListener("keydown",event=>{
-    if(event.key==="Enter"||event.key===" "){consume(event);openArt(true);}
-  });
-  imageHit.addEventListener("click",event=>{
-    consume(event);setZoom(!viewport.classList.contains("is-zoomed"),event.detail?event:undefined);
-  });
-  imageHit.addEventListener("dblclick",consume);
-  imageHit.addEventListener("contextmenu",consume);
-  imageHit.addEventListener("keydown",event=>{
-    if(event.key==="Enter"||event.key===" "){consume(event);setZoom(!viewport.classList.contains("is-zoomed"));}
-  });
-  viewer.addEventListener("pointerdown",()=>{keyboardFocus=false;});
-  viewer.addEventListener("keydown",()=>{keyboardFocus=true;});
-  zoom.addEventListener("click",event=>{consume(event);setZoom(!viewport.classList.contains("is-zoomed"));});
-  close.addEventListener("click",event=>{consume(event);if(viewer.open)viewer.close();});
-  viewer.addEventListener("click",event=>{
-    // 关闭或缩放的点击不穿透对话框。仅真正点击外部背景才关闭。
-    event.stopPropagation();
-    if(event.target!==viewer)return;
-    const r=viewer.getBoundingClientRect();
-    if(event.clientX<r.left||event.clientX>r.right||event.clientY<r.top||event.clientY>r.bottom){
-      consume(event);if(viewer.open)viewer.close();
-    }
-  });
-  viewer.addEventListener("cancel",event=>{consume(event);if(viewer.open)viewer.close();});
-  viewer.addEventListener("close",()=>{
-    setZoom(false);
-    if(!imgWrap.isConnected)return;
-    if(keyboardFocus)imgWrap.focus({preventScroll:true});
-    else if(artDoc.activeElement===imgWrap)imgWrap.blur();
-  });
-  dv.component?.register?.(()=>{if(viewer.open)viewer.close();viewer.remove();});
-}
-// 原作保持完整比例、不裁切；衬纸与画框只由 CSS 呈现，不改动作品图像。
-const caption = banner.createEl("div", { cls: "wb-daily-painting-side" });
-const artworkTitleText = String(p["painting-title"] ?? "").trim();
-const artworkTitleMatch = artworkTitleText.match(/^(.+?)《(.+?)》(?:\((.*?)\))?$/);
-if (artworkTitleMatch) {
-  caption.createEl("div", { cls: "wb-daily-painting-name", text: artworkTitleMatch[2] });
-  caption.createEl("div", { cls: "wb-daily-painting-artist", text: artworkTitleMatch[1] });
-  if (artworkTitleMatch[3]) {
-    caption.createEl("div", { cls: "wb-daily-painting-meta", text: artworkTitleMatch[3].replace(/、/g, " · ") });
-  }
-} else if (artworkTitleText) {
-  caption.createEl("div", { cls: "wb-daily-painting-name", text: artworkTitleText });
-}
-caption.createEl("div", { cls: "wb-daily-painting-desc", text: p["painting-intro"] ?? "" });
-// 导览默认收起:手机上卡片本来就占满一屏,展开与否由用户决定。每行「标签:正文」,标签加粗
-const guide = String(p["painting-guide"] ?? "").trim();
-if (guide) {
-  const det = caption.createEl("details", { cls: "wb-painting-guide" });
-  const guideSummary=det.createEl("summary", { text: "看懂这幅画" });
-  // 原生 details 保留键盘点击；在切换后测自然高度，合上动画完成才隐藏正文。
-  let guideMotion=null,guideWanted=det.open;
-  guideSummary.addEventListener("click",event=>{
-    event.preventDefault();
-    const from=getComputedStyle(det).height;
-    if(guideMotion){guideMotion.cancel();guideMotion=null;}
-    guideWanted=!guideWanted;
-    const opening=guideWanted;
-    det.open=opening;
-    if(det.ownerDocument.defaultView?.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches||typeof det.animate!=="function")return;
-    const to=getComputedStyle(det).height;
-    if(!opening)det.open=true;
-    try{
-      const anim=det.animate([{height:from,clipPath:"inset(0)"},{height:to,clipPath:"inset(0)"}],{duration:250,easing:"cubic-bezier(.2,.7,.2,1)",fill:"both"});
-      guideMotion=anim;
-      anim.finished.then(()=>{if(guideMotion===anim){det.open=opening;guideMotion=null;anim.cancel();}},()=>{});
-    }catch(_){det.open=opening;}
-  });
-  for (const row of guide.split("\n")) {
-    const m = row.match(/^([^::]+)[::](.*)$/);
-    const para = det.createEl("p");
-    if (m && m[1] === "资料") para.classList.add("wb-painting-guide-source");
-    if (m) { para.createEl("strong", { text: m[1] + " " }); para.appendText(m[2].trim()); }
-    else para.setText(row);
-  }
-}
-
-// 2026-08-16 删掉「按当天画作取主色调写进 --wb-accent」那段(canvas 采样 + 色相分桶投票)。
-// 用户要求胶囊固定用浅紫:强调色每天跟着画走,意味着整页配色每天赌一次运气,今天是土黄
-// 明天可能是墨绿,跟页面底色撞不撞全看画。--wb-accent 现在在 CSS 里直接指向 --wb-tint。
-
-const gen = p.generated;
-const genMs = gen?.toMillis ? gen.toMillis() : (gen ? new Date(String(gen)).getTime() : NaN);
-const ageH = isNaN(genMs) ? Infinity : (Date.now() - genMs) / 36e5;
-if (ageH > 48) dv.container.createEl("div", {
-  cls: "wb-heartbeat",
-  text: `⚠️ 工作台已 ${isFinite(ageH) ? Math.floor(ageH / 24) + " 天" : "很久"}没更新,每日任务可能没在跑`,
-});
-```
-
-```dataviewjs
-// Home 阅读模式统一防双击误入编辑；窗口级捕获、精确限定 Home 阅读 DOM，引用计数清理。
-(() => {
-  const view=dv.container.ownerDocument.defaultView;
-  if(!view||!dv.component?.register||dv.current()?.file?.path!=="Home.md")return;
-  const key=Symbol.for("jade.home.reading.doubletap.guard.v1");
-  let guard=view[key];
-  if(!guard){
-    const rootFor=event=>{
-      const target=event.target?.nodeType===1?event.target:event.target?.parentElement;
-      if(!target||target.closest("input,textarea,select,option,[contenteditable]:not([contenteditable=false]),.cm-editor"))return null;
-      return target.closest(".markdown-preview-view.workbench");
-    };
-    let touch=null,last=null;
-    const stop=event=>{event.stopImmediatePropagation();if(event.cancelable)event.preventDefault();};
-    const click=event=>{
-      if(event.detail>1&&rootFor(event))stop(event);
-    };
-    const dblclick=event=>{
-      if(!rootFor(event))return;
-      // 双击已经进入浏览器时，阻止宿主监听，但不额外阻止桌面文本选择。
-      event.stopImmediatePropagation();
-    };
-    const reset=()=>{touch=null;last=null;};
-    const touchStart=event=>{
-      const root=rootFor(event);
-      if(!root||event.touches.length!==1){reset();return;}
-      const p=event.touches[0];
-      touch={root,id:p.identifier,x:p.clientX,y:p.clientY,at:view.performance.now(),moved:false};
-    };
-    const touchMove=event=>{
-      if(!touch)return;
-      if(event.touches.length!==1){reset();return;}
-      const p=event.touches[0];
-      if(p.identifier!==touch.id||Math.hypot(p.clientX-touch.x,p.clientY-touch.y)>12){
-        touch.moved=true;last=null;
-      }
-    };
-    const touchEnd=event=>{
-      const current=touch;touch=null;
-      const root=rootFor(event),now=view.performance.now();
-      const p=current&&Array.from(event.changedTouches).find(point=>point.identifier===current.id);
-      if(!current||!root||root!==current.root||!p||event.touches.length||current.moved||
-        now-current.at>400||Math.hypot(p.clientX-current.x,p.clientY-current.y)>12){
-        last=null;return;
-      }
-      const prior=last;
-      last={root,x:p.clientX,y:p.clientY,at:now};
-      // 只吞掉同一 Home 视图原地快速重复的第二次短触，首击、换位置点击、长按及拖动不受影响。
-      if(prior&&prior.root===root&&now-prior.at<=350&&Math.hypot(p.clientX-prior.x,p.clientY-prior.y)<=24){
-        last=null;stop(event);
-      }
-    };
-    const handlers=[["click",click,false],["dblclick",dblclick,true],
-      ["touchstart",touchStart,true],["touchmove",touchMove,true],
-      ["touchend",touchEnd,false],["touchcancel",reset,true]];
-    for(const [type,fn,passive] of handlers)view.addEventListener(type,fn,{capture:true,passive});
-    guard={refs:0,dispose:()=>{
-      for(const [type,fn] of handlers)view.removeEventListener(type,fn,true);
-      reset();
-      if(view[key]===guard)delete view[key];
-    }};
-    view[key]=guard;
-  }
-  guard.refs++;
-  dv.component.register(()=>{
-    if(--guard.refs===0)guard.dispose();
-  });
-})();
 // 🌿 生活节奏：今日事项与真实记录分层；成长区自动呈现已有笔记，不推断进步结论。
 const RHYTHM="Profile/成长轨迹.md";
 const WEEK_PLAN="Profile/每周计划.md";
@@ -1809,6 +1582,233 @@ void render().catch(e=>{
     label(lifeCore,"今日概览暂时无法显示，请重新打开首页。");
   }
   console.warn("Home 生活节奏渲染失败",e);
+});
+```
+
+```dataviewjs
+// Home 阅读模式统一防双击误入编辑；窗口级捕获、精确限定 Home 阅读 DOM，引用计数清理。
+(() => {
+  const view=dv.container.ownerDocument.defaultView;
+  if(!view||!dv.component?.register||dv.current()?.file?.path!=="Home.md")return;
+  const key=Symbol.for("jade.home.reading.doubletap.guard.v1");
+  let guard=view[key];
+  if(!guard){
+    const rootFor=event=>{
+      const target=event.target?.nodeType===1?event.target:event.target?.parentElement;
+      if(!target||target.closest("input,textarea,select,option,[contenteditable]:not([contenteditable=false]),.cm-editor"))return null;
+      return target.closest(".markdown-preview-view.workbench");
+    };
+    let touch=null,last=null;
+    const stop=event=>{event.stopImmediatePropagation();if(event.cancelable)event.preventDefault();};
+    const click=event=>{
+      if(event.detail>1&&rootFor(event))stop(event);
+    };
+    const dblclick=event=>{
+      if(!rootFor(event))return;
+      // 双击已经进入浏览器时，阻止宿主监听，但不额外阻止桌面文本选择。
+      event.stopImmediatePropagation();
+    };
+    const reset=()=>{touch=null;last=null;};
+    const touchStart=event=>{
+      const root=rootFor(event);
+      if(!root||event.touches.length!==1){reset();return;}
+      const p=event.touches[0];
+      touch={root,id:p.identifier,x:p.clientX,y:p.clientY,at:view.performance.now(),moved:false};
+    };
+    const touchMove=event=>{
+      if(!touch)return;
+      if(event.touches.length!==1){reset();return;}
+      const p=event.touches[0];
+      if(p.identifier!==touch.id||Math.hypot(p.clientX-touch.x,p.clientY-touch.y)>12){
+        touch.moved=true;last=null;
+      }
+    };
+    const touchEnd=event=>{
+      const current=touch;touch=null;
+      const root=rootFor(event),now=view.performance.now();
+      const p=current&&Array.from(event.changedTouches).find(point=>point.identifier===current.id);
+      if(!current||!root||root!==current.root||!p||event.touches.length||current.moved||
+        now-current.at>400||Math.hypot(p.clientX-current.x,p.clientY-current.y)>12){
+        last=null;return;
+      }
+      const prior=last;
+      last={root,x:p.clientX,y:p.clientY,at:now};
+      // 只吞掉同一 Home 视图原地快速重复的第二次短触，首击、换位置点击、长按及拖动不受影响。
+      if(prior&&prior.root===root&&now-prior.at<=350&&Math.hypot(p.clientX-prior.x,p.clientY-prior.y)<=24){
+        last=null;stop(event);
+      }
+    };
+    const handlers=[["click",click,false],["dblclick",dblclick,true],
+      ["touchstart",touchStart,true],["touchmove",touchMove,true],
+      ["touchend",touchEnd,false],["touchcancel",reset,true]];
+    for(const [type,fn,passive] of handlers)view.addEventListener(type,fn,{capture:true,passive});
+    guard={refs:0,dispose:()=>{
+      for(const [type,fn] of handlers)view.removeEventListener(type,fn,true);
+      reset();
+      if(view[key]===guard)delete view[key];
+    }};
+    view[key]=guard;
+  }
+  guard.refs++;
+  dv.component.register(()=>{
+    if(--guard.refs===0)guard.dispose();
+  });
+})();
+const p = dv.current();
+// closest(".workbench") 而非 querySelector——reading/source 两个视图容器都在 DOM 里,querySelector 只会拿第一个,可能拿到隐藏的那个
+const root = dv.container.closest(".workbench");
+
+// 清掉历史版本用 setProperty 写在容器上的内联变量。这两个变量的定义已经搬回 CSS,
+// 但内联值挂在 DOM 元素上,删掉写它的代码并不会让它消失——只要视图不被重建就一直
+// 压着 CSS 里的新值(2026-08-16:胶囊死活不变色就是 --wb-accent 还留着画作取的土黄)。
+// 每次渲染主动 remove 一次,不用靠用户重启 Obsidian
+root?.style.removeProperty("--wb-accent");
+root?.style.removeProperty("--wb-page-gradient");
+
+const artHeading = dv.container.createEl("div", { cls: "wb-life-editorial-heading wb-art-editorial-heading", text: "DAILY ART" });
+const banner = dv.container.createEl("div", { cls: "wb-daily-painting" });
+// 美术馆式陈列：左侧原作装裱在展墙上，右侧以作品墙签呈现信息；布局由 CSS 响应式控制。
+const imgWrap = banner.createEl("div", { cls: "wb-daily-painting-imgwrap" });
+const bimg = imgWrap.createEl("img", { cls: "wb-daily-painting-img" });
+if (p["painting-url"]) bimg.src = p["painting-url"];
+bimg.alt = String(p["painting-title"] ?? "每日画作");
+// 主动赏画：由非 IMG 点击层独占打开/缩放；不接管触摸滚动或捏合。
+const artDoc=banner.ownerDocument;
+if(p["painting-url"]&&typeof artDoc.createElement("dialog").showModal==="function"){
+  const viewer=banner.createEl("dialog",{cls:"wb-art-viewer",attr:{"aria-label":"沉浸赏画",autofocus:""}});
+  const toolbar=viewer.createEl("div",{cls:"wb-art-viewer-toolbar"});
+  const zoom=toolbar.createEl("button",{cls:"wb-art-viewer-control",text:"放大",attr:{type:"button","aria-pressed":"false","aria-label":"放大画作"}});
+  const close=toolbar.createEl("button",{cls:"wb-art-viewer-control",text:"关闭",attr:{type:"button","aria-label":"关闭赏画"}});
+  const viewport=viewer.createEl("div",{cls:"wb-art-viewer-viewport",attr:{tabindex:"0","aria-label":"画作浏览区，可滚动查看放大图像"}});
+  const imageHit=viewport.createEl("div",{cls:"wb-art-viewer-image-hit",attr:{role:"button",tabindex:"0","aria-label":"放大画作："+bimg.alt,"aria-pressed":"false"}});
+  const full=imageHit.createEl("img",{cls:"wb-art-viewer-image",attr:{alt:bimg.alt,draggable:"false","aria-hidden":"true"}});
+  full.style.pointerEvents="none";
+  viewer.createEl("div",{cls:"wb-art-viewer-caption",text:bimg.alt});
+  const consume=event=>{if(event.cancelable)event.preventDefault();event.stopImmediatePropagation();};
+  let keyboardFocus=false;
+  const setZoom=(on,event)=>{
+    const rect=full.getBoundingClientRect();
+    const fx=event&&rect.width?Math.max(0,Math.min(1,(event.clientX-rect.left)/rect.width)):.5;
+    const fy=event&&rect.height?Math.max(0,Math.min(1,(event.clientY-rect.top)/rect.height)):.5;
+    viewport.classList.toggle("is-zoomed",on);
+    zoom.setAttribute("aria-pressed",String(on));
+    zoom.setAttribute("aria-label",on?"还原画作":"放大画作");
+    zoom.setText(on?"还原":"放大");
+    imageHit.setAttribute("aria-pressed",String(on));
+    imageHit.setAttribute("aria-label",(on?"还原画作：":"放大画作：")+bimg.alt);
+    if(on){
+      viewport.scrollLeft=full.offsetWidth*fx-viewport.clientWidth/2;
+      viewport.scrollTop=full.offsetHeight*fy-viewport.clientHeight/2;
+    }else{viewport.scrollTop=0;viewport.scrollLeft=0;}
+  };
+  const openArt=fromKeyboard=>{
+    if(viewer.open||!viewer.isConnected)return;
+    keyboardFocus=fromKeyboard;
+    full.src=bimg.currentSrc||bimg.src;
+    setZoom(false);
+    try{
+      viewer.showModal();
+      viewer.focus({preventScroll:true});
+    }catch(_){}
+  };
+  imgWrap.classList.add("wb-art-interactive");
+  imgWrap.setAttribute("role","button");imgWrap.tabIndex=0;
+  imgWrap.setAttribute("aria-label","沉浸欣赏："+bimg.alt);
+  imgWrap.setAttribute("aria-haspopup","dialog");
+  // IMG 本身不接收指针，避免宿主图片查看器把同一次点击解释为原生预览。
+  bimg.style.pointerEvents="none";bimg.draggable=false;
+  imgWrap.addEventListener("click",event=>{consume(event);openArt(event.detail===0);});
+  imgWrap.addEventListener("dblclick",consume);
+  imgWrap.addEventListener("contextmenu",consume);
+  imgWrap.addEventListener("keydown",event=>{
+    if(event.key==="Enter"||event.key===" "){consume(event);openArt(true);}
+  });
+  imageHit.addEventListener("click",event=>{
+    consume(event);setZoom(!viewport.classList.contains("is-zoomed"),event.detail?event:undefined);
+  });
+  imageHit.addEventListener("dblclick",consume);
+  imageHit.addEventListener("contextmenu",consume);
+  imageHit.addEventListener("keydown",event=>{
+    if(event.key==="Enter"||event.key===" "){consume(event);setZoom(!viewport.classList.contains("is-zoomed"));}
+  });
+  viewer.addEventListener("pointerdown",()=>{keyboardFocus=false;});
+  viewer.addEventListener("keydown",()=>{keyboardFocus=true;});
+  zoom.addEventListener("click",event=>{consume(event);setZoom(!viewport.classList.contains("is-zoomed"));});
+  close.addEventListener("click",event=>{consume(event);if(viewer.open)viewer.close();});
+  viewer.addEventListener("click",event=>{
+    // 关闭或缩放的点击不穿透对话框。仅真正点击外部背景才关闭。
+    event.stopPropagation();
+    if(event.target!==viewer)return;
+    const r=viewer.getBoundingClientRect();
+    if(event.clientX<r.left||event.clientX>r.right||event.clientY<r.top||event.clientY>r.bottom){
+      consume(event);if(viewer.open)viewer.close();
+    }
+  });
+  viewer.addEventListener("cancel",event=>{consume(event);if(viewer.open)viewer.close();});
+  viewer.addEventListener("close",()=>{
+    setZoom(false);
+    if(!imgWrap.isConnected)return;
+    if(keyboardFocus)imgWrap.focus({preventScroll:true});
+    else if(artDoc.activeElement===imgWrap)imgWrap.blur();
+  });
+  dv.component?.register?.(()=>{if(viewer.open)viewer.close();viewer.remove();});
+}
+// 原作保持完整比例、不裁切；衬纸与画框只由 CSS 呈现，不改动作品图像。
+const caption = banner.createEl("div", { cls: "wb-daily-painting-side" });
+const artworkTitleText = String(p["painting-title"] ?? "").trim();
+const artworkTitleMatch = artworkTitleText.match(/^(.+?)《(.+?)》(?:\((.*?)\))?$/);
+if (artworkTitleMatch) {
+  caption.createEl("div", { cls: "wb-daily-painting-name", text: artworkTitleMatch[2] });
+  caption.createEl("div", { cls: "wb-daily-painting-artist", text: artworkTitleMatch[1] });
+  if (artworkTitleMatch[3]) {
+    caption.createEl("div", { cls: "wb-daily-painting-meta", text: artworkTitleMatch[3].replace(/、/g, " · ") });
+  }
+} else if (artworkTitleText) {
+  caption.createEl("div", { cls: "wb-daily-painting-name", text: artworkTitleText });
+}
+caption.createEl("div", { cls: "wb-daily-painting-desc", text: p["painting-intro"] ?? "" });
+// 导览默认收起:手机上卡片本来就占满一屏,展开与否由用户决定。每行「标签:正文」,标签加粗
+const guide = String(p["painting-guide"] ?? "").trim();
+if (guide) {
+  const det = caption.createEl("details", { cls: "wb-painting-guide" });
+  const guideSummary=det.createEl("summary", { text: "看懂这幅画" });
+  // 原生 details 保留键盘点击；在切换后测自然高度，合上动画完成才隐藏正文。
+  let guideMotion=null,guideWanted=det.open;
+  guideSummary.addEventListener("click",event=>{
+    event.preventDefault();
+    const from=getComputedStyle(det).height;
+    if(guideMotion){guideMotion.cancel();guideMotion=null;}
+    guideWanted=!guideWanted;
+    const opening=guideWanted;
+    det.open=opening;
+    if(det.ownerDocument.defaultView?.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches||typeof det.animate!=="function")return;
+    const to=getComputedStyle(det).height;
+    if(!opening)det.open=true;
+    try{
+      const anim=det.animate([{height:from,clipPath:"inset(0)"},{height:to,clipPath:"inset(0)"}],{duration:250,easing:"cubic-bezier(.2,.7,.2,1)",fill:"both"});
+      guideMotion=anim;
+      anim.finished.then(()=>{if(guideMotion===anim){det.open=opening;guideMotion=null;anim.cancel();}},()=>{});
+    }catch(_){det.open=opening;}
+  });
+  for (const row of guide.split("\n")) {
+    const m = row.match(/^([^::]+)[::](.*)$/);
+    const para = det.createEl("p");
+    if (m && m[1] === "资料") para.classList.add("wb-painting-guide-source");
+    if (m) { para.createEl("strong", { text: m[1] + " " }); para.appendText(m[2].trim()); }
+    else para.setText(row);
+  }
+}
+
+// 2026-08-16 删掉「按当天画作取主色调写进 --wb-accent」那段(canvas 采样 + 色相分桶投票)。
+// 用户要求胶囊固定用浅紫:强调色每天跟着画走,意味着整页配色每天赌一次运气,今天是土黄
+// 明天可能是墨绿,跟页面底色撞不撞全看画。--wb-accent 现在在 CSS 里直接指向 --wb-tint。
+
+const gen = p.generated;
+const genMs = gen?.toMillis ? gen.toMillis() : (gen ? new Date(String(gen)).getTime() : NaN);
+const ageH = isNaN(genMs) ? Infinity : (Date.now() - genMs) / 36e5;
+if (ageH > 48) dv.container.createEl("div", {
+  cls: "wb-heartbeat",
+  text: `⚠️ 工作台已 ${isFinite(ageH) ? Math.floor(ageH / 24) + " 天" : "很久"}没更新,每日任务可能没在跑`,
 });
 ```
 

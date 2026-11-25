@@ -91,7 +91,7 @@ jobs:
           python3 Meta/scripts/lint_memory.py
           python3 Meta/scripts/check_personal_almanac.py
           python3 Meta/scripts/reading_log.py --check
-          # 简讯:位置(生活节奏之后、随机重逢之前)、每条无外链且有纯文本来源、标题与媒体名匹配候选清单、每条有「影响」且扯到车的不超过 1 条、和上一期不撞标题。拦住了 auto-rerun 会整轮重跑
+          # 简讯:位置(生活节奏→画作→简讯→随机重逢)、每条无外链且有纯文本来源、标题与媒体名匹配候选清单、每条有「影响」且扯到车的不超过 1 条、和上一期不撞标题。拦住了 auto-rerun 会整轮重跑
           python3 Meta/scripts/check_news_brief.py
           # 画作查重同样拦在提交之前:重复的画推上去,用户第二天才看得见。
           # --check 不通过整步失败,auto-rerun.yml 整轮重跑时台账没变、会换一幅。

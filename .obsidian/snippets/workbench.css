@@ -5995,8 +5995,8 @@ body:not(.is-mobile) .markdown-source-view.workbench .cm-editor > .cm-scroller {
 .markdown-preview-view.workbench .markdown-preview-sizer > .markdown-preview-pusher:empty:is(:not([style]),[style="height: 0px;"],[style="height:0px;"],[style="height: 0px"],[style="height:0px"]) {
   display:none !important;
 }
-/* 刊头后若直接为名画，局部把原20px栏目间距收至16px；不改变其他模块间距。 */
-.workbench .markdown-preview-sizer > :has(.wb-quicknav):has(+ :has(.wb-daily-painting)) {
+/* 刊头后若直接为 EVERYDAY，沿用首栏16px间距；不改变其他模块间距。 */
+.workbench .markdown-preview-sizer > :has(.wb-quicknav):has(+ :has(.wb-habits)) {
   margin-block-end:-4px;
 }
 /* 月周栏月份文字与页眉统计共用正文规格；统计使用常规字重和主题墨色。 */
