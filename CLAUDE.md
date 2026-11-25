@@ -10,7 +10,7 @@
 
 **目录**:`Notes/` 收藏、`Concepts/` 概念枢纽、`Profile/` 画像、`Meta/` 规则与脚本、`Archive/` 退役区、`Works/` 成品与草稿、`Diary/` 发生过的事。`Archive/`、`Works/` 不进索引/图谱/lint;`Diary/` 只把最近一个月列进索引,不进图谱、不受 lint 管、**GC 绝对不许去重合并**。规则在各自 README。
 
-**自动化分工**:每日工作台与每周 GC 由已配置的定时任务负责;push 后 lint、索引重建、异常删除报警等及时检查,只有当前实际启用的 GitHub 事件工作流才可提供即时响应。每小时巡检不能冒充 push 即时通知。具体调度、迁移状态与执行要求见 `Meta/CHATGPT_AUTOMATIONS.md` 和现有工作流;**普通对话不自行启动日更、GC、备份或 Actions**。不要假设任何自动化已运行成功。
+**自动化分工**:每日工作台与每周 GC 由已配置的定时任务负责;push 后 lint、索引重建等及时检查（静默丢失哨兵已按用户要求停用，不再自动报警）,只有当前实际启用的 GitHub 事件工作流才可提供即时响应。每小时巡检不能冒充 push 即时通知。具体调度、迁移状态与执行要求见 `Meta/CHATGPT_AUTOMATIONS.md` 和现有工作流;**普通对话不自行启动日更、GC、备份或 Actions**。不要假设任何自动化已运行成功。
 
 **找东西**:有本地 Python 环境时优先用 `python3 Meta/scripts/search_memory.py 查询词`,按相关度和概念 aliases 扩展;没有本地环境时先读 `Meta/index.md`,再用已授权的 GitHub 搜索/API 定位相关文件,按需沿概念 aliases 扩展。不要用无目标的整库遍历代替检索。
 
