@@ -627,7 +627,7 @@ body.is-mobile .markdown-source-view.workbench .cm-editor > .cm-scroller {
   display:grid;
   position:relative;
   grid-template-columns:repeat(3,minmax(0,1fr));
-  gap:0;
+  gap:8px;
   align-self:stretch;
   margin:14px 0 0;
 }
@@ -638,16 +638,11 @@ body.is-mobile .markdown-source-view.workbench .cm-editor > .cm-scroller {
   justify-content:center;
   gap:6px;
   min-width:0;
-  min-height:38px;
   box-sizing:border-box;
-  padding:6px 12px;
-  background:transparent !important;
-  border:0 !important;
-  border-radius:8px !important;
-  box-shadow:none !important;
+  padding:5px 10px;
   color:var(--wb-muted-text);
   cursor:pointer;
-  transition:background 200ms ease,color 200ms ease;
+  transition:background 200ms ease,color 200ms ease,border-color 200ms ease;
 }
 .workbench .wb-recent-link .wb-num {
   display:inline-flex;
@@ -665,32 +660,29 @@ body.is-mobile .markdown-source-view.workbench .cm-editor > .cm-scroller {
   font-family:var(--wb-editorial-ui);
 }
 .workbench .wb-recent-tools > .wb-recent-link + .wb-recent-link::before {
-  content:"";
-  position:absolute;
-  inset-inline-start:0;
-  top:28%;
-  bottom:28%;
-  width:1px;
-  background:color-mix(in srgb,var(--text-muted) 20%,transparent);
-  pointer-events:none;
+  content:none !important;
+  display:none !important;
 }
 .workbench .wb-recent-arrow { display:none !important; }
-.workbench .wb-recent-link.is-active { color:var(--interactive-accent); }
+
 .workbench .wb-card:focus-visible,.workbench .wb-recent-link:focus-visible {
   outline:2px solid var(--interactive-accent); outline-offset:2px;
 }
 @media (hover:hover) and (pointer:fine) {
   .workbench .wb-card:hover { background:color-mix(in srgb,var(--interactive-accent) 5%,transparent) !important; }
   .workbench .wb-recent-link:hover {
-    color:var(--text-normal);
-    background:color-mix(in srgb,var(--interactive-accent) 5%,transparent) !important;
+    color:var(--wb-accent-text) !important;
+    background:color-mix(in srgb,var(--wb-accent) 10%,var(--wb-surface)) !important;
+    border-color:var(--wb-accent-line) !important;
   }
 }
 .workbench .wb-card:active,
 .workbench .wb-card.is-active { background:color-mix(in srgb,var(--interactive-accent) 8%,transparent) !important; }
 .workbench .wb-recent-link:active,
 .workbench .wb-recent-link.is-active {
-  background:color-mix(in srgb,var(--interactive-accent) 8%,transparent) !important;
+  color:var(--wb-accent-text) !important;
+  background:color-mix(in srgb,var(--wb-accent) 10%,var(--wb-surface)) !important;
+  border-color:var(--wb-accent-line) !important;
 }
 @container (max-width:520px) {
   .workbench .wb-recent-link { padding-inline:4px; gap:4px; }
@@ -4200,6 +4192,7 @@ body.is-mobile .workbench .wb-life-core.wb-life-mockup-layout {
   padding:0 !important;
   border:0;
 }
+.workbench .wb-recent-link,
 .workbench .wb-explore .wb-reunion-reroll,
 .workbench .wb-explore-native > summary.wb-action-pill,
 .workbench .wb-draw-answer-toggle.wb-action-pill,
@@ -4241,6 +4234,9 @@ body.is-mobile .workbench .wb-life-support-panel .wb-week-progress.wb-action-pil
   font-weight:var(--wb-editorial-body-weight) !important;
   color:var(--wb-muted-text) !important;
 }
+.workbench .wb-recent-link:active,
+.workbench .wb-recent-link.is-active,
+.workbench .wb-recent-link:focus-visible,
 .workbench .wb-explore .wb-reunion-reroll:active,
 .workbench .wb-explore-native > summary.wb-action-pill:active,
 .workbench .wb-draw-answer-toggle.wb-action-pill:active,
