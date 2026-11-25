@@ -243,7 +243,7 @@ const viewedPanel = (host) => {
   }
 };
 
-// 问候、日期、右上角线性统计与透明双列近期入口共用一个 DOM；不跨 Dataview 容器移动节点。
+// 问候、日期、右上角三项线性统计与下方三个透明近期入口共用一个 DOM；不跨 Dataview 容器移动节点。
 // Dataview 重新执行时，不在同一个嵌入容器重复保留快捷入口和面板。
 for(const old of dv.container.querySelectorAll(".wb-quicknav, .wb-panel"))old.remove();
 const quickNav = dv.container.createEl("div", { cls: "wb-quicknav" });
@@ -265,12 +265,11 @@ const panel = dv.container.createEl("div", { cls: "wb-panel" });
 panel.hidden = true;
 
 let activeCard = null;
-// 本地内联 SVG：四种线性图标共用 currentColor，不依赖外部图片或插件。
+// 本地内联 SVG：三种线性图标共用 currentColor，不依赖外部图片或插件。
 const statIconPaths = {
   book: ["M4 19.5A2.5 2.5 0 0 1 6.5 17H20", "M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2Z","M8 6h8"],
   bulb: ["M9 18h6", "M10 22h4", "M9 14c0-1.5-1-2-2-3a7 7 0 1 1 10 0c-1 1-2 1.5-2 3v1H9Z"],
   link: ["M10 13a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1.5 1.5", "M14 11a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1.5-1.5"],
-  edit: ["M12 4H5a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h13a2 2 0 0 0 2-2v-7", "M16 3a2 2 0 0 1 3 0l2 2a2 2 0 0 1 0 3l-9 9-4 1 1-4Z"],
 };
 const appendStatIcon = (card, icon) => {
   const host = card.createEl("span", { cls: "wb-quick-icon", attr: { "aria-hidden": "true" } });
@@ -294,8 +293,9 @@ const addTab = (icon, num, lbl, render, host = bar, style = "wb-card") => {
   if (style === "wb-card") {
     setQuickIcon(card, icon, lbl, num);
   } else {
-    card.setAttribute("aria-label", lbl);
-    card.setAttribute("title", lbl);
+    const name = num === null ? lbl : lbl + " " + String(num);
+    card.setAttribute("aria-label", name);
+    card.setAttribute("title", name);
     card.createEl("span", { cls: "wb-num", text: icon, attr: { "aria-hidden": "true" } });
     card.createEl("span", { cls: "wb-lbl", text: lbl });
     card.createEl("span", { cls: "wb-recent-arrow", text: "›", attr: { "aria-hidden": "true" } });
@@ -330,9 +330,9 @@ setQuickIcon(linksCard, "link", "双链", edges);
 linksCard.onclick = openGraph;
 linksCard.addEventListener("keydown", e => {if (e.key === "Enter" || e.key === " ") {e.preventDefault();openGraph();}});
 
-addTab("edit", editedToday.length, "今日编辑", recentPanel);
 addTab("🌱", null, "最新笔记", latestPanel, recentLinks, "wb-recent-link");
 addTab("👀", null, "最近浏览", viewedPanel, recentLinks, "wb-recent-link");
+addTab("📝", editedToday.length, "今日编辑", recentPanel, recentLinks, "wb-recent-link");
 
 
 ```
