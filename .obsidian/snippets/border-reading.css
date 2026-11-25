@@ -1034,24 +1034,48 @@ body:not(.is-mobile) .workspace-split.mod-right-split
   outline-offset: -2px;
 }
 
-/* 全部 Markdown 页面共享同一更淡的纸面。只染页面底层，不覆盖主题的
-   --background-primary，保持 Home 白卡、普通笔记的引用/代码块及其他控件原色。
-   --wb-page 仍专供既有生活卡片淡底，避免调页面时连带改变卡片。 */
-:is(.workspace-leaf-content[data-type="markdown"] > .view-content,.markdown-preview-view,.markdown-source-view) {
+/* 浅色背景分区：普通页面纯白，Home 与两侧栏共享中性微染纸面。
+   不改全局 --background-primary，避免改变卡片、控件及暗色配色。 */
+body.theme-light {
   --jade-paper-tint:var(--jade-tint,var(--interactive-accent,var(--color-accent,var(--text-muted))));
   --jade-paper-page:color-mix(in srgb,var(--background-primary) 99%,var(--jade-paper-tint) 1%);
-  background-color:var(--jade-paper-page) !important;
-  background-image:none !important;
 }
 @supports (color:oklch(from red 0.5 0.1 h)) {
-  :is(.workspace-leaf-content[data-type="markdown"] > .view-content,.markdown-preview-view,.markdown-source-view) {
-    /* 先去彩度得到近白中性纸面，再混入1%主题色，而非直接使用强调色相。 */
+  body.theme-light {
     --jade-paper-page:color-mix(in oklab,oklch(from var(--background-primary) 0.989 0 h) 99%,var(--jade-paper-tint) 1%);
   }
 }
-/* 夜间不染强调色、不提亮白卡；所有 Markdown 页沿用原中性深灰底。 */
+body.theme-light .workspace-split.mod-root {
+  --background-mod-root-split:white !important;
+}
+body.theme-light :is(.workspace-leaf-content[data-type="markdown"] > .view-content,.markdown-preview-view,.markdown-source-view) {
+  background-color:white !important;
+  background-image:none !important;
+}
+/* Home 的阅读和编辑视图及其外层画布保持旧混色；普通笔记不继承此选择器。 */
+body.theme-light :is(.markdown-preview-view.workbench,.markdown-source-view.workbench,.workspace-leaf-content[data-type="markdown"] > .view-content:has(> .markdown-reading-view > .markdown-preview-view.workbench,> .markdown-source-view.workbench)) {
+  background-color:var(--jade-paper-page) !important;
+}
+/* Border 桌面容器使用各自 split 变量；只在侧栏局部覆盖，不污染主编辑区。 */
+body.theme-light :is(.workspace-split.mod-left-split,.workspace-split.mod-right-split,.workspace-drawer) {
+  --background-mod-left-split:var(--jade-paper-page) !important;
+  --background-mod-right-split:var(--jade-paper-page) !important;
+  --mobile-sidebar-background:var(--jade-paper-page) !important;
+  background-color:var(--jade-paper-page) !important;
+  background-image:none !important;
+}
+body.theme-light :is(.workspace-split.mod-left-split,.workspace-split.mod-right-split) :is(.workspace-tab-container,.workspace-tab-header-container) {
+  background:var(--jade-paper-page) !important;
+}
+/* 移动端 Border 的抽屉内部另有主背景覆盖，统一导航外壳，不染在侧栏打开的 Markdown。 */
+body.theme-light .workspace-drawer :is(.workspace-drawer-header,.workspace-drawer-inner,.workspace-drawer-tab-container,.workspace-leaf-content:not([data-type="markdown"]),.workspace-leaf-content:not([data-type="markdown"]) > .view-content,.workspace-leaf-content:not([data-type="markdown"]) > .view-header,.tag-container,.workspace-drawer-tab-select) {
+  background-color:var(--jade-paper-page) !important;
+  background-image:none !important;
+}
+/* 夜间沿用原中性深灰底与侧栏主题色。 */
 .theme-dark :is(.workspace-leaf-content[data-type="markdown"] > .view-content,.markdown-preview-view,.markdown-source-view) {
-  --jade-paper-page:var(--background-primary);
+  background-color:var(--background-primary) !important;
+  background-image:none !important;
 }
 /* 编辑与阅读的内层滚动画布透出同一底色；不影响嵌入组件和侧栏。 */
 .workspace-leaf-content[data-type="markdown"] > .view-content > .markdown-reading-view,

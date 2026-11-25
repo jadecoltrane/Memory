@@ -1,3 +1,5 @@
+**2026-11-25 浅色背景分区（最新，覆盖全库统一混色页面）**：`border-reading.css` 集中维护背景，普通 Markdown 阅读/编辑页面及主工作区恢复纯白；Home workbench 阅读/编辑及外层维持原99%中性近白＋1%主题色；桌面左右侧栏与移动抽屉共用同一混色令牌，局部覆盖 Border split/mobile-sidebar 变量及导航容器，不改变侧栏内打开的普通笔记白底。深色保持此前中性深灰及主题侧栏，无全局主背景变量覆盖，不改字体、卡片、布局、Home 文件或 Border 主题源码。静态差异检查通过，未实测客户端。
+
 **2026-11-25 全局字族与 Home 统一（最新）**：`border-reading.css` 定义唯一共享 `--jade-font-text`（原 Home Baskerville / Iowan Old Style / Georgia / Times New Roman / PingFang SC / 系统回退完整顺序）和 `--jade-font-section`（原 Avenir Next / Avenir / 系统无衬线回退）；全局 `--font-text` 指向共享正文，原界面 `--font-interface` 及文件树等既有规则继续继承；Home 的 `--wb-editorial-text` 与 `--wb-editorial-latin` 改为引用共享变量，保留英文栏目眉题专用 Avenir Next 与其余文字、数字原字族。普通笔记阅读/编辑、标题、文件树、侧栏与界面共享正文家族，代码等宽字体、各自字号/字重/行高、Emoji、主题原始样式及背景不改。设备实际字体取决于系统已安装字族；静态一致性检查通过，未实测客户端。
 
 **2026-11-25 全库背景职责归位（最新）**：经用户确认，将通用 Markdown 阅读／编辑页面的 `--jade-paper-page` 及相关底层绘制规则从 `workbench.css` 原样迁至已启用的 `border-reading.css`，唯一维护位置为后者。99%中性近白＋1%主题强调色公式、深色适配、选择器、声明均不变；`workbench.css` 保留 Home 专属布局及生活卡片 `--wb-page` 令牌。原 Border 主题源码、普通笔记排版、Home 内容及其他样式均不改。静态迁移一致性检查通过，未实测客户端。
