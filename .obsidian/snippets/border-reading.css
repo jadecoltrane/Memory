@@ -1031,19 +1031,36 @@ body:not(.is-mobile) .workspace-split.mod-right-split
   outline-offset: -2px;
 }
 
-/* Stationery & Journal · 浅色公共界面框架采用奶油纸。
+/* Stationery & Journal · 浅色公共界面与 Home 画布取同一主题色相。
    侧栏与顶部栏是公共界面，普通 Markdown 正文及深色模式不改。 */
 body.theme-light {
-  --jade-journal-canvas:#FAF7F2;
-  --jade-journal-chrome:#F5F1EA;
-  --jade-journal-chrome-alt:#F0EBE3;
-  --jade-journal-border:#E8E2D9;
+  --jade-journal-hue:var(--accent-h);
+  --jade-journal-active:var(--interactive-accent,var(--color-accent,hsl(0,0%,45%)));
+  --jade-journal-canvas-native:hsl(var(--jade-journal-hue),6%,97%);
+  --jade-journal-canvas:var(--jade-journal-canvas-native,var(--jade-journal-canvas-derived,hsl(0,0%,97%)));
+  --jade-journal-chrome-native:hsl(var(--jade-journal-hue),6%,96%);
+  --jade-journal-chrome:var(--jade-journal-chrome-native,var(--jade-journal-chrome-derived,hsl(0,0%,96%)));
+  --jade-journal-chrome-alt-native:hsl(var(--jade-journal-hue),6%,94%);
+  --jade-journal-chrome-alt:var(--jade-journal-chrome-alt-native,var(--jade-journal-chrome-alt-derived,hsl(0,0%,94%)));
+  --jade-journal-border-native:hsl(var(--jade-journal-hue),8%,88%);
+  --jade-journal-border:var(--jade-journal-border-native,var(--jade-journal-border-derived,hsl(0,0%,88%)));
+  --jade-journal-divider-native:hsl(var(--jade-journal-hue),8%,90%);
+  --jade-journal-divider:var(--jade-journal-divider-native,var(--jade-journal-divider-derived,hsl(0,0%,90%)));
+}
+@supports (color:hsl(from red h 8 96)) {
+  body.theme-light {
+    --jade-journal-canvas-derived:hsl(from var(--jade-journal-active) h 6 97);
+    --jade-journal-chrome-derived:hsl(from var(--jade-journal-active) h 6 96);
+    --jade-journal-chrome-alt-derived:hsl(from var(--jade-journal-active) h 6 94);
+    --jade-journal-border-derived:hsl(from var(--jade-journal-active) h 8 88);
+    --jade-journal-divider-derived:hsl(from var(--jade-journal-active) h 8 90);
+  }
 }
 body.theme-light :is(.workspace-split.mod-left-split,.workspace-split.mod-right-split,.workspace-ribbon,.workspace-tab-header-container,.titlebar,.view-header,.mobile-navbar,.mobile-toolbar,.mobile-tab-switcher) {
   --background-secondary:var(--jade-journal-chrome) !important;
   --background-secondary-alt:var(--jade-journal-chrome-alt) !important;
   --background-modifier-border:var(--jade-journal-border) !important;
-  --background-modifier-border-muted:var(--jade-journal-border) !important;
+  --background-modifier-border-muted:var(--jade-journal-divider) !important;
   --titlebar-background:var(--jade-journal-chrome) !important;
   --titlebar-background-focused:var(--jade-journal-chrome) !important;
   --tab-container-background:var(--jade-journal-chrome) !important;
@@ -1063,7 +1080,7 @@ body.theme-light :is(.workspace-leaf-content[data-type="markdown"] > .view-conte
   background-color:var(--background-primary) !important;
   background-image:none !important;
 }
-/* Home 阅读/编辑及外层画布：浅色暖纸，暗色维持原4%微染；票根孔洞引用同一画布。 */
+/* Home 阅读/编辑及外层画布：浅色6%饱和度、97%亮度主题灰纸，暗色维持原4%微染；票根孔洞引用同一画布。 */
 body :is(.markdown-preview-view.workbench,.markdown-source-view.workbench,.workspace-leaf-content[data-type="markdown"] > .view-content:has(> .markdown-reading-view > .markdown-preview-view.workbench,> .markdown-source-view.workbench)) {
   --jade-home-paper:color-mix(in srgb,var(--background-primary) 96%,var(--interactive-accent,var(--color-accent)) 4%);
   background-color:var(--jade-home-paper) !important;

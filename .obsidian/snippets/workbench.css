@@ -151,34 +151,41 @@
   --wb-accent-line: var(--background-modifier-border);
 }
 
-/* Stationery & Journal · 浅色 Home 暖纸与复古彩墨。
-   固定色仅为纸张、中性墨与边界；彩墨色相取当前主题，深色沿用原方案。 */
+/* Stationery & Journal · 单一动态色相，静态灰墨的饱和度上限12%。
+   暖白纸独立；缺少原生 accent-h 时相对 HSL 提取色相，旧客户端回退无彩灰。 */
 body.theme-light .workbench {
   --wb-neutral-paper:#FFFDF9;
-  --wb-neutral-surface:#F8F4EC;
-  --wb-neutral-label:#F3EEE6;
-  --wb-neutral-border:#E8E2D9;
-  --wb-neutral-divider:var(--wb-neutral-border);
-  --wb-neutral-plan-border:#E8E0D5;
-  --wb-neutral-title:#2D2825;
-  --wb-neutral-text:#2D2825;
-  --wb-neutral-copy:#403934;
-  --wb-neutral-muted:#7A716A;
-  --wb-neutral-ink:#625951;
-  --wb-neutral-decor:#E5DCCE;
-  --wb-neutral-hover:var(--wb-neutral-label);
-  --wb-neutral-active:var(--interactive-accent,var(--color-accent,var(--text-muted)));
-  /* accent-h 为 Obsidian 的数值色相；缺失时由相对 HSL 提取真实强调色，最后回退暖灰。 */
-  --wb-ink-a-native:hsl(calc(var(--accent-h) + 140),22%,45%);
-  --wb-ink-b-native:hsl(calc(var(--accent-h) + 210),22%,48%);
-  --wb-ink-a:var(--wb-ink-a-native,var(--wb-ink-a-derived,var(--wb-neutral-muted)));
-  --wb-ink-b:var(--wb-ink-b-native,var(--wb-ink-b-derived,var(--wb-neutral-muted)));
-  --wb-ink-a-wash:color-mix(in srgb,var(--wb-ink-a) 8%,var(--wb-neutral-paper));
-  --wb-ink-b-wash:color-mix(in srgb,var(--wb-ink-b) 8%,var(--wb-neutral-paper));
+  --wb-theme-hue:var(--accent-h);
+  --wb-neutral-active:var(--interactive-accent,var(--color-accent,hsl(0,0%,45%)));
+  --wb-neutral-surface-native:hsl(var(--wb-theme-hue),8%,96%);
+  --wb-neutral-surface:var(--wb-neutral-surface-native,var(--wb-neutral-surface-derived,hsl(0,0%,96%)));
+  --wb-neutral-label-native:hsl(var(--wb-theme-hue),10%,93%);
+  --wb-neutral-label:var(--wb-neutral-label-native,var(--wb-neutral-label-derived,hsl(0,0%,93%)));
+  --wb-neutral-border-native:hsl(var(--wb-theme-hue),8%,88%);
+  --wb-neutral-border:var(--wb-neutral-border-native,var(--wb-neutral-border-derived,hsl(0,0%,88%)));
+  --wb-neutral-divider-native:hsl(var(--wb-theme-hue),8%,90%);
+  --wb-neutral-divider:var(--wb-neutral-divider-native,var(--wb-neutral-divider-derived,hsl(0,0%,90%)));
+  --wb-neutral-title-native:hsl(var(--wb-theme-hue),8%,16%);
+  --wb-neutral-title:var(--wb-neutral-title-native,var(--wb-neutral-title-derived,hsl(0,0%,16%)));
+  --wb-neutral-text-native:hsl(var(--wb-theme-hue),8%,20%);
+  --wb-neutral-text:var(--wb-neutral-text-native,var(--wb-neutral-text-derived,hsl(0,0%,20%)));
+  --wb-neutral-copy-native:hsl(var(--wb-theme-hue),8%,25%);
+  --wb-neutral-copy:var(--wb-neutral-copy-native,var(--wb-neutral-copy-derived,hsl(0,0%,25%)));
+  --wb-neutral-muted-native:hsl(var(--wb-theme-hue),8%,45%);
+  --wb-neutral-muted:var(--wb-neutral-muted-native,var(--wb-neutral-muted-derived,hsl(0,0%,45%)));
+  --wb-neutral-ink-native:hsl(var(--wb-theme-hue),10%,40%);
+  --wb-neutral-ink:var(--wb-neutral-ink-native,var(--wb-neutral-ink-derived,hsl(0,0%,40%)));
+  --wb-neutral-decor-native:hsl(var(--wb-theme-hue),10%,86%);
+  --wb-neutral-decor:var(--wb-neutral-decor-native,var(--wb-neutral-decor-derived,hsl(0,0%,86%)));
+  --wb-neutral-hover-native:hsl(var(--wb-theme-hue),8%,94%);
+  --wb-neutral-hover:var(--wb-neutral-hover-native,var(--wb-neutral-hover-derived,hsl(0,0%,94%)));
+  --wb-read-line-ink-native:hsl(var(--wb-theme-hue),12%,80%);
+  --wb-read-line-ink:var(--wb-read-line-ink-native,var(--wb-read-line-ink-derived,hsl(0,0%,80%)));
+  --wb-neutral-plan-border:var(--wb-neutral-border);
   --background-primary:var(--wb-neutral-paper) !important;
   --background-primary-alt:var(--wb-neutral-surface) !important;
-  --background-secondary:#F5F1EA !important;
-  --background-secondary-alt:#F0EBE3 !important;
+  --background-secondary:var(--jade-journal-chrome,var(--wb-neutral-surface)) !important;
+  --background-secondary-alt:var(--jade-journal-chrome-alt,var(--wb-neutral-hover)) !important;
   --background-modifier-border:var(--wb-neutral-border) !important;
   --background-modifier-border-muted:var(--wb-neutral-divider) !important;
   --background-modifier-hover:var(--wb-neutral-hover) !important;
@@ -210,10 +217,20 @@ body.theme-light .workbench {
   --wb-link-blue:var(--wb-neutral-ink);
   --wb-link-blue-hover:var(--wb-neutral-active);
 }
-@supports (color:hsl(from red calc(h + 140) 22 45)) {
+@supports (color:hsl(from red h 8 96)) {
   body.theme-light .workbench {
-    --wb-ink-a-derived:hsl(from var(--wb-neutral-active) calc(h + 140) 22 45);
-    --wb-ink-b-derived:hsl(from var(--wb-neutral-active) calc(h + 210) 22 48);
+    --wb-neutral-surface-derived:hsl(from var(--wb-neutral-active) h 8 96);
+    --wb-neutral-label-derived:hsl(from var(--wb-neutral-active) h 10 93);
+    --wb-neutral-border-derived:hsl(from var(--wb-neutral-active) h 8 88);
+    --wb-neutral-divider-derived:hsl(from var(--wb-neutral-active) h 8 90);
+    --wb-neutral-title-derived:hsl(from var(--wb-neutral-active) h 8 16);
+    --wb-neutral-text-derived:hsl(from var(--wb-neutral-active) h 8 20);
+    --wb-neutral-copy-derived:hsl(from var(--wb-neutral-active) h 8 25);
+    --wb-neutral-muted-derived:hsl(from var(--wb-neutral-active) h 8 45);
+    --wb-neutral-ink-derived:hsl(from var(--wb-neutral-active) h 10 40);
+    --wb-neutral-decor-derived:hsl(from var(--wb-neutral-active) h 10 86);
+    --wb-neutral-hover-derived:hsl(from var(--wb-neutral-active) h 8 94);
+    --wb-read-line-ink-derived:hsl(from var(--wb-neutral-active) h 12 80);
   }
 }
 
@@ -875,7 +892,7 @@ body.is-mobile .markdown-source-view.workbench .cm-editor > .cm-scroller {
 }
 .workbench .wb-cat-num {
   font-weight:var(--wb-date-number-weight);
-  color:var(--wb-text-accent-ink);
+  color:var(--wb-neutral-active,var(--wb-text-accent-ink));
   font-family:var(--wb-date-number-font);
 }
 .workbench .wb-cat-name {
@@ -1329,7 +1346,7 @@ body.is-mobile .markdown-source-view.workbench .cm-editor > .cm-scroller {
 .workbench .wb-month-save {
   min-height: 34px;
   padding: 5px 14px;
-  border: 1px solid color-mix(in srgb, var(--wb-accent-text) 24%, var(--wb-hairline));
+  border: 1px solid var(--wb-neutral-border,color-mix(in srgb, var(--wb-accent-text) 24%, var(--wb-hairline)));
   border-radius: 8px;
   background: var(--wb-accent-soft);
   box-shadow: none;
@@ -5139,7 +5156,7 @@ body:not(.is-mobile) .workbench .wb-life-primary-card .wb-today-meta > .wb-meta-
 .workbench .wb-reunion-section {
   --wb-reunion-radius:16px;
   --wb-reunion-tail:26px;
-  --wb-reunion-paper:var(--wb-neutral-border,color-mix(in srgb,var(--wb-accent) 16%,var(--wb-card-surface)));
+  --wb-reunion-paper:var(--wb-neutral-decor,color-mix(in srgb,var(--wb-accent) 16%,var(--wb-card-surface)));
   --wb-reunion-stamp-bg:var(--wb-news-label-bg);
   --wb-reunion-stamp-font:var(--wb-editorial-text);
 }
@@ -5422,7 +5439,7 @@ body:not(.is-mobile) .workbench .wb-life-primary-card .wb-today-meta > .wb-meta-
 /* Botanical signature · 页末唯一手绘签名；其余栏目保留原生文字和 Emoji。 */
 .workbench {
   --wb-mark-ink:color-mix(in srgb,var(--text-muted) 76%,var(--wb-accent));
-  /* 深色保留原混合墨色；浅色由 Stationery & Journal 根令牌提供暖墨。 */
+  /* 深色保留原混合墨色；浅色由 Stationery & Journal 根令牌提供同色相灰墨。 */
   --wb-text-accent-ink:color-mix(in srgb,var(--wb-mark-ink) 65%,var(--wb-accent));
   --wb-mark-botanical:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2042%2034%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.35%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M20%2031%20C18%2023%2021%2015%2023%208%22%2F%3E%3Cpath%20d%3D%22M21%2023%20C16%2017%209%2017%207%2012%20C14%2011%2020%2015%2021%2023%22%2F%3E%3Cpath%20d%3D%22M20%2027%20C26%2019%2031%2019%2035%2017%20C34%2024%2028%2028%2020%2027%22%2F%3E%3Cpath%20d%3D%22M23%208%20C17%208%2014%203%2018%202%20C21%200%2024%203%2024%206%20C27%201%2031%202%2031%205%20C31%209%2027%2011%2023%208%22%2F%3E%3Cpath%20d%3D%22M23%208%20C27%2011%2028%2015%2024%2016%20C20%2015%2020%2011%2023%208%22%2F%3E%3Cpath%20d%3D%22M11%2029%20C13%2030%2015%2030%2016%2030%22%2F%3E%3C%2Fsvg%3E");
 }
@@ -5436,7 +5453,7 @@ body:not(.is-mobile) .workbench .wb-life-primary-card .wb-today-meta > .wb-meta-
   width:100%;
   height:46px;
   margin:4px auto 12px;
-  background-color:var(--wb-neutral-muted,var(--wb-text-accent-ink));
+  background-color:var(--wb-neutral-ink,var(--wb-text-accent-ink));
   -webkit-mask:var(--wb-mark-botanical) center / 38px 30px no-repeat;
   mask:var(--wb-mark-botanical) center / 38px 30px no-repeat;
   pointer-events:none;
@@ -5805,7 +5822,7 @@ body:not(.is-mobile) .workbench .wb-life-primary-card .wb-today-meta > .wb-meta-
   pointer-events:none;
 }
 :is(body:not(.is-mobile) .workbench:not(.wb-editorial-mobile),body.is-mobile .workbench,.workbench.wb-editorial-mobile,.workbench) .markdown-preview-sizer.wb-magazine-spread > .wb-spread-row .callout[data-callout="read"] {
-  border-inline-start:3px solid var(--wb-ink-b,var(--interactive-accent,var(--color-accent))) !important;
+  border-inline-start:3px solid var(--wb-read-line-ink,var(--interactive-accent,var(--color-accent))) !important;
   border-radius:3px 16px 16px 3px !important; box-shadow:none !important;
 }
 :is(body:not(.is-mobile) .workbench:not(.wb-editorial-mobile),body.is-mobile .workbench,.workbench.wb-editorial-mobile,.workbench) .markdown-preview-sizer.wb-magazine-spread > .wb-spread-row .callout[data-callout="read"]::after {
@@ -5957,8 +5974,7 @@ body:not(.is-mobile) .markdown-source-view.workbench .cm-editor > .cm-scroller {
   line-height:1.4 !important;
 }
 
-/* Stationery & Journal · 颜色分工，只调整浅色的呈现，不改变排版。
-   财经/国际取已有 data-category，不依赖顺序，也不修改 Home.md 渲染逻辑。 */
+/* Stationery & Journal · 单色相灰墨与交互分工；所有 NEWS 分类共用同一灰墨。 */
 body.theme-light .workbench :is(.wb-greet,.wb-daily-painting-name,.wb-today-plan-heading,.wb-feed-headline,.wb-reunion-note-title,.wb-focus-directory-title,.wb-reunion-title,.wb-life-subheading,.callout.wb-explore-entry h4,.wb-draw-question-toggle) {
   color:var(--wb-heading-ink) !important;
 }
@@ -5988,15 +6004,7 @@ body.theme-light .workbench .wb-reunion-section :is(.wb-reunion-note-stamp,.wb-r
 }
 body.theme-light .workbench .wb-life-primary-card .wb-today-meta > :is(.wb-training-group,.wb-meal-group:not(.is-empty)) .wb-meta-title,
 body.theme-light .workbench .wb-life-primary-card .wb-meal-group:not(.is-empty) .wb-meal-mobile-label {
-  color:var(--wb-ink-a) !important;
-}
-body.theme-light .workbench .wb-feed-item[data-category="财经"] .wb-feed-card-category {
-  color:var(--wb-ink-a) !important;
-  background:var(--wb-ink-a-wash) !important;
-}
-body.theme-light .workbench .wb-feed-item[data-category="国际"] .wb-feed-card-category {
-  color:var(--wb-ink-b) !important;
-  background:var(--wb-ink-b-wash) !important;
+  color:var(--wb-neutral-ink) !important;
 }
 body.theme-light .workbench .wb-recent-tools > .wb-recent-link:is(.is-active,:active),
 body.theme-light .workbench .markdown-preview-sizer.wb-magazine-spread button.wb-focus-switch[aria-pressed="true"] {
