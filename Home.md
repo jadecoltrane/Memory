@@ -2239,16 +2239,15 @@ const bindReunionSwipe = () => {
     reunionWrap.querySelectorAll(".wb-reunion-outgoing").forEach(node=>node.remove());
   });
 };
-// 原始 DOM 顺序保留给手机；桌面由 syncSpreadLayout 标记为共享网格。
+// 双端共用今日探索眉题；重逢为第一项，桌面由 syncSpreadLayout 标记为共享网格。
+dv.container.createEl("div", { cls: "wb-explore-heading wb-explore-only-heading", text: "TODAY'S EXPLORATION" });
 const reunionSection = dv.container.createEl("section", { cls: "wb-explore wb-reunion-section", attr: {"aria-label":"随机重逢"} });
-reunionSection.createEl("div", { cls: "wb-explore-heading", text: "RANDOM REUNION" });
 const reunionWrap = reunionSection.createEl("div", { cls: "wb-reunion-note-wrap" });
 // 背纸是真实独立 DOM 节点，不依赖负 z-index 或主题伪元素。
 reunionWrap.createEl("div", { cls: "wb-reunion-back-paper", attr: {"aria-hidden":"true"} });
 const reunionEl = reunionWrap.createEl("article", { cls: "wb-reunion-note" });
 bindReunionSwipe();
 renderReunion(reunionEl).catch(error=>console.warn("Home reunion load failed",error));
-dv.container.createEl("div", { cls: "wb-explore-heading wb-explore-only-heading", text: "TODAY'S EXPLORATION" });
 queueEditorial();
 ```
 
