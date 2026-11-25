@@ -53,7 +53,7 @@
 
 ## 4. 色彩和表面
 
-- Home 画布：浅色模式为98%纯白与2%当前主题强调色混合（`--jade-home-paper:color-mix(in srgb,white 98%,var(--interactive-accent,var(--color-accent)) 2%)`）；深色模式保留原 `color-mix(in srgb,var(--background-primary) 96%,var(--interactive-accent,var(--color-accent)) 4%)`。仅作用于 Home 阅读/编辑与对应外层；票根孔洞同步引用画布颜色以维持镂空效果，不改变卡片表面、边框、局部强调色或侧栏。
+- Home 画布：浅色模式为纯白（`--jade-home-paper:white`，不混入主题色）；深色模式保留原 `color-mix(in srgb,var(--background-primary) 96%,var(--interactive-accent,var(--color-accent)) 4%)`。仅作用于 Home 阅读/编辑与对应外层；票根孔洞同步引用画布颜色以维持镂空效果，不改变卡片表面、边框、局部强调色或侧栏。
 - 普通 Markdown 浅色纯白，深色沿用原主题主背景；侧栏无专门背景覆盖，交由 Border 主题决定。
 - 通用卡片表面和细框优先 `--wb-card-surface`（主题主背景）、`--wb-card-border`（主题边框色）。保留 EVERYDAY 原有主题染色，不因为画布改色而连带重配。主标题/关键文本使用 `--text-normal`；正文/摘要、日期/来源/标签通过共享阅读色或次级色令牌区分。新建颜色语义时优先参考主文字75%和55%的动态混色，避免太浅；不要以此未经授权覆盖当前各组件。
 - 唯一强调色来源是当前主题；Home 原主题色文字（统计、NEWS 分类、重逢时间、探索及近期选中标签、主题色内链与文字操作；今日日期与月份数字除外）统一使用根节点解析的植物签名最终墨色 `--wb-text-accent-ink:color-mix(in srgb,var(--wb-mark-ink) 65%,var(--wb-accent))`，其中 `--wb-mark-ink:color-mix(in srgb,var(--text-muted) 76%,var(--wb-accent))`，等效49.4%次级文字色＋50.6%主题色。普通正文、标题、中性来源、独立蓝色外链及语义状态色不重染。NEWS 与重逢保留 `--wb-news-label-bg` 的8%主题色微底，NEWS 当前分页指示、今日一读3px书签竖线与宽屏目录2px选中竖线统一使用原生主题强调色 `--interactive-accent`（回退 `--color-accent`），不使用植物签名混色，保持原尺寸、位置及选中逻辑；其他背景、边框、独立图标、进度及装饰色不变，不重定义全局主题令牌或影响独立月度看板。颜色只能引用主题变量、透明或动态 color-mix；SVG 遮罩的黑白仅为遮罩几何，不是可见固定色。
