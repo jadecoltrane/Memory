@@ -287,6 +287,20 @@ body.is-mobile .markdown-source-view.workbench .cm-editor > .cm-scroller {
   min-width:0;
   padding:0;
   margin:0;
+  position:relative;
+  isolation:isolate;
+}
+/* 问候区纸感拱形底纹：只在问候与日期背后绘制，不占布局空间。 */
+.workbench .wb-infobar::before {
+  content:"";
+  position:absolute;
+  inset-block:0;
+  inset-inline-start:0;
+  inline-size:min(100%,220px);
+  border-radius:50% 50% 0 0 / 75% 75% 0 0;
+  background:color-mix(in srgb,var(--interactive-accent,var(--color-accent)) 5%,transparent);
+  z-index:-1;
+  pointer-events:none;
 }
 .workbench .wb-infobar .wb-info-left { min-width:0; }
 .workbench .wb-infobar .wb-greet {
