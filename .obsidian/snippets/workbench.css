@@ -5294,3 +5294,31 @@ body:not(.is-mobile) .workbench .wb-life-primary-card .wb-today-meta > .wb-meta-
 .workbench .callout[data-callout="draw"] .wb-draw-answer-body {
   padding:var(--wb-editorial-title-body-gap) 0 0;
 }
+
+/* 今日探索：三个整卡入口统一轻量交互反馈，静止外观及开合控制器不变。 */
+.workbench .callout.wb-explore-entry:is([data-callout="draw"],[data-callout="seed"],[data-callout="read"]) {
+  cursor:pointer;
+  -webkit-tap-highlight-color:transparent;
+  transition:background-color 180ms ease,border-color 180ms ease,transform 160ms var(--wb-ease);
+}
+@media (hover:hover) and (pointer:fine) {
+  .workbench .callout.wb-explore-entry:is([data-callout="draw"],[data-callout="seed"],[data-callout="read"]):hover {
+    background-color:color-mix(in srgb,var(--wb-accent) 3%,var(--wb-card-surface)) !important;
+    border-color:color-mix(in srgb,var(--wb-accent) 16%,var(--wb-card-border)) !important;
+  }
+}
+.workbench .callout.wb-explore-entry:is([data-callout="draw"],[data-callout="seed"],[data-callout="read"]):active:not(:has(a:active,button:active,input:active,textarea:active,select:active)) {
+  background-color:color-mix(in srgb,var(--wb-accent) 7%,var(--wb-card-surface)) !important;
+  border-color:color-mix(in srgb,var(--wb-accent) 24%,var(--wb-card-border)) !important;
+  transform:scale(.985);
+}
+.workbench .callout.wb-explore-entry:is([data-callout="draw"],[data-callout="seed"],[data-callout="read"]):has(> .callout-title:focus-visible,.wb-draw-question-toggle:focus-visible) {
+  outline:2px solid var(--interactive-accent);
+  outline-offset:2px;
+}
+@media (prefers-reduced-motion:reduce) {
+  .workbench .callout.wb-explore-entry:is([data-callout="draw"],[data-callout="seed"],[data-callout="read"]) {
+    transition:none !important;
+    transform:none !important;
+  }
+}
