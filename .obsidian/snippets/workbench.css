@@ -599,15 +599,14 @@ body.is-mobile .markdown-source-view.workbench .cm-editor > .cm-scroller {
   display:grid;
   grid-column:1 / -1;
   grid-row:2;
-  grid-template-columns:minmax(0,1fr) auto;
+  grid-template-columns:max-content minmax(max-content,1fr);
   align-items:center;
-  gap:8px;
+  gap:16px;
   min-width:0;
-  padding:4px 8px;
+  padding:0;
   box-sizing:border-box;
-  border:1px solid var(--wb-hairline);
-  border-radius:12px;
-  background:color-mix(in srgb,var(--wb-surface) 78%,transparent);
+  border:0;
+  background:transparent;
 }
 .workbench .wb-cards {
   display:flex;
@@ -5599,11 +5598,20 @@ body:not(.is-mobile) .workbench .wb-life-primary-card .wb-today-meta > .wb-meta-
   cursor:pointer; -webkit-tap-highlight-color:transparent;
   transition:background-color 180ms ease,color 180ms ease,opacity 180ms ease;
 }
-/* 六项始终同一行；仅在窄屏缩短快捷入口文字，保留 Emoji 与完整计数。 */
+/* 六项保持同一行，仅左侧三个快捷入口共用细边框；统计独立无框。 */
 .workbench .wb-header-tools {
-  grid-template-columns:minmax(max-content,1fr) auto;
   overflow-x:auto;
   scrollbar-width:none;
+}
+.workbench .wb-header-tools .wb-recent-tools {
+  box-sizing:border-box;
+  justify-self:start;
+  align-self:center;
+  gap:12px;
+  padding:4px 8px;
+  border:1px solid var(--wb-hairline);
+  border-radius:12px;
+  background:color-mix(in srgb,var(--wb-surface) 78%,transparent);
 }
 .workbench .wb-header-tools::-webkit-scrollbar { display:none; }
 .workbench .wb-header-tools :is(.wb-recent-tools,.wb-cards) { flex-wrap:nowrap; }
@@ -5620,17 +5628,17 @@ body:not(.is-mobile) .workbench .wb-life-primary-card .wb-today-meta > .wb-meta-
   background:transparent !important;
 }
 .workbench .wb-header-tools .wb-cards {
-  border-inline-start:1px solid var(--wb-hairline) !important;
-  padding-inline-start:12px;
+  border:0 !important;
+  padding:0;
 }
 .workbench .wb-header-tools .wb-card {
   min-height:var(--wb-header-tab-height,36px);
   padding-inline:4px;
 }
 @container (max-width:660px) {
-  .workbench .wb-header-tools { gap:6px; padding-inline:6px; }
-  .workbench .wb-header-tools .wb-recent-tools { gap:2px; }
-  .workbench .wb-header-tools .wb-cards { gap:4px; padding-inline-start:6px; }
+  .workbench .wb-header-tools { gap:10px; }
+  .workbench .wb-header-tools .wb-recent-tools { gap:6px; padding:3px 5px; }
+  .workbench .wb-header-tools .wb-cards { gap:6px; }
   .workbench .wb-recent-tools > .wb-recent-link { padding-inline:4px !important; gap:3px; }
   .workbench .wb-recent-tools > .wb-recent-link .wb-lbl { overflow:visible; text-overflow:clip; }
   .workbench .wb-recent-label-full { display:none; }
@@ -5639,9 +5647,9 @@ body:not(.is-mobile) .workbench .wb-life-primary-card .wb-today-meta > .wb-meta-
   .workbench .wb-header-tools .wb-card .wb-num { min-inline-size:0; }
 }
 @container (max-width:420px) {
-  .workbench .wb-header-tools { gap:3px; padding-inline:3px; }
-  .workbench .wb-header-tools .wb-recent-tools { gap:1px; }
-  .workbench .wb-header-tools .wb-cards { gap:2px; padding-inline-start:4px; }
+  .workbench .wb-header-tools { gap:6px; }
+  .workbench .wb-header-tools .wb-recent-tools { gap:4px; padding:2px 3px; }
+  .workbench .wb-header-tools .wb-cards { gap:4px; }
   .workbench .wb-recent-tools > .wb-recent-link { padding-inline:2px !important; gap:2px; }
   .workbench .wb-header-tools .wb-card { padding-inline:1px; gap:2px; }
 }
