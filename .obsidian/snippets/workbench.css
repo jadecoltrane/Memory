@@ -6134,7 +6134,7 @@ body:not(.is-mobile) .markdown-source-view.workbench .cm-editor > .cm-scroller {
   .workbench { --wb-recent-motion:none; }
 }
 
-/* Home 短幅名画：刊头与署名脱离画面；仅统计与赏画按钮使用自动墨色。
+/* Home 短幅名画：画面置顶、画签紧随，问候与统计同排；仅赏画按钮使用自动墨色。
    刊头独立加载原画及赏画窗口，阅读与实时预览共用。 */
 .workbench :is(.wb-cover-stage,.wb-cover-image,.wb-cover-open,.wb-cover-credit,.wb-cover-intro,.wb-cover-guide) { display:none !important; }
 .workbench .wb-quicknav.wb-cover-ready {
@@ -6148,14 +6148,14 @@ body:not(.is-mobile) .markdown-source-view.workbench .cm-editor > .cm-scroller {
   background:transparent !important; overflow:visible; isolation:isolate;
 }
 .workbench .wb-quicknav.wb-cover-ready > .wb-infobar {
-  position:relative; grid-column:1 / -1; grid-row:1; justify-self:start;
+  position:relative; grid-column:1; grid-row:3; justify-self:start; align-self:center; min-width:0;
   padding:0; background:transparent !important;
 }
 .workbench .wb-quicknav.wb-cover-ready > .wb-infobar::before { content:none; }
 .workbench .wb-quicknav.wb-cover-ready .wb-greet { color:var(--text-normal) !important; }
 .workbench .wb-quicknav.wb-cover-ready .wb-date { color:var(--wb-muted-text,var(--text-muted)) !important; }
 .workbench .wb-quicknav.wb-cover-ready > .wb-cover-stage {
-  display:block !important; position:relative; grid-column:1 / -1; grid-row:2;
+  display:block !important; position:relative; grid-column:1 / -1; grid-row:1;
   width:100%; min-width:0; height:clamp(145px,20vw,230px);
   padding:0; margin:0; background:transparent; border:0; border-radius:0;
 }
@@ -6178,31 +6178,24 @@ body:not(.is-mobile) .markdown-source-view.workbench .cm-editor > .cm-scroller {
   background:transparent !important; color:var(--wb-cover-local-ink,var(--wb-cover-ink)) !important;
 }
 .workbench .wb-quicknav.wb-cover-ready .wb-cards {
-  position:relative; z-index:3; grid-column:2; grid-row:2; align-self:start; justify-self:end;
-  width:max-content; max-width:100%; padding:0; margin:var(--wb-cover-inset) var(--wb-cover-inset) 0 0;
+  position:relative; grid-column:2; grid-row:3; align-self:end; justify-self:end;
+  width:max-content; max-width:100%; padding:0; margin:0;
   background:transparent !important;
 }
-.workbench .wb-quicknav.wb-cover-ready :is(.wb-cards .wb-card,.wb-cards .wb-num,.wb-cards .wb-quick-icon) {
-  color:var(--wb-cover-local-ink,var(--wb-cover-ink)) !important;
-}
-.workbench .wb-quicknav.wb-cover-ready .wb-card:is(:active,.is-active) { background:transparent !important; }
-@media (hover:hover) and (pointer:fine) {
-  .workbench .wb-quicknav.wb-cover-ready .wb-card:hover { background:transparent !important; }
-}
+/* 画外统计沿用原主题墨色、按压、悬停和焦点，不参与画面取样。 */
 .workbench .wb-quicknav.wb-cover-ready > .wb-cover-credit {
   display:flex !important; flex-direction:column; gap:2px; align-self:start; justify-self:start;
-  grid-column:1 / -1; grid-row:3; position:relative; min-width:0; max-width:100%; margin:0;
+  grid-column:1 / -1; grid-row:2; position:relative; min-width:0; max-width:100%; margin:0;
   font-family:var(--wb-editorial-text); overflow-wrap:anywhere; padding:0;
   background:transparent !important; box-sizing:border-box;
 }
 .workbench .wb-quicknav.wb-cover-ready .wb-cover-title { font-size:var(--home-fs-title); font-weight:500; line-height:1.4; color:var(--text-normal) !important; }
 .workbench .wb-quicknav.wb-cover-ready .wb-cover-byline { font-size:var(--home-fs-meta); font-weight:400; line-height:1.4; color:var(--wb-muted-text,var(--text-muted)) !important; }
 .workbench .wb-quicknav.wb-cover-ready .wb-cover-credit-meta { display:flex; flex-wrap:wrap; align-items:center; gap:2px 10px; }
-/* 仅画面内统计与展开图标需要取色；画外文字始终使用正常主题墨色。 */
+/* 仅画面内展开图标需要取色；画外文字始终使用正常主题墨色。 */
 .workbench .wb-quicknav.wb-cover-ready [data-wb-cover-ink="dark"] { --wb-cover-local-ink:var(--wb-cover-ink-dark); }
 .workbench .wb-quicknav.wb-cover-ready [data-wb-cover-ink="light"] { --wb-cover-local-ink:var(--wb-cover-ink-light); }
-.workbench .wb-quicknav.wb-cover-ready:not(.wb-cover-sampled) :is(.wb-cover-open,.wb-cards) { mix-blend-mode:difference; }
-.workbench .wb-quicknav.wb-cover-ready .wb-card:focus-visible { outline-color:var(--wb-cover-local-ink,var(--wb-cover-ink)); }
+.workbench .wb-quicknav.wb-cover-ready:not(.wb-cover-sampled) .wb-cover-open { mix-blend-mode:difference; }
 .workbench .wb-art-viewer .wb-art-viewer-guide {
   flex:0 1 auto; min-height:0; max-height:35vh; max-height:35dvh; overflow:auto;
   margin:0; padding:0; color:var(--text-normal);
