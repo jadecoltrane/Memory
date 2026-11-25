@@ -1973,6 +1973,27 @@ const splitFeedAttribution=text=>{
   return {source:match[1],summary:text.slice(match[0].length).trim()};
 };
 
+// 源 Markdown 保留原文链接校验格式；卡片只渲染外链图标，旧轨道迁移亦识别已增强的来源节点。
+const feedArticleSource=node=>node.tagName==="P"&&(
+  node.classList.contains("wb-feed-source-link")||/^原文[:：]/.test((node.textContent||"").trim())
+);
+const renderFeedArticleSource=node=>{
+  const link=node.querySelector("a[href]");
+  if(!link)return;
+  node.classList.add("wb-feed-source-link");
+  link.classList.add("wb-feed-source-icon");
+  link.setAttribute("aria-label","查看原文");
+  link.setAttribute("title","查看原文");
+  const svg=node.ownerDocument.createElementNS("http://www.w3.org/2000/svg","svg");
+  svg.setAttribute("viewBox","0 0 16 16");
+  svg.setAttribute("aria-hidden","true");
+  svg.setAttribute("focusable","false");
+  const path=node.ownerDocument.createElementNS("http://www.w3.org/2000/svg","path");
+  path.setAttribute("d","M9 3.5h3.5V7M12.5 3.5 7 9M7 3.5H4.5a1 1 0 0 0-1 1v7a1 1 0 0 0 1 1h7a1 1 0 0 0 1-1V9");
+  path.setAttribute("fill","none");path.setAttribute("stroke","currentColor");
+  path.setAttribute("stroke-width","1.25");path.setAttribute("stroke-linecap","round");path.setAttribute("stroke-linejoin","round");
+  svg.appendChild(path);link.replaceChildren(svg);node.replaceChildren(link);
+};
 const feedReducedMotion=()=>window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
 const feedTracks=new WeakSet();
 const enhanceFeed=()=>{
@@ -2023,8 +2044,8 @@ const enhanceFeed=()=>{
     }
     // 只提交完整分组；允许源文件经校验合法少于四条，不提前吞掉异步到达的末条。
     if(!expectedFeedCount||groups.length!==expectedFeedCount||groups.some(group=>!group.headline||
-      !group.body.some(node=>node.tagName==="P"&&!feedCategory(node)&&!/^原文[:：]/.test((node.textContent||"").trim())&&(node.textContent||"").trim())||
-      (!group.attribution&&!group.body.some(node=>node.tagName==="P"&&/^原文[:：]/.test((node.textContent||"").trim())&&node.querySelector("a[href]")))))continue;
+      !group.body.some(node=>node.tagName==="P"&&!feedCategory(node)&&!feedArticleSource(node)&&(node.textContent||"").trim())||
+      (!group.attribution&&!group.body.some(node=>feedArticleSource(node)&&node.querySelector("a[href]")))))continue;
     // 在离屏副本构造全部卡片后一次替换；中途异常不得破坏原始 Markdown 渲染。
     groups=groups.map(group=>({...group,body:group.body.map(node=>node.cloneNode(true))}));
     const counter=document.createElement("span");counter.className="wb-feed-counter";
@@ -2105,7 +2126,7 @@ const enhanceFeed=()=>{
         left.createEl("span",{cls:"wb-feed-card-category",text:category});
       }
       head.createEl("span",{cls:"wb-feed-headline",text:group.headline});
-      const paragraph=group.body.find(node=>node.tagName==="P"&&!feedCategory(node)&&!/^原文[:：]/.test((node.textContent||"").trim())&&(node.textContent||"").trim());
+      const paragraph=group.body.find(node=>node.tagName==="P"&&!feedCategory(node)&&!feedArticleSource(node)&&(node.textContent||"").trim());
       const raw=(paragraph?.textContent||"").replace(/\s+/g," ").trim();
       const {source,summary}=splitFeedAttribution(raw);
       const detail=item.createEl("div",{cls:"wb-feed-detail"});
@@ -2121,8 +2142,8 @@ const enhanceFeed=()=>{
       }
       for(const node of group.body){
         if(feedCategory(node)){node.remove();continue;}
-        if(node.tagName==="P"&&/^原文[:：]/.test((node.textContent||"").trim())){
-          node.classList.add("wb-feed-source-link");sourceRow.appendChild(node);
+        if(feedArticleSource(node)&&node.querySelector("a[href]")){
+          renderFeedArticleSource(node);sourceRow.appendChild(node);
         }else body.appendChild(node);
       }
       items.push(item);

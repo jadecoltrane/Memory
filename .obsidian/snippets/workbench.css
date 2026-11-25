@@ -3910,13 +3910,24 @@ body.is-mobile .workbench .wb-action-pill:not(:disabled):active,
 }
 .workbench .wb-feed-carousel-mode .wb-feed-detail-body > p:last-child { margin-bottom:0; }
 .workbench .wb-feed-carousel-mode .wb-feed-source {
+  display:flex; align-items:center; justify-content:space-between; gap:8px;
   margin-top:10px;
   color:var(--wb-feed-source-color) !important;
   font-family:var(--wb-editorial-ui);
   font-weight:var(--wb-editorial-body-weight) !important;
   overflow-wrap:anywhere;
 }
-.workbench .wb-feed-carousel-mode .wb-feed-source-link { margin:3px 0 0; color:inherit; }
+.workbench .wb-feed-carousel-mode .wb-feed-attribution { min-width:0; overflow-wrap:anywhere; }
+.workbench .wb-feed-carousel-mode .wb-feed-source-link { flex:0 0 auto; margin:0 0 0 auto !important; color:inherit; }
+.workbench .wb-feed-carousel-mode .wb-feed-source .wb-feed-source-icon {
+  display:inline-flex; align-items:center; justify-content:center;
+  width:24px; height:24px; box-sizing:border-box; padding:0 !important;
+  border-radius:4px; vertical-align:middle;
+}
+.workbench .wb-feed-carousel-mode .wb-feed-source .wb-feed-source-icon svg { display:block; width:14px; height:14px; flex:none; }
+.workbench .wb-feed-carousel-mode .wb-feed-source .wb-feed-source-icon::before,
+.workbench .wb-feed-carousel-mode .wb-feed-source .wb-feed-source-icon::after { content:none !important; display:none !important; }
+.workbench .wb-feed-carousel-mode .wb-feed-source .wb-feed-source-icon:focus-visible { outline:2px solid var(--interactive-accent); outline-offset:2px; }
 .workbench .wb-feed-carousel-mode .wb-feed-source a[href],
 .workbench .wb-feed-carousel-mode .wb-feed-source a.external-link[href] {
   color:var(--wb-feed-source-color) !important;
@@ -3925,7 +3936,7 @@ body.is-mobile .workbench .wb-action-pill:not(:disabled):active,
   padding-inline-end:0 !important;
 }
 @media (hover:hover) and (pointer:fine) {
-  .workbench .wb-feed-carousel-mode .wb-feed-source a[href]:hover { text-decoration:underline !important; }
+  .workbench .wb-feed-carousel-mode .wb-feed-source .wb-feed-source-icon:hover { color:var(--text-normal) !important; background:color-mix(in srgb,var(--wb-accent) 8%,transparent); }
 }
 .workbench .wb-feed-carousel-mode .wb-feed-pagination {
   display:flex;
