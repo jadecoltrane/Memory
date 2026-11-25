@@ -5349,36 +5349,11 @@ body:not(.is-mobile) .workbench .wb-life-primary-card .wb-today-meta > .wb-meta-
   }
 }
 
-/* Private editorial marks · 原创本地矢量小插画；无网络请求，无新增 DOM 或交互。 */
+/* Botanical signature · 页眉唯一手绘签名；其余栏目保留原生文字和 Emoji。 */
 .workbench {
   --wb-mark-ink:color-mix(in srgb,var(--text-muted) 76%,var(--wb-accent));
   --wb-mark-botanical:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2042%2034%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.35%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M20%2031%20C18%2023%2021%2015%2023%208%22%2F%3E%3Cpath%20d%3D%22M21%2023%20C16%2017%209%2017%207%2012%20C14%2011%2020%2015%2021%2023%22%2F%3E%3Cpath%20d%3D%22M20%2027%20C26%2019%2031%2019%2035%2017%20C34%2024%2028%2028%2020%2027%22%2F%3E%3Cpath%20d%3D%22M23%208%20C17%208%2014%203%2018%202%20C21%200%2024%203%2024%206%20C27%201%2031%202%2031%205%20C31%209%2027%2011%2023%208%22%2F%3E%3Cpath%20d%3D%22M23%208%20C27%2011%2028%2015%2024%2016%20C20%2015%2020%2011%2023%208%22%2F%3E%3Cpath%20d%3D%22M11%2029%20C13%2030%2015%2030%2016%2030%22%2F%3E%3C%2Fsvg%3E");
-  --wb-mark-calendar:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2032%2022%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.35%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M4%205%20L24%204.5%20L25%2019%20L4.5%2019.5%20Z%22%2F%3E%3Cpath%20d%3D%22M9%202.5%20L9%207%20M19%202.5%20L19%206.8%20M4%209%20L24%208.5%22%2F%3E%3Cpath%20d%3D%22M8.5%2012%20L11%2012%20M15%2012%20L17.5%2012%20M8.8%2016%20L11%2016%20M15.5%2016%20L17.7%2016%22%2F%3E%3Cpath%20d%3D%22M22%2016%20L28.7%208.7%20L30%2010%20L23.5%2017.5%20L21.5%2018%20Z%22%2F%3E%3C%2Fsvg%3E");
-  --wb-mark-newspaper:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2032%2022%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.35%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M4%204%20L23%203.5%20L24%2017%20C25%2020%2028.5%2018.8%2028.5%2016%20L28%208%20L24%208%22%2F%3E%3Cpath%20d%3D%22M4%204%20L4.5%2017%20C4.5%2018.5%206%2019.5%208%2019.5%20L25.5%2019%22%2F%3E%3Cpath%20d%3D%22M8%207%20L19.5%206.8%20M8%2010%20L20%209.8%22%2F%3E%3Cpath%20d%3D%22M8%2012.5%20L13.5%2012.5%20L13.5%2016.5%20L8%2016.5%20Z%20M16%2013%20L20%2012.8%20M16%2016%20L20%2015.8%22%2F%3E%3C%2Fsvg%3E");
-  --wb-mark-explore:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2032%2022%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.35%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M4%2015%20L19%207%20L21%2010%20L6%2018%20Z%20M18%207%20L22%204%20L25%209%20L21%2011%22%2F%3E%3Cpath%20d%3D%22M10%2013%20L7%209%20L5%2010%20L8%2014%22%2F%3E%3Cpath%20d%3D%22M15%2013%20L17%2019%20M15%2013%20L11%2020%20M15%2013%20L21%2020%22%2F%3E%3Cpath%20d%3D%22M27%202%20L28%205%20L31%206%20L28%207%20L27%2010%20L26%207%20L23%206%20L26%205%20Z%22%2F%3E%3Cpath%20d%3D%22M3%204%20L3%208%20M1%206%20L5%206%22%2F%3E%3C%2Fsvg%3E");
 }
-/* 栏目眉题同一行内保留原横线和字距；图形为空内容、非操作入口。 */
-.workbench .wb-life-editorial-heading::before,
-.workbench .callout[data-callout="feed"] > .callout-title > .callout-title-inner::before,
-.workbench .wb-explore-only-heading::before {
-  content:"";
-  display:inline-block !important;
-  flex:0 0 26px;
-  width:26px;
-  height:16px;
-  background-color:var(--wb-mark-ink);
-  -webkit-mask:var(--wb-mark-image) center / contain no-repeat;
-  mask:var(--wb-mark-image) center / contain no-repeat;
-  pointer-events:none;
-}
-.workbench .wb-life-editorial-heading::before { --wb-mark-image:var(--wb-mark-calendar); }
-.workbench .callout[data-callout="feed"] > .callout-title > .callout-title-inner {
-  display:inline-flex !important;
-  align-items:center;
-  gap:11px;
-}
-.workbench .callout[data-callout="feed"] > .callout-title > .callout-title-inner::before { --wb-mark-image:var(--wb-mark-newspaper); }
-.workbench .wb-explore-only-heading::before { --wb-mark-image:var(--wb-mark-explore); }
 /* 页眉植物随主题微染；较窄页面移到日期末尾，不挤占问候及统计。 */
 .workbench .wb-infobar .wb-greet::after,
 .workbench .wb-infobar .wb-date::after {
