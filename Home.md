@@ -379,7 +379,7 @@ const viewedPanel = (host) => {
   }
 };
 
-// 问候与日期独占首行；近期入口和三项统计共用第二行工具栏，不跨 Dataview 容器移动节点。
+// 问候与横排统计留在刊头；近期入口仅挂载到同一 Home 视图的 EVERYDAY 稳定插槽。
 // Dataview 重新执行时，不在同一个嵌入容器重复保留快捷入口和面板。
 for(const old of dv.container.querySelectorAll(".wb-quicknav, .wb-panel"))old.remove();
 const quickNav = dv.container.createEl("div", { cls: "wb-quicknav" });
@@ -396,10 +396,35 @@ const tickDate = () => {
 tickDate();
 dv.component.registerInterval(setInterval(tickDate, 15000));
 const headerTools = quickNav.createEl("div", { cls: "wb-header-tools" });
-const recentLinks = headerTools.createEl("div", { cls: "wb-recent-tools" });
 const bar = headerTools.createEl("div", { cls: "wb-cards" });
-const panel = dv.container.createEl("div", { cls: "wb-panel" });
-panel.hidden = true;
+const headerPanel = dv.container.createEl("div", { cls: "wb-panel" });
+const recentSection = dv.container.createEl("div", { cls: "wb-recent-section" });
+const recentLinks = recentSection.createEl("div", { cls: "wb-recent-tools" });
+const recentPanelHost = recentSection.createEl("div", { cls: "wb-panel" });
+headerPanel.hidden = recentPanelHost.hidden = true;
+let panel = headerPanel;
+// 仅迁移本实例真实节点，保留监听器与展开状态。观察器只在初次挂载时观察文档，之后限定当前 Home 视图。
+const headerDoc = dv.container.ownerDocument;
+let observedScope = null;
+const attachRecent = () => {
+  const view = dv.container.closest(".markdown-preview-view.workbench, .markdown-source-view.workbench");
+  const scope = view || headerDoc.body;
+  if (scope && scope !== observedScope) {
+    recentObserver.disconnect();
+    recentObserver.observe(scope,{childList:true,subtree:true});
+    observedScope=scope;
+  }
+  const slot = view && view.querySelector(".wb-everyday-recent-slot");
+  const target = slot || dv.container;
+  if(recentSection.parentElement !== target) target.appendChild(recentSection);
+};
+const recentObserver = new MutationObserver(attachRecent);
+attachRecent();
+dv.component.register(()=>{
+  recentObserver.disconnect();
+  panelMotion?.cancel();
+  recentSection.remove();
+});
 
 let panelMotion=null;
 const panelReduced=()=>Boolean(panel.ownerDocument.defaultView?.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches);
@@ -454,8 +479,13 @@ const addTab = (icon, num, lbl, render, host = bar, style = "wb-card") => {
     label.createEl("span", { cls: "wb-recent-label-short", text: ({"最新笔记":"最新","最近浏览":"最新","今日编辑":"今日"})[lbl] ?? lbl, attr: {"aria-hidden":"true"} });
   }
   const toggle = () => {
-    const from=panelState();
+    const destination = style === "wb-card" ? headerPanel : recentPanelHost;
     if(panelMotion){panelMotion.cancel();panelMotion=null;}
+    if(panel !== destination){
+      panel.hidden=true; panel.inert=true; panel.innerHTML="";
+      panel=destination;
+    }
+    const from=panelState();
     if (activeCard === card) {
       activeCard = null;
       card.classList.remove("is-active");card.setAttribute("aria-expanded", "false");
@@ -575,6 +605,7 @@ const root = dv.container.closest(".workbench");
 root?.style.removeProperty("--wb-accent");
 root?.style.removeProperty("--wb-page-gradient");
 
+const artHeading = dv.container.createEl("div", { cls: "wb-life-editorial-heading wb-art-editorial-heading", text: "DAILY ART" });
 const banner = dv.container.createEl("div", { cls: "wb-daily-painting" });
 // 美术馆式陈列：左侧原作装裱在展墙上，右侧以作品墙签呈现信息；布局由 CSS 响应式控制。
 const imgWrap = banner.createEl("div", { cls: "wb-daily-painting-imgwrap" });
@@ -724,6 +755,9 @@ const rhythmRegistry=window.__jadeWorkbenchRhythmRoots||
   (window.__jadeWorkbenchRhythmRoots=new WeakMap());
 for(const old of rhythmHost.querySelectorAll(".wb-habits"))old.remove();
 const root=dv.container.createEl("div",{cls:"wb-habits"});
+const everydayHeading=root.createEl("div",{cls:"wb-life-editorial-heading",text:"EVERYDAY"});
+const recentSlot=root.createEl("div",{cls:"wb-everyday-recent-slot"});
+const resetLifeBody=()=>{for(const child of Array.from(root.children))if(child!==everydayHeading&&child!==recentSlot)child.remove();};
 root.createEl("div",{cls:"wb-rhythm-loading",text:"正在加载今日概览…",attr:{"aria-live":"polite"}});
 const rhythmInstance={root};
 rhythmRegistry.set(rhythmHost,rhythmInstance);
@@ -820,7 +854,7 @@ async function render(){
   if(!rhythmActive())return;
   // 「相关页面」在 Home 底部默认收起，不继承上次展开状态。
   // 异步读取时保留现有内容或加载提示，只有成功拿到最新数据才清屏重画。
-  if(!weekFile){root.empty();label(root,"请先同步每周计划文件。");return;}
+  if(!weekFile){resetLifeBody();label(root,"请先同步每周计划文件。");return;}
   let weekTasks,dayTasks,fitnessText="";
   try{
     if(!weekFile)throw Error("Missing weekly file");
@@ -829,7 +863,7 @@ async function render(){
     if(fitnessFile)try{fitnessText=await app.vault.read(fitnessFile);}catch(e){}
   }catch(e){
     if(thisRender===renderSerial&&rhythmActive()){
-      root.empty();
+      resetLifeBody();
       label(root,"生活节奏暂时无法读取，请确认「每周计划」已同步。");
     }
     console.warn("Home 生活节奏读取失败",e);
@@ -837,7 +871,7 @@ async function render(){
   }
   // 旧一轮异步读取较晚完成时，不能再把「近期安排」叠加到新一轮界面。
   if(thisRender!==renderSerial||!rhythmActive())return;
-  root.empty();
+  resetLifeBody();
   // 短动效只由真实用户操作触发；重新渲染和初始同步不播放。
   const lifeMotions=new WeakMap();
   const lifeCanAnimate=el=>rhythmActive()&&el?.isConnected&&typeof el.animate==="function"&&!el.ownerDocument.defaultView?.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
@@ -858,7 +892,6 @@ async function render(){
   const day=new Date(dateUTC).getUTCDay();
   const weekMonday=new Date(dateUTC-((day+6)%7)*86400000).toISOString().slice(0,10);
   // EVERYDAY 使用「今日主视觉卡 + 月度辅助信息面板」；数据来源和交互逻辑保持不变。
-  root.createEl("div",{cls:"wb-life-editorial-heading",text:"EVERYDAY"});
   const lifeCore=root.createEl("div",{cls:"wb-life-core wb-life-mockup-layout"});
   const todayArea=lifeCore.createEl("section",{cls:"wb-life-section wb-life-today wb-life-primary-card"});
   const todayPlan=todayArea.createEl("section",{cls:"wb-today-plan"});
@@ -1610,7 +1643,7 @@ dv.component.registerInterval(setInterval(()=>{
 },60000));
 void render().catch(e=>{
   if(rhythmActive()){
-    root.empty();
+    resetLifeBody();
     label(root,"今日概览暂时无法显示，请重新打开首页。");
   }
   console.warn("Home 生活节奏渲染失败",e);
