@@ -5286,10 +5286,13 @@ body:not(.is-mobile) .workbench .wb-life-primary-card .wb-today-meta > .wb-meta-
   }
 }
 
-/* 日期、月份及页眉三项统计数字与月份单位统一加粗；不影响其他数字。 */
+/* 日期和月份保留加粗；页眉三项统计沿用原数字字重。 */
 .workbench .wb-today-date.wb-date-number,
 .workbench .wb-life-support-panel .wb-month-inline-head > .wb-month-label > .wb-date-number,
-.workbench .wb-life-support-panel .wb-month-inline-head > .wb-month-label > span:not(.wb-date-number),
-.workbench .wb-cards .wb-card .wb-num {
+.workbench .wb-life-support-panel .wb-month-inline-head > .wb-month-label > span:not(.wb-date-number) {
   font-weight:700 !important;
+}
+/* 今日日期与今日计划共用标题字号；不影响月份。 */
+.workbench .wb-life-primary-card .wb-today-date.wb-date-number {
+  font-size:var(--home-fs-title) !important;
 }
