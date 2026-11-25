@@ -1031,20 +1031,8 @@ body:not(.is-mobile) .workspace-split.mod-right-split
   outline-offset: -2px;
 }
 
-/* Editorial & Gallery · 仅浅色公共界面框架中性化；普通 Markdown 正文不改色。
-   侧栏与顶部栏是公共界面，适用于所有工作区。 */
-body.theme-light :is(.workspace-split.mod-left-split,.workspace-split.mod-right-split,.workspace-ribbon,.workspace-tab-header-container,.titlebar,.view-header,.mobile-navbar,.mobile-toolbar,.mobile-tab-switcher) {
-  --background-secondary:#F7F7F6 !important;
-  --background-secondary-alt:#F5F5F4 !important;
-  --background-modifier-border:#E8E8E6 !important;
-  --background-modifier-border-muted:#EAEAEA !important;
-  --titlebar-background:#F7F7F6 !important;
-  --titlebar-background-focused:#F7F7F6 !important;
-  --tab-container-background:#F7F7F6 !important;
-  background-color:#F7F7F6 !important;
-  background-image:none !important;
-}
-/* 浅色普通 Markdown 保留纯白；不覆盖全局主题强调色。 */
+/* 浅色普通 Markdown 纯白，Home 专属微染见下方；侧栏背景不作自定义。
+   不改全局 --background-primary，避免改变卡片、控件及暗色配色。 */
 body.theme-light .workspace-split.mod-root {
   --background-mod-root-split:white !important;
 }
@@ -1057,14 +1045,14 @@ body.theme-light :is(.workspace-leaf-content[data-type="markdown"] > .view-conte
   background-color:var(--background-primary) !important;
   background-image:none !important;
 }
-/* Home 阅读/编辑及外层画布：浅色纯白，暗色维持原4%微染。不覆盖全局主题强调色。 */
+/* Home 阅读/编辑及外层画布：浅色白底混3%主题色，暗色维持原4%微染。不覆盖全局背景或卡片表面。 */
 body :is(.markdown-preview-view.workbench,.markdown-source-view.workbench,.workspace-leaf-content[data-type="markdown"] > .view-content:has(> .markdown-reading-view > .markdown-preview-view.workbench,> .markdown-source-view.workbench)) {
   --jade-home-paper:color-mix(in srgb,var(--background-primary) 96%,var(--interactive-accent,var(--color-accent)) 4%);
   background-color:var(--jade-home-paper) !important;
   background-image:none !important;
 }
 body.theme-light :is(.markdown-preview-view.workbench,.markdown-source-view.workbench,.workspace-leaf-content[data-type="markdown"] > .view-content:has(> .markdown-reading-view > .markdown-preview-view.workbench,> .markdown-source-view.workbench)) {
-  --jade-home-paper:#FFFFFF;
+  --jade-home-paper:color-mix(in srgb,white 97%,var(--interactive-accent,var(--color-accent)) 3%);
 }
 /* 编辑与阅读的内层滚动画布透出同一底色；不影响嵌入组件和侧栏。 */
 .workspace-leaf-content[data-type="markdown"] > .view-content > .markdown-reading-view,
