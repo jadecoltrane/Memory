@@ -5817,11 +5817,15 @@ body.is-mobile .workbench .wb-life-core.wb-life-tabbed > .wb-life-support-panel 
       background:color-mix(in srgb,var(--wb-accent) 8%,var(--wb-surface)) !important;
     }
   }
-  body:not(.is-mobile) .workbench .wb-life-tabbed:has(> .wb-life-support-panel) .wb-recent-native .wb-recent-link:is(.is-active,[aria-expanded="true"],:active) {
+  body:not(.is-mobile) .workbench .wb-life-tabbed:has(> .wb-life-support-panel) .wb-recent-native .wb-recent-link:not(.wb-month-return):is(.is-active,[aria-expanded="true"],:active) {
+    opacity:1; color:var(--text-normal) !important;
+    background:color-mix(in srgb,var(--wb-accent) 8%,var(--wb-surface)) !important;
+  }
+  body:not(.is-mobile) .workbench .wb-life-tabbed:has(> .wb-life-support-panel) .wb-recent-native .wb-recent-link.wb-month-return:is(.is-active,[aria-expanded="true"],:active) {
     opacity:1; color:var(--text-normal) !important;
     background:var(--wb-surface) !important;
   }
-  body:not(.is-mobile) .workbench .wb-life-tabbed:has(> .wb-life-support-panel) .wb-recent-native .wb-recent-link:is(.is-active,[aria-expanded="true"],:active)::after {
+  body:not(.is-mobile) .workbench .wb-life-tabbed:has(> .wb-life-support-panel) .wb-recent-native .wb-recent-link.wb-month-return:is(.is-active,[aria-expanded="true"],:active)::after {
     content:""; position:absolute;
     left:1px; right:auto; top:10px; bottom:10px;
     width:2px; border-radius:2px; z-index:4;
