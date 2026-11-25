@@ -2914,20 +2914,8 @@ body.is-mobile .workbench .wb-life-primary-card .wb-today-meta > .wb-meta-group 
   box-sizing:border-box;
   width:auto;
   min-width:0;
-  height:32px;
-  min-height:32px !important;
-  max-height:32px;
   margin:0 !important;
-  padding:6px 12px !important;
-  border:1px solid color-mix(in srgb,var(--wb-accent-text) 20%,transparent) !important;
-  border-radius:999px !important;
-  background:color-mix(in srgb,var(--wb-accent) 8%,transparent) !important;
-  box-shadow:none !important;
-  color:var(--wb-text-accent-ink) !important;
   text-align:center;
-}
-.workbench .wb-life-primary-card .wb-today-diary > .wb-life-quick-trigger:hover {
-  background:color-mix(in srgb,var(--wb-accent) 12%,transparent) !important;
 }
 .workbench .wb-life-primary-card .wb-today-diary > .wb-life-quick-trigger .wb-diary-trigger-main { font:inherit; }
 .workbench .wb-life-primary-card .wb-today-diary > .wb-diary-editor {
@@ -4146,17 +4134,7 @@ body.is-mobile .workbench .wb-action-pill:not(:disabled):active,
 body.is-mobile .workbench .wb-life-core.wb-life-mockup-layout {
   border-radius:var(--wb-editorial-card-radius);
 }
-/* 保持 24/11 主题色；写日记的文字独立加深以改善白底上的对比。 */
-.workbench .wb-life-primary-card .wb-today-diary > .wb-life-quick-trigger {
-  background:rgba(255,255,255,.8) !important;
-  color:var(--wb-text-accent-ink) !important;
-  border-color:color-mix(in srgb,var(--wb-date-number-color) 20%,transparent) !important;
-}
-.workbench .wb-life-primary-card .wb-today-diary > .wb-life-quick-trigger:hover { background:#fff !important; }
-.theme-dark .workbench .wb-life-primary-card .wb-today-diary > .wb-life-quick-trigger {
-  background:var(--background-primary) !important;
-  color:var(--wb-text-accent-ink) !important;
-}
+/* 写日记与本周推进共用下方小操作胶囊规则，不再设置独立配色。 */
 
 /* 探索区：卡片内侧统一对齐，桌面双列、窄屏单列保持原样。 */
 .workbench .wb-explore .wb-reunion,
@@ -4200,6 +4178,7 @@ body.is-mobile .workbench .wb-life-core.wb-life-mockup-layout {
 .workbench .wb-explore .wb-reunion-reroll,
 .workbench .wb-explore-native > summary.wb-action-pill,
 .workbench .wb-draw-answer-toggle.wb-action-pill,
+.workbench .wb-life-primary-card .wb-today-diary > .wb-life-quick-trigger,
 .workbench .wb-life-support-panel .wb-week-progress.wb-action-pill,
 body.is-mobile .workbench .wb-life-support-panel .wb-week-progress.wb-action-pill,
 :is(body.is-mobile .workbench,.workbench.wb-editorial-mobile)
@@ -4227,6 +4206,7 @@ body.is-mobile .workbench .wb-life-support-panel .wb-week-progress.wb-action-pil
 }
 .workbench .wb-explore-native > summary.wb-action-pill,
 .workbench .wb-draw-answer-toggle.wb-action-pill,
+.workbench .wb-life-primary-card .wb-today-diary > .wb-life-quick-trigger,
 .workbench .wb-life-support-panel .wb-week-progress.wb-action-pill,
 body.is-mobile .workbench .wb-life-support-panel .wb-week-progress.wb-action-pill,
 :is(body.is-mobile .workbench,.workbench.wb-editorial-mobile)
@@ -4243,11 +4223,24 @@ body.is-mobile .workbench .wb-life-support-panel .wb-week-progress.wb-action-pil
 .workbench .wb-draw-answer-toggle.wb-action-pill:active,
 .workbench .wb-draw-answer-toggle.wb-action-pill:focus-visible,
 .workbench .wb-explore-native > summary.wb-action-pill:focus-visible,
+.workbench .wb-life-primary-card .wb-today-diary > .wb-life-quick-trigger:active,
+.workbench .wb-life-primary-card .wb-today-diary > .wb-life-quick-trigger:focus-visible,
 .workbench .wb-life-support-panel .wb-week-progress.wb-action-pill:not(:disabled):active,
 .workbench .wb-life-support-panel .wb-week-progress.wb-action-pill:focus-visible {
   color:var(--wb-text-accent-ink) !important;
   background:color-mix(in srgb,var(--wb-accent) 10%,var(--wb-surface)) !important;
   border-color:var(--wb-accent-line) !important;
+}
+@media (hover:hover) and (pointer:fine) {
+  .workbench .wb-life-primary-card .wb-today-diary > .wb-life-quick-trigger:hover {
+    color:var(--wb-text-accent-ink) !important;
+    background:color-mix(in srgb,var(--wb-accent) 10%,var(--wb-surface)) !important;
+    border-color:var(--wb-accent-line) !important;
+  }
+}
+.workbench .wb-life-primary-card .wb-today-diary > .wb-life-quick-trigger:focus-visible {
+  outline:2px solid var(--wb-accent-line);
+  outline-offset:2px;
 }
 .workbench .wb-explore .wb-reunion-title,
 .workbench .callout.wb-explore-entry > .callout-content > h4,
@@ -5588,7 +5581,7 @@ body:not(.is-mobile) .workbench .wb-life-primary-card .wb-today-meta > .wb-meta-
   background:color-mix(in srgb,var(--interactive-accent,var(--color-accent)) 8%,transparent) !important;
 }
 :is(body:not(.is-mobile) .workbench:not(.wb-editorial-mobile),body.is-mobile .workbench,.workbench.wb-editorial-mobile,.workbench) .markdown-preview-sizer.wb-magazine-spread button.wb-focus-switch[aria-pressed="true"] {
-  color:var(--wb-text-accent-ink) !important; opacity:1;
+  color:var(--text-normal) !important; opacity:1;
   background:var(--wb-news-label-bg) !important;
 }
 :is(body:not(.is-mobile) .workbench:not(.wb-editorial-mobile),body.is-mobile .workbench,.workbench.wb-editorial-mobile,.workbench) .markdown-preview-sizer.wb-magazine-spread button.wb-focus-switch:focus-visible { outline:2px solid var(--interactive-accent); outline-offset:2px; }
@@ -5845,9 +5838,9 @@ body:not(.is-mobile) .workbench:not(.wb-editorial-mobile) .wb-magazine-spread .w
   body:not(.is-mobile) .workbench:not(.wb-editorial-mobile) .markdown-preview-sizer.wb-magazine-spread.wb-spread-wide .wb-focus-switcher button.wb-focus-switch .wb-focus-directory-title:empty { display:none; }
   body:not(.is-mobile) .workbench:not(.wb-editorial-mobile) .markdown-preview-sizer.wb-magazine-spread.wb-spread-wide .wb-focus-switcher button.wb-focus-switch[aria-pressed="true"] {
     opacity:1; background:transparent !important;
-    color:var(--wb-text-accent-ink) !important;
+    color:var(--text-normal) !important;
   }
-  body:not(.is-mobile) .workbench:not(.wb-editorial-mobile) .markdown-preview-sizer.wb-magazine-spread.wb-spread-wide .wb-focus-switcher button.wb-focus-switch[aria-pressed="true"] .wb-focus-directory-label { color:var(--wb-text-accent-ink) !important; }
+  body:not(.is-mobile) .workbench:not(.wb-editorial-mobile) .markdown-preview-sizer.wb-magazine-spread.wb-spread-wide .wb-focus-switcher button.wb-focus-switch[aria-pressed="true"] .wb-focus-directory-label { color:var(--text-normal) !important; }
   body:not(.is-mobile) .workbench:not(.wb-editorial-mobile) .markdown-preview-sizer.wb-magazine-spread.wb-spread-wide .wb-focus-switcher button.wb-focus-switch[aria-pressed="true"]::before {
     content:""; position:absolute; inset-inline-start:0; top:8px; bottom:8px; width:2px;
     border-radius:2px; background:var(--interactive-accent,var(--color-accent)); pointer-events:none;
