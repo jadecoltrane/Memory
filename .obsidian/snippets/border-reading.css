@@ -1072,9 +1072,9 @@ body.theme-light :is(.workspace-leaf-content[data-type="markdown"] > .view-conte
   background-color:var(--background-primary) !important;
   background-image:none !important;
 }
-/* Home 阅读/编辑及外层画布：浅色纯白（无主题色混入），暗色维持原4%微染。不覆盖全局背景或卡片表面。 */
+/* Home 阅读/编辑及外层画布：浅色纯白，暗色中性炭灰。只调整 Home，不覆盖全局背景或侧栏。 */
 body :is(.markdown-preview-view.workbench,.markdown-source-view.workbench,.workspace-leaf-content[data-type="markdown"] > .view-content:has(> .markdown-reading-view > .markdown-preview-view.workbench,> .markdown-source-view.workbench)) {
-  --jade-home-paper:color-mix(in srgb,var(--background-primary) 96%,var(--interactive-accent,var(--color-accent)) 4%);
+  --jade-home-paper:color-mix(in srgb,var(--background-primary) 60%,var(--background-secondary) 40%);
   background-color:var(--jade-home-paper) !important;
   background-image:none !important;
 }

@@ -117,11 +117,19 @@
   --wb-link-blue-hover: #89bdf4;
   --wb-sunken: rgba(0, 0, 0, 0.22);
   --wb-hairline: rgba(255, 255, 255, 0.09);
-  /* 深色底翻的是 --wb-surface 本身,不是每个用到它的块各写一条 .theme-dark 覆盖——
-     漏一个就是一张白卡贴在深色页上(今日日记那张就这么白了一阵)。
-     原来还有个 --wb-card-bg 是它的别名、只有别名翻了色,已合并 */
-  --wb-surface: rgba(255, 255, 255, 0.07);
-  --wb-gallery-wall: var(--wb-surface);
+  /* 深色纸面：使用不透明中性层级，避免透明白卡与主题黑卡相互反转。
+     仅 Home 局部变量，不改 Border 全局背景或强调色。 */
+  --wb-night-card:color-mix(in srgb,var(--background-primary) 96%,var(--text-normal) 4%);
+  --wb-night-plan:color-mix(in srgb,var(--wb-night-card) 97%,var(--interactive-accent,var(--color-accent)) 3%);
+  --wb-night-detail:color-mix(in srgb,var(--wb-night-plan) 96%,var(--text-normal) 4%);
+  --wb-night-border:color-mix(in srgb,var(--wb-night-card) 89%,var(--text-normal) 11%);
+  --wb-night-rule:color-mix(in srgb,var(--wb-night-card) 93%,var(--text-normal) 7%);
+  --wb-surface:var(--wb-night-card);
+  --wb-card-surface:var(--wb-night-card);
+  --wb-card-border:var(--wb-night-border);
+  --wb-gallery-wall:var(--wb-night-card);
+  --jade-plan-paper:var(--wb-night-plan);
+  --wb-news-label-bg:color-mix(in srgb,var(--wb-accent) 8%,var(--wb-night-card));
   --wb-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.09), 0 8px 24px rgba(0, 0, 0, 0.35);
   --wb-shadow-hover: inset 0 1px 0 rgba(255, 255, 255, 0.13), 0 14px 34px rgba(0, 0, 0, 0.45);
   --wb-shadow-flat: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 4px 14px rgba(0, 0, 0, 0.25);
@@ -146,9 +154,11 @@
 }
 
 .theme-dark .workbench {
+  --wb-page:var(--jade-home-paper,var(--background-primary));
+  --wb-hairline:var(--wb-night-rule);
   --wb-accent-text: var(--text-normal);
-  --wb-accent-soft: var(--background-modifier-hover);
-  --wb-accent-line: var(--background-modifier-border);
+  --wb-accent-soft: color-mix(in srgb,var(--wb-accent) 8%,var(--wb-night-card));
+  --wb-accent-line:var(--wb-night-border);
 }
 
 /* Home 专用通栏：阅读和 Live Preview 均不受 Obsidian 可读行长度约束；
@@ -2292,7 +2302,11 @@ body.is-mobile .workbench .wb-daily-painting-img {
   background: var(--wb-surface);
 }
 .theme-dark .workbench .wb-life-primary-card > .wb-today-plan {
-  background: var(--wb-surface);
+  background:var(--wb-night-plan);
+}
+.theme-dark .workbench .wb-life-primary-card .wb-today-meta > .wb-meta-group {
+  background:var(--wb-night-detail);
+  border-color:var(--wb-night-border);
 }
 
 /* TODAY: independent groups with tight title/body spacing.
@@ -3152,11 +3166,12 @@ body.is-mobile .workbench .wb-life-primary-card .wb-today-meta > .wb-meal-group.
 /* 暗色端沿用主题中性色，不把浅色卡片硬套进暗色界面。 */
 body.is-mobile.theme-dark .workbench .wb-life-primary-card > .wb-today-plan,
 .theme-dark body.is-mobile .workbench .wb-life-primary-card > .wb-today-plan {
-  background:var(--background-secondary);
+  background:var(--wb-night-plan);
 }
 body.is-mobile.theme-dark .workbench .wb-life-primary-card .wb-today-meta > .wb-meta-group,
 .theme-dark body.is-mobile .workbench .wb-life-primary-card .wb-today-meta > .wb-meta-group {
-  background:var(--background-primary);
+  background:var(--wb-night-detail);
+  border-color:var(--wb-night-border);
 }
 body.is-mobile.theme-dark .workbench .wb-life-primary-card .wb-today-meta > .wb-meal-group.is-empty,
 .theme-dark body.is-mobile .workbench .wb-life-primary-card .wb-today-meta > .wb-meal-group.is-empty {
@@ -3238,11 +3253,12 @@ body.is-mobile.theme-dark .workbench .wb-life-primary-card .wb-today-meta > .wb-
   /* 深色主题保持中性底色，不把浅色页面染色硬套进暗色界面。 */
   body.theme-dark:not(.is-mobile) .workbench .wb-life-primary-card > .wb-today-plan,
   .theme-dark body:not(.is-mobile) .workbench .wb-life-primary-card > .wb-today-plan {
-    background:var(--background-secondary);
+    background:var(--wb-night-plan);
   }
   body.theme-dark:not(.is-mobile) .workbench .wb-life-primary-card .wb-today-meta > .wb-meta-group,
   .theme-dark body:not(.is-mobile) .workbench .wb-life-primary-card .wb-today-meta > .wb-meta-group {
-    background:var(--background-primary);
+    background:var(--wb-night-detail);
+    border-color:var(--wb-night-border);
   }
   body.theme-dark:not(.is-mobile) .workbench .wb-life-primary-card .wb-today-meta > .wb-meal-group.is-empty,
   .theme-dark body:not(.is-mobile) .workbench .wb-life-primary-card .wb-today-meta > .wb-meal-group.is-empty {
@@ -5258,10 +5274,10 @@ body:not(.is-mobile) .workbench .wb-life-primary-card .wb-today-meta > .wb-meta-
   --wb-accent:var(--interactive-accent,var(--color-accent));
   --wb-accent-text:var(--text-accent,var(--interactive-accent));
   --wb-accent-line:var(--interactive-accent,var(--color-accent));
-  --wb-surface:var(--background-primary);
-  --wb-card-surface:var(--background-primary);
-  --wb-card-border:var(--background-modifier-border);
-  --wb-hairline:var(--background-modifier-border-muted,var(--background-modifier-border));
+  --wb-surface:var(--wb-night-card,var(--background-primary));
+  --wb-card-surface:var(--wb-night-card,var(--background-primary));
+  --wb-card-border:var(--wb-night-border,var(--background-modifier-border));
+  --wb-hairline:var(--wb-night-rule,var(--background-modifier-border-muted,var(--background-modifier-border)));
   --wb-muted-text:var(--text-muted);
   --wb-editorial-reading-color:color-mix(in srgb,var(--text-normal) 76%,var(--text-muted));
   --wb-small-control-border:var(--background-modifier-border);
