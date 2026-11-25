@@ -5810,3 +5810,6 @@ body:not(.is-mobile) .markdown-preview-view.workbench .markdown-preview-sizer > 
 :is(.workbench,body.is-mobile .workbench,.workbench.wb-editorial-mobile,body:not(.is-mobile) .workbench:not(.wb-editorial-mobile)) .callout:is([data-callout="seed"],[data-callout="read"]).wb-reading-full > .callout-content > .wb-seed-sources:not([hidden]) {
   display:block !important; white-space:normal !important; overflow-wrap:anywhere;
 }
+
+/* Home 阅读模式禁用浏览器双击缩放，保留横纵滚动及双指缩放；不触及编辑器。 */
+.markdown-preview-view.workbench { touch-action:manipulation; }

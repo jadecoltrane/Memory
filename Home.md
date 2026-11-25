@@ -8,6 +8,74 @@ painting-guide: "背景:马奈1863年创作这幅油画，当时法国官方沙�
 ---
 
 ```dataviewjs
+// Home 阅读模式统一防双击误入编辑；窗口级捕获、精确限定 Home 阅读 DOM，引用计数清理。
+(() => {
+  const view=dv.container.ownerDocument.defaultView;
+  if(!view||!dv.component?.register||dv.current()?.file?.path!=="Home.md")return;
+  const key=Symbol.for("jade.home.reading.doubletap.guard.v1");
+  let guard=view[key];
+  if(!guard){
+    const rootFor=event=>{
+      const target=event.target?.nodeType===1?event.target:event.target?.parentElement;
+      if(!target||target.closest("input,textarea,select,option,[contenteditable]:not([contenteditable=false]),.cm-editor"))return null;
+      return target.closest(".markdown-preview-view.workbench");
+    };
+    let touch=null,last=null;
+    const stop=event=>{event.stopImmediatePropagation();if(event.cancelable)event.preventDefault();};
+    const click=event=>{
+      if(event.detail>1&&rootFor(event))stop(event);
+    };
+    const dblclick=event=>{
+      if(!rootFor(event))return;
+      // 双击已经进入浏览器时，阻止宿主监听，但不额外阻止桌面文本选择。
+      event.stopImmediatePropagation();
+    };
+    const reset=()=>{touch=null;last=null;};
+    const touchStart=event=>{
+      const root=rootFor(event);
+      if(!root||event.touches.length!==1){reset();return;}
+      const p=event.touches[0];
+      touch={root,id:p.identifier,x:p.clientX,y:p.clientY,at:view.performance.now(),moved:false};
+    };
+    const touchMove=event=>{
+      if(!touch)return;
+      if(event.touches.length!==1){reset();return;}
+      const p=event.touches[0];
+      if(p.identifier!==touch.id||Math.hypot(p.clientX-touch.x,p.clientY-touch.y)>12){
+        touch.moved=true;last=null;
+      }
+    };
+    const touchEnd=event=>{
+      const current=touch;touch=null;
+      const root=rootFor(event),now=view.performance.now();
+      const p=current&&Array.from(event.changedTouches).find(point=>point.identifier===current.id);
+      if(!current||!root||root!==current.root||!p||event.touches.length||current.moved||
+        now-current.at>400||Math.hypot(p.clientX-current.x,p.clientY-current.y)>12){
+        last=null;return;
+      }
+      const prior=last;
+      last={root,x:p.clientX,y:p.clientY,at:now};
+      // 只吞掉同一 Home 视图原地快速重复的第二次短触，首击、换位置点击、长按及拖动不受影响。
+      if(prior&&prior.root===root&&now-prior.at<=350&&Math.hypot(p.clientX-prior.x,p.clientY-prior.y)<=24){
+        last=null;stop(event);
+      }
+    };
+    const handlers=[["click",click,false],["dblclick",dblclick,true],
+      ["touchstart",touchStart,true],["touchmove",touchMove,true],
+      ["touchend",touchEnd,false],["touchcancel",reset,true]];
+    for(const [type,fn,passive] of handlers)view.addEventListener(type,fn,{capture:true,passive});
+    guard={refs:0,dispose:()=>{
+      for(const [type,fn] of handlers)view.removeEventListener(type,fn,true);
+      reset();
+      if(view[key]===guard)delete view[key];
+    }};
+    view[key]=guard;
+  }
+  guard.refs++;
+  dv.component.register(()=>{
+    if(--guard.refs===0)guard.dispose();
+  });
+})();
 // 顶部索引诊断：独立保留原告警；健康时不占页眉空间。
 const diagnostic = dv.container.createEl("div", { cls: "wb-header-diagnostics" });
 diagnostic.hidden = true;
@@ -35,6 +103,74 @@ diagnostic.hidden = !diagnostic.childElementCount;
 ```
 
 ```dataviewjs
+// Home 阅读模式统一防双击误入编辑；窗口级捕获、精确限定 Home 阅读 DOM，引用计数清理。
+(() => {
+  const view=dv.container.ownerDocument.defaultView;
+  if(!view||!dv.component?.register||dv.current()?.file?.path!=="Home.md")return;
+  const key=Symbol.for("jade.home.reading.doubletap.guard.v1");
+  let guard=view[key];
+  if(!guard){
+    const rootFor=event=>{
+      const target=event.target?.nodeType===1?event.target:event.target?.parentElement;
+      if(!target||target.closest("input,textarea,select,option,[contenteditable]:not([contenteditable=false]),.cm-editor"))return null;
+      return target.closest(".markdown-preview-view.workbench");
+    };
+    let touch=null,last=null;
+    const stop=event=>{event.stopImmediatePropagation();if(event.cancelable)event.preventDefault();};
+    const click=event=>{
+      if(event.detail>1&&rootFor(event))stop(event);
+    };
+    const dblclick=event=>{
+      if(!rootFor(event))return;
+      // 双击已经进入浏览器时，阻止宿主监听，但不额外阻止桌面文本选择。
+      event.stopImmediatePropagation();
+    };
+    const reset=()=>{touch=null;last=null;};
+    const touchStart=event=>{
+      const root=rootFor(event);
+      if(!root||event.touches.length!==1){reset();return;}
+      const p=event.touches[0];
+      touch={root,id:p.identifier,x:p.clientX,y:p.clientY,at:view.performance.now(),moved:false};
+    };
+    const touchMove=event=>{
+      if(!touch)return;
+      if(event.touches.length!==1){reset();return;}
+      const p=event.touches[0];
+      if(p.identifier!==touch.id||Math.hypot(p.clientX-touch.x,p.clientY-touch.y)>12){
+        touch.moved=true;last=null;
+      }
+    };
+    const touchEnd=event=>{
+      const current=touch;touch=null;
+      const root=rootFor(event),now=view.performance.now();
+      const p=current&&Array.from(event.changedTouches).find(point=>point.identifier===current.id);
+      if(!current||!root||root!==current.root||!p||event.touches.length||current.moved||
+        now-current.at>400||Math.hypot(p.clientX-current.x,p.clientY-current.y)>12){
+        last=null;return;
+      }
+      const prior=last;
+      last={root,x:p.clientX,y:p.clientY,at:now};
+      // 只吞掉同一 Home 视图原地快速重复的第二次短触，首击、换位置点击、长按及拖动不受影响。
+      if(prior&&prior.root===root&&now-prior.at<=350&&Math.hypot(p.clientX-prior.x,p.clientY-prior.y)<=24){
+        last=null;stop(event);
+      }
+    };
+    const handlers=[["click",click,false],["dblclick",dblclick,true],
+      ["touchstart",touchStart,true],["touchmove",touchMove,true],
+      ["touchend",touchEnd,false],["touchcancel",reset,true]];
+    for(const [type,fn,passive] of handlers)view.addEventListener(type,fn,{capture:true,passive});
+    guard={refs:0,dispose:()=>{
+      for(const [type,fn] of handlers)view.removeEventListener(type,fn,true);
+      reset();
+      if(view[key]===guard)delete view[key];
+    }};
+    view[key]=guard;
+  }
+  guard.refs++;
+  dv.component.register(()=>{
+    if(--guard.refs===0)guard.dispose();
+  });
+})();
 // dv.pages() 读内存索引不重新扫盘;面板一律走 renderRows 默认 8 条上限,笔记再多也不会一次性铺出几百个 DOM 节点
 const open = (path) => app.workspace.openLinkText(path, "/", false);
 const openGraph = () => app.commands.executeCommandById("graph:open");
@@ -357,6 +493,74 @@ addTab("📝", editedToday.length, "今日编辑", recentPanel, recentLinks, "wb
 ```
 
 ```dataviewjs
+// Home 阅读模式统一防双击误入编辑；窗口级捕获、精确限定 Home 阅读 DOM，引用计数清理。
+(() => {
+  const view=dv.container.ownerDocument.defaultView;
+  if(!view||!dv.component?.register||dv.current()?.file?.path!=="Home.md")return;
+  const key=Symbol.for("jade.home.reading.doubletap.guard.v1");
+  let guard=view[key];
+  if(!guard){
+    const rootFor=event=>{
+      const target=event.target?.nodeType===1?event.target:event.target?.parentElement;
+      if(!target||target.closest("input,textarea,select,option,[contenteditable]:not([contenteditable=false]),.cm-editor"))return null;
+      return target.closest(".markdown-preview-view.workbench");
+    };
+    let touch=null,last=null;
+    const stop=event=>{event.stopImmediatePropagation();if(event.cancelable)event.preventDefault();};
+    const click=event=>{
+      if(event.detail>1&&rootFor(event))stop(event);
+    };
+    const dblclick=event=>{
+      if(!rootFor(event))return;
+      // 双击已经进入浏览器时，阻止宿主监听，但不额外阻止桌面文本选择。
+      event.stopImmediatePropagation();
+    };
+    const reset=()=>{touch=null;last=null;};
+    const touchStart=event=>{
+      const root=rootFor(event);
+      if(!root||event.touches.length!==1){reset();return;}
+      const p=event.touches[0];
+      touch={root,id:p.identifier,x:p.clientX,y:p.clientY,at:view.performance.now(),moved:false};
+    };
+    const touchMove=event=>{
+      if(!touch)return;
+      if(event.touches.length!==1){reset();return;}
+      const p=event.touches[0];
+      if(p.identifier!==touch.id||Math.hypot(p.clientX-touch.x,p.clientY-touch.y)>12){
+        touch.moved=true;last=null;
+      }
+    };
+    const touchEnd=event=>{
+      const current=touch;touch=null;
+      const root=rootFor(event),now=view.performance.now();
+      const p=current&&Array.from(event.changedTouches).find(point=>point.identifier===current.id);
+      if(!current||!root||root!==current.root||!p||event.touches.length||current.moved||
+        now-current.at>400||Math.hypot(p.clientX-current.x,p.clientY-current.y)>12){
+        last=null;return;
+      }
+      const prior=last;
+      last={root,x:p.clientX,y:p.clientY,at:now};
+      // 只吞掉同一 Home 视图原地快速重复的第二次短触，首击、换位置点击、长按及拖动不受影响。
+      if(prior&&prior.root===root&&now-prior.at<=350&&Math.hypot(p.clientX-prior.x,p.clientY-prior.y)<=24){
+        last=null;stop(event);
+      }
+    };
+    const handlers=[["click",click,false],["dblclick",dblclick,true],
+      ["touchstart",touchStart,true],["touchmove",touchMove,true],
+      ["touchend",touchEnd,false],["touchcancel",reset,true]];
+    for(const [type,fn,passive] of handlers)view.addEventListener(type,fn,{capture:true,passive});
+    guard={refs:0,dispose:()=>{
+      for(const [type,fn] of handlers)view.removeEventListener(type,fn,true);
+      reset();
+      if(view[key]===guard)delete view[key];
+    }};
+    view[key]=guard;
+  }
+  guard.refs++;
+  dv.component.register(()=>{
+    if(--guard.refs===0)guard.dispose();
+  });
+})();
 const p = dv.current();
 // closest(".workbench") 而非 querySelector——reading/source 两个视图容器都在 DOM 里,querySelector 只会拿第一个,可能拿到隐藏的那个
 const root = dv.container.closest(".workbench");
@@ -434,6 +638,74 @@ if (ageH > 48) dv.container.createEl("div", {
 ```
 
 ```dataviewjs
+// Home 阅读模式统一防双击误入编辑；窗口级捕获、精确限定 Home 阅读 DOM，引用计数清理。
+(() => {
+  const view=dv.container.ownerDocument.defaultView;
+  if(!view||!dv.component?.register||dv.current()?.file?.path!=="Home.md")return;
+  const key=Symbol.for("jade.home.reading.doubletap.guard.v1");
+  let guard=view[key];
+  if(!guard){
+    const rootFor=event=>{
+      const target=event.target?.nodeType===1?event.target:event.target?.parentElement;
+      if(!target||target.closest("input,textarea,select,option,[contenteditable]:not([contenteditable=false]),.cm-editor"))return null;
+      return target.closest(".markdown-preview-view.workbench");
+    };
+    let touch=null,last=null;
+    const stop=event=>{event.stopImmediatePropagation();if(event.cancelable)event.preventDefault();};
+    const click=event=>{
+      if(event.detail>1&&rootFor(event))stop(event);
+    };
+    const dblclick=event=>{
+      if(!rootFor(event))return;
+      // 双击已经进入浏览器时，阻止宿主监听，但不额外阻止桌面文本选择。
+      event.stopImmediatePropagation();
+    };
+    const reset=()=>{touch=null;last=null;};
+    const touchStart=event=>{
+      const root=rootFor(event);
+      if(!root||event.touches.length!==1){reset();return;}
+      const p=event.touches[0];
+      touch={root,id:p.identifier,x:p.clientX,y:p.clientY,at:view.performance.now(),moved:false};
+    };
+    const touchMove=event=>{
+      if(!touch)return;
+      if(event.touches.length!==1){reset();return;}
+      const p=event.touches[0];
+      if(p.identifier!==touch.id||Math.hypot(p.clientX-touch.x,p.clientY-touch.y)>12){
+        touch.moved=true;last=null;
+      }
+    };
+    const touchEnd=event=>{
+      const current=touch;touch=null;
+      const root=rootFor(event),now=view.performance.now();
+      const p=current&&Array.from(event.changedTouches).find(point=>point.identifier===current.id);
+      if(!current||!root||root!==current.root||!p||event.touches.length||current.moved||
+        now-current.at>400||Math.hypot(p.clientX-current.x,p.clientY-current.y)>12){
+        last=null;return;
+      }
+      const prior=last;
+      last={root,x:p.clientX,y:p.clientY,at:now};
+      // 只吞掉同一 Home 视图原地快速重复的第二次短触，首击、换位置点击、长按及拖动不受影响。
+      if(prior&&prior.root===root&&now-prior.at<=350&&Math.hypot(p.clientX-prior.x,p.clientY-prior.y)<=24){
+        last=null;stop(event);
+      }
+    };
+    const handlers=[["click",click,false],["dblclick",dblclick,true],
+      ["touchstart",touchStart,true],["touchmove",touchMove,true],
+      ["touchend",touchEnd,false],["touchcancel",reset,true]];
+    for(const [type,fn,passive] of handlers)view.addEventListener(type,fn,{capture:true,passive});
+    guard={refs:0,dispose:()=>{
+      for(const [type,fn] of handlers)view.removeEventListener(type,fn,true);
+      reset();
+      if(view[key]===guard)delete view[key];
+    }};
+    view[key]=guard;
+  }
+  guard.refs++;
+  dv.component.register(()=>{
+    if(--guard.refs===0)guard.dispose();
+  });
+})();
 // 🌿 生活节奏：今日事项与真实记录分层；成长区自动呈现已有笔记，不推断进步结论。
 const RHYTHM="Profile/成长轨迹.md";
 const WEEK_PLAN="Profile/每周计划.md";
@@ -1382,6 +1654,74 @@ void render().catch(e=>{
 >
 > 原文：[查看原文](https://www.channelnewsasia.com/business/japan-cuts-view-consumer-spending-1st-time-2024-6577646)
 ```dataviewjs
+// Home 阅读模式统一防双击误入编辑；窗口级捕获、精确限定 Home 阅读 DOM，引用计数清理。
+(() => {
+  const view=dv.container.ownerDocument.defaultView;
+  if(!view||!dv.component?.register||dv.current()?.file?.path!=="Home.md")return;
+  const key=Symbol.for("jade.home.reading.doubletap.guard.v1");
+  let guard=view[key];
+  if(!guard){
+    const rootFor=event=>{
+      const target=event.target?.nodeType===1?event.target:event.target?.parentElement;
+      if(!target||target.closest("input,textarea,select,option,[contenteditable]:not([contenteditable=false]),.cm-editor"))return null;
+      return target.closest(".markdown-preview-view.workbench");
+    };
+    let touch=null,last=null;
+    const stop=event=>{event.stopImmediatePropagation();if(event.cancelable)event.preventDefault();};
+    const click=event=>{
+      if(event.detail>1&&rootFor(event))stop(event);
+    };
+    const dblclick=event=>{
+      if(!rootFor(event))return;
+      // 双击已经进入浏览器时，阻止宿主监听，但不额外阻止桌面文本选择。
+      event.stopImmediatePropagation();
+    };
+    const reset=()=>{touch=null;last=null;};
+    const touchStart=event=>{
+      const root=rootFor(event);
+      if(!root||event.touches.length!==1){reset();return;}
+      const p=event.touches[0];
+      touch={root,id:p.identifier,x:p.clientX,y:p.clientY,at:view.performance.now(),moved:false};
+    };
+    const touchMove=event=>{
+      if(!touch)return;
+      if(event.touches.length!==1){reset();return;}
+      const p=event.touches[0];
+      if(p.identifier!==touch.id||Math.hypot(p.clientX-touch.x,p.clientY-touch.y)>12){
+        touch.moved=true;last=null;
+      }
+    };
+    const touchEnd=event=>{
+      const current=touch;touch=null;
+      const root=rootFor(event),now=view.performance.now();
+      const p=current&&Array.from(event.changedTouches).find(point=>point.identifier===current.id);
+      if(!current||!root||root!==current.root||!p||event.touches.length||current.moved||
+        now-current.at>400||Math.hypot(p.clientX-current.x,p.clientY-current.y)>12){
+        last=null;return;
+      }
+      const prior=last;
+      last={root,x:p.clientX,y:p.clientY,at:now};
+      // 只吞掉同一 Home 视图原地快速重复的第二次短触，首击、换位置点击、长按及拖动不受影响。
+      if(prior&&prior.root===root&&now-prior.at<=350&&Math.hypot(p.clientX-prior.x,p.clientY-prior.y)<=24){
+        last=null;stop(event);
+      }
+    };
+    const handlers=[["click",click,false],["dblclick",dblclick,true],
+      ["touchstart",touchStart,true],["touchmove",touchMove,true],
+      ["touchend",touchEnd,false],["touchcancel",reset,true]];
+    for(const [type,fn,passive] of handlers)view.addEventListener(type,fn,{capture:true,passive});
+    guard={refs:0,dispose:()=>{
+      for(const [type,fn] of handlers)view.removeEventListener(type,fn,true);
+      reset();
+      if(view[key]===guard)delete view[key];
+    }};
+    view[key]=guard;
+  }
+  guard.refs++;
+  dv.component.register(()=>{
+    if(--guard.refs===0)guard.dispose();
+  });
+})();
 // 随机重逢:选中的笔记存 localStorage,重开页面保持不变,点击卡片或主动横滑才换一篇；只有重逢胶囊打开原笔记(存的那篇被删/改名则退回随机一篇)
 // 新闻和探索的独立渲染控制器；仅当前 Home 视图，不依赖统计或随机笔记数据。
 const editorialRoot=()=>dv.container.closest(".workbench")||
