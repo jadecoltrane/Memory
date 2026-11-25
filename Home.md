@@ -711,37 +711,20 @@ const fmt = (ms) => {
   return `${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 };
 
-// 默认只画前 limit 条,超出的用"展开全部(N)"收着;数组本身已 <= limit 时这个按钮不会出现
-const renderRows = (host, arr, rightOf, limit = 8) => {
+// 固定最多8条，不提供展开全部，也不增加内部滚动。
+const renderRows = (host, arr, rightOf) => {
   if (!arr.length) { host.createEl("div", { cls: "wb-panel-empty", text: "还没有内容" }); return; }
-  const listEl = host.createEl("div");
-  let expanded = false;
-  const draw = () => {
-    listEl.innerHTML = "";
-    const shown = expanded ? arr : arr.slice(0, limit);
-    for (const pg of shown) {
-      const row = listEl.createEl("div", { cls: "wb-panel-row" });
-      row.createEl("span", { cls: "wb-panel-row-title", text: pg.file.name });
-      row.createEl("span", { cls: "wb-panel-row-date", text: rightOf(pg) });
-      row.onclick = () => open(pg.file.path);
-    }
-  };
-  draw();
-  if (arr.length > limit) {
-    const more = host.createEl("div", { cls: "wb-panel-more", text: `展开全部(${arr.length})` });
-    more.onclick = () => {
-      expanded = !expanded;
-      more.setText(expanded ? "收起" : `展开全部(${arr.length})`);
-      draw();
-    };
+  const listEl = host.createEl("div",{cls:"wb-recent-list"});
+  for (const pg of arr.slice(0,8)) {
+    const row = listEl.createEl("div", { cls: "wb-panel-row" });
+    row.createEl("span", { cls: "wb-panel-row-title", text: pg.file.name });
+    row.createEl("span", { cls: "wb-panel-row-date", text: rightOf(pg) });
+    row.onclick = () => open(pg.file.path);
   }
 };
 
-
 const latestPanel = (host) => renderRows(host, latestPages, (pg) => fmt(ctimeOf(pg)));
-// 这颗胶囊切的是"今天"这一天,不是"最近 N 条"——按条数截会在改得多的那天把早上的挤掉,
-// 按当天零点截才保证一天之内动过的一条都不漏。右列给时刻不给日期:同一天里每行日期都一样,
-// 时刻才分得出先后
+// 今日编辑仍按当天筛选、编辑时间倒序；页签仅展示前8条，完整数量留在提示中。
 const startOfToday = (() => { const d = new Date(); d.setHours(0, 0, 0, 0); return d.getTime(); })();
 const hhmm = (ms) => {
   if (!ms) return "";
@@ -758,7 +741,7 @@ const recentPanel = (host) => {
     return;
   }
   renderRows(host, editedToday, (pg) => hhmm(mtimeOf(pg)));
-  host.createEl("div", { cls: "wb-panel-caption", text: `🕘 今天编辑过 ${editedToday.length} 条` });
+
 };
 
 // 最近浏览读 Obsidian 自己的最近打开列表(每台设备各记各的),不另存任何文件。
@@ -776,7 +759,7 @@ const recentViewed = () => (app.workspace.getLastOpenFiles?.() ?? [])
 const viewedPanel = (host) => {
   const files = recentViewed();
   if (!files.length) { host.createEl("div", { cls: "wb-panel-empty", text: "还没有浏览记录" }); return; }
-  const listEl = host.createEl("div");
+  const listEl = host.createEl("div",{cls:"wb-recent-list"});
   for (const f of files) {
     const row = listEl.createEl("div", { cls: "wb-panel-row" });
     row.createEl("span", { cls: "wb-panel-row-title", text: f.basename });
@@ -794,7 +777,14 @@ panel.hidden=true;
 // 当月为默认页；固定页签不滑动、不播放切换动画。
 let activeCard=null;
 const monthTab=recentLinks.createEl("div",{cls:"wb-recent-link wb-month-return is-active",attr:{role:"button",tabindex:"0","aria-label":"返回当月计划","aria-pressed":"true",title:"当月计划"}});
-monthTab.createEl("span",{cls:"wb-lbl",text:"当月"});
+const monthLabel=monthTab.createEl("span",{cls:"wb-lbl"});
+const refreshMonthLabel=()=>{
+  const month=new Intl.DateTimeFormat("zh-CN",{timeZone:"Asia/Shanghai",month:"numeric"}).format(new Date()).replace(/月$/,"");
+  monthLabel.setText(month+"月");
+  monthTab.setAttribute("title",month+"月计划");
+  monthTab.setAttribute("aria-label","返回"+month+"月计划");
+};
+refreshMonthLabel();
 const syncMonthTab=()=>{
   monthTab.classList.toggle("is-active",!activeCard);
   monthTab.setAttribute("aria-pressed",String(!activeCard));
@@ -811,11 +801,14 @@ const panelEvent="jade-home-panel-open";
 const panelDoc=dv.container.ownerDocument;
 const panelView=node=>node?.closest?.(".markdown-preview-view.workbench, .markdown-source-view.workbench");
 const closeOther=event=>{
-  if(!activeCard||!panelView(event.target)||panelView(event.target)!==panelView(panel)||panel.contains(event.target)||activeCard===event.target)return;
+  // 本组的页签切换不应触发自身的关闭监听，仅响应其他面板事件。
+  if(!activeCard||!panelView(event.target)||panelView(event.target)!==panelView(panel)||recentSection.contains(event.target))return;
   showMonth();
 };
 panelDoc.addEventListener(panelEvent,closeOther);
 dv.component.register(()=>{panelDoc.removeEventListener(panelEvent,closeOther);});
+// 跨日重绘时更新月份文字；不销毁页签节点。
+rhythmInstance.refreshMonthLabel=refreshMonthLabel;
 
 const addTab = (icon, num, lbl, render) => {
   const card = recentLinks.createEl("div", { cls: "wb-recent-link" });
@@ -841,7 +834,7 @@ const addTab = (icon, num, lbl, render) => {
     panel.hidden = false;
     panel.inert=false;
     render(panel);
-    panel.scrollTop=0;
+
   };
   card.addEventListener("click", toggle);
   card.addEventListener("keydown", e => {
@@ -974,6 +967,7 @@ async function render(){
   const cn=Object.fromEntries(new Intl.DateTimeFormat("en-US",{timeZone:"Asia/Shanghai",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",hourCycle:"h23"}).formatToParts(new Date()).filter(p=>p.type!=="literal").map(p=>[p.type,p.value]));
   const nowDate=[cn.year,cn.month,cn.day].join("-"),dateUTC=Date.parse(nowDate+"T00:00:00Z");
   if(lastRenderedDate!==nowDate)lastRenderedDate=nowDate;
+  rhythmInstance.refreshMonthLabel?.();
   const day=new Date(dateUTC).getUTCDay();
   const weekMonday=new Date(dateUTC-((day+6)%7)*86400000).toISOString().slice(0,10);
   // EVERYDAY 使用「今日主视觉卡 + 月度辅助信息面板」；数据来源和交互逻辑保持不变。
