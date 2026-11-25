@@ -687,7 +687,13 @@ body.is-mobile .markdown-source-view.workbench .cm-editor > .cm-scroller {
   white-space:nowrap;
   cursor:pointer;
 }
-.workbench .wb-recent-link .wb-quick-icon { color:inherit; }
+.workbench .wb-recent-link .wb-num {
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  flex:none;
+  font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",emoji !important;
+}
 .workbench .wb-recent-link .wb-lbl {
   white-space:nowrap;
   min-width:0;
