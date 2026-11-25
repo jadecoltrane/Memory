@@ -298,7 +298,6 @@ const addTab = (icon, num, lbl, render, host = bar, style = "wb-card") => {
     card.setAttribute("title", name);
     card.createEl("span", { cls: "wb-num", text: icon, attr: { "aria-hidden": "true" } });
     card.createEl("span", { cls: "wb-lbl", text: lbl });
-    card.createEl("span", { cls: "wb-recent-arrow", text: "›", attr: { "aria-hidden": "true" } });
   }
   const toggle = () => {
     panel.innerHTML = "";
