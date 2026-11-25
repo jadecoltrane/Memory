@@ -343,7 +343,7 @@ const bar = headerTools.createEl("div", { cls: "wb-cards" });
 // 首屏封面与赏画窗口在同一区块独立构建；不依赖容器已挂载、阅读模式或后续 Dataview 区块。
 const coverPage=dv.current();
 if(coverPage["painting-url"]){
-  // 画面位于最上方，紧接作品署名；问候、日期和统计在下一行。
+  // 画面位于最上方，问候、日期和统计紧随；作品署名仅在赏画窗口内。
   const coverStage=quickNav.createEl("div",{cls:"wb-cover-stage"});
   const coverImage=coverStage.createEl("img",{cls:"wb-cover-image",attr:{alt:"","aria-hidden":"true"}});
   const coverTitle=String(coverPage["painting-title"]??"每日画作").trim();
@@ -351,7 +351,7 @@ if(coverPage["painting-url"]){
   coverButton.createEl("span",{cls:"wb-cover-expand",text:"⤢",attr:{"aria-hidden":"true"}});
   // 赏画直接绑定当前封面，不等待第三个 Dataview 区块或跨区块事件。
   const coverDoc=quickNav.ownerDocument;
-  const viewer=quickNav.createEl("dialog",{cls:"wb-art-viewer wb-cover-viewer",attr:{"aria-label":"沉浸赏画"}});
+  const viewer=quickNav.createEl("dialog",{cls:"wb-art-viewer wb-cover-viewer",attr:{"aria-label":"沉浸赏画",autofocus:""}});
   const toolbar=viewer.createEl("div",{cls:"wb-art-viewer-toolbar"});
   const zoom=toolbar.createEl("button",{cls:"wb-art-viewer-control",text:"放大",attr:{type:"button","aria-pressed":"false","aria-label":"放大画作"}});
   const close=toolbar.createEl("button",{cls:"wb-art-viewer-control",text:"关闭",attr:{type:"button","aria-label":"关闭赏画"}});
@@ -394,7 +394,8 @@ if(coverPage["painting-url"]){
       if(typeof viewer.showModal!=="function")throw Error("Native modal unavailable");
       viewer.showModal();
     }catch(_){viewer.setAttribute("data-wb-nonmodal","");viewer.setAttribute("open","");}
-    close.focus({preventScroll:true});
+    // 打开时聚焦对话框而非关闭按钮，避免触屏弹出时出现多余焦点环。
+    viewer.focus({preventScroll:true});
   });
   zoom.addEventListener("click",()=>setZoom(zoom.getAttribute("aria-pressed")!=="true"));
   close.addEventListener("click",closeViewer);
@@ -402,14 +403,8 @@ if(coverPage["painting-url"]){
   viewer.addEventListener("keydown",event=>{if(event.key==="Escape"&&viewer.hasAttribute("data-wb-nonmodal")){event.preventDefault();closeViewer();}});
   viewer.addEventListener("close",restoreFocus);
   dv.component?.register?.(()=>{if(viewer.hasAttribute("open"))closeViewer();viewer.remove();});
-  const credit=quickNav.createEl("div",{cls:"wb-cover-credit"});
-  const match=coverTitle.match(/^(.+?)《(.+?)》(?:\((.*?)\))?$/);
-  credit.createEl("div",{cls:"wb-cover-title",text:match?match[2]:coverTitle});
-  const creditMeta=credit.createEl("div",{cls:"wb-cover-credit-meta"});
-  if(match)creditMeta.createEl("div",{cls:"wb-cover-byline",text:[match[1],match[3]?.replace(/、/g," · ")].filter(Boolean).join(" · ")});
-  // 同一刊头内按视觉阅读顺序排列真实节点；隐藏的旧展墙回退逻辑不变。
+  // 同一刊头内按视觉阅读顺序排列真实节点；署名已由赏画窗口完整展示。
   quickNav.insertBefore(coverStage,masthead);
-  quickNav.insertBefore(credit,masthead);
   // 从 cover 实际裁切区域逐项取样；不改变原图，不加文字底色或遮罩。
   // 原图独立正常加载，跨域取样失败时用差值混合自动反色，不影响显示。
   // 图像就绪独立于任何可选取色 API；取样异常不能导致封面或统计区退回旧版。
@@ -676,7 +671,7 @@ const renderGuideRows=host=>{
   }
 };
 if(p["painting-url"]&&typeof artDoc.createElement("dialog").showModal==="function"){
-  const viewer=banner.createEl("dialog",{cls:"wb-art-viewer",attr:{"aria-label":"沉浸赏画"}});
+  const viewer=banner.createEl("dialog",{cls:"wb-art-viewer",attr:{"aria-label":"沉浸赏画",autofocus:""}});
   const toolbar=viewer.createEl("div",{cls:"wb-art-viewer-toolbar"});
   const zoom=toolbar.createEl("button",{cls:"wb-art-viewer-control",text:"放大",attr:{type:"button","aria-pressed":"false","aria-label":"放大画作"}});
   const close=toolbar.createEl("button",{cls:"wb-art-viewer-control",text:"关闭",attr:{type:"button","aria-label":"关闭赏画"}});
@@ -702,7 +697,7 @@ if(p["painting-url"]&&typeof artDoc.createElement("dialog").showModal==="functio
     artTrigger=trigger;
     full.src=bimg.currentSrc||bimg.src;
     setZoom(false);
-    try{viewer.showModal();close.focus({preventScroll:true});}catch(_){}
+    try{viewer.showModal();viewer.focus({preventScroll:true});}catch(_){}
   };
   imgWrap.classList.add("wb-art-interactive");
   imgWrap.setAttribute("role","button");imgWrap.tabIndex=0;

@@ -6110,7 +6110,11 @@ body:not(.is-mobile) .markdown-source-view.workbench .cm-editor > .cm-scroller {
   border:1px solid var(--background-modifier-border); cursor:pointer;
 }
 .workbench .wb-art-viewer-control[aria-pressed="true"] { color:var(--text-normal); background:color-mix(in srgb,var(--interactive-accent) 10%,var(--background-primary)); }
-.workbench .wb-art-viewer-control:focus-visible,.workbench .wb-art-viewer-viewport:focus-visible { outline:2px solid var(--interactive-accent); outline-offset:2px; }
+/* 对话框初始焦点不落在关闭按钮；键盘焦点仅改变已有边框，不叠加外圈。 */
+.workbench dialog.wb-art-viewer:focus { outline:none !important; }
+.workbench dialog.wb-art-viewer button.wb-art-viewer-control:focus { outline:none !important; box-shadow:none !important; }
+.workbench dialog.wb-art-viewer button.wb-art-viewer-control:focus-visible { border-color:var(--interactive-accent) !important; }
+.workbench .wb-art-viewer-viewport:focus-visible { outline:2px solid var(--interactive-accent); outline-offset:2px; }
 .workbench .wb-art-viewer-viewport { flex:1 1 auto; min-height:0; overflow:auto; overscroll-behavior:contain; touch-action:auto; }
 .workbench .wb-art-viewer-image {
   display:block; margin:auto; width:auto; height:auto; max-width:100%;
@@ -6134,7 +6138,7 @@ body:not(.is-mobile) .markdown-source-view.workbench .cm-editor > .cm-scroller {
   .workbench { --wb-recent-motion:none; }
 }
 
-/* Home 短幅名画：画面置顶、画签紧随，问候与统计同排；仅赏画按钮使用自动墨色。
+/* Home 短幅名画：画面置顶、问候与统计紧随；画签仅在赏画窗口内。
    刊头独立加载原画及赏画窗口，阅读与实时预览共用。 */
 .workbench :is(.wb-cover-stage,.wb-cover-image,.wb-cover-open,.wb-cover-credit,.wb-cover-intro,.wb-cover-guide) { display:none !important; }
 .workbench .wb-quicknav.wb-cover-ready {
@@ -6142,13 +6146,13 @@ body:not(.is-mobile) .markdown-source-view.workbench .cm-editor > .cm-scroller {
   --wb-cover-ink-light:white; --wb-cover-ink-dark:black;
   --wb-cover-ink:var(--wb-cover-ink-light);
   display:grid; grid-template-columns:minmax(0,1fr) max-content;
-  grid-template-rows:auto auto auto; align-items:start;
+  grid-template-rows:auto auto; align-items:start;
   gap:8px 10px; min-height:0; padding:0; margin-block:0;
   max-width:1120px; width:100%; border:0; border-radius:0;
   background:transparent !important; overflow:visible; isolation:isolate;
 }
 .workbench .wb-quicknav.wb-cover-ready > .wb-infobar {
-  position:relative; grid-column:1; grid-row:3; justify-self:start; align-self:center; min-width:0;
+  position:relative; grid-column:1; grid-row:2; justify-self:start; align-self:center; min-width:0;
   padding:0; background:transparent !important;
 }
 .workbench .wb-quicknav.wb-cover-ready > .wb-infobar::before { content:none; }
@@ -6178,20 +6182,11 @@ body:not(.is-mobile) .markdown-source-view.workbench .cm-editor > .cm-scroller {
   background:transparent !important; color:var(--wb-cover-local-ink,var(--wb-cover-ink)) !important;
 }
 .workbench .wb-quicknav.wb-cover-ready .wb-cards {
-  position:relative; grid-column:2; grid-row:3; align-self:end; justify-self:end;
+  position:relative; grid-column:2; grid-row:2; align-self:end; justify-self:end;
   width:max-content; max-width:100%; padding:0; margin:0;
   background:transparent !important;
 }
 /* 画外统计沿用原主题墨色、按压、悬停和焦点，不参与画面取样。 */
-.workbench .wb-quicknav.wb-cover-ready > .wb-cover-credit {
-  display:flex !important; flex-direction:column; gap:2px; align-self:start; justify-self:start;
-  grid-column:1 / -1; grid-row:2; position:relative; min-width:0; max-width:100%; margin:0;
-  font-family:var(--wb-editorial-text); overflow-wrap:anywhere; padding:0;
-  background:transparent !important; box-sizing:border-box;
-}
-.workbench .wb-quicknav.wb-cover-ready .wb-cover-title { font-size:var(--home-fs-title); font-weight:500; line-height:1.4; color:var(--text-normal) !important; }
-.workbench .wb-quicknav.wb-cover-ready .wb-cover-byline { font-size:var(--home-fs-meta); font-weight:400; line-height:1.4; color:var(--wb-muted-text,var(--text-muted)) !important; }
-.workbench .wb-quicknav.wb-cover-ready .wb-cover-credit-meta { display:flex; flex-wrap:wrap; align-items:center; gap:2px 10px; }
 /* 仅画面内展开图标需要取色；画外文字始终使用正常主题墨色。 */
 .workbench .wb-quicknav.wb-cover-ready [data-wb-cover-ink="dark"] { --wb-cover-local-ink:var(--wb-cover-ink-dark); }
 .workbench .wb-quicknav.wb-cover-ready [data-wb-cover-ink="light"] { --wb-cover-local-ink:var(--wb-cover-ink-light); }
