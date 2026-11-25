@@ -5654,6 +5654,19 @@ body:not(.is-mobile) .workbench .wb-life-primary-card .wb-today-meta > .wb-meta-
     gap:0;
     align-items:stretch;
     padding:10px 0 10px 10px;
+    isolation:isolate;
+    border-color:transparent !important;
+    background:transparent !important;
+    overflow:visible;
+  }
+  /* 总卡边界止于页签左缘；保留一条贯穿上下的共享竖边，留白处没有右侧外框。 */
+  body:not(.is-mobile) .workbench .wb-life-core.wb-life-tabbed:has(> .wb-life-support-panel)::before {
+    content:""; position:absolute;
+    inset:-1px 35px -1px -1px;
+    border:1px solid var(--wb-card-border);
+    border-radius:var(--wb-editorial-card-radius) 0 0 var(--wb-editorial-card-radius);
+    background:var(--wb-surface);
+    z-index:-1; pointer-events:none;
   }
   body:not(.is-mobile) .workbench .wb-life-tabbed:has(> .wb-life-support-panel) > .wb-life-quick-slot,
   body:not(.is-mobile) .workbench .wb-life-tabbed:has(> .wb-life-support-panel) .wb-recent-native { display:contents; }
@@ -5697,53 +5710,48 @@ body:not(.is-mobile) .workbench .wb-life-primary-card .wb-today-meta > .wb-meta-
   body:not(.is-mobile) .workbench .wb-life-tabbed .wb-recent-native .wb-panel-empty {
     text-align:center;
   }
-  /* 页签沿共享外框右侧贴合。整条轨道只占36px，无单独浮动卡、阴影或胶囊。 */
+  /* 两组贴边 D 形页签：左缘平直、右缘圆弧，组间不绘制外框。 */
   body:not(.is-mobile) .workbench .wb-life-tabbed:has(> .wb-life-support-panel) .wb-recent-native .wb-recent-tools {
     grid-column:3; grid-row:1;
     display:flex; flex-direction:column; flex-wrap:nowrap;
     align-self:stretch; align-items:stretch; justify-content:flex-start;
-    width:36px; min-width:36px; gap:0; padding:0;
-    margin:-10px 0;
+    width:37px; min-width:37px; max-width:none; gap:0; padding:0;
+    margin:-11px -1px -11px 0;
     position:relative; z-index:2; isolation:isolate;
-    border:0;
-    border-radius:0 var(--wb-editorial-card-radius) var(--wb-editorial-card-radius) 0;
-    overflow:hidden;
+    border:0; border-radius:0;
+    overflow:visible;
     background:transparent;
   }
   body:not(.is-mobile) .workbench .wb-life-tabbed:has(> .wb-life-support-panel) .wb-recent-native .wb-recent-link {
     flex:0 0 40px;
     display:flex; flex-direction:column; justify-content:center;
     width:100%; min-height:40px; gap:0;
-    padding:6px 3px !important; border-radius:0;
-    border-block-end:1px solid var(--wb-card-border) !important;
-    border-inline-start:1px solid var(--wb-card-border) !important;
+    padding:6px 3px !important;
+    border-radius:0 !important;
+    border-right:1px solid var(--wb-card-border) !important;
+    border-bottom:1px solid var(--wb-card-border) !important;
     background:color-mix(in srgb,var(--wb-accent) 3%,var(--wb-surface)) !important;
     opacity:.8; transition:none !important;
   }
-  body:not(.is-mobile) .workbench .wb-life-tabbed .wb-recent-native .wb-recent-link:last-child { border-block-end:0 !important; }
-  /* 月份与底部图标之间只保留细竖线：弹性占位不染底色，不参与点击。 */
-  body:not(.is-mobile) .workbench .wb-life-tabbed:has(> .wb-life-support-panel) .wb-recent-native .wb-recent-tools::before {
-    content:""; display:block; order:1; flex:1 1 0;
-    align-self:flex-start; inline-size:1px; min-block-size:0;
-    background:var(--wb-card-border);
-    pointer-events:none;
-  }
-  body:not(.is-mobile) .workbench .wb-life-tabbed:has(> .wb-life-support-panel) .wb-recent-native .wb-recent-link { order:2; }
+  /* 顶部独立 D 形，左边绝不做圆角。 */
   body:not(.is-mobile) .workbench .wb-life-tabbed:has(> .wb-life-support-panel) .wb-recent-native .wb-month-return {
-    display:flex; order:0; flex:0 0 46px; min-height:46px; margin-block-end:0 !important;
+    display:flex; flex:0 0 46px; min-height:46px;
+    margin-block-end:auto !important;
+    border-top:1px solid var(--wb-card-border) !important;
+    border-radius:0 23px 23px 0 !important;
   }
-  /* 月份与最新笔记为向内容区凸出的半圆弧，其余图标沿用平直边。 */
-  body:not(.is-mobile) .workbench .wb-life-tabbed:has(> .wb-life-support-panel) .wb-recent-native :is(.wb-month-return,.wb-month-return + .wb-recent-link) {
-    border-top-left-radius:999px !important;
-    border-bottom-left-radius:999px !important;
+  /* 底部三个图标组成一个完整轮廓：首项右上、末项右下圆弧，中间平直。 */
+  body:not(.is-mobile) .workbench .wb-life-tabbed:has(> .wb-life-support-panel) .wb-recent-native .wb-month-return + .wb-recent-link {
+    border-top:1px solid var(--wb-card-border) !important;
+    border-top-right-radius:36px !important;
+  }
+  body:not(.is-mobile) .workbench .wb-life-tabbed:has(> .wb-life-support-panel) .wb-recent-native .wb-recent-link:last-child {
+    border-bottom-right-radius:36px !important;
   }
   body:not(.is-mobile) .workbench .wb-life-tabbed:has(> .wb-life-support-panel) .wb-recent-native .wb-recent-link:not(.wb-month-return) .wb-lbl { display:none; }
   body:not(.is-mobile) .workbench .wb-life-tabbed:has(> .wb-life-support-panel) .wb-recent-native .wb-month-return .wb-lbl {
     writing-mode:horizontal-tb; overflow:visible;
     white-space:nowrap; line-height:1.3 !important;
-  }
-  body:not(.is-mobile) .workbench .wb-life-tabbed:has(> .wb-life-support-panel) .wb-recent-native .wb-month-return + .wb-recent-link {
-    border-block-start:1px solid var(--wb-card-border) !important;
   }
   /* 同一作用域内明确常态、悬停、选中优先级；选中优先于悬停。 */
   @media (hover:hover) and (pointer:fine) {
