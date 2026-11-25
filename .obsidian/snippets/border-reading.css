@@ -408,8 +408,6 @@ body.theme-dark {
   --background-underlying-dark: #17181c !important;
 
   --background-mod-root-split: #202124 !important;
-  --background-mod-left-split: #1a1b1f !important;
-  --background-mod-right-split: #1a1b1f !important;
   --text-normal: #e5e6e8 !important;
   --text-muted: #b5b7be !important;
   --text-faint: #878b93 !important;
@@ -1033,38 +1031,13 @@ body:not(.is-mobile) .workspace-split.mod-right-split
   outline-offset: -2px;
 }
 
-/* 浅色背景分区：所有 Markdown 页面（含 Home）纯白，仅两侧栏使用中性微染纸面。
+/* 浅色 Markdown 页面（含 Home）纯白；侧栏背景不作自定义，沿用当前主题。
    不改全局 --background-primary，避免改变卡片、控件及暗色配色。 */
-body.theme-light {
-  --jade-paper-tint:var(--jade-tint,var(--interactive-accent,var(--color-accent,var(--text-muted))));
-  --jade-paper-page:color-mix(in srgb,var(--background-primary) 99%,var(--jade-paper-tint) 1%);
-}
-@supports (color:oklch(from red 0.5 0.1 h)) {
-  body.theme-light {
-    --jade-paper-page:color-mix(in oklab,oklch(from var(--background-primary) 0.989 0 h) 99%,var(--jade-paper-tint) 1%);
-  }
-}
 body.theme-light .workspace-split.mod-root {
   --background-mod-root-split:white !important;
 }
 body.theme-light :is(.workspace-leaf-content[data-type="markdown"] > .view-content,.markdown-preview-view,.markdown-source-view) {
   background-color:white !important;
-  background-image:none !important;
-}
-/* Border 桌面容器使用各自 split 变量；只在侧栏局部覆盖，不污染主编辑区。 */
-body.theme-light :is(.workspace-split.mod-left-split,.workspace-split.mod-right-split,.workspace-drawer) {
-  --background-mod-left-split:var(--jade-paper-page) !important;
-  --background-mod-right-split:var(--jade-paper-page) !important;
-  --mobile-sidebar-background:var(--jade-paper-page) !important;
-  background-color:var(--jade-paper-page) !important;
-  background-image:none !important;
-}
-body.theme-light :is(.workspace-split.mod-left-split,.workspace-split.mod-right-split) :is(.workspace-tab-container,.workspace-tab-header-container) {
-  background:var(--jade-paper-page) !important;
-}
-/* 移动端 Border 的抽屉内部另有主背景覆盖，统一导航外壳，不染在侧栏打开的 Markdown。 */
-body.theme-light .workspace-drawer :is(.workspace-drawer-header,.workspace-drawer-inner,.workspace-drawer-tab-container,.workspace-leaf-content:not([data-type="markdown"]),.workspace-leaf-content:not([data-type="markdown"]) > .view-content,.workspace-leaf-content:not([data-type="markdown"]) > .view-header,.tag-container,.workspace-drawer-tab-select) {
-  background-color:var(--jade-paper-page) !important;
   background-image:none !important;
 }
 /* 夜间沿用原中性深灰底与侧栏主题色。 */
