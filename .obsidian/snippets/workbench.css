@@ -6089,6 +6089,8 @@ body:not(.is-mobile) .markdown-source-view.workbench .cm-editor > .cm-scroller {
 /* Home 微交互：主动赏画、跟手分页与纸面操作。静止布局和原数据保持不变。 */
 .workbench .wb-art-interactive { cursor:zoom-in; }
 .workbench .wb-art-interactive:focus-visible { outline:2px solid var(--interactive-accent); outline-offset:2px; }
+.workbench .wb-art-interactive > .wb-daily-painting-img { pointer-events:none !important; -webkit-user-drag:none; }
+.workbench .wb-art-interactive { -webkit-touch-callout:none; }
 .workbench dialog.wb-art-viewer {
   box-sizing:border-box;
   width:min(94vw,1100px); max-width:94vw;
@@ -6098,6 +6100,17 @@ body:not(.is-mobile) .markdown-source-view.workbench .cm-editor > .cm-scroller {
   border-radius:var(--wb-editorial-card-radius,18px);
   background:var(--background-primary); color:var(--text-normal);
   font-family:var(--wb-editorial-text); overflow:auto;
+}
+/* iOS 安全区只约束赏画窗口，不调整首页卡片。 */
+body.is-mobile .workbench dialog.wb-art-viewer {
+  --wb-art-safe-top:max(64px,calc(env(safe-area-inset-top,0px) + 12px));
+  --wb-art-safe-bottom:max(24px,calc(env(safe-area-inset-bottom,0px) + 12px));
+  position:fixed; inset:var(--wb-art-safe-top) 0 var(--wb-art-safe-bottom);
+  max-height:calc(100vh - var(--wb-art-safe-top) - var(--wb-art-safe-bottom));
+  max-height:calc(100dvh - var(--wb-art-safe-top) - var(--wb-art-safe-bottom));
+}
+@media (orientation:landscape) and (max-height:500px) {
+  body.is-mobile .workbench dialog.wb-art-viewer { --wb-art-safe-top:max(24px,calc(env(safe-area-inset-top,0px) + 12px)); }
 }
 .workbench dialog.wb-art-viewer:not([open]) { display:none; }
 .workbench dialog.wb-art-viewer[open] { display:flex; flex-direction:column; gap:12px; }
@@ -6110,13 +6123,25 @@ body:not(.is-mobile) .markdown-source-view.workbench .cm-editor > .cm-scroller {
   border:1px solid var(--background-modifier-border); cursor:pointer;
 }
 .workbench .wb-art-viewer-control[aria-pressed="true"] { color:var(--text-normal); background:color-mix(in srgb,var(--interactive-accent) 10%,var(--background-primary)); }
-.workbench .wb-art-viewer-control:focus-visible,.workbench .wb-art-viewer-viewport:focus-visible { outline:2px solid var(--interactive-accent); outline-offset:2px; }
+/* 打开时焦点在对话框本身；控制按钮不叠加外圈，仅键盘焦点改变已有边框。 */
+.workbench dialog.wb-art-viewer:focus { outline:none !important; }
+.workbench dialog.wb-art-viewer button.wb-art-viewer-control:focus { outline:none !important; box-shadow:none !important; }
+.workbench dialog.wb-art-viewer button.wb-art-viewer-control:focus-visible { border-color:var(--interactive-accent) !important; }
+.workbench .wb-art-viewer-viewport:focus-visible { outline:2px solid var(--interactive-accent); outline-offset:2px; }
+body.is-mobile .workbench dialog.wb-art-viewer button.wb-art-viewer-control { min-width:44px; min-height:44px; }
 .workbench .wb-art-viewer-viewport { flex:1 1 auto; min-height:0; overflow:auto; overscroll-behavior:contain; touch-action:auto; }
+.workbench .wb-art-viewer-image-hit {
+  display:block; width:fit-content; max-width:100%; margin-inline:auto;
+  cursor:zoom-in; touch-action:auto; -webkit-touch-callout:none;
+}
+.workbench .wb-art-viewer-image-hit:focus-visible { outline:2px solid var(--interactive-accent); outline-offset:-2px; }
 .workbench .wb-art-viewer-image {
   display:block; margin:auto; width:auto; height:auto; max-width:100%;
   max-height:calc(100vh - 150px); max-height:calc(100dvh - 150px); object-fit:contain;
+  pointer-events:none !important; user-select:none; -webkit-user-drag:none;
 }
-.workbench .wb-art-viewer-viewport.is-zoomed .wb-art-viewer-image { width:200%; max-width:none; max-height:none; margin:0; }
+.workbench .wb-art-viewer-viewport.is-zoomed .wb-art-viewer-image-hit { width:200%; max-width:none; margin:0; cursor:zoom-out; }
+.workbench .wb-art-viewer-viewport.is-zoomed .wb-art-viewer-image { width:100%; max-width:none; max-height:none; margin:0; }
 .workbench .wb-art-viewer-caption { flex:0 0 auto; text-align:center; font-size:var(--home-fs-meta); line-height:1.4; color:var(--text-muted); }
 @keyframes wb-art-open { from { opacity:0; transform:scale(.985); } to { opacity:1; transform:scale(1); } }
 @media (prefers-reduced-motion:no-preference) {

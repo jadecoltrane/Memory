@@ -514,41 +514,85 @@ const imgWrap = banner.createEl("div", { cls: "wb-daily-painting-imgwrap" });
 const bimg = imgWrap.createEl("img", { cls: "wb-daily-painting-img" });
 if (p["painting-url"]) bimg.src = p["painting-url"];
 bimg.alt = String(p["painting-title"] ?? "每日画作");
-// 主动赏画：原生模态对话框管理焦点、Escape 和背景交互；不接管触摸滚动或捏合。
+// 主动赏画：由非 IMG 点击层独占打开/缩放；不接管触摸滚动或捏合。
 const artDoc=banner.ownerDocument;
 if(p["painting-url"]&&typeof artDoc.createElement("dialog").showModal==="function"){
-  const viewer=banner.createEl("dialog",{cls:"wb-art-viewer",attr:{"aria-label":"沉浸赏画"}});
+  const viewer=banner.createEl("dialog",{cls:"wb-art-viewer",attr:{"aria-label":"沉浸赏画",autofocus:""}});
   const toolbar=viewer.createEl("div",{cls:"wb-art-viewer-toolbar"});
   const zoom=toolbar.createEl("button",{cls:"wb-art-viewer-control",text:"放大",attr:{type:"button","aria-pressed":"false","aria-label":"放大画作"}});
   const close=toolbar.createEl("button",{cls:"wb-art-viewer-control",text:"关闭",attr:{type:"button","aria-label":"关闭赏画"}});
   const viewport=viewer.createEl("div",{cls:"wb-art-viewer-viewport",attr:{tabindex:"0","aria-label":"画作浏览区，可滚动查看放大图像"}});
-  const full=viewport.createEl("img",{cls:"wb-art-viewer-image",attr:{alt:bimg.alt}});
+  const imageHit=viewport.createEl("div",{cls:"wb-art-viewer-image-hit",attr:{role:"button",tabindex:"0","aria-label":"放大画作："+bimg.alt,"aria-pressed":"false"}});
+  const full=imageHit.createEl("img",{cls:"wb-art-viewer-image",attr:{alt:bimg.alt,draggable:"false","aria-hidden":"true"}});
+  full.style.pointerEvents="none";
   viewer.createEl("div",{cls:"wb-art-viewer-caption",text:bimg.alt});
-  const setZoom=on=>{
+  const consume=event=>{if(event.cancelable)event.preventDefault();event.stopImmediatePropagation();};
+  let keyboardFocus=false;
+  const setZoom=(on,event)=>{
+    const rect=full.getBoundingClientRect();
+    const fx=event&&rect.width?Math.max(0,Math.min(1,(event.clientX-rect.left)/rect.width)):.5;
+    const fy=event&&rect.height?Math.max(0,Math.min(1,(event.clientY-rect.top)/rect.height)):.5;
     viewport.classList.toggle("is-zoomed",on);
     zoom.setAttribute("aria-pressed",String(on));
     zoom.setAttribute("aria-label",on?"还原画作":"放大画作");
     zoom.setText(on?"还原":"放大");
-    viewport.scrollTop=0;viewport.scrollLeft=0;
+    imageHit.setAttribute("aria-pressed",String(on));
+    imageHit.setAttribute("aria-label",(on?"还原画作：":"放大画作：")+bimg.alt);
+    if(on){
+      viewport.scrollLeft=full.offsetWidth*fx-viewport.clientWidth/2;
+      viewport.scrollTop=full.offsetHeight*fy-viewport.clientHeight/2;
+    }else{viewport.scrollTop=0;viewport.scrollLeft=0;}
   };
-  const openArt=()=>{
+  const openArt=fromKeyboard=>{
     if(viewer.open||!viewer.isConnected)return;
+    keyboardFocus=fromKeyboard;
     full.src=bimg.currentSrc||bimg.src;
     setZoom(false);
-    try{viewer.showModal();close.focus({preventScroll:true});}catch(_){}
+    try{
+      viewer.showModal();
+      viewer.focus({preventScroll:true});
+    }catch(_){}
   };
   imgWrap.classList.add("wb-art-interactive");
   imgWrap.setAttribute("role","button");imgWrap.tabIndex=0;
   imgWrap.setAttribute("aria-label","沉浸欣赏："+bimg.alt);
   imgWrap.setAttribute("aria-haspopup","dialog");
-  imgWrap.addEventListener("click",openArt);
+  // IMG 本身不接收指针，避免宿主图片查看器把同一次点击解释为原生预览。
+  bimg.style.pointerEvents="none";bimg.draggable=false;
+  imgWrap.addEventListener("click",event=>{consume(event);openArt(event.detail===0);});
+  imgWrap.addEventListener("dblclick",consume);
+  imgWrap.addEventListener("contextmenu",consume);
   imgWrap.addEventListener("keydown",event=>{
-    if(event.key==="Enter"||event.key===" "){event.preventDefault();openArt();}
+    if(event.key==="Enter"||event.key===" "){consume(event);openArt(true);}
   });
-  zoom.addEventListener("click",()=>setZoom(zoom.getAttribute("aria-pressed")!=="true"));
-  close.addEventListener("click",()=>viewer.close());
-  viewer.addEventListener("click",event=>{if(event.target===viewer)viewer.close();});
-  viewer.addEventListener("close",()=>{setZoom(false);if(imgWrap.isConnected)imgWrap.focus({preventScroll:true});});
+  imageHit.addEventListener("click",event=>{
+    consume(event);setZoom(!viewport.classList.contains("is-zoomed"),event.detail?event:undefined);
+  });
+  imageHit.addEventListener("dblclick",consume);
+  imageHit.addEventListener("contextmenu",consume);
+  imageHit.addEventListener("keydown",event=>{
+    if(event.key==="Enter"||event.key===" "){consume(event);setZoom(!viewport.classList.contains("is-zoomed"));}
+  });
+  viewer.addEventListener("pointerdown",()=>{keyboardFocus=false;});
+  viewer.addEventListener("keydown",()=>{keyboardFocus=true;});
+  zoom.addEventListener("click",event=>{consume(event);setZoom(!viewport.classList.contains("is-zoomed"));});
+  close.addEventListener("click",event=>{consume(event);if(viewer.open)viewer.close();});
+  viewer.addEventListener("click",event=>{
+    // 关闭或缩放的点击不穿透对话框。仅真正点击外部背景才关闭。
+    event.stopPropagation();
+    if(event.target!==viewer)return;
+    const r=viewer.getBoundingClientRect();
+    if(event.clientX<r.left||event.clientX>r.right||event.clientY<r.top||event.clientY>r.bottom){
+      consume(event);if(viewer.open)viewer.close();
+    }
+  });
+  viewer.addEventListener("cancel",event=>{consume(event);if(viewer.open)viewer.close();});
+  viewer.addEventListener("close",()=>{
+    setZoom(false);
+    if(!imgWrap.isConnected)return;
+    if(keyboardFocus)imgWrap.focus({preventScroll:true});
+    else if(artDoc.activeElement===imgWrap)imgWrap.blur();
+  });
   dv.component?.register?.(()=>{if(viewer.open)viewer.close();viewer.remove();});
 }
 // 原作保持完整比例、不裁切；衬纸与画框只由 CSS 呈现，不改动作品图像。
