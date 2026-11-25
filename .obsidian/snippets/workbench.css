@@ -2760,9 +2760,34 @@ body.is-mobile .workbench .wb-life-primary-card .wb-today-meta > .wb-meta-group 
   
   text-decoration:none;
 }
-.workbench .wb-life-primary-card .wb-meta-icon-action:hover {
-  background:color-mix(in srgb,var(--wb-accent) 7%,transparent) !important;
-  color:var(--wb-accent-text);
+/* 换餐为瞬时操作，不是选中开关；取消触屏模拟 hover 残留的色块。 */
+.workbench .wb-life-primary-card .wb-meal-group button.wb-meta-icon-action {
+  -webkit-tap-highlight-color:transparent;
+  transition:color 150ms ease,transform 150ms ease;
+}
+.workbench .wb-life-primary-card .wb-meal-group button.wb-meta-icon-action:is(:hover,:focus,:active) {
+  background:transparent !important;
+  box-shadow:none !important;
+  color:var(--wb-muted-text) !important;
+}
+@media (hover:hover) and (pointer:fine) {
+  body:not(.is-mobile) .workbench .wb-life-primary-card .wb-meal-group button.wb-meta-icon-action:hover {
+    color:var(--wb-accent-text) !important;
+  }
+}
+.workbench .wb-life-primary-card .wb-meal-group button.wb-meta-icon-action:active {
+  color:var(--wb-accent-text) !important;
+  transform:scale(.92);
+}
+.workbench .wb-life-primary-card .wb-meal-group button.wb-meta-icon-action:focus-visible {
+  outline:2px solid var(--wb-accent-line);
+  outline-offset:2px;
+}
+@media (prefers-reduced-motion:reduce) {
+  .workbench .wb-life-primary-card .wb-meal-group button.wb-meta-icon-action {
+    transition:none !important;
+    transform:none !important;
+  }
 }
 .workbench .wb-life-primary-card .wb-today-plan-preview .wb-today-check-row {
   display:grid;
