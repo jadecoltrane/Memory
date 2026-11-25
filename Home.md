@@ -1674,16 +1674,34 @@ if (p["painting-url"]) bimg.src = p["painting-url"];
 bimg.alt = String(p["painting-title"] ?? "每日画作");
 // 主动赏画：由非 IMG 点击层独占打开/缩放；不接管触摸滚动或捏合。
 const artDoc=banner.ownerDocument;
-if(p["painting-url"]&&typeof artDoc.createElement("dialog").showModal==="function"){
+const guide = String(p["painting-guide"] ?? "").trim();
+const renderGuideRows=host=>{
+  for (const row of guide.split("\n").filter(row=>row.trim())) {
+    const m = row.match(/^([^::]+)[::](.*)$/);
+    const para = host.createEl("p");
+    if (m && m[1] === "资料") para.classList.add("wb-painting-guide-source");
+    if (m) { para.createEl("strong", { text: m[1] + " " }); para.appendText(m[2].trim()); }
+    else para.setText(row);
+  }
+};
+const canViewArt=Boolean(p["painting-url"]&&typeof artDoc.createElement("dialog").showModal==="function");
+if(canViewArt){
   const viewer=banner.createEl("dialog",{cls:"wb-art-viewer",attr:{"aria-label":"沉浸赏画",autofocus:""}});
   const toolbar=viewer.createEl("div",{cls:"wb-art-viewer-toolbar"});
   const zoom=toolbar.createEl("button",{cls:"wb-art-viewer-control",text:"放大",attr:{type:"button","aria-pressed":"false","aria-label":"放大画作"}});
   const close=toolbar.createEl("button",{cls:"wb-art-viewer-control",text:"关闭",attr:{type:"button","aria-label":"关闭赏画"}});
-  const viewport=viewer.createEl("div",{cls:"wb-art-viewer-viewport",attr:{tabindex:"0","aria-label":"画作浏览区，可滚动查看放大图像"}});
+  // 工具栏独立于正文滚动，导览再长也不会遮挡关闭入口。
+  const viewerBody=viewer.createEl("div",{cls:"wb-art-viewer-body"});
+  const viewport=viewerBody.createEl("div",{cls:"wb-art-viewer-viewport",attr:{tabindex:"0","aria-label":"画作浏览区，可滚动查看放大图像"}});
   const imageHit=viewport.createEl("div",{cls:"wb-art-viewer-image-hit",attr:{role:"button",tabindex:"0","aria-label":"放大画作："+bimg.alt,"aria-pressed":"false"}});
   const full=imageHit.createEl("img",{cls:"wb-art-viewer-image",attr:{alt:bimg.alt,draggable:"false","aria-hidden":"true"}});
   full.style.pointerEvents="none";
-  viewer.createEl("div",{cls:"wb-art-viewer-caption",text:bimg.alt});
+  viewerBody.createEl("div",{cls:"wb-art-viewer-caption",text:bimg.alt});
+  if(guide){
+    const section=viewerBody.createEl("section",{cls:"wb-painting-guide wb-art-viewer-guide",attr:{"aria-label":"看懂这幅画"}});
+    section.createEl("div",{cls:"wb-art-viewer-guide-title",text:"看懂这幅画"});
+    renderGuideRows(section);
+  }
   const consume=event=>{if(event.cancelable)event.preventDefault();event.stopImmediatePropagation();};
   let keyboardFocus=false;
   const setZoom=(on,event)=>{
@@ -1708,6 +1726,7 @@ if(p["painting-url"]&&typeof artDoc.createElement("dialog").showModal==="functio
     setZoom(false);
     try{
       viewer.showModal();
+      viewerBody.scrollTop=0;
       viewer.focus({preventScroll:true});
     }catch(_){}
   };
@@ -1767,9 +1786,8 @@ if (artworkTitleMatch) {
   caption.createEl("div", { cls: "wb-daily-painting-name", text: artworkTitleText });
 }
 caption.createEl("div", { cls: "wb-daily-painting-desc", text: p["painting-intro"] ?? "" });
-// 导览默认收起:手机上卡片本来就占满一屏,展开与否由用户决定。每行「标签:正文」,标签加粗
-const guide = String(p["painting-guide"] ?? "").trim();
-if (guide) {
+// 支持自定义赏画时导览仅在弹窗内常显；不支持原生模态时保留首页折叠兜底。
+if (guide && !canViewArt) {
   const det = caption.createEl("details", { cls: "wb-painting-guide" });
   const guideSummary=det.createEl("summary", { text: "看懂这幅画" });
   // 原生 details 保留键盘点击；在切换后测自然高度，合上动画完成才隐藏正文。
@@ -1790,13 +1808,7 @@ if (guide) {
       anim.finished.then(()=>{if(guideMotion===anim){det.open=opening;guideMotion=null;anim.cancel();}},()=>{});
     }catch(_){det.open=opening;}
   });
-  for (const row of guide.split("\n")) {
-    const m = row.match(/^([^::]+)[::](.*)$/);
-    const para = det.createEl("p");
-    if (m && m[1] === "资料") para.classList.add("wb-painting-guide-source");
-    if (m) { para.createEl("strong", { text: m[1] + " " }); para.appendText(m[2].trim()); }
-    else para.setText(row);
-  }
+  renderGuideRows(det);
 }
 
 // 2026-08-16 删掉「按当天画作取主色调写进 --wb-accent」那段(canvas 采样 + 色相分桶投票)。
