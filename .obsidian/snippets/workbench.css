@@ -5098,7 +5098,7 @@ body:not(.is-mobile) .workbench .wb-life-primary-card .wb-today-meta > .wb-meta-
   box-shadow:none !important;
   opacity:1 !important;
   visibility:visible !important;
-  transform:translate(12px,14px) rotate(1.35deg);
+  transform:translate(12px,14px);
   transform-origin:center;
   transition:transform 200ms ease;
   pointer-events:none;
@@ -5502,8 +5502,8 @@ body:not(.is-mobile) .workbench .wb-life-primary-card .wb-today-meta > .wb-meta-
   display:flex !important; flex-direction:column; flex:1 1 auto;
   width:100%; max-width:100%; margin:0; padding:0 !important;
 }
-:is(body:not(.is-mobile) .workbench:not(.wb-editorial-mobile),body.is-mobile .workbench,.workbench.wb-editorial-mobile,.workbench) .markdown-preview-sizer.wb-magazine-spread .wb-spread-reunion .wb-reunion-back-paper { bottom:0; transform:translate(4px,8px) rotate(1deg); }
-:is(body:not(.is-mobile) .workbench:not(.wb-editorial-mobile),body.is-mobile .workbench,.workbench.wb-editorial-mobile,.workbench) .markdown-preview-sizer.wb-magazine-spread.wb-spread-wide .wb-spread-reunion .wb-reunion-back-paper { transform:translate(6px,10px) rotate(1.35deg); }
+:is(body:not(.is-mobile) .workbench:not(.wb-editorial-mobile),body.is-mobile .workbench,.workbench.wb-editorial-mobile,.workbench) .markdown-preview-sizer.wb-magazine-spread .wb-spread-reunion .wb-reunion-back-paper { bottom:0; transform:translate(4px,8px); }
+:is(body:not(.is-mobile) .workbench:not(.wb-editorial-mobile),body.is-mobile .workbench,.workbench.wb-editorial-mobile,.workbench) .markdown-preview-sizer.wb-magazine-spread.wb-spread-wide .wb-spread-reunion .wb-reunion-back-paper { transform:translate(6px,10px); }
 :is(body:not(.is-mobile) .workbench:not(.wb-editorial-mobile),body.is-mobile .workbench,.workbench.wb-editorial-mobile,.workbench) .markdown-preview-sizer.wb-magazine-spread .wb-spread-reunion .wb-reunion-note { display:flex !important; flex-direction:column; flex:1 1 auto; height:100%; }
 :is(body:not(.is-mobile) .workbench:not(.wb-editorial-mobile),body.is-mobile .workbench,.workbench.wb-editorial-mobile,.workbench) .markdown-preview-sizer.wb-magazine-spread .wb-spread-reunion .wb-reunion-note-foot { margin-top:auto; padding-top:12px; gap:4px 8px; flex-wrap:wrap; }
 :is(body:not(.is-mobile) .workbench:not(.wb-editorial-mobile),body.is-mobile .workbench,.workbench.wb-editorial-mobile,.workbench) .markdown-preview-sizer.wb-magazine-spread .wb-spread-reunion .wb-reunion-note-stamp { max-width:100%; flex:0 1 auto; padding-inline:6px !important; white-space:normal; }
