@@ -1031,12 +1031,13 @@ body:not(.is-mobile) .workspace-split.mod-right-split
   outline-offset: -2px;
 }
 
-/* 浅色左右侧面板与 Home 今日计划共用同一动态纸色。
-   与原今日计划 --wb-page 和 --wb-surface 的计算完全一致；不改变顶部标签栏及暗色模式。 */
+/* 浅色左右侧面板使用独立的 1% 动态主题微染；今日计划保留原纸色。
+   不改变顶部标签栏及暗色模式。 */
 body.theme-light {
   --jade-plan-tint:var(--jade-tint,var(--interactive-accent,var(--color-accent)));
   --jade-plan-page:color-mix(in srgb,var(--jade-plan-tint) 4%,#f7f7f9);
   --jade-plan-paper:color-mix(in srgb,var(--jade-plan-page) 82%,#ffffff);
+  --jade-sidebar-paper:color-mix(in srgb,white 99%,var(--interactive-accent,var(--color-accent)) 1%);
 }
 @supports (color: oklch(from red 0.5 0.1 h)) {
   body.theme-light {
@@ -1046,18 +1047,18 @@ body.theme-light {
 /* 只染左右标签栏下方的面板内容，不覆盖顶栏或其主题变量。
    普通 Markdown 阅读与编辑画布仍由后面的纯白规则控制。 */
 body.theme-light .workspace-split:is(.mod-left-split,.mod-right-split) .workspace-tab-container {
-  --background-secondary:var(--jade-plan-paper);
-  --background-secondary-alt:var(--jade-plan-paper);
-  background-color:var(--jade-plan-paper) !important;
+  --background-secondary:var(--jade-sidebar-paper);
+  --background-secondary-alt:var(--jade-sidebar-paper);
+  background-color:var(--jade-sidebar-paper) !important;
 }
 body.theme-light .workspace-split:is(.mod-left-split,.mod-right-split) :is(.workspace-tab-container .workspace-leaf,.workspace-tab-container .workspace-leaf-content,.workspace-tab-container .nav-header,.workspace-tab-container .nav-files-container,.workspace-sidedock-vault-profile) {
-  background-color:var(--jade-plan-paper) !important;
+  background-color:var(--jade-sidebar-paper) !important;
 }
 body.theme-light .workspace-split:is(.mod-left-split,.mod-right-split) .workspace-tab-container .workspace-leaf-content:not([data-type="markdown"]) > .view-content {
-  background-color:var(--jade-plan-paper) !important;
+  background-color:var(--jade-sidebar-paper) !important;
 }
 
-/* 浅色普通 Markdown 与 Home 画布纯白；左右侧栏单独使用今日计划纸色。
+/* 浅色普通 Markdown 与 Home 画布纯白；左右侧栏单独使用 1% 主题微染。
    不改全局 --background-primary，避免改变卡片、控件及暗色配色。 */
 body.theme-light .workspace-split.mod-root {
   --background-mod-root-split:white !important;
