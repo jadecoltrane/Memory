@@ -449,7 +449,9 @@ const addTab = (icon, num, lbl, render, host = bar, style = "wb-card") => {
     card.setAttribute("aria-label", name);
     card.setAttribute("title", name);
     card.createEl("span", { cls: "wb-num", text: icon, attr: { "aria-hidden": "true" } });
-    card.createEl("span", { cls: "wb-lbl", text: lbl });
+    const label = card.createEl("span", { cls: "wb-lbl" });
+    label.createEl("span", { cls: "wb-recent-label-full", text: lbl });
+    label.createEl("span", { cls: "wb-recent-label-short", text: ({"最新笔记":"最新","最近浏览":"浏览","今日编辑":"编辑"})[lbl] ?? lbl, attr: {"aria-hidden":"true"} });
   }
   const toggle = () => {
     const from=panelState();
