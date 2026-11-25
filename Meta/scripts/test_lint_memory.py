@@ -181,5 +181,44 @@ class HomeExplorationCalloutTests(unittest.TestCase):
         )
         self.assertEqual(self.check(body), [])
 
+class ConceptBacklinkIndexTests(unittest.TestCase):
+    def test_single_scan_preserves_backlink_results(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            (root / "Notes" / "A").mkdir(parents=True)
+            (root / "Notes" / "B").mkdir(parents=True)
+            (root / "Concepts").mkdir()
+            files = {
+                "Notes/A/已收录.md": "[[Concepts/甲]]",
+                "Notes/A/重复.md": "[[甲]] [[Concepts/甲]] [[乙]]",
+                "Notes/B/重复.md": "[[Concepts/甲]]",
+                "Notes/B/代码.md": "`[[甲]]`\n~~~javascript\n[[乙]]\n~~~",
+                "Concepts/甲.md": "## 出现在\n- [[Notes/A/已收录]]\n",
+                "Concepts/乙.md": "## 出现在\n",
+            }
+            for rel, body in files.items():
+                (root / rel).write_text(body, encoding="utf-8")
+            original_read = Path.read_text
+            reads = []
+
+            def counted_read(path, *args, **kwargs):
+                if path.parent.parent == root / "Notes":
+                    reads.append(path)
+                return original_read(path, *args, **kwargs)
+
+            with (
+                mock.patch.object(lint, "ROOT", root),
+                mock.patch.object(lint, "warnings", []),
+                mock.patch.object(Path, "read_text", counted_read),
+            ):
+                lint.check_concept_backlinks({"Concepts/甲": ["甲"], "Concepts/乙": ["乙"]})
+                self.assertEqual(lint.warnings, [
+                    "Concepts/甲.md: 「出现在」漏收 2 篇 → 重复 等",
+                    "Concepts/乙.md: 「出现在」漏收 1 篇 → 重复 等",
+                ])
+                self.assertEqual(len(reads), 4)
+                self.assertEqual(len(set(reads)), 4)
+
+
 if __name__ == "__main__":
     unittest.main()

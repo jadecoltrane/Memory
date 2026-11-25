@@ -262,8 +262,18 @@ def check_naked_concepts(path: Path, concept_names: dict):
 
 
 def check_concept_backlinks(concept_names: dict):
-    """反向检查:笔记挂了 [[Concepts/X]],X 的「出现在」区却没收录这篇。
-    Obsidian 的反链面板能看到,但 AI 读的是概念页正文——出现在漏收 = 枢纽自己不知道谁连着它。"""
+    """先扫描 Notes 一次，建立目标→笔记反向索引；再检查概念的「出现在」。
+    保留原有全路径/裸名匹配、basename 去重口径及警告顺序，不改变判定阈值。
+    """
+    incoming = {}
+    for note in sorted((ROOT / "Notes").rglob("*.md")):
+        targets = {
+            x.strip().split("|")[0]
+            for x in WIKILINK.findall(strip_markdown_code(note.read_text(encoding="utf-8")))
+        }
+        for target in targets:
+            incoming.setdefault(target, set()).add(note)
+
     for cpath in concept_names:
         p = ROOT / f"{cpath}.md"
         if not p.exists():
@@ -276,11 +286,8 @@ def check_concept_backlinks(concept_names: dict):
             nxt = re.search(r"^## ", rest, re.M)
             for x in WIKILINK.findall(strip_markdown_code(rest[: nxt.start()] if nxt else rest)):
                 listed.add(x.strip().split("|")[0].rsplit("/", 1)[-1])
-        miss = []
-        for n in sorted((ROOT / "Notes").rglob("*.md")):
-            targets = [x.strip().split("|")[0] for x in WIKILINK.findall(strip_markdown_code(n.read_text(encoding="utf-8")))]
-            if (cpath in targets or cpath.split("/")[-1] in targets) and n.stem not in listed:
-                miss.append(n.stem)
+        candidates = incoming.get(cpath, set()) | incoming.get(cpath.rsplit("/", 1)[-1], set())
+        miss = [note.stem for note in sorted(candidates) if note.stem not in listed]
         if miss:
             warnings.append(f"{cpath}.md: 「出现在」漏收 {len(miss)} 篇 → {miss[0]} 等")
 
