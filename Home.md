@@ -340,6 +340,26 @@ tickDate();
 dv.component.registerInterval(setInterval(tickDate, 15000));
 const headerTools = quickNav.createEl("div", { cls: "wb-header-tools" });
 const bar = headerTools.createEl("div", { cls: "wb-cards" });
+// 首屏封面：沿用同一条每日画作数据。独立 Dataview 块只通过同一阅读视图的事件协作，不搬运 DOM。
+const coverPage=dv.current(),coverRoot=quickNav.closest(".markdown-preview-view.workbench");
+if(coverRoot&&coverPage["painting-url"]){
+  const coverImage=quickNav.createEl("img",{cls:"wb-cover-image",attr:{alt:"","aria-hidden":"true"}});
+  const coverTitle=String(coverPage["painting-title"]??"每日画作").trim();
+  const coverButton=quickNav.createEl("button",{cls:"wb-cover-open",attr:{type:"button","aria-label":"沉浸欣赏："+coverTitle,"aria-haspopup":"dialog"}});
+  coverButton.createEl("span",{cls:"wb-cover-expand",text:"⤢",attr:{"aria-hidden":"true"}});
+  coverButton.addEventListener("click",()=>{
+    coverRoot.dispatchEvent(new CustomEvent("jade-home-art-open",{detail:{trigger:coverButton}}));
+  });
+  const credit=quickNav.createEl("div",{cls:"wb-cover-credit"});
+  const match=coverTitle.match(/^(.+?)《(.+?)》(?:\((.*?)\))?$/);
+  credit.createEl("div",{cls:"wb-cover-title",text:match?match[2]:coverTitle});
+  if(match)credit.createEl("div",{cls:"wb-cover-byline",text:[match[1],match[3]?.replace(/、/g," · ")].filter(Boolean).join(" · ")});
+  const ready=()=>quickNav.classList.toggle("wb-cover-ready",coverImage.complete&&coverImage.naturalWidth>0);
+  coverImage.addEventListener("load",ready);
+  coverImage.addEventListener("error",()=>quickNav.classList.remove("wb-cover-ready"));
+  coverImage.src=String(coverPage["painting-url"]);
+  ready();
+}
 const headerPanel = dv.container.createEl("div", { cls: "wb-panel" });
 headerPanel.hidden = true;
 const panel = headerPanel;
@@ -531,8 +551,10 @@ if(p["painting-url"]&&typeof artDoc.createElement("dialog").showModal==="functio
     zoom.setText(on?"还原":"放大");
     viewport.scrollTop=0;viewport.scrollLeft=0;
   };
-  const openArt=()=>{
+  let artTrigger=imgWrap;
+  const openArt=(trigger=imgWrap)=>{
     if(viewer.open||!viewer.isConnected)return;
+    artTrigger=trigger;
     full.src=bimg.currentSrc||bimg.src;
     setZoom(false);
     try{viewer.showModal();close.focus({preventScroll:true});}catch(_){}
@@ -541,17 +563,26 @@ if(p["painting-url"]&&typeof artDoc.createElement("dialog").showModal==="functio
   imgWrap.setAttribute("role","button");imgWrap.tabIndex=0;
   imgWrap.setAttribute("aria-label","沉浸欣赏："+bimg.alt);
   imgWrap.setAttribute("aria-haspopup","dialog");
-  imgWrap.addEventListener("click",openArt);
+  imgWrap.addEventListener("click",()=>openArt());
   imgWrap.addEventListener("keydown",event=>{
     if(event.key==="Enter"||event.key===" "){event.preventDefault();openArt();}
   });
   zoom.addEventListener("click",()=>setZoom(zoom.getAttribute("aria-pressed")!=="true"));
   close.addEventListener("click",()=>viewer.close());
   viewer.addEventListener("click",event=>{if(event.target===viewer)viewer.close();});
-  viewer.addEventListener("close",()=>{setZoom(false);if(imgWrap.isConnected)imgWrap.focus({preventScroll:true});});
-  dv.component?.register?.(()=>{if(viewer.open)viewer.close();viewer.remove();});
+  viewer.addEventListener("close",()=>{setZoom(false);if(artTrigger?.isConnected&&artTrigger.getClientRects().length)artTrigger.focus({preventScroll:true});});
+  const coverRoot=banner.closest(".markdown-preview-view.workbench");
+  const onCoverOpen=event=>{
+    const trigger=event.detail?.trigger;
+    if(trigger?.matches?.(".wb-cover-open")&&coverRoot?.contains(trigger))openArt(trigger);
+  };
+  coverRoot?.addEventListener("jade-home-art-open",onCoverOpen);
+  dv.component?.register?.(()=>{
+    coverRoot?.removeEventListener("jade-home-art-open",onCoverOpen);
+    if(viewer.open)viewer.close();viewer.remove();imgWrap.classList.remove("wb-art-interactive");
+  });
 }
-// 原作保持完整比例、不裁切；衬纸与画框只由 CSS 呈现，不改动作品图像。
+// 无封面时保留原作完整比例；封面只裁切预览，沉浸赏画仍显示完整原图。
 const caption = banner.createEl("div", { cls: "wb-daily-painting-side" });
 const artworkTitleText = String(p["painting-title"] ?? "").trim();
 const artworkTitleMatch = artworkTitleText.match(/^(.+?)《(.+?)》(?:\((.*?)\))?$/);
@@ -564,10 +595,11 @@ if (artworkTitleMatch) {
 } else if (artworkTitleText) {
   caption.createEl("div", { cls: "wb-daily-painting-name", text: artworkTitleText });
 }
-caption.createEl("div", { cls: "wb-daily-painting-desc", text: p["painting-intro"] ?? "" });
-// 导览默认收起:手机上卡片本来就占满一屏,展开与否由用户决定。每行「标签:正文」,标签加粗
+const intro=String(p["painting-intro"]??"").trim();
+caption.createEl("div", { cls: "wb-daily-painting-desc", text:intro });
+// 封面启用时简介与导览共用原生折叠；没有封面时保持原来可见的简介。
 const guide = String(p["painting-guide"] ?? "").trim();
-if (guide) {
+if (guide||intro) {
   const det = caption.createEl("details", { cls: "wb-painting-guide" });
   const guideSummary=det.createEl("summary", { text: "看懂这幅画" });
   // 原生 details 保留键盘点击；在切换后测自然高度，合上动画完成才隐藏正文。
@@ -588,7 +620,8 @@ if (guide) {
       anim.finished.then(()=>{if(guideMotion===anim){det.open=opening;guideMotion=null;anim.cancel();}},()=>{});
     }catch(_){det.open=opening;}
   });
-  for (const row of guide.split("\n")) {
+  if(intro)det.createEl("p",{cls:"wb-cover-intro",text:intro});
+  for (const row of guide.split("\n").filter(Boolean)) {
     const m = row.match(/^([^::]+)[::](.*)$/);
     const para = det.createEl("p");
     if (m && m[1] === "资料") para.classList.add("wb-painting-guide-source");
