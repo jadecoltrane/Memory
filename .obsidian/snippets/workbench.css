@@ -5296,3 +5296,8 @@ body:not(.is-mobile) .workbench .wb-life-primary-card .wb-today-meta > .wb-meta-
     transform:none !important;
   }
 }
+
+/* 月份单位「月」加粗；日期数字及其他标题不变。 */
+.workbench .wb-life-support-panel .wb-month-inline-head > .wb-month-label > span:not(.wb-date-number) {
+  font-weight:700 !important;
+}
