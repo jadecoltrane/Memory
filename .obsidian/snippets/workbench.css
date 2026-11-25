@@ -5540,7 +5540,7 @@ body.is-mobile .workbench .wb-recent-native .wb-panel { margin-block-end:10px; }
   min-block-size:var(--wb-recent-row-size);
   align-items:center;
   border-radius:0;
-  border-bottom:1px solid var(--wb-hairline);
+  border-bottom:1px dashed var(--wb-hairline);
 }
 .workbench .wb-recent-native .wb-panel-row:last-child { border-bottom:0; }
 .workbench .wb-recent-native .wb-panel-row-date {
