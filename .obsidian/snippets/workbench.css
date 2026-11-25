@@ -631,7 +631,14 @@ body.is-mobile .markdown-source-view.workbench .cm-editor > .cm-scroller {
   cursor:pointer;
   transition:background-color 180ms ease,color 180ms ease;
 }
-.workbench .wb-card .wb-num { display:inline-block; white-space:nowrap; text-align:right; }
+.workbench .wb-card .wb-num {
+  display:inline-block;
+  flex:0 0 auto;
+  /* 统一预留三位等宽数字；超过三位仍自然扩展，不截断。 */
+  min-inline-size:3ch;
+  white-space:nowrap;
+  text-align:right;
+}
 .workbench .wb-quick-icon {
   display:inline-flex;
   flex:0 0 auto;
@@ -643,9 +650,10 @@ body.is-mobile .markdown-source-view.workbench .cm-editor > .cm-scroller {
 @container (max-width:520px) {
   .workbench .wb-cards { grid-template-columns:repeat(2,max-content); gap:2px 10px; }
 }
-@container (max-width:290px) {
+@container (max-width:300px) {
+  /* 极窄内容区优先保住问候；统计仍为右对齐2×2。 */
   .workbench .wb-infobar { grid-template-columns:minmax(0,1fr); row-gap:6px; }
-  .workbench .wb-cards { grid-template-columns:repeat(4,max-content); gap:4px 8px; padding:0; }
+  .workbench .wb-cards { grid-template-columns:repeat(2,max-content); gap:2px 10px; padding:0; }
 }
 .workbench .wb-recent-tools {
   display:grid;
@@ -3465,13 +3473,12 @@ body.is-mobile .workbench .wb-life-support-panel .wb-week-inline-ops > button {
   padding:5px 0;
 }
 
-/* 手机问候语单行显示。 */
+/* 手机正常宽度保持原问候；异常窄屏或放大字体允许自然折行，不截掉文字。 */
 body.is-mobile .workbench .wb-infobar .wb-greet,
 .workbench.wb-editorial-mobile .wb-infobar .wb-greet {
-  
-  white-space:nowrap;
-  overflow:hidden;
-  text-overflow:ellipsis;
+  white-space:normal;
+  overflow:visible;
+  text-overflow:clip;
 }
 
 
