@@ -1786,7 +1786,8 @@ const enhanceExplore=()=>{
       const previous=title.querySelector(".wb-explore-native");
       const existingSync=previous&&readingSync.get(previous);
       if(existingSync?.content===content){existingSync.sync();continue;}
-      const wasOpen=Boolean(previous?.open);
+      // 延伸与一读首次显示即展开；已有开合状态在切换及重渲染时保留。
+      const wasOpen=previous?Boolean(previous.open):true;
       previous?.remove();
       // 桌面不设置 hidden，按容器宽度用 CSS 控制；手机沿用逐段显隐。
       for(const node of Array.from(content.children))node.hidden=false;
