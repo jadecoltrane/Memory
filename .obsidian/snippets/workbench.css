@@ -2247,7 +2247,7 @@ body.is-mobile .workbench .wb-daily-painting-img {
   font-family:var(--wb-editorial-copy);
 }
 .workbench .wb-life-primary-card .wb-today-plan-empty {
-  margin-top: 22px !important;
+  margin:0 !important;
   
   font-weight:var(--wb-editorial-body-weight);
   font-family:var(--wb-editorial-copy);
@@ -2276,8 +2276,8 @@ body.is-mobile .workbench .wb-daily-painting-img {
   display: none;
 }
 .workbench .wb-life-support-panel .wb-month-inline-head {
-  min-height: 0;
-  margin: 0 0 18px;
+  min-height:0;
+  margin:0 0 6px;
 }
 .workbench .wb-life-support-panel .wb-month-inline-head > .wb-life-subheading {
   display: inline-flex;
@@ -2689,7 +2689,8 @@ body.is-mobile .workbench .wb-life-primary-card .wb-today-meta > .wb-meta-group 
 
 /* Today card */
 .workbench .wb-life-primary-card .wb-today-plan-preview {
-  margin-top:16px;
+  margin:6px 0 0 !important;
+  padding:0;
 }
 .workbench .wb-life-primary-card .wb-today-plan > .wb-today-meta {
   display:grid !important;
@@ -2936,10 +2937,16 @@ body.is-mobile .workbench .wb-life-primary-card .wb-today-meta > .wb-meta-group 
 }
 .workbench .wb-life-support-panel .wb-month-inline-head {
   display:flex;
-  align-items:baseline;
+  align-items:center;
   justify-content:space-between;
   gap:12px;
-  margin:0 0 10px;
+  margin:0 0 6px !important;
+  padding:0;
+}
+.workbench .wb-life-support-panel .wb-month-preview {
+  margin:0;
+  padding:0;
+  min-height:0;
 }
 .workbench .wb-life-support-panel .wb-month-inline-head > .wb-month-board-link {
   display:inline-flex;
@@ -3267,9 +3274,6 @@ body.is-mobile.theme-dark .workbench .wb-life-primary-card .wb-today-meta > .wb-
   /* 右侧压缩约两成垂直空白，减少整行被撑开的高度。 */
   body:not(.is-mobile) .workbench .wb-life-core.wb-life-mockup-layout > .wb-life-support-panel {
     padding:18px 18px 16px;
-  }
-  body:not(.is-mobile) .workbench .wb-life-support-panel .wb-month-inline-head {
-    margin-bottom:8px;
   }
   body:not(.is-mobile) .workbench .wb-life-support-panel > .wb-side-week-focus {
     margin-top:19px;
