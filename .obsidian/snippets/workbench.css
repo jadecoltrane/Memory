@@ -5974,8 +5974,8 @@ body.is-mobile .workbench .wb-life-core.wb-life-tabbed > .wb-life-support-panel 
   pointer-events:none;
 }
 :is(body:not(.is-mobile) .workbench:not(.wb-editorial-mobile),body.is-mobile .workbench,.workbench.wb-editorial-mobile,.workbench) .markdown-preview-sizer.wb-magazine-spread > .wb-spread-row .callout[data-callout="read"] {
-  border-inline-start:3px solid var(--interactive-accent,var(--color-accent)) !important;
-  border-radius:3px 16px 16px 3px !important; box-shadow:none !important;
+  border-inline-start:1px solid var(--background-modifier-border) !important;
+  border-radius:16px !important; box-shadow:none !important;
 }
 :is(body:not(.is-mobile) .workbench:not(.wb-editorial-mobile),body.is-mobile .workbench,.workbench.wb-editorial-mobile,.workbench) .markdown-preview-sizer.wb-magazine-spread > .wb-spread-row .callout[data-callout="read"]::after {
   content:"“" !important; display:block !important; position:absolute; z-index:0; top:8px; right:14px;
