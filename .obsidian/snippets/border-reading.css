@@ -1045,14 +1045,14 @@ body.theme-light :is(.workspace-leaf-content[data-type="markdown"] > .view-conte
   background-color:var(--background-primary) !important;
   background-image:none !important;
 }
-/* Home 阅读/编辑及外层画布：浅色白底混3%主题色，暗色维持原4%微染。不覆盖全局背景或卡片表面。 */
+/* Home 阅读/编辑及外层画布：浅色白底混2%主题色，暗色维持原4%微染。不覆盖全局背景或卡片表面。 */
 body :is(.markdown-preview-view.workbench,.markdown-source-view.workbench,.workspace-leaf-content[data-type="markdown"] > .view-content:has(> .markdown-reading-view > .markdown-preview-view.workbench,> .markdown-source-view.workbench)) {
   --jade-home-paper:color-mix(in srgb,var(--background-primary) 96%,var(--interactive-accent,var(--color-accent)) 4%);
   background-color:var(--jade-home-paper) !important;
   background-image:none !important;
 }
 body.theme-light :is(.markdown-preview-view.workbench,.markdown-source-view.workbench,.workspace-leaf-content[data-type="markdown"] > .view-content:has(> .markdown-reading-view > .markdown-preview-view.workbench,> .markdown-source-view.workbench)) {
-  --jade-home-paper:color-mix(in srgb,white 97%,var(--interactive-accent,var(--color-accent)) 3%);
+  --jade-home-paper:color-mix(in srgb,white 98%,var(--interactive-accent,var(--color-accent)) 2%);
 }
 /* 编辑与阅读的内层滚动画布透出同一底色；不影响嵌入组件和侧栏。 */
 .workspace-leaf-content[data-type="markdown"] > .view-content > .markdown-reading-view,
