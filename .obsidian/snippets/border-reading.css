@@ -1031,7 +1031,31 @@ body:not(.is-mobile) .workspace-split.mod-right-split
   outline-offset: -2px;
 }
 
-/* 浅色普通 Markdown 纯白，Home 专属微染见下方；侧栏背景不作自定义。
+/* 浅色左侧面板与 Home 今日计划共用同一动态纸色。
+   与原今日计划 --wb-page 和 --wb-surface 的计算完全一致；不改变右侧栏、顶部栏及暗色模式。 */
+body.theme-light {
+  --jade-plan-tint:var(--jade-tint,var(--interactive-accent,var(--color-accent)));
+  --jade-plan-page:color-mix(in srgb,var(--jade-plan-tint) 4%,#f7f7f9);
+  --jade-plan-paper:color-mix(in srgb,var(--jade-plan-page) 82%,#ffffff);
+}
+@supports (color: oklch(from red 0.5 0.1 h)) {
+  body.theme-light {
+    --jade-plan-page:oklch(from var(--jade-plan-tint) 0.972 0.007 h);
+  }
+}
+body.theme-light .workspace-split.mod-left-split {
+  background-color:var(--jade-plan-paper) !important;
+  --background-secondary:var(--jade-plan-paper);
+  --background-secondary-alt:var(--jade-plan-paper);
+}
+body.theme-light .workspace-split.mod-left-split :is(.workspace-tabs,.workspace-tab-container,.workspace-leaf,.workspace-leaf-content,.nav-header,.nav-files-container,.workspace-sidedock-vault-profile) {
+  background-color:var(--jade-plan-paper) !important;
+}
+body.theme-light .workspace-split.mod-left-split .workspace-leaf-content[data-type="file-explorer"] > .view-content {
+  background-color:var(--jade-plan-paper) !important;
+}
+
+/* 浅色普通 Markdown 与 Home 画布纯白；左侧栏单独使用今日计划纸色。
    不改全局 --background-primary，避免改变卡片、控件及暗色配色。 */
 body.theme-light .workspace-split.mod-root {
   --background-mod-root-split:white !important;

@@ -2207,7 +2207,7 @@ body.is-mobile .workbench .wb-daily-painting-img {
   overflow: hidden;
   border: 0;
   border-radius: 22px;
-  background:color-mix(in srgb,var(--wb-page) 82%,var(--wb-surface));
+  background:var(--jade-plan-paper,color-mix(in srgb,var(--wb-page) 82%,var(--wb-surface)));
 }
 .workbench .wb-life-primary-card > .wb-today-plan > * {
   position: relative;
@@ -3148,7 +3148,7 @@ body.is-mobile .workbench .wb-life-primary-card > .wb-today-plan {
   min-height:0;
   padding:18px var(--wb-life-mobile-content-inset) 20px;
   border-radius:20px;
-  background:color-mix(in srgb,var(--wb-page) 82%,var(--wb-surface));
+  background:var(--jade-plan-paper,color-mix(in srgb,var(--wb-page) 82%,var(--wb-surface)));
 }
 body.is-mobile .workbench .wb-life-primary-card .wb-today-plan > .wb-today-meta {
   display:grid !important;
@@ -3270,7 +3270,7 @@ body.is-mobile.theme-dark .workbench .wb-life-primary-card .wb-today-meta > .wb-
     min-height:0;
     height:100%;
     justify-content:flex-start;
-    background:color-mix(in srgb,var(--wb-page) 82%,var(--wb-surface));
+    background:var(--jade-plan-paper,color-mix(in srgb,var(--wb-page) 82%,var(--wb-surface)));
   }
   body:not(.is-mobile) .workbench .wb-life-primary-card .wb-today-plan > .wb-today-meta {
     margin-top:auto;
