@@ -4762,7 +4762,6 @@ body.is-mobile .workbench .wb-life-support-panel .wb-week-progress.wb-action-pil
 .workbench .wb-life-primary-card .wb-meta-value,
 .workbench .wb-life-primary-card .wb-today-check-text,
 .workbench .wb-life-primary-card .wb-today-plan .wb-rhythm-row-value,
-.workbench .wb-life-primary-card .wb-today-plan-empty,
 .workbench .wb-life-support-panel .wb-growth-empty,
 .workbench .wb-life-support-panel .wb-month-inline-head > .wb-month-label,
 .workbench .wb-life-support-panel .wb-month-main,
@@ -4784,7 +4783,7 @@ body.is-mobile .workbench .wb-life-support-panel .wb-week-progress.wb-action-pil
 .workbench .wb-rhythm-row-value,
 .workbench .wb-today-inline-edit .wb-today-edit-input,
 .workbench .wb-training-task,
-.workbench :is(.wb-daily-painting-desc,.wb-life-primary-card .wb-today-check-text,.wb-life-primary-card .wb-today-plan-empty,.wb-life-primary-card .wb-meta-value,.wb-life-primary-card .wb-meal-dish,.wb-life-support-panel .wb-month-preview > .wb-month-main,.wb-life-support-panel .wb-week-focus-text,.wb-life-support-panel .wb-week-focus-toggle,.wb-feed-carousel-mode .wb-feed-preview,.wb-feed-carousel-mode .wb-feed-detail-body,.wb-explore .wb-reunion-excerpt-text,.callout:is([data-callout="seed"],[data-callout="read"]) > .callout-content > p:not(.wb-seed-sources),.callout:is([data-callout="seed"],[data-callout="read"]) > .callout-content > ul,.callout:is([data-callout="seed"],[data-callout="read"]) > .callout-content > ol,.wb-draw-answer-body),
+.workbench :is(.wb-daily-painting-desc,.wb-life-primary-card .wb-today-check-text,.wb-life-primary-card .wb-meta-value,.wb-life-primary-card .wb-meal-dish,.wb-life-support-panel .wb-month-preview > .wb-month-main,.wb-life-support-panel .wb-week-focus-text,.wb-life-support-panel .wb-week-focus-toggle,.wb-feed-carousel-mode .wb-feed-preview,.wb-feed-carousel-mode .wb-feed-detail-body,.wb-explore .wb-reunion-excerpt-text,.callout:is([data-callout="seed"],[data-callout="read"]) > .callout-content > p:not(.wb-seed-sources),.callout:is([data-callout="seed"],[data-callout="read"]) > .callout-content > ul,.callout:is([data-callout="seed"],[data-callout="read"]) > .callout-content > ol,.wb-draw-answer-body),
 .workbench :is(.wb-daily-painting-desc,.wb-today-check-text,.wb-meta-value,.wb-month-main,.wb-week-focus-text,.wb-feed-preview,.wb-panel-row-title) :where(span,strong,b,em,i,a):not(:where(.wb-training-duration,.wb-training-duration *)),
 .workbench :where(p,li,ul,ol,blockquote,dd,dt,td,th,pre,code,span,a,strong,b,em,i,input,textarea),
 :is(.markdown-preview-view.workbench,.markdown-source-view.workbench) {
@@ -4817,8 +4816,6 @@ body.is-mobile .workbench .wb-life-support-panel .wb-week-progress.wb-action-pil
 .workbench .wb-cat-name,
 .workbench .wb-cat-num,
 .workbench .wb-claim-meta,
-.workbench .wb-daily-painting-artist,
-.workbench .wb-daily-painting-meta,
 .workbench .wb-diary-actions > button,
 .workbench .wb-diary-compose > summary,
 .workbench .wb-diary-status,
@@ -4853,7 +4850,6 @@ body.is-mobile .workbench .wb-life-support-panel .wb-week-progress.wb-action-pil
 .workbench .wb-life-primary-card .wb-today-progress-text :where(span,strong,b,em,i,a),
 .workbench .wb-life-primary-card .wb-today-progress-title,
 .workbench .wb-life-primary-card .wb-training-value > .wb-training-duration,
-.workbench .wb-life-support-panel .wb-month-inline-head > .wb-month-board-link,
 .workbench .wb-life-support-panel .wb-week-completed-toggle,
 .workbench .wb-life-support-panel .wb-week-focus-meta,
 .workbench .wb-life-support-panel .wb-week-focus-title,
@@ -4869,7 +4865,6 @@ body.is-mobile .workbench .wb-life-support-panel .wb-week-progress.wb-action-pil
 .workbench .wb-month-save,
 .workbench .wb-painting-guide > p.wb-painting-guide-source,
 .workbench .wb-painting-guide > p.wb-painting-guide-source :where(a,span,strong,b,em,i),
-.workbench .wb-painting-guide > summary,
 .workbench .wb-panel-caption,
 .workbench .wb-panel-more,
 .workbench .wb-panel-row-date,
@@ -4894,6 +4889,21 @@ body.is-mobile .workbench .wb-life-support-panel .wb-week-progress.wb-action-pil
 body:not(.is-mobile) .workbench .wb-life-primary-card .wb-training-value > .wb-training-duration {
   font-size:var(--home-fs-meta) !important;
   line-height:1.4 !important;
+}
+
+/* 辅助信息与空态提示共用同一排版，不再把今日空态当正文。 */
+.workbench .wb-daily-painting .wb-daily-painting-artist,
+.workbench .wb-daily-painting .wb-daily-painting-meta,
+.workbench .wb-daily-painting .wb-painting-guide > summary,
+.workbench .wb-life-primary-card .wb-today-plan-empty,
+.workbench .wb-life-support-panel .wb-month-inline-head > .wb-month-board-link {
+  font-family:var(--wb-editorial-text) !important;
+  font-size:var(--home-fs-meta) !important;
+  font-weight:var(--wb-editorial-body-weight) !important;
+  line-height:1.4 !important;
+  color:var(--wb-muted-text);
+  -webkit-text-size-adjust:100%;
+  text-size-adjust:100%;
 }
 
 .workbench .callout.wb-explore-draw > .callout-content > ol > li:first-child,
