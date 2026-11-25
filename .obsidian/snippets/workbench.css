@@ -5119,7 +5119,11 @@ body:not(.is-mobile) .workbench .wb-life-primary-card .wb-today-meta > .wb-meta-
   touch-action:pan-y pinch-zoom;
 }
 .workbench .wb-reunion-section .wb-reunion-note-wrap.wb-reunion-motion {
-  clip-path:inset(-8px -20px -8px 0);
+  clip-path:inset(-12px -20px -12px 0);
+}
+/* WAAPI 控制整段变形，避免 CSS transition 在开始/结束时抢占 transform。 */
+.workbench .wb-reunion-section .wb-reunion-motion :is(.wb-reunion-note,.wb-reunion-back-paper) {
+  transition:none !important;
 }
 .workbench .wb-reunion-section .wb-reunion-note.wb-reunion-dragging {
   transition:none !important;
@@ -5153,40 +5157,9 @@ body:not(.is-mobile) .workbench .wb-life-primary-card .wb-today-meta > .wb-meta-
   line-height:1.4 !important;
   color:var(--wb-muted-text);
 }
-.workbench .wb-reunion-section .wb-reunion-note-refresh {
-  appearance:none;
-  display:inline-flex;
-  flex:0 0 36px;
-  align-items:center;
-  justify-content:center;
-  box-sizing:border-box;
-  width:36px;
-  height:36px;
-  min-height:36px;
-  margin:0;
-  padding:0;
-  color:var(--wb-muted-text) !important;
-  background:transparent !important;
-  border:0 !important;
-  box-shadow:none !important;
-  cursor:pointer;
-  transition:color 200ms ease;
-}
-.workbench .wb-reunion-section .wb-reunion-note-refresh::before,
-.workbench .wb-reunion-section .wb-reunion-note-refresh::after { content:none !important; display:none !important; }
-.workbench .wb-reunion-section .wb-reunion-note-glyph {
-  display:inline-block;
-  font-family:var(--wb-editorial-ui) !important;
-  font-size:var(--home-fs-title) !important;
-  font-weight:var(--wb-editorial-title-weight) !important;
-  line-height:1.4 !important;
-  color:inherit !important;
-}
-.workbench .wb-reunion-section .wb-reunion-note-refresh:disabled { opacity:var(--wb-disabled-opacity); }
-.workbench .wb-reunion-section :is(.wb-reunion-note-refresh,.wb-reunion-note-main):focus-visible {
+.workbench .wb-reunion-section :is(.wb-reunion-note-stamp,.wb-reunion-note-main):focus-visible {
   outline:2px solid var(--interactive-accent);
   outline-offset:3px;
-  border-radius:4px;
 }
 .workbench .wb-reunion-section .wb-reunion-note-main { min-width:0; }
 .workbench .wb-reunion-section .wb-reunion-note-title {
@@ -5232,14 +5205,22 @@ body:not(.is-mobile) .workbench .wb-life-primary-card .wb-today-meta > .wb-meta-
   font-weight:var(--wb-editorial-body-weight) !important;
 }
 .workbench .wb-reunion-section .wb-reunion-note-stamp {
+  appearance:none;
   display:inline-flex;
   align-items:baseline;
   flex:0 0 auto;
+  width:auto;
   min-width:0;
-  padding:4px 10px;
-  background:var(--wb-reunion-stamp-bg);
+  height:auto !important;
+  min-height:0 !important;
+  margin:0;
+  padding:4px 10px !important;
+  background:var(--wb-reunion-stamp-bg) !important;
+  border:0 !important;
   border-radius:999px;
+  box-shadow:none !important;
   white-space:nowrap;
+  cursor:pointer;
 }
 .workbench .wb-reunion-section :is(.wb-reunion-note-stamp,.wb-reunion-note-stamp span) {
   color:var(--wb-diary-ink) !important;
@@ -5256,8 +5237,9 @@ body:not(.is-mobile) .workbench .wb-life-primary-card .wb-today-meta > .wb-meta-
   text-overflow:ellipsis;
 }
 @media (hover:hover) and (pointer:fine) {
-  /* 与参考图一致：主卡保持平直，背纸错位始终稳定。 */
-  .workbench .wb-reunion-section .wb-reunion-note-refresh:not(:disabled):hover { color:var(--interactive-accent) !important; }
+  .workbench .wb-reunion-section .wb-reunion-note-stamp:hover {
+    background:color-mix(in srgb,var(--wb-accent) 14%,var(--wb-card-surface)) !important;
+  }
 }
 @container (max-width:520px) {
   .workbench .wb-reunion-section .wb-reunion-note { padding:12px 14px 16px; }
@@ -5265,8 +5247,7 @@ body:not(.is-mobile) .workbench .wb-life-primary-card .wb-today-meta > .wb-meta-
 }
 @media (prefers-reduced-motion:reduce) {
   .workbench .wb-reunion-section .wb-reunion-note,
-  .workbench .wb-reunion-section .wb-reunion-back-paper,
-  .workbench .wb-reunion-section .wb-reunion-note-refresh { transition:none !important; }
+  .workbench .wb-reunion-section .wb-reunion-back-paper { transition:none !important; }
 }
 
 /* 今日抽卡与新闻、延伸、一读统一两行正文预览；完整参考答案仍由原开合控制器管理。 */

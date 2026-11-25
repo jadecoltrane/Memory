@@ -1297,7 +1297,7 @@ void render().catch(e=>{
 >
 > 原文：[查看原文](https://www.channelnewsasia.com/business/japan-cuts-view-consumer-spending-1st-time-2024-6577646)
 ```dataviewjs
-// 随机重逢:选中的笔记存 localStorage,重开页面保持不变,点↻或主动横滑才换一篇(存的那篇被删/改名则退回随机一篇)
+// 随机重逢:选中的笔记存 localStorage,重开页面保持不变,点击卡片或主动横滑才换一篇；只有重逢胶囊打开原笔记(存的那篇被删/改名则退回随机一篇)
 // 新闻和探索的独立渲染控制器；仅当前 Home 视图，不依赖统计或随机笔记数据。
 const editorialRoot=()=>dv.container.closest(".workbench")||
   dv.container.closest(".workspace-leaf")||dv.container;
@@ -1899,10 +1899,13 @@ const renderReunion = async (container, forceNew = false, direction = -1, startX
   const snippet=para.slice(0,180).trim();
   if(editorialDisposed||!container.isConnected)return false;
   const animateSwap=forceNew&&!reunionReduced()&&typeof container.animate==="function"&&Boolean(container.querySelector(".wb-reunion-note-main"));
-  let outgoing=null,oldHeight=0;
+  let outgoing=null,oldHeight=0,oldWrapHeight=0;
   if(animateSwap){
     // 保留真实旧卡外观作为临时上层；新内容在原卡渲染，避免只换文字的淡入。
+    // 拖动时 bounding rect 含旋转；使用布局尺寸，不把旋转外接框误当作卡片高度。
     oldHeight=container.offsetHeight;
+    oldWrapHeight=reunionWrap.offsetHeight;
+    reunionWrap.style.height=oldWrapHeight+"px";
     outgoing=container.cloneNode(true);
     outgoing.classList.remove("wb-reunion-dragging");
     outgoing.classList.add("wb-reunion-outgoing");
@@ -1922,13 +1925,15 @@ const renderReunion = async (container, forceNew = false, direction = -1, startX
   container.replaceChildren();
   const head=container.createEl("div",{cls:"wb-reunion-note-head"});
   head.createEl("span",{cls:"wb-reunion-note-kicker",text:"🎲 随机重逢"});
-  const reroll=head.createEl("button",{cls:"wb-reunion-note-refresh",attr:{type:"button","aria-label":"换一篇随机重逢",title:"换一篇随机重逢"}});
-  reroll.createEl("span",{cls:"wb-reunion-note-glyph",text:"↻",attr:{"aria-hidden":"true"}});
-  const main=container.createEl("div",{cls:"wb-reunion-note-main",attr:{role:"link",tabindex:"0","aria-label":"打开笔记："+pick.file.name}});
+  const main=container.createEl("div",{cls:"wb-reunion-note-main",attr:{role:"button",tabindex:"0","aria-label":"换一篇随机重逢，当前："+pick.file.name}});
   main.createEl("div",{cls:"wb-reunion-note-title",text:pick.file.name});
   main.createEl("div",{cls:"wb-reunion-note-excerpt",text:snippet?snippet+(para.length>180?"…":""):"暂无可用摘录"});
   const foot=container.createEl("div",{cls:"wb-reunion-note-foot"});
-  const stamp=foot.createEl("span",{cls:"wb-reunion-note-stamp"});
+  const stamp=foot.createEl("button",{cls:"wb-reunion-note-stamp",attr:{type:"button","aria-label":"打开原笔记："+pick.file.name,title:"打开原笔记"}});
+  stamp.onclick=event=>{
+    event.preventDefault();event.stopPropagation();
+    if(!reunionBusy)open(pick.file.path);
+  };
   const days=reunionCreated(pick);
   if(days!==null&&days>0){
     stamp.createEl("span",{cls:"wb-reunion-note-date",text:String(days)});
@@ -1940,65 +1945,69 @@ const renderReunion = async (container, forceNew = false, direction = -1, startX
   foot.createEl("span",{cls:"wb-reunion-note-mark",text:folder&&folder.toLowerCase()!=="notes"?folder:"笔记库"});
   container.onclick=event=>{
     if(reunionBusy||Date.now()<reunionSuppressUntil||event.target.closest?.("button,a,input")||String(reunionView.getSelection?.()||""))return;
-    open(pick.file.path);
+    void changeReunion(-1,0,container.ownerDocument.activeElement===main?"main":null);
   };
   main.onkeydown=event=>{
     if(event.key==="Enter"||event.key===" "){
       event.preventDefault();event.stopPropagation();
-      if(!reunionBusy)open(pick.file.path);
+      void changeReunion(-1,0,"main");
     }
     if(event.key==="ArrowLeft"||event.key==="ArrowRight"){
       event.preventDefault();event.stopPropagation();
       void changeReunion(event.key==="ArrowLeft"?-1:1,0,"main");
     }
   };
-  reroll.disabled=reunionBusy;
-  reroll.onclick=event=>{
-    event.preventDefault();event.stopPropagation();
-    if(!reroll.disabled)void changeReunion(-1,0,container.ownerDocument.activeElement===reroll?"refresh":null);
-  };
   if(outgoing){
     const distance=Math.max(54,Math.min(116,container.offsetWidth*.32));
     const target=direction*distance;
-    // 上层滑出时，下层从既有背纸的12/14px偏移和轻倾位置归位。
+    const newWrapHeight=oldWrapHeight+container.offsetHeight-oldHeight;
+    // 三条动画使用同一时间轴并保持终帧，旧卡不会在提前结束后闪回；
+    // 高度由旧值过渡到真实新值，动画完成前不释放布局。
+    const held=[];
+    const hold=(el,frames)=>{
+      const animation=el.animate(frames,{duration:320,easing:"cubic-bezier(.22,.7,.25,1)",fill:"both"});
+      held.push(animation);reunionAnimations.add(animation);
+    };
     try {
-      await Promise.all([
-        reunionAnimate(outgoing,[{transform:reunionPose(startX),opacity:1},{transform:"translate3d("+target+"px,-3px,0) rotate("+(direction*4)+"deg)",opacity:0}],260),
-        reunionAnimate(container,[{transform:"translate3d(12px,14px,0) rotate(1.35deg)"},{transform:"translate3d(0,0,0) rotate(0deg)"}],320),
-      ]);
-    } finally { outgoing.remove(); }
+      hold(outgoing,[{transform:reunionPose(startX),opacity:1},{transform:"translate3d("+target+"px,-3px,0) rotate("+(direction*4)+"deg)",opacity:0}]);
+      hold(container,[{transform:"translate3d(12px,14px,0) rotate(1.35deg)"},{transform:"translate3d(0,0,0) rotate(0deg)"}]);
+      if(newWrapHeight!==oldWrapHeight)hold(reunionWrap,[{height:oldWrapHeight+"px"},{height:newWrapHeight+"px"}]);
+      await Promise.allSettled(held.map(animation=>animation.finished));
+    } finally {
+      // 在同一个任务内先移除旧卡，再解除终帧；新卡回到自然尺寸。
+      outgoing.remove();
+      reunionWrap.style.removeProperty("height");
+      for(const animation of held){animation.cancel();reunionAnimations.delete(animation);}
+    }
   }
   return true;
 };
-// 刷新和横滑共用一把锁；先载入下一篇，旧卡在此期间仍保持可见。
+// 卡片点击和横滑共用一把锁；先载入下一篇，旧卡在此期间仍保持可见。
 const changeReunion = async (direction=-1,startX=0,focusTarget=null) => {
   if(reunionBusy||editorialDisposed||!reunionCurrent)return;
   reunionBusy=true;
   reunionSuppressUntil=Date.now()+500;
   reunionEl.setAttribute("aria-busy","true");
-  const button=reunionEl.querySelector(".wb-reunion-note-refresh");
-  if(button)button.disabled=true;
   try {
     const changed=await renderReunion(reunionEl,true,direction,startX);
     if(!changed&&startX&&!editorialDisposed){
       await reunionAnimate(reunionEl,[{transform:reunionPose(startX)},{transform:reunionPose(0)}],180);
     }
     if(!editorialDisposed&&focusTarget){
-      reunionEl.querySelector(focusTarget==="refresh"?".wb-reunion-note-refresh":".wb-reunion-note-main")?.focus({preventScroll:true});
+      reunionEl.querySelector(".wb-reunion-note-main")?.focus({preventScroll:true});
     }
   } catch (error) {
     console.warn("Home reunion swipe failed",error);
   } finally {
     reunionResetDrag();
     reunionEl.removeAttribute("aria-busy");
-    const currentButton=reunionEl.querySelector(".wb-reunion-note-refresh");
-    if(currentButton)currentButton.disabled=false;
+    reunionWrap.style.removeProperty("height");
     reunionBusy=false;
     reunionSuppressUntil=Date.now()+200;
   }
 };
 const bindReunionSwipe = () => {
-  // 仅触摸/触控笔启动拖动；鼠标继续支持选择文字和点击刷新。
+  // 仅触摸/触控笔启动拖动；鼠标继续支持选择文字和点击卡片换篇。
   reunionEl.addEventListener("pointerdown",event=>{
     if(reunionBusy||!reunionCurrent||reunionDrag||!event.isPrimary||!["touch","pen"].includes(event.pointerType)||event.target.closest?.("button,a,input"))return;
     reunionDrag={id:event.pointerId,x:event.clientX,y:event.clientY,dx:0,pose:0,active:false};
@@ -2042,6 +2051,7 @@ const bindReunionSwipe = () => {
     for(const animation of reunionAnimations)animation.cancel();
     reunionAnimations.clear();
     reunionResetDrag();
+    reunionWrap.style.removeProperty("height");
     reunionWrap.querySelectorAll(".wb-reunion-outgoing").forEach(node=>node.remove());
   });
 };
