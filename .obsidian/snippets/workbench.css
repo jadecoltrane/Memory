@@ -5644,6 +5644,13 @@ body:not(.is-mobile) .workbench .wb-life-primary-card .wb-today-meta > .wb-meta-
   .workbench .wb-cards .wb-card { gap:3px; }
   .workbench .wb-cards .wb-num { min-inline-size:0; }
 }
+/* EVERYDAY 紧凑布局：快捷入口、今日计划和月度栏之间不叠加大块留白。 */
+@container wb-everyday (width < 820px) {
+  .workbench .wb-life-core.wb-life-tabbed { row-gap:8px; }
+  .workbench .wb-life-core.wb-life-tabbed > .wb-life-support-panel { padding-block-start:6px; }
+}
+body.is-mobile .workbench .wb-life-core.wb-life-tabbed { row-gap:6px; }
+body.is-mobile .workbench .wb-life-core.wb-life-tabbed > .wb-life-support-panel { padding-block-start:6px; }
 /* 仅当真实生活正文就绪且正文容器足够宽时，启用贴边页签。
    display:contents 仅改变同一总卡内的盒树，不移动、复制或重新生成入口。 */
 @container wb-everyday (min-width:820px) {
