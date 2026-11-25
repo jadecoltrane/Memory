@@ -778,9 +778,11 @@ panel.hidden=true;
 let activeCard=null;
 const monthTab=recentLinks.createEl("div",{cls:"wb-recent-link wb-month-return is-active",attr:{role:"button",tabindex:"0","aria-label":"返回当月计划","aria-pressed":"true",title:"当月计划"}});
 const monthLabel=monthTab.createEl("span",{cls:"wb-lbl"});
+const monthNumber=monthLabel.createEl("span",{cls:"wb-month-number"});
+monthLabel.createEl("span",{text:"月"});
 const refreshMonthLabel=()=>{
   const month=new Intl.DateTimeFormat("zh-CN",{timeZone:"Asia/Shanghai",month:"numeric"}).format(new Date()).replace(/月$/,"");
-  monthLabel.setText(month+"月");
+  monthNumber.setText(month);
   monthTab.setAttribute("title",month+"月计划");
   monthTab.setAttribute("aria-label","返回"+month+"月计划");
 };
