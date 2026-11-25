@@ -4787,6 +4787,7 @@ body:not(.is-mobile) .workbench .wb-life-primary-card .wb-training-value > .wb-t
 .workbench .wb-daily-painting .wb-daily-painting-artist,
 .workbench .wb-daily-painting .wb-daily-painting-meta,
 .workbench .wb-daily-painting .wb-painting-guide > summary,
+.workbench .wb-daily-painting button.wb-art-guide-entry,
 .workbench .wb-life-primary-card .wb-today-plan-empty,
 .workbench .wb-life-support-panel .wb-month-inline-head > .wb-month-board-link {
   font-family:var(--wb-editorial-text) !important;
@@ -6107,6 +6108,21 @@ body:not(.is-mobile) .markdown-source-view.workbench .cm-editor > .cm-scroller {
 .workbench .wb-art-interactive:focus-visible { outline:2px solid var(--interactive-accent); outline-offset:2px; }
 .workbench .wb-art-interactive > .wb-daily-painting-img { pointer-events:none !important; -webkit-user-drag:none; }
 .workbench .wb-art-interactive { -webkit-touch-callout:none; }
+/* 墙签文字入口：共享原导览的辅助字号、字族与墨色，不另造卡片或按钮底色。 */
+.workbench .wb-daily-painting button.wb-art-guide-entry {
+  appearance:none; -webkit-appearance:none; display:inline-flex; align-items:center; gap:8px;
+  align-self:flex-start; justify-content:flex-start; width:auto; min-height:32px; height:auto !important;
+  margin:14px 0 0; padding:0; border:0 !important; border-radius:0;
+  background:transparent !important; box-shadow:none !important; color:var(--wb-muted-text) !important;
+  cursor:pointer; text-align:left; -webkit-tap-highlight-color:transparent;
+}
+.workbench .wb-daily-painting button.wb-art-guide-entry:focus-visible {
+  outline:2px solid var(--interactive-accent); outline-offset:2px;
+}
+.workbench .wb-art-guide-entry .wb-art-guide-arrow { font:inherit; }
+@media (hover:hover) and (pointer:fine) {
+  .workbench .wb-daily-painting button.wb-art-guide-entry:hover { color:var(--text-normal) !important; }
+}
 .workbench dialog.wb-art-viewer {
   box-sizing:border-box;
   width:min(94vw,1100px); max-width:94vw;

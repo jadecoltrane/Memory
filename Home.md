@@ -1685,6 +1685,7 @@ const renderGuideRows=host=>{
   }
 };
 const canViewArt=Boolean(p["painting-url"]&&typeof artDoc.createElement("dialog").showModal==="function");
+let openGuideViewer=null;
 if(canViewArt){
   const viewer=banner.createEl("dialog",{cls:"wb-art-viewer",attr:{"aria-label":"沉浸赏画",autofocus:""}});
   const toolbar=viewer.createEl("div",{cls:"wb-art-viewer-toolbar"});
@@ -1703,7 +1704,7 @@ if(canViewArt){
     renderGuideRows(section);
   }
   const consume=event=>{if(event.cancelable)event.preventDefault();event.stopImmediatePropagation();};
-  let keyboardFocus=false;
+  let keyboardFocus=false,artTrigger=imgWrap;
   const setZoom=(on,event)=>{
     const rect=full.getBoundingClientRect();
     const fx=event&&rect.width?Math.max(0,Math.min(1,(event.clientX-rect.left)/rect.width)):.5;
@@ -1719,9 +1720,10 @@ if(canViewArt){
       viewport.scrollTop=full.offsetHeight*fy-viewport.clientHeight/2;
     }else{viewport.scrollTop=0;viewport.scrollLeft=0;}
   };
-  const openArt=fromKeyboard=>{
+  const openArt=(fromKeyboard,trigger=imgWrap)=>{
     if(viewer.open||!viewer.isConnected)return;
     keyboardFocus=fromKeyboard;
+    artTrigger=trigger;
     full.src=bimg.currentSrc||bimg.src;
     setZoom(false);
     try{
@@ -1730,6 +1732,7 @@ if(canViewArt){
       viewer.focus({preventScroll:true});
     }catch(_){}
   };
+  openGuideViewer=event=>{consume(event);openArt(event.detail===0,event.currentTarget);};
   imgWrap.classList.add("wb-art-interactive");
   imgWrap.setAttribute("role","button");imgWrap.tabIndex=0;
   imgWrap.setAttribute("aria-label","沉浸欣赏："+bimg.alt);
@@ -1766,9 +1769,9 @@ if(canViewArt){
   viewer.addEventListener("cancel",event=>{consume(event);if(viewer.open)viewer.close();});
   viewer.addEventListener("close",()=>{
     setZoom(false);
-    if(!imgWrap.isConnected)return;
-    if(keyboardFocus)imgWrap.focus({preventScroll:true});
-    else if(artDoc.activeElement===imgWrap)imgWrap.blur();
+    if(!artTrigger?.isConnected)return;
+    if(keyboardFocus)artTrigger.focus({preventScroll:true});
+    else if(artDoc.activeElement===artTrigger)artTrigger.blur();
   });
   dv.component?.register?.(()=>{if(viewer.open)viewer.close();viewer.remove();});
 }
@@ -1786,8 +1789,14 @@ if (artworkTitleMatch) {
   caption.createEl("div", { cls: "wb-daily-painting-name", text: artworkTitleText });
 }
 caption.createEl("div", { cls: "wb-daily-painting-desc", text: p["painting-intro"] ?? "" });
-// 支持自定义赏画时导览仅在弹窗内常显；不支持原生模态时保留首页折叠兜底。
-if (guide && !canViewArt) {
+// 首页只保留轻量文字入口，与画作共享同一赏画窗口；不支持原生模态时保留折叠兜底。
+if(guide && openGuideViewer){
+  const entry=caption.createEl("button",{cls:"wb-art-guide-entry",attr:{type:"button","aria-haspopup":"dialog","aria-label":"看懂这幅画，打开赏画窗口"}});
+  entry.createSpan({text:"看懂这幅画"});
+  entry.createSpan({cls:"wb-art-guide-arrow",text:"↗",attr:{"aria-hidden":"true"}});
+  entry.addEventListener("click",openGuideViewer);
+  entry.addEventListener("dblclick",event=>{event.preventDefault();event.stopImmediatePropagation();});
+} else if (guide) {
   const det = caption.createEl("details", { cls: "wb-painting-guide" });
   const guideSummary=det.createEl("summary", { text: "看懂这幅画" });
   // 原生 details 保留键盘点击；在切换后测自然高度，合上动画完成才隐藏正文。
