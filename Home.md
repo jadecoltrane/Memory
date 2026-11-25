@@ -1620,93 +1620,54 @@ const enhanceFeed=()=>{
   }
 };
 // 今日抽卡：内部按钮保留开关状态；界面不显示独立展开箭头。
-const normalizeDrawButton=button=>{
-  if(!button.matches(".wb-draw-answer-toggle"))return;
-  // 内部开关只供整卡点击调用，不生成任何可见图标，也不占布局或键盘焦点。
-  if(button.childNodes.length)button.replaceChildren();
-  button.hidden=true;
-  button.tabIndex=-1;
-  button.setAttribute("aria-hidden","true");
-  button.style.setProperty("display","none","important");
-  const open=button.getAttribute("aria-expanded")==="true";
-  const label=open?"收起答案":"查看答案";
-  button.setAttribute("aria-label",label);
-  button.setAttribute("title",label);
-};
-// 今日抽卡只展开与首页第一题对应的参考答案；不从其他问题或标题猜答案。
+// 票根主券保留首题、来源；副券单独控制真实参考答案。
 const drawBindings=new WeakMap();
 const enhanceDraw=(card,title,content)=>{
-  const existing=title.querySelector(".wb-draw-answer-toggle");
-  const existingPanel=content.querySelector(":scope > .wb-draw-answer-panel");
-  const existingPreview=content.querySelector(":scope > .wb-draw-answer-preview");
-  const ol=content.querySelector(":scope > ol");
-  let question=ol?.firstElementChild;
+  const ol=content.querySelector(":scope > ol"),question=ol?.firstElementChild;
   if(!question)return;
-  const source=Array.from(content.children).find(x=>x.tagName==="P"&&x.querySelector("a.internal-link[href],a[data-href]"));
+  const oldStub=content.querySelector(":scope > .wb-ticket-stub");
+  const binding=oldStub&&drawBindings.get(oldStub);
+  if(binding?.title===title&&binding?.question===question&&oldStub.contains(binding.answer)){
+    card.classList.add("wb-explore-entry","wb-explore-draw","wb-ticket");
+    return;
+  }
+  const wasOpen=Boolean(oldStub&&card.classList.contains("wb-draw-answer-open"));
+  const restored=oldStub?.querySelector(".wb-draw-answer-body > p");
+  if(restored)content.insertBefore(restored,oldStub);
+  oldStub?.remove();
+  const answer=Array.from(content.children).find(x=>x.tagName==="P"&&/^参考答案[:：]\s*\S/.test((x.textContent||"").trim()));
+  if(!answer)return;
+  const source=Array.from(content.children).find(x=>x.tagName==="P"&&x!==answer&&x.querySelector("a.internal-link[href],a[data-href]"));
   const link=source?.querySelector("a[href],a[data-href]");
-  let row=content.querySelector(".wb-draw-sources");
+  let row=content.querySelector(":scope > .wb-draw-sources");
   if(link&&!row){
     row=content.createEl("div",{cls:"wb-seed-sources wb-draw-sources"});
     row.createEl("span",{text:"来源 · "});row.appendChild(link.cloneNode(true));
-    source.classList.add("wb-draw-original-source");
   }
-  if(ol)Array.from(ol.children).slice(1).forEach(x=>{x.hidden=true;});
-  const binding=existing&&drawBindings.get(existing);
-  if(existingPanel&&existingPreview&&binding?.panel===existingPanel&&binding.preview===existingPreview&&binding.question===question){
-    normalizeDrawButton(existing);
-    existingPreview.hidden=card.classList.contains("wb-draw-answer-open");
-    card.classList.add("wb-explore-entry","wb-explore-draw");
-    return;
-  }
-  // 标题或正文单独重建时，取回旧答案、替换旧问题监听节点，确保新旧控制器不双重响应。
-  const wasOpen=Boolean(existingPanel&&card.classList.contains("wb-draw-answer-open"));
-  const restoredAnswer=existingPanel?.querySelector(".wb-draw-answer-body > p");
-  if(restoredAnswer)content.insertBefore(restoredAnswer,existingPanel);
-  existingPanel?.remove();
-  existingPreview?.remove();
-  existing?.remove();
-  card.classList.remove("wb-draw-answer-open");
-  if(question.classList.contains("wb-draw-question-toggle")){
-    const cleanQuestion=question.cloneNode(true);
-    question.replaceWith(cleanQuestion);
-    question=cleanQuestion;
-  }
-  const answer=Array.from(content.children).find(x=>x.tagName==="P"&&/^参考答案[:：]\s*\S/.test((x.textContent||"").trim()));
-  if(!answer)return;
-  card.classList.add("wb-explore-entry","wb-explore-draw");
-  const button=title.createEl("button",{cls:"wb-action-pill wb-draw-answer-toggle",attr:{
-    type:"button","aria-expanded":"false","aria-label":"查看答案",title:"查看答案"
-  }});
-  const panel=document.createElement("div");panel.className="wb-draw-answer-panel";panel.setAttribute("aria-hidden","true");
+  if(row&&source)source.classList.add("wb-draw-original-source");
+  if(row)content.appendChild(row);
+  Array.from(ol.children).slice(1).forEach(x=>{x.hidden=true;});
+  card.classList.add("wb-explore-entry","wb-explore-draw","wb-ticket");
+  title.removeAttribute("role");title.removeAttribute("tabindex");title.removeAttribute("aria-expanded");
+  const stub=content.createEl("div",{cls:"wb-ticket-stub"});
+  const button=stub.createEl("button",{cls:"wb-ticket-toggle",text:"点击翻看参考答案",attr:{type:"button","aria-expanded":"false"}});
+  const panel=stub.createEl("div",{cls:"wb-draw-answer-panel",attr:{"aria-hidden":"true"}});
   const inner=panel.createEl("div",{cls:"wb-draw-answer-inner",attr:{inert:""}});
   const body=inner.createEl("div",{cls:"wb-draw-answer-body"});
-  // 答案只移动渲染后的节点，原始 Markdown 保留；来源行始终放在答案后。
   body.appendChild(answer);
-  if(row)content.insertBefore(panel,row);else ol.after(panel);
-  // 收起态以同一题真实参考答案生成纯文本摘要，不重复原文链接或改动原始 Markdown。
-  const preview=document.createElement("div");
-  preview.className="wb-draw-answer-preview";
-  preview.textContent=(answer.textContent||"").trim();
-  content.insertBefore(preview,panel);
   const setOpen=open=>{
     card.classList.toggle("wb-draw-answer-open",open);
-    preview.hidden=open;
+    button.textContent=open?"收起参考答案":"点击翻看参考答案";
     button.setAttribute("aria-expanded",String(open));
-    normalizeDrawButton(button);
-    question.setAttribute("aria-expanded",String(open));
-    title.setAttribute("role","button");
-    title.tabIndex=0;
-    title.setAttribute("aria-expanded",String(open));
     panel.setAttribute("aria-hidden",String(!open));
     inner.toggleAttribute("inert",!open);
   };
-  const toggle=event=>{event.preventDefault();event.stopPropagation();setOpen(!card.classList.contains("wb-draw-answer-open"));};
-  button.addEventListener("click",toggle);
-  question.setAttribute("role","button");question.tabIndex=0;
-  question.classList.add("wb-draw-question-toggle");
-  question.addEventListener("click",event=>{if(!event.target.closest("a[href]"))toggle(event);});
-  question.addEventListener("keydown",event=>{if(event.key==="Enter"||event.key===" ")toggle(event);});
-  drawBindings.set(button,{panel,preview,question});
+  button.onclick=event=>{event.preventDefault();event.stopPropagation();setOpen(!card.classList.contains("wb-draw-answer-open"));};
+  stub.onclick=event=>{
+    if(event.target.closest?.("a,button,input,textarea,select")||String(card.ownerDocument.defaultView.getSelection?.()||""))return;
+    event.preventDefault();event.stopPropagation();button.click();
+  };
+  drawBindings.set(stub,{title,question,answer});
   setOpen(wasOpen);
 };
 // 今日探索仍沿用自身原生 details；按真实 DOM 重新同步，避免迟到的正文漏掉。
@@ -1778,14 +1739,15 @@ const enhanceExplore=()=>{
       const sync=()=>{
         const children=Array.from(content.children),first=children.find(x=>x.tagName==="P");
         const open=det.open,currentMobile=editorialMobile();
-        const moving=lastOpen!==null&&lastOpen!==open&&card.isConnected&&typeof card.animate==="function"&&!card.ownerDocument.defaultView?.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
+        const moving=lastOpen!==null&&lastOpen!==open&&!spreadIsWide(card.closest(".markdown-preview-sizer"))&&card.isConnected&&typeof card.animate==="function"&&!card.ownerDocument.defaultView?.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
         const from=moving?getComputedStyle(card).height:"";
         if(lastOpen!==open&&readingMotion){readingMotion.cancel();readingMotion=null;}
         lastOpen=open;
         card.classList.toggle("wb-explore-expanded",open);
         for(const x of children){
           const sources=x.classList.contains("wb-seed-sources");
-          x.hidden=sources?(open||(currentMobile&&kind==="read")):(!open&&!(x.tagName==="H4"||x===first));
+          const desktopReading=spreadIsWide(card.closest(".markdown-preview-sizer"));
+          x.hidden=sources?(!desktopReading&&(open||(currentMobile&&kind==="read"))):(!open&&!(x.tagName==="H4"||x===first));
         }
         summary.setAttribute("aria-label",open?"收起正文":"阅读全文");
         summary.setAttribute("title",open?"收起正文":"阅读全文");
@@ -1878,7 +1840,7 @@ const editorialOwner=Symbol.for("jade.home.editorial.controller");
 const isEditorialMutation=record=>{
   const target=record.target.nodeType===1?record.target:record.target.parentElement;
   // 分页数字、折叠控件和生成的内容的正常交互不触发重新初始化。
-  if(target?.closest(".wb-feed-track,.wb-feed-pagination,.wb-feed-counter,.wb-explore-native,.wb-draw-answer-toggle,.wb-seed-sources,.wb-draw-answer-panel"))return false;
+  if(target?.closest(".wb-feed-track,.wb-feed-pagination,.wb-feed-counter,.wb-explore-native,.wb-draw-answer-toggle,.wb-ticket-stub,.wb-seed-sources,.wb-draw-answer-panel"))return false;
   if(target?.closest(editorialSelector))return true;
   return [...record.addedNodes,...record.removedNodes].some(node=>node.nodeType===1&&
     (node.matches(editorialSelector+",.wb-explore")||node.querySelector(editorialSelector+",.wb-explore")));
@@ -1896,9 +1858,7 @@ const handleExploreTitleClick=event=>{
   const title=card.querySelector(":scope > .callout-title");
   if(!title)return;
   if(kind==="draw"){
-    let button=title.querySelector(".wb-draw-answer-toggle");
-    if(!button){mountEditorialOnce();button=title.querySelector(".wb-draw-answer-toggle");}
-    if(button){event.preventDefault();event.stopPropagation();button.click();}
+    if(!card.querySelector(".wb-ticket-stub"))mountEditorialOnce();
     return;
   }
   let details=title.querySelector(".wb-explore-native");
