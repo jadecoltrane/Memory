@@ -6214,10 +6214,18 @@ body:not(.is-mobile) .markdown-source-view.workbench .cm-editor > .cm-scroller {
 /* 只有刊头原画确实加载后才隐藏旧展墙；模态在刊头内，不再依赖旧展墙祖先。 */
 .workbench:has(.wb-quicknav.wb-cover-ready) .wb-art-editorial-heading,
 .workbench:has(.wb-quicknav.wb-cover-ready) .wb-daily-painting { display:none !important; }
+/* 旧展墙仅在封面成功时退场：隐藏整个纯画作渲染壳，而非负边距抵消一个仍参与网格的空行。
+   有更新告警、其他业务模块或非零虚拟滚动占位的外壳不隐藏。 */
 .workbench:has(.wb-quicknav.wb-cover-ready) .markdown-preview-sizer > :has(.wb-quicknav):has(+ :has(.wb-daily-painting)) { margin-block-end:0; }
-.workbench:has(.wb-quicknav.wb-cover-ready) .markdown-preview-sizer > :has(.wb-daily-painting):not(:has(.wb-heartbeat,.wb-quicknav,.wb-habits,.wb-reunion-section,.callout)) { margin-block:0; padding-block:0; min-height:0; }
-.workbench:has(.wb-quicknav.wb-cover-ready) .markdown-preview-sizer > :has(.wb-daily-painting):not(:has(.wb-heartbeat,.wb-quicknav,.wb-habits,.wb-reunion-section,.callout)) { margin-block-end:-20px; }
-.workbench:has(.wb-quicknav.wb-cover-ready) .cm-embed-block:has(.wb-daily-painting):not(:has(.wb-heartbeat)) { min-height:0; margin-block:0; padding-block:0; }
+.workbench:has(.wb-quicknav.wb-cover-ready) .markdown-preview-sizer > :has(.wb-art-editorial-heading):has(.wb-daily-painting):not(.markdown-preview-pusher):not(:has(.wb-heartbeat,.wb-quicknav,.wb-habits,.wb-reunion-section,.callout,.markdown-preview-pusher)),
+.workbench:has(.wb-quicknav.wb-cover-ready) .cm-embed-block:has(.wb-art-editorial-heading):has(.wb-daily-painting):not(:has(.wb-heartbeat,.wb-quicknav,.wb-habits,.wb-reunion-section,.callout,.markdown-preview-pusher)) {
+  display:none !important;
+  margin:0 !important; padding:0 !important; min-height:0 !important;
+}
+/* 实时预览的独立纯画作代码行若包含已隐藏的嵌入壳，也不能留一个空行；编辑中的源码不隐藏。 */
+.workbench:has(.wb-quicknav.wb-cover-ready) .cm-line:not(.cm-active):has(> .cm-embed-block .wb-art-editorial-heading):has(> .cm-embed-block .wb-daily-painting):not(:has(.wb-heartbeat,.wb-quicknav,.wb-habits,.wb-reunion-section,.callout,.markdown-preview-pusher)):not(:has(> :not(.cm-embed-block))) {
+  display:none !important;
+}
 .workbench .wb-cover-viewer[data-wb-nonmodal][open] { position:fixed; inset:0; z-index:10000; }
 @container (max-width:559px) {
   .workbench .wb-quicknav.wb-cover-ready > .wb-cover-stage { height:clamp(135px,39vw,180px); }
