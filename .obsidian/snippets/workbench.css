@@ -577,7 +577,7 @@ body.is-mobile .markdown-source-view.workbench .cm-editor > .cm-scroller {
   overflow-wrap: anywhere;
   font-family:var(--wb-editorial-title);
 }
-/* 问候与右侧统计同处上层，快捷入口独占下层。 */
+/* 窄屏问候与横排统计同处上层；宽屏统计移入下方快捷工具框。 */
 .workbench .wb-quicknav {
   --wb-header-tab-height:36px;
   --wb-header-stat-height:max(20px,calc(var(--home-fs-title) * 1.4));
@@ -598,15 +598,15 @@ body.is-mobile .markdown-source-view.workbench .cm-editor > .cm-scroller {
 }
 .workbench .wb-header-tools { display:contents; }
 .workbench .wb-cards {
-  display:grid;
+  display:flex;
   grid-column:2;
   grid-row:1;
-  grid-template-columns:max-content;
-  justify-items:end;
+  flex-wrap:nowrap;
+  justify-content:flex-end;
   justify-self:end;
   align-items:center;
   align-self:center;
-  gap:2px;
+  gap:8px;
   min-width:0;
   margin:0;
   padding:0;
@@ -5588,7 +5588,7 @@ body:not(.is-mobile) .workbench .wb-life-primary-card .wb-today-meta > .wb-meta-
   cursor:pointer; -webkit-tap-highlight-color:transparent;
   transition:background-color 180ms ease,color 180ms ease,opacity 180ms ease;
 }
-/* 快捷入口外框始终铺满内容宽度，桌面按钮靠左，移动端三等分。 */
+/* 快捷入口外框始终满宽。默认窄屏三等分，宽屏将横排统计合入右侧。 */
 .workbench .wb-header-tools .wb-recent-tools {
   box-sizing:border-box;
   justify-self:stretch;
@@ -5614,8 +5614,7 @@ body:not(.is-mobile) .workbench .wb-life-primary-card .wb-today-meta > .wb-meta-
   border-radius:8px;
   background:transparent !important;
 }
-body.is-mobile .workbench .wb-header-tools .wb-recent-tools,
-.workbench.wb-editorial-mobile .wb-header-tools .wb-recent-tools {
+.workbench .wb-header-tools .wb-recent-tools {
   display:grid;
   grid-template-columns:repeat(3,minmax(0,1fr));
   width:100%;
@@ -5623,10 +5622,52 @@ body.is-mobile .workbench .wb-header-tools .wb-recent-tools,
   gap:6px;
   padding:4px 5px;
 }
-body.is-mobile .workbench .wb-recent-tools > .wb-recent-link,
-.workbench.wb-editorial-mobile .wb-recent-tools > .wb-recent-link {
+.workbench .wb-recent-tools > .wb-recent-link {
   width:100%;
   padding-inline:4px !important;
+}
+.workbench .wb-cards .wb-card { flex:0 0 auto; }
+@container (max-width:559px) {
+  .workbench .wb-cards { gap:5px; }
+  .workbench .wb-cards .wb-card { gap:3px; }
+  .workbench .wb-cards .wb-num { min-inline-size:0; }
+}
+@container (min-width:560px) {
+  body:not(.is-mobile) .workbench:not(.wb-editorial-mobile) .wb-infobar { grid-column:1 / -1; }
+  body:not(.is-mobile) .workbench:not(.wb-editorial-mobile) .wb-header-tools {
+    display:grid;
+    grid-column:1 / -1;
+    grid-row:2;
+    grid-template-columns:minmax(0,1fr) max-content;
+    align-items:center;
+    gap:12px;
+    min-width:0;
+    padding:4px 8px;
+    box-sizing:border-box;
+    border:1px solid var(--wb-hairline);
+    border-radius:12px;
+    background:color-mix(in srgb,var(--wb-surface) 78%,transparent);
+  }
+  body:not(.is-mobile) .workbench:not(.wb-editorial-mobile) .wb-header-tools .wb-recent-tools {
+    display:flex;
+    grid-column:1;
+    grid-row:1;
+    width:100%;
+    min-width:0;
+    gap:12px;
+    padding:0;
+    border:0;
+    background:transparent;
+  }
+  body:not(.is-mobile) .workbench:not(.wb-editorial-mobile) .wb-recent-tools > .wb-recent-link {
+    width:auto;
+    padding-inline:8px !important;
+  }
+  body:not(.is-mobile) .workbench:not(.wb-editorial-mobile) .wb-header-tools .wb-cards {
+    grid-column:2;
+    grid-row:1;
+    gap:10px;
+  }
 }
 @container (max-width:340px) {
   .workbench .wb-header-tools .wb-recent-tools {
