@@ -9,28 +9,6 @@ painting-guide: "背景:戈雅约1800—1807年绘制这幅横幅油画，当时
 ---
 
 ```dataviewjs
-const wbRenderScope=(()=>{
-  const component=dv.component,key=Symbol.for("jade.workbench.render-lifecycle.v1");
-  let holder=component[key];
-  if(!holder){
-    holder={current:null};component[key]=holder;
-    component.register(()=>{holder.current?.dispose(false);holder.current=null;if(component[key]===holder)delete component[key];});
-  }
-  holder.current?.dispose(true);
-  const cleanups=new Set();
-  const scope={
-    active:true,
-    register(fn){if(this.active)cleanups.add(fn);else fn(true);},
-    registerInterval(id){this.register(()=>clearInterval(id));return id;},
-    dispose(rerender){
-      if(!this.active)return;
-      this.active=false;
-      for(const fn of Array.from(cleanups).reverse())try{fn(rerender);}catch(e){console.warn("Home cleanup failed",e);}
-      cleanups.clear();
-    }
-  };
-  holder.current=scope;return scope;
-})();
 // Home 阅读模式统一防双击误入编辑；窗口级捕获、精确限定 Home 阅读 DOM，引用计数清理。
 (() => {
   const view=dv.container.ownerDocument.defaultView;
@@ -95,7 +73,7 @@ const wbRenderScope=(()=>{
     view[key]=guard;
   }
   guard.refs++;
-  wbRenderScope.register(()=>{
+  dv.component.register(()=>{
     if(--guard.refs===0)guard.dispose();
   });
 })();
@@ -126,28 +104,6 @@ diagnostic.hidden = !diagnostic.childElementCount;
 ```
 
 ```dataviewjs
-const wbRenderScope=(()=>{
-  const component=dv.component,key=Symbol.for("jade.workbench.render-lifecycle.v1");
-  let holder=component[key];
-  if(!holder){
-    holder={current:null};component[key]=holder;
-    component.register(()=>{holder.current?.dispose(false);holder.current=null;if(component[key]===holder)delete component[key];});
-  }
-  holder.current?.dispose(true);
-  const cleanups=new Set();
-  const scope={
-    active:true,
-    register(fn){if(this.active)cleanups.add(fn);else fn(true);},
-    registerInterval(id){this.register(()=>clearInterval(id));return id;},
-    dispose(rerender){
-      if(!this.active)return;
-      this.active=false;
-      for(const fn of Array.from(cleanups).reverse())try{fn(rerender);}catch(e){console.warn("Home cleanup failed",e);}
-      cleanups.clear();
-    }
-  };
-  holder.current=scope;return scope;
-})();
 // Home 阅读模式统一防双击误入编辑；窗口级捕获、精确限定 Home 阅读 DOM，引用计数清理。
 (() => {
   const view=dv.container.ownerDocument.defaultView;
@@ -212,7 +168,7 @@ const wbRenderScope=(()=>{
     view[key]=guard;
   }
   guard.refs++;
-  wbRenderScope.register(()=>{
+  dv.component.register(()=>{
     if(--guard.refs===0)guard.dispose();
   });
 })();
@@ -378,13 +334,11 @@ const dateEl = left.createEl("div", { cls: "wb-date" });
 const wd = ["周日", "周一", "周二", "周三", "周四", "周五", "周六"];
 const tickDate = () => {
   const d = new Date(), h = d.getHours();
-  const greeting=h < 5 ? "夜深了，Jade" : h < 11 ? "早安，Jade" : h < 13 ? "午安，Jade" : h < 18 ? "下午好，Jade" : "晚上好，Jade";
-  const dateText=`${d.getFullYear()} 年 ${d.getMonth() + 1} 月 ${d.getDate()} 日 · ${wd[d.getDay()]}`;
-  if(greetEl.textContent!==greeting)greetEl.setText(greeting);
-  if(dateEl.textContent!==dateText)dateEl.setText(dateText);
+  greetEl.setText(h < 5 ? "夜深了，Jade" : h < 11 ? "早安，Jade" : h < 13 ? "午安，Jade" : h < 18 ? "下午好，Jade" : "晚上好，Jade");
+  dateEl.setText(`${d.getFullYear()} 年 ${d.getMonth() + 1} 月 ${d.getDate()} 日 · ${wd[d.getDay()]}`);
 };
 tickDate();
-wbRenderScope.registerInterval(setInterval(tickDate, 15000));
+dv.component.registerInterval(setInterval(tickDate, 15000));
 const headerTools = quickNav.createEl("div", { cls: "wb-header-tools" });
 const bar = headerTools.createEl("div", { cls: "wb-cards" });
 const headerPanel = dv.container.createEl("div", { cls: "wb-panel" });
@@ -416,7 +370,7 @@ const closeOther=event=>{
   panel.hidden=true;panel.inert=true;panel.innerHTML="";
 };
 panelDoc.addEventListener(panelEvent,closeOther);
-wbRenderScope.register(()=>{panelDoc.removeEventListener(panelEvent,closeOther);panelMotion?.cancel();});
+dv.component.register(()=>{panelDoc.removeEventListener(panelEvent,closeOther);panelMotion?.cancel();});
 // 本地内联 SVG：三种线性图标共用 currentColor，不依赖外部图片或插件。
 const statIconPaths = {
   book: ["M4 19.5A2.5 2.5 0 0 1 6.5 17H20", "M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2Z","M8 6h8"],
@@ -574,34 +528,18 @@ const MONTH_GOAL_SOURCE="Profile/2027年度生活地图.md";
 const file=app.vault.getAbstractFileByPath(RHYTHM),weekFile=app.vault.getAbstractFileByPath(WEEK_PLAN),fitnessFile=app.vault.getAbstractFileByPath(FITNESS_NOTE),monthGoalFile=app.vault.getAbstractFileByPath(MONTH_GOAL_SOURCE);
 // 每个可见/编辑视图各自管理生活卡，避免共用 workspace-leaf 的隐藏视图抢走根节点。
 // Obsidian 可能先执行 DataviewJS、随后才把容器接入 DOM，不能用 isConnected 阻止首次渲染。
+// 恢复 v2.64 直接创建生活卡；当前容器独立，不搬运旧 DOM。
 const rhythmHost=dv.container.closest(".markdown-preview-view.workbench, .markdown-source-view.workbench")||
   dv.container.closest(".workspace-leaf")||dv.container;
 const rhythmRegistry=window.__jadeWorkbenchRhythmRoots||
   (window.__jadeWorkbenchRhythmRoots=new WeakMap());
-const previousRhythm=rhythmRegistry.get(rhythmHost);
-// 兼容旧版接管：停止可能仍在运行的旧尺寸观察器，不再建立人工高度缓存。
-previousRhythm?.stopSizeObserver?.();
 // 日记编辑状态仅在同一阅读/编辑视图的内存中保留，跨 Dataview 重绘恢复。
 const diaryRegistry=window.__jadeWorkbenchDiaryDrafts||(window.__jadeWorkbenchDiaryDrafts=new WeakMap());
 let diaryState=diaryRegistry.get(rhythmHost);
 if(!diaryState){diaryState={open:false,text:"",status:"",path:"",saving:false,sync:null,owner:null};diaryRegistry.set(rhythmHost,diaryState);}
-delete diaryState.holdHeight;
-// DataviewJSRenderer.render 会先清空 container，再执行脚本。复用同一个代码块上次已完成的 DOM，
-// 新卡离屏构建；仅同一 container 内保留旧画面，禁止跨视图移动 DOM。
 const lifeContainer=dv.container;
-// 清除历史版本写入的最小高度；已完成旧 DOM 自身提供真实占位。
-lifeContainer.style.removeProperty("min-height");
-let retainedRoot=previousRhythm?.container===lifeContainer
-  ?(previousRhythm.ready?previousRhythm.root:previousRhythm.retainedRoot):null;
-for(const old of rhythmHost.querySelectorAll(".wb-habits"))if(old!==retainedRoot)old.remove();
-if(retainedRoot){
-  retainedRoot.style.removeProperty("min-height");
-  retainedRoot.inert=true;
-  lifeContainer.append(retainedRoot);
-}
-const root=lifeContainer.ownerDocument.createElement("div");
-root.className="wb-habits";
-if(!retainedRoot)lifeContainer.append(root);
+for(const child of [...lifeContainer.children])if(child.classList.contains("wb-habits"))child.remove();
+const root=dv.container.createEl("div",{cls:"wb-habits"});
 const everydayHeading=root.createEl("div",{cls:"wb-life-editorial-heading",text:"EVERYDAY"});
 const everydayBody=root.createEl("div",{cls:"wb-everyday-body"});
 const lifeBody=everydayBody.createEl("div",{cls:"wb-everyday-main"});
@@ -610,26 +548,14 @@ const lifeCore=lifeBody.createEl("div",{cls:"wb-life-core wb-life-mockup-layout 
 const recentSlot=lifeCore.createEl("div",{cls:"wb-life-quick-slot"});
 const resetLifeBody=()=>{for(const child of Array.from(lifeCore.children))if(child!==recentSlot)child.remove();};
 lifeCore.createEl("div",{cls:"wb-rhythm-loading",text:"正在加载今日概览…",attr:{"aria-live":"polite"}});
-const rhythmInstance={root,container:lifeContainer,retainedRoot,ready:false};
-rhythmRegistry.set(rhythmHost,rhythmInstance);
-const publishLifeRoot=()=>{
-  if(root.parentElement!==lifeContainer){
-    if(retainedRoot?.parentElement===lifeContainer)retainedRoot.replaceWith(root);
-    else lifeContainer.append(root);
-  }
-  rhythmInstance.retainedRoot=null;retainedRoot=null;
-};
-// 实例身份+Dataview 的 dispose 才是生命周期边界；root.isConnected 在首次挂载前可能为 false。
-const rhythmActive=()=>wbRenderScope.active&&rhythmRegistry.get(rhythmHost)===rhythmInstance;
-// 不监听或强制卡片高度；由实际内容自然决定，避免收起时二次缩短。
-wbRenderScope.register(rerender=>{
+const rhythmInstance={root};
+rhythmRegistry.set(lifeContainer,rhythmInstance);
+const rhythmActive=()=>wbRenderScope.active&&rhythmRegistry.get(lifeContainer)===rhythmInstance;
+wbRenderScope.register(()=>{
   if(diaryState.owner===rhythmInstance){diaryState.sync=null;diaryState.owner=null;}
-  // 刷新接管只保留真实旧画面；旧定时器、监听器随本轮生命周期释放。
-  if(rerender)return;
-  if(rhythmRegistry.get(rhythmHost)===rhythmInstance){
-    rhythmRegistry.delete(rhythmHost);
+  if(rhythmRegistry.get(lifeContainer)===rhythmInstance){
+    rhythmRegistry.delete(lifeContainer);
     root.remove();
-    if(retainedRoot?.parentElement===lifeContainer)retainedRoot.remove();
   }
 });
 // EVERYDAY 唯一近期入口实例；直接在稳定插槽内创建，不从其他 Dataview 块移动节点。
@@ -891,7 +817,7 @@ async function render(){
   if(!rhythmActive())return;
   // 「相关页面」在 Home 底部默认收起，不继承上次展开状态。
   // 异步读取时保留现有内容或加载提示，只有成功拿到最新数据才清屏重画。
-  if(!weekFile){resetLifeBody();label(lifeCore,"请先同步每周计划文件。");publishLifeRoot();return;}
+  if(!weekFile){resetLifeBody();label(lifeCore,"请先同步每周计划文件。");return;}
   let weekTasks,dayTasks,fitnessText="";
   try{
     if(!weekFile)throw Error("Missing weekly file");
@@ -902,7 +828,7 @@ async function render(){
     if(thisRender===renderSerial&&rhythmActive()){
       resetLifeBody();
       label(lifeCore,"生活节奏暂时无法读取，请确认「每周计划」已同步。");
-      publishLifeRoot();
+      
     }
     console.warn("Home 生活节奏读取失败",e);
     return;
@@ -1815,8 +1741,7 @@ async function render(){
   resetLifeBody();
   lifeCore.append(...draft.children);
   diaryState.owner=rhythmInstance;diaryState.sync=syncDiaryUI;
-  publishLifeRoot();
-  rhythmInstance.ready=true;
+  
   lastRenderedDate=nowDate;
   rhythmInstance.refreshMonthLabel?.();
 }
@@ -1832,7 +1757,7 @@ void render().catch(e=>{
   if(rhythmActive()){
     resetLifeBody();
     label(lifeCore,"今日概览暂时无法显示，请重新打开首页。");
-    publishLifeRoot();
+    
   }
   console.warn("Home 生活节奏渲染失败",e);
 });
@@ -2496,28 +2421,6 @@ if (ageH > 48) dv.container.createEl("div", {
 >
 > 原文：[查看原文](https://www.aljazeera.com/news/2026/11/25/trump-announces-new-trade-tariffs-which-countries-will-they-target)
 ```dataviewjs
-const wbRenderScope=(()=>{
-  const component=dv.component,key=Symbol.for("jade.workbench.render-lifecycle.v1");
-  let holder=component[key];
-  if(!holder){
-    holder={current:null};component[key]=holder;
-    component.register(()=>{holder.current?.dispose(false);holder.current=null;if(component[key]===holder)delete component[key];});
-  }
-  holder.current?.dispose(true);
-  const cleanups=new Set();
-  const scope={
-    active:true,
-    register(fn){if(this.active)cleanups.add(fn);else fn(true);},
-    registerInterval(id){this.register(()=>clearInterval(id));return id;},
-    dispose(rerender){
-      if(!this.active)return;
-      this.active=false;
-      for(const fn of Array.from(cleanups).reverse())try{fn(rerender);}catch(e){console.warn("Home cleanup failed",e);}
-      cleanups.clear();
-    }
-  };
-  holder.current=scope;return scope;
-})();
 // Home 阅读模式统一防双击误入编辑；窗口级捕获、精确限定 Home 阅读 DOM，引用计数清理。
 (() => {
   const view=dv.container.ownerDocument.defaultView;
@@ -2582,16 +2485,15 @@ const wbRenderScope=(()=>{
     view[key]=guard;
   }
   guard.refs++;
-  wbRenderScope.register(()=>{
+  dv.component.register(()=>{
     if(--guard.refs===0)guard.dispose();
   });
 })();
 // 随机重逢:选中的笔记存 localStorage,重开页面保持不变,点击卡片或主动横滑才换一篇；只有重逢胶囊打开原笔记(存的那篇被删/改名则退回随机一篇)
 // 新闻和探索的独立渲染控制器；仅当前 Home 视图，不依赖统计或随机笔记数据。
-const editorialRoot=()=>dv.container.closest(".markdown-preview-view,.markdown-source-view")||
-  dv.container.closest(".workbench")||dv.container;
-const editorialSelector='.callout[data-callout="feed"]';
-const exploreRoot=dv.container.createEl("section",{cls:"wb-magazine-spread wb-spread-compact",attr:{"aria-label":"今日探索"}});
+const editorialRoot=()=>dv.container.closest(".workbench")||
+  dv.container.closest(".workspace-leaf")||dv.container;
+const editorialSelector='.callout[data-callout="feed"],.callout[data-callout="draw"],.callout[data-callout="seed"],.callout[data-callout="read"]';
 let expectedFeedCount=4;
 const feedSourceShape=raw=>{
   const block=raw.match(/^> \[!feed\][+-]? 简讯\s*\n((?:>[^\n]*(?:\n|$))*)/m)?.[1]||"";
@@ -2829,16 +2731,17 @@ const enhanceFeed=()=>{
         if(!track.isConnected){resize.disconnect();return;}
         syncLayout();
       });
-      resize.observe(track); // 轨道自身宽度变化已覆盖容器响应；纵向页面高度变化不必触发分页布局。
-      wbRenderScope.register(()=>{resize.disconnect();if(frame)cancelAnimationFrame(frame);});
+      resize.observe(track);
+      if(sizer)resize.observe(sizer);
+      dv.component?.register?.(()=>{resize.disconnect();if(frame)cancelAnimationFrame(frame);});
     }else{
       window.addEventListener("resize",syncLayout);
-      wbRenderScope.register(()=>window.removeEventListener("resize",syncLayout));
+      dv.component?.register?.(()=>window.removeEventListener("resize",syncLayout));
     }
     syncLayout();
     // 初次渲染或 CSS 同步稍晚时，在下一帧重新读取实际布局；无需轮询。
     const initialFrame=view.requestAnimationFrame(syncLayout);
-    wbRenderScope.register(()=>view.cancelAnimationFrame(initialFrame));
+    dv.component?.register?.(()=>view.cancelAnimationFrame(initialFrame));
   }
 };
 // 今日抽卡：内部按钮保留开关状态；界面不显示独立展开箭头。
@@ -2990,7 +2893,7 @@ const enhanceDraw=(card,title,content)=>{
 // 今日探索仍沿用自身原生 details；按真实 DOM 重新同步，避免迟到的正文漏掉。
 const enhanceExplore=()=>{
   for(const kind of ["draw","seed","read"]){
-    for(const card of exploreRoot.querySelectorAll('.callout[data-callout="'+kind+'"]')){
+    for(const card of editorialRoot().querySelectorAll('.callout[data-callout="'+kind+'"]')){
       const title=card.querySelector(":scope > .callout-title"),content=card.querySelector(":scope > .callout-content");
       if(!title||!content)continue;
       try{
@@ -3047,7 +2950,8 @@ const enhanceExplore=()=>{
     }
   }
 };
-// NEWS 观察宿主新闻块；探索由独立本地面板管理。
+// 手机可能在首次成功后因切换视图/滚动而重新创建 Callout。只观察当前 Home 视图内
+// 有关四个模块的结构变化，合并到下一帧；处理自身 DOM 变更时暂停观察，避免自激循环。
 let editorialDisposed=false,editorialHost=null,editorialObserver=null,editorialFrame=0;
 // 单卡聚焦：保留四个真实渲染节点及其事件，不搬动 Markdown 或重建内容。
 const focusOptions=[["reunion","🎲 重逢","随机重逢"],["draw","🎴 抽卡","今日抽卡"],["seed","🌱 延伸","今日延伸"],["read","📖 一读","今日一读"]];
@@ -3057,17 +2961,28 @@ try{
   const saved=window.localStorage.getItem(focusKey);
   if(focusOptions.some(([key])=>key===saved))focusActive=saved;
 }catch(_){}
-let spreadObserver=null,spreadWide=false,focusPanels=[],focusSwitch=null,focusMotion=null;
-const spreadIsWide=()=>!editorialMobile()&&exploreRoot.clientWidth>=768;
-const showFocusPanels=()=>{
-  for(const {key,node} of focusPanels){
-    const hidden=key!==focusActive;
-    if(node.hidden!==hidden)node.hidden=hidden;
-  }
+let spreadSizer=null,spreadObserver=null,spreadWide=null,spreadMarks=[],focusPanels=[],focusSwitch=null,focusMotion=null;
+const clearSpread=()=>{
+  focusMotion?.cancel();focusMotion=null;
+  for(const {node} of focusPanels)node.classList.remove("wb-focus-off");
+  focusPanels=[];
+  focusSwitch?.remove();focusSwitch=null;
+  for(const [node,cls] of spreadMarks)node.classList.remove(cls);
+  spreadMarks=[];
+};
+const detachSpread=()=>{
+  clearSpread();
+  spreadObserver?.disconnect();spreadObserver=null;
+  spreadSizer=null;spreadWide=null;
+};
+const spreadIsWide=sizer=>{
+  if(!sizer||editorialMobile())return false;
+  const style=sizer.ownerDocument.defaultView.getComputedStyle(sizer);
+  return sizer.clientWidth-(parseFloat(style.paddingLeft)||0)-(parseFloat(style.paddingRight)||0)>=768;
 };
 // 目录只在宽屏创建标题行，直接读取真实节点（包括隐藏卡片），不读取摘要或复制内容。
 const syncFocusDirectory=()=>{
-  if(!spreadWide||focusSwitch?.parentElement!==exploreRoot)return;
+  if(!spreadWide||!focusSwitch?.isConnected)return;
   for(const {key,node} of focusPanels){
     const btn=focusSwitch.querySelector('button[data-focus-key="'+key+'"]');
     const line=btn?.querySelector(".wb-focus-directory-title");
@@ -3081,15 +2996,15 @@ const syncFocusDirectory=()=>{
   }
 };
 const activateExplore=(key,animate=false)=>{
-  if(!focusOptions.some(([id])=>id===key))return;
+  if(!focusPanels.some(item=>item.key===key))return;
   const changed=focusActive!==key;
   focusActive=key;
   try{window.localStorage.setItem(focusKey,key);}catch(_){}
   focusMotion?.cancel();focusMotion=null;
-  showFocusPanels();
+  for(const {key:id,node} of focusPanels)node.classList.toggle("wb-focus-off",id!==key);
   for(const btn of focusSwitch?.querySelectorAll("button[data-focus-key]")||[]){
     const selected=btn.dataset.focusKey===key;
-    if(btn.getAttribute("aria-pressed")!==String(selected))btn.setAttribute("aria-pressed",String(selected));
+    btn.setAttribute("aria-pressed",String(selected));
   }
   const panel=focusPanels.find(item=>item.key===key)?.node;
   if(changed&&animate&&panel?.animate&&!panel.ownerDocument.defaultView?.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches){
@@ -3100,88 +3015,85 @@ const activateExplore=(key,animate=false)=>{
     }catch(_){}
   }
 };
-const ensureFocusSwitch=wide=>{
-  const mode=wide?"wide":"compact";
-  const rebuild=focusSwitch?.parentElement!==exploreRoot||focusSwitch.dataset.mode!==mode;
-  const hadFocus=focusSwitch?.contains(exploreRoot.ownerDocument.activeElement);
-  if(rebuild){
-    focusSwitch?.remove();
-    focusSwitch=exploreRoot.createEl("nav",{cls:"wb-focus-switcher",attr:{"aria-label":"今日探索切换","data-mode":mode}});
-    for(const [key,label,fullLabel] of focusOptions){
-      const btn=focusSwitch.createEl("button",{cls:"wb-focus-switch",text:wide?"":label,attr:{type:"button","data-focus-key":key,"aria-label":fullLabel,"aria-pressed":String(key===focusActive),title:fullLabel}});
-      if(wide){
-        btn.createEl("span",{cls:"wb-focus-directory-label",text:label.split(" ")[0]+" "+fullLabel});
-        btn.createEl("span",{cls:"wb-focus-directory-title"});
-      }
-      btn.onclick=event=>{event.preventDefault();event.stopPropagation();activateExplore(key,true);};
-    }
-    const reunion=exploreRoot.querySelector(":scope > .wb-reunion-section");
-    if(reunion)exploreRoot.insertBefore(focusSwitch,reunion);
-  }
-  if(rebuild&&hadFocus)focusSwitch.querySelector('button[aria-pressed="true"]')?.focus({preventScroll:true});
-};
 const syncSpreadLayout=()=>{
-  const wide=spreadIsWide();
-  if(wide!==spreadWide){
-    spreadWide=wide;
-    exploreRoot.classList.toggle("wb-spread-wide",wide);
-    exploreRoot.classList.toggle("wb-spread-compact",!wide);
+  const sizer=dv.container.closest(".markdown-preview-sizer");
+  if(!sizer||!sizer.closest(".markdown-preview-view.workbench")||!sizer.isConnected){detachSpread();return;}
+  if(spreadSizer!==sizer){
+    detachSpread();spreadSizer=sizer;
+    const RO=sizer.ownerDocument.defaultView.ResizeObserver;
+    if(typeof RO==="function"){
+      spreadObserver=new RO(()=>{
+        if(spreadSizer===sizer&&spreadIsWide(sizer)!==spreadWide)queueEditorial();
+      });
+      spreadObserver.observe(sizer);
+    }
   }
-  ensureFocusSwitch(wide);
-  showFocusPanels();
-  syncFocusDirectory();
-};
-const readExploreSource=raw=>{
-  const match=/^<!-- wb-explore-source[ \t]*\r?\n([\s\S]*?)^-->[ \t]*$/m.exec(raw);
-  if(!match)throw Error("Missing exploration source");
-  const body=match[1],heads=[...body.matchAll(/^> \[!(draw|seed|read)\](?:[+-])?[^\n]*$/gm)];
-  if(heads.map(h=>h[1]).join(",")!=="draw,seed,read")throw Error("Invalid exploration source");
-  return heads.map((h,i)=>[h[1],body.slice(h.index,heads[i+1]?.index??body.length).trim()]);
-};
-const mountExploreCards=async()=>{
-  const origin=dv.current()?.file?.path;
-  if(origin!=="Home.md")return;
-  let source;
-  try{source=readExploreSource(await app.vault.cachedRead(app.vault.getAbstractFileByPath(origin)));}
-  catch(e){
-    if(wbRenderScope.active)for(const {key,node} of focusPanels)if(key!=="reunion")node.textContent="探索内容暂无法读取，请检查 Home 源文件。";
-    console.warn("Home exploration source unavailable",e);return;
-  }
-  if(!wbRenderScope.active)return;
-  // 原生 Markdown 渲染异步完成；只监听本地面板，处理自身变更时断开。
-  const observer=new MutationObserver(()=>{
-    if(!wbRenderScope.active)return;
-    observer.disconnect();
-    try{enhanceExplore();syncFocusDirectory();}
-    finally{if(wbRenderScope.active)for(const {node} of focusPanels)observer.observe(node,{childList:true,subtree:true,characterData:true});}
+  spreadWide=spreadIsWide(sizer);
+  const reunion=dv.container.querySelector(":scope > .wb-reunion-section");
+  const heading=dv.container.querySelector(":scope > .wb-explore-only-heading");
+  if(!reunion||!heading){clearSpread();return;}
+  const chain=[];
+  for(let node=dv.container;node&&node!==sizer;node=node.parentElement)chain.push(node);
+  const top=chain[chain.length-1];
+  if(!top||top.parentElement!==sizer){clearSpread();return;}
+  const rows=["draw","seed","read"].map(kind=>{
+    const cards=[...sizer.querySelectorAll('.callout[data-callout="'+kind+'"]')];
+    if(cards.length!==1)return null;
+    let wrapper=cards[0];
+    while(wrapper&&wrapper.parentElement!==sizer)wrapper=wrapper.parentElement;
+    return wrapper&&wrapper!==top?{kind,wrapper}:null;
   });
-  wbRenderScope.register(()=>observer.disconnect());
-  for(const [key,markdown] of source){
-    const panel=focusPanels.find(p=>p.key===key)?.node;
-    if(!panel)continue;
-    panel.replaceChildren();
-    dv.el("div",markdown,{container:panel});
+  if(rows.some(row=>!row)||new Set(rows.map(row=>row.wrapper)).size!==3){clearSpread();return;}
+  const next=[[sizer,"wb-magazine-spread"],[sizer,spreadWide?"wb-spread-wide":"wb-spread-compact"],...chain.map(node=>[node,"wb-spread-pass"]),[heading,"wb-spread-heading"],[reunion,"wb-spread-reunion"],...rows.flatMap(({kind,wrapper})=>[[wrapper,"wb-spread-row"],[wrapper,"wb-spread-"+kind]])];
+  if(focusSwitch?.isConnected&&next.length===spreadMarks.length&&next.every(([node,cls],i)=>node===spreadMarks[i][0]&&cls===spreadMarks[i][1]&&node.classList.contains(cls))){
+    syncFocusDirectory();
+    return;
   }
-  try{enhanceExplore();syncFocusDirectory();}
-  finally{for(const {node} of focusPanels)observer.observe(node,{childList:true,subtree:true,characterData:true});}
+  const hadFocus=focusSwitch?.contains(sizer.ownerDocument.activeElement);
+  clearSpread();
+  spreadMarks=next;
+  for(const [node,cls] of spreadMarks)node.classList.add(cls);
+  focusPanels=[{key:"reunion",node:reunion},...rows.map(({kind,wrapper})=>({key:kind,node:wrapper}))];
+  focusSwitch=dv.container.createEl("nav",{cls:"wb-focus-switcher",attr:{"aria-label":"今日探索切换"}});
+  for(const [key,label,fullLabel] of focusOptions){
+    const btn=focusSwitch.createEl("button",{cls:"wb-focus-switch",text:spreadWide?"":label,attr:{type:"button","data-focus-key":key,"aria-label":fullLabel,"aria-pressed":"false",title:fullLabel}});
+    if(spreadWide){
+      btn.createEl("span",{cls:"wb-focus-directory-label",text:label.split(" ")[0]+" "+fullLabel});
+      btn.createEl("span",{cls:"wb-focus-directory-title"});
+    }
+    btn.onclick=event=>{event.preventDefault();event.stopPropagation();activateExplore(key,true);};
+  }
+  activateExplore(focusActive);
+  syncFocusDirectory();
+  if(hadFocus)focusSwitch.querySelector('button[aria-pressed="true"]')?.focus({preventScroll:true});
 };
 const editorialOwner=Symbol.for("jade.home.editorial.controller");
 const isEditorialMutation=record=>{
   const target=record.target.nodeType===1?record.target:record.target.parentElement;
-  if(target?.closest(".wb-feed-track,.wb-feed-pagination,.wb-feed-counter"))return false;
+  // 分页数字、折叠控件和生成的内容的正常交互不触发重新初始化。
+  if(target?.closest(".wb-feed-track,.wb-feed-pagination,.wb-feed-counter,.wb-explore-native,.wb-draw-answer-toggle,.wb-ticket-stub,.wb-seed-sources,.wb-draw-answer-panel"))return false;
+  if(spreadWide&&target?.closest(".wb-reunion-note:not(.wb-reunion-outgoing)"))return true;
   if(target?.closest(editorialSelector))return true;
   return [...record.addedNodes,...record.removedNodes].some(node=>node.nodeType===1&&
-    (node.matches(editorialSelector)||node.querySelector(editorialSelector)));
+    (node.matches(editorialSelector+",.wb-explore")||node.querySelector(editorialSelector+",.wb-explore")));
 };
 const handleExploreTitleClick=event=>{
   const card=event.target?.closest?.(editorialSelector);
-  if(card&&editorialHost?.contains(card)&&!card.querySelector(".wb-feed-track"))mountEditorialOnce();
+  if(!card||!editorialHost?.contains(card))return;
+  const kind=card.getAttribute("data-callout");
+  if(kind==="feed"){
+    if(!card.querySelector(".wb-feed-track"))mountEditorialOnce();
+    return;
+  }
+  // 延伸、一读只阅读；抽卡副券继续独立处理开合。
+  if(kind==="draw"&&!card.querySelector(".wb-ticket-stub"))mountEditorialOnce();
 };
 const queueEditorial=()=>{
   if(editorialDisposed||editorialFrame)return;
   editorialFrame=window.requestAnimationFrame(()=>{editorialFrame=0;mountEditorialOnce();});
 };
 const detachEditorialHost=()=>{
+  detachSpread();
   editorialObserver?.disconnect();editorialObserver=null;
   if(editorialHost){
     editorialHost.removeEventListener("click",handleExploreTitleClick);
@@ -3216,13 +3128,16 @@ const mountEditorialOnce=()=>{
   try{
     try{setEditorialPlatform();}catch(e){console.warn("Home 平台样式初始化失败",e);}
     try{enhanceFeed();}catch(e){console.warn("Home feed 初始化失败",e);}
+    try{enhanceExplore();}catch(e){console.warn("Home explore 初始化失败",e);}
+    try{syncSpreadLayout();}catch(e){clearSpread();console.warn("Home magazine layout failed",e);}
+    try{ensureInitialReunion();}catch(e){console.warn("Home reunion initialization failed",e);}
   }finally{
     if(!editorialDisposed&&editorialHost?.isConnected)editorialObserver?.observe(editorialHost,{childList:true,subtree:true,characterData:true});
   }
 };
 // 仅用于宿主尚未挂载时的有限启动兜底；挂载后由事件驱动，不做轮询。
 const editorialTimers=[450,1200,4000].map(delay=>window.setTimeout(mountEditorialOnce,delay));
-wbRenderScope.register(disposeEditorial);
+dv.component?.register?.(disposeEditorial);
 // 从当前源文件识别合法的少于四条新闻，不依赖 RSS、网络或任何统计卡。
 Promise.resolve().then(async()=>{
   const file=app.vault.getAbstractFileByPath(dv.current().file.path);
@@ -3261,7 +3176,7 @@ const reunionCreated = pick => {
 const reunionView = dv.container.ownerDocument.defaultView || window;
 // 内容实例的生命周期与栏目布局控制器分离；布局接管不应取消仍有效的内容首载。
 let reunionDisposed=false;
-wbRenderScope.register(()=>{reunionDisposed=true;});
+dv.component?.register?.(()=>{reunionDisposed=true;});
 const reunionReadWithin=async (read,ms=4000)=>{
   let timer;
   try{
@@ -3285,12 +3200,6 @@ const readReunionNote=async path=>{
 };
 const reunionReduced = () => Boolean(reunionView.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches);
 let reunionBusy=false,reunionCurrent=null,reunionDrag=null,reunionSuppressUntil=0;
-let reunionReadVersion=null;
-const editorialFileVersion=path=>{
-  if(!path)return null;
-  const file=app.vault.getAbstractFileByPath(path);
-  return file?.stat?String(file.stat.mtime)+":"+String(file.stat.size):null;
-};
 const reunionAnimations=new Set();
 const reunionAnimate = async (el,frames,duration,easing="cubic-bezier(.22,.7,.25,1)") => {
   if(reunionReduced()||reunionDisposed||typeof el.animate!=="function")return;
@@ -3325,7 +3234,6 @@ const renderReunion = async (container, forceNew = false, direction = -1, startX
   }
   if(forceNew&&pick.file.path===reunionCurrent)return false;
   // 先读取新摘录，再原位替换，避免刷新闪屏。
-  const readVersion=editorialFileVersion(pick.file.path);
   const raw=await readReunionNote(pick.file.path);
   const body = (raw || "")
     .replace(/^---[\s\S]*?---\s*/, "")
@@ -3358,7 +3266,6 @@ const renderReunion = async (container, forceNew = false, direction = -1, startX
     reunionWrap.appendChild(outgoing);
   }
   reunionCurrent=pick.file.path;
-  reunionReadVersion=readVersion;
   try { reunionView.localStorage.setItem(REUNION_KEY,pick.file.path); } catch (_) {}
   container.classList.remove("wb-reunion-dragging");
   container.style.removeProperty("transform");
@@ -3494,7 +3401,7 @@ const bindReunionSwipe = () => {
   reunionEl.addEventListener("pointerup",event=>{void finish(event);});
   reunionEl.addEventListener("pointercancel",event=>{void finish(event,true);});
   reunionEl.addEventListener("lostpointercapture",event=>{void finish(event,true);});
-  wbRenderScope.register(()=>{
+  dv.component?.register?.(()=>{
     for(const animation of reunionAnimations)animation.cancel();
     reunionAnimations.clear();
     reunionResetDrag();
@@ -3502,13 +3409,9 @@ const bindReunionSwipe = () => {
     reunionWrap.querySelectorAll(".wb-reunion-outgoing").forEach(node=>node.remove());
   });
 };
-// 四张卡均在同一组件内，创建时即应用选中态。
-exploreRoot.createEl("div", { cls: "wb-explore-heading wb-explore-only-heading wb-spread-heading", text: "TODAY'S EXPLORATION" });
-const reunionSection = exploreRoot.createEl("section", { cls: "wb-explore wb-reunion-section wb-spread-reunion", attr: {"aria-label":"随机重逢"} });
-focusPanels=[{key:"reunion",node:reunionSection},...["draw","seed","read"].map(key=>({
-  key,node:exploreRoot.createEl("div",{cls:"wb-spread-row wb-spread-"+key,text:"正在读取…"})
-}))];
-showFocusPanels();
+// 双端共用今日探索眉题；默认重逢，syncSpreadLayout 负责单卡聚焦。
+dv.container.createEl("div", { cls: "wb-explore-heading wb-explore-only-heading", text: "TODAY'S EXPLORATION" });
+const reunionSection = dv.container.createEl("section", { cls: "wb-explore wb-reunion-section", attr: {"aria-label":"随机重逢"} });
 const reunionWrap = reunionSection.createEl("div", { cls: "wb-reunion-note-wrap" });
 // 背纸是真实独立 DOM 节点，不依赖负 z-index 或主题伪元素。
 reunionWrap.createEl("div", { cls: "wb-reunion-back-paper", attr: {"aria-hidden":"true"} });
@@ -3546,54 +3449,13 @@ const ensureInitialReunion=()=>{
     initialReunionLoading=false;
     initialReunionReady=true;
     reunionEl.removeAttribute("aria-busy");
-    if(!reunionDisposed&&wbRenderScope.active)syncFocusDirectory();
+    if(!reunionDisposed&&!editorialDisposed)syncFocusDirectory();
   });
 };
-syncSpreadLayout();
-if(typeof ResizeObserver==="function"){
-  spreadObserver=new ResizeObserver(()=>{if(wbRenderScope.active&&spreadIsWide()!==spreadWide)syncSpreadLayout();});
-  spreadObserver.observe(exploreRoot);
-}
-wbRenderScope.register(()=>{spreadObserver?.disconnect();focusMotion?.cancel();});
 ensureInitialReunion();
-void mountExploreCards();
 mountEditorialOnce();
 queueEditorial();
-// Dataview 0.5.x 的 renderer 在索引变化后会先清空整个容器。
-// NEWS/探索仅依赖当前 Home 和已选重逢笔记；其他文件写入不需要重建版面。
-// 限定当前实例、真实阅读模式、源文件版本和已选笔记版本；兼容性不满足则走宿主原行为。
-const installEditorialRefreshGuard=()=>{
-  const component=dv.component,container=dv.container,origin=dv.current()?.file?.path;
-  if(!origin||component?.container!==container||typeof component.render!=="function"||typeof component.register!=="function")return;
-  const version=editorialFileVersion(origin);
-  if(version===null)return;
-  const original=component.render,own=Object.getOwnPropertyDescriptor(component,"render");
-  const restore=()=>{
-    if(component.render!==guard)return;
-    if(own)Object.defineProperty(component,"render",own);else delete component.render;
-  };
-  const guard=function(...args){
-    const intact=!editorialDisposed&&!reunionDisposed&&container.contains(reunionSection)&&
-      !!container.closest(".markdown-preview-view.workbench")&&editorialFileVersion(origin)===version;
-    const sameNote=reunionCurrent?reunionReadVersion!==null&&editorialFileVersion(reunionCurrent)===reunionReadVersion:
-      initialReunionLoading;
-    if(intact&&sameNote){
-      // 已有控制器处理真实节点重挂载，不能因无关索引 revision 再销毁它。
-      if(container.isConnected)queueEditorial();
-      return Promise.resolve();
-    }
-    restore();
-    return original.apply(this,args);
-  };
-  try{
-    component.render=guard;
-    if(component.render===guard)wbRenderScope.register(restore);
-  }catch(_){}
-};
-installEditorialRefreshGuard();
 ```
-
-<!-- wb-explore-source
 
 > [!draw] 🎴 今日抽卡
 > #### 三种人生原型，喜欢和把握为什么反着排？
@@ -3626,5 +3488,3 @@ installEditorialRefreshGuard();
 > 参考研究：[Lally等（2010），How are habits formed](https://doi.org/10.1002/ejsp.674)
 >
 > **落点：** 把最低练习量当作启动工具，不当作获得休息的资格；看长期是否回到重要行动，而非漏掉一天就判定整段努力作废。
-
--->

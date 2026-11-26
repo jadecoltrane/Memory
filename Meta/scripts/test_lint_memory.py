@@ -153,19 +153,19 @@ class HomeExplorationCalloutTests(unittest.TestCase):
 
     def test_separate_callout_blocks_pass(self):
         body = (
-            "标题\n\n<!-- wb-explore-source\n\n"
+            "标题\n\n"
             "> [!draw] 🎴 今日抽卡\n> 摘要\n\n"
             "> [!seed] 🌱 今日延伸\n> 证据\n\n"
-            "> [!read] 📖 今日一读 · 复核\n> 正文\n\n-->\n"
+            "> [!read] 📖 今日一读 · 复核\n> 正文\n"
         )
         self.assertEqual(self.check(body), [])
 
     def test_adjacent_quote_callouts_fail(self):
         body = (
-            "标题\n\n<!-- wb-explore-source\n\n"
+            "标题\n\n"
             "> [!draw] 🎴 今日抽卡\n> 摘要\n"
             "> [!seed] 🌱 今日延伸\n> 证据\n"
-            "> [!read] 📖 今日一读 · 复核\n> 正文\n\n-->\n"
+            "> [!read] 📖 今日一读 · 复核\n> 正文\n"
         )
         errors = self.check(body)
         self.assertEqual(len(errors), 2)
@@ -174,15 +174,12 @@ class HomeExplorationCalloutTests(unittest.TestCase):
 
     def test_does_not_count_callouts_inside_code_fences(self):
         body = (
-            "```markdown\n> [!draw] 示例\n```\n\n<!-- wb-explore-source\n\n"
+            "```markdown\n> [!draw] 示例\n```\n\n"
             "> [!draw] 🎴 今日抽卡\n> 摘要\n\n"
             "> [!seed] 🌱 今日延伸\n> 证据\n\n"
-            "> [!read] 📖 今日一读 · 复核\n> 正文\n\n-->\n"
+            "> [!read] 📖 今日一读 · 复核\n> 正文\n"
         )
         self.assertEqual(self.check(body), [])
-
-    def test_visible_callout_source_fails(self):
-        self.assertTrue(self.check("> [!draw] 示例\n"))
 
 class ConceptBacklinkIndexTests(unittest.TestCase):
     def test_single_scan_preserves_backlink_results(self):

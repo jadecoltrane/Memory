@@ -423,15 +423,9 @@ def check_dataviewjs_blocks(path: Path) -> None:
 
 
 def check_home_exploration_callouts(path: Path) -> None:
-    """Home 探索源必须在唯一尾部注释内，且三个 Callout 分别成块。"""
+    """Home 的三个探索 Callout 必须分别成块；连续引用行会让后两张卡变成普通正文。"""
     rel = path.relative_to(ROOT).as_posix()
     lines = strip_markdown_code(path.read_text(encoding="utf-8")).splitlines()
-    starts = [i for i, line in enumerate(lines) if line.strip() == "<!-- wb-explore-source"]
-    ends = [i for i, line in enumerate(lines) if line.strip() == "-->" and starts and i > starts[0]]
-    if len(starts) != 1 or len(ends) != 1 or any(line.strip() for line in lines[ends[0]+1:]):
-        errors.append(f"{rel}: 探索源必须位于唯一文件尾 wb-explore-source 注释内。")
-        return
-    start, end = starts[0], ends[0]
     found = {"draw": [], "seed": [], "read": []}
     for i, line in enumerate(lines):
         match = re.match(r"^> \[!(draw|seed|read)\](?:\s|$)", line)
@@ -439,8 +433,6 @@ def check_home_exploration_callouts(path: Path) -> None:
             continue
         kind = match.group(1)
         found[kind].append(i + 1)
-        if not start < i < end:
-            errors.append(f"{rel}:{i + 1}: [!{kind}] 必须在探索源注释内。")
         if i == 0 or lines[i - 1].strip():
             errors.append(
                 f"{rel}:{i + 1}: [!{kind}] 前缺少完整空行——"
