@@ -26,7 +26,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent.parent
-LINK_CHECK_FILES = ["Home.md"]  # CLAUDE/RESOLVER 里是示例链接,不查
+LINK_CHECK_FILES = ["Home.md"]  # AGENTS/RESOLVER 里是示例链接,不查
 # 排除反斜杠:表格单元格里的双链必须把竖线转义成 [[目标\|别名]],不排掉会把 \ 当成目标的一部分而误报断链
 WIKILINK = re.compile(r"\[\[([^\]|#^\\]+)")
 
@@ -342,7 +342,7 @@ APPEND_SCAR = re.compile(
 # 抓不住的那一半在 Meta/RESOLVER.md「骨架」:笔记的小标题和来源的段落一一对应,一个可疑词都不会留。
 SOURCE_POINTER = re.compile(r"(?:这|那|本)(?:段|次|场|条)对话|同一天的对话")
 
-# Profile/ 的规矩最严:只写结论本身,不写依据、日期、出处(CLAUDE.md「各目录的硬约束」)。
+# Profile/ 的规矩最严:只写结论本身,不写依据、日期、出处(AGENTS.md「各目录的硬约束」)。
 # 这里只查日期,因为只有它是机器认得准的;依据和出处交给 GC 人工看
 BODY_DATE = re.compile(r"20\d{2}\s*[-/年]\s*\d{1,2}\s*[-/月]\s*\d{1,2}")
 
