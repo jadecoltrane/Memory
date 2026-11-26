@@ -184,7 +184,7 @@
   max-width: none !important;
 }
 
-/* Home 长文与标题共用 --jade-font-text（Georgia 及中文回退字族）。 */
+/* Home 长文与标题共用 --jade-font-text（Times New Roman 及中文回退字族）。 */
 :is(.markdown-preview-view.workbench, .markdown-source-view.workbench) {
   font-family: var(--wb-editorial-copy);
   /* Home 固定字号由末尾语义层统一指定。 */
@@ -591,9 +591,9 @@ body:not(.is-mobile) .workbench .markdown-preview-sizer {
   --wb-header-stat-height:max(20px,calc(var(--home-fs-title) * 1.4));
   display:grid;
   grid-template-columns:minmax(0,1fr) max-content;
-  grid-template-rows:auto auto;
+  grid-template-rows:auto;
   column-gap:10px;
-  row-gap:12px;
+  row-gap:0;
   align-items:center;
   margin-block:0;
   padding:12px 0 8px;
@@ -5566,7 +5566,6 @@ body.is-mobile .workbench .markdown-preview-sizer.wb-magazine-spread > .wb-sprea
   body.is-mobile .workbench .wb-art-editorial-heading { max-width:760px; }
 }
 /* EVERYDAY：同一张生活总卡内的书签页签。紧凑布局在卡片上方横排；宽屏右侧贴边。 */
-.workbench .wb-quicknav { grid-template-rows:auto; row-gap:0; }
 .workbench .wb-cards .wb-card { flex:0 0 auto; }
 .workbench .wb-recent-section:not(.wb-recent-native) { display:none !important; }
 .workbench .wb-everyday-body,
@@ -6152,7 +6151,7 @@ body:not(.is-mobile) .markdown-preview-view.workbench .markdown-preview-sizer > 
   display:none !important;
 }
 /* 刊头后若直接为 EVERYDAY，沿用首栏16px间距；不改变其他模块间距。 */
-.workbench .markdown-preview-sizer > :has(.wb-quicknav):has(+ :has(.wb-habits)) {
+body:not(.is-mobile) .workbench .markdown-preview-sizer > :has(.wb-quicknav):has(+ :has(.wb-habits)) {
   margin-block-end:-4px;
 }
 /* 月周栏月份文字与页眉统计共用正文规格；统计使用常规字重和主题墨色。 */
@@ -6236,12 +6235,14 @@ body:not(.is-mobile) .markdown-preview-view.workbench .markdown-preview-sizer > 
 :is(body:not(.is-mobile) .workbench:not(.wb-editorial-mobile),body.is-mobile .workbench,.workbench.wb-editorial-mobile,.workbench) .markdown-preview-sizer.wb-magazine-spread.wb-spread-compact .wb-spread-reunion:not(.wb-focus-off) {
   padding-bottom:calc(8px + var(--wb-spread-tail)) !important;
 }
-/* 手机 Home：由 Obsidian 自身决定阅读容器与 pusher 的布局，不覆盖虚拟滚动测量盒。 */
+/* 手机栏目间距计入真实 section 盒高；不改变 sizer/pusher 的原生布局。 */
 body.is-mobile .markdown-preview-view.workbench .markdown-preview-sizer > :has(.wb-quicknav) {
-  margin-block-end:16px !important;
+  margin-block-end:0 !important;
+  padding-block-end:16px !important;
 }
 body.is-mobile .markdown-preview-view.workbench .markdown-preview-sizer > :has(.wb-habits,.wb-daily-painting,.callout[data-callout="feed"]) {
-  margin-block-end:20px !important;
+  margin-block-end:0 !important;
+  padding-block-end:20px !important;
 }
 body.is-mobile .markdown-preview-view.workbench .markdown-preview-sizer.wb-magazine-spread.wb-spread-compact .block-language-dataviewjs.wb-spread-pass {
   display:flex;

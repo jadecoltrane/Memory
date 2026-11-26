@@ -442,12 +442,13 @@ body.theme-dark :is(.markdown-preview-view, .markdown-source-view.mod-cm6):not(.
   --jade-quote-dot: var(--cr-quote-dot);
 }
 
-/* 全局字体唯一来源：Georgia 屏幕衬线字族及跨设备回退。
+/* 全局字体唯一来源：Times New Roman 经典报刊衬线及跨设备回退。
    英文栏目眉题、正文、标题、数字及普通界面共用该字族。
    不覆盖 --font-monospace，不改变标题层级、字号、字重或行距。 */
 body {
-  --jade-font-text: Georgia, "Noto Serif", "Liberation Serif", "Times New Roman", "PingFang SC", -apple-system, BlinkMacSystemFont, "Microsoft YaHei", "Noto Sans CJK SC", "Noto Sans SC", sans-serif;
+  --jade-font-text: "Times New Roman", "Liberation Serif", "Noto Serif", "PingFang SC", -apple-system, BlinkMacSystemFont, "Microsoft YaHei", "Noto Sans CJK SC", "Noto Sans SC", sans-serif;
   --font-text: var(--jade-font-text) !important;
+  font-variant-numeric: lining-nums;
 }
 :is(.markdown-preview-view,.markdown-source-view.mod-cm6) {
   --font-text:var(--jade-font-text) !important;
