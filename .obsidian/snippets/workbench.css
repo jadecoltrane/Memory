@@ -6182,7 +6182,7 @@ body.is-mobile .workbench dialog.wb-art-viewer {
 .workbench .wb-art-viewer-toolbar { display:flex; align-items:center; justify-content:flex-end; gap:12px; flex:0 0 auto; padding:0 4px; min-height:44px; }
 .workbench .wb-art-viewer-name { flex:1 1 auto; min-width:0; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; color:var(--wb-muted-text); font-size:var(--home-fs-meta); }
 .workbench .wb-art-viewer-body { --wb-art-panel-size:0px; position:relative; display:grid; grid-template-columns:minmax(0,1fr); grid-template-rows:minmax(0,1fr); flex:1 1 0%; min-width:0; min-height:0; overflow:hidden; }
-/* 手机画布与底部卡片独立，卡片拖动不改变 Panzoom 的父容器。 */
+/* 手机画布与底部卡片独立，卡片拖动不改变 Panzoom 的父容器或初始图像尺寸。 */
 .workbench .wb-art-viewer-body:not(.is-side).has-sheet .wb-art-viewer-viewport { position:absolute; inset:0; width:100%; height:100%; }
 .workbench .wb-art-viewer-body:not(.is-side) .wb-art-viewer-stage > img.wb-art-viewer-image { height:var(--wb-art-image-height,100%) !important; }
 .workbench .wb-art-viewer-sheet { min-height:0; min-width:0; display:flex; flex-direction:column; overflow:hidden; box-sizing:border-box; }
@@ -6223,7 +6223,9 @@ body.is-mobile .workbench dialog.wb-art-viewer {
   justify-content:center; align-items:flex-start; padding-top:11px; border:0 !important; background:transparent !important;
 }
 .workbench .wb-art-viewer-body:not(.is-side) .wb-art-viewer-sheet-grip { display:block; width:28px; height:3px; border-radius:3px; background:var(--text-muted); opacity:.40; }
-.workbench .wb-art-viewer-body:not(.is-side) .wb-art-viewer-sheet-label { display:block; padding:0 0 17px; }
+.workbench .wb-art-viewer-body:not(.is-side) .wb-art-viewer-sheet-label {
+  box-sizing:border-box; display:block; flex:0 0 auto; width:100%; max-width:640px; margin:0 auto; padding:0 18px 16px;
+}
 .workbench .wb-art-viewer-body:not(.is-side) .wb-art-viewer-sheet-label .wb-art-viewer-work-title { font-size:1.28em; margin:0 0 6px; }
 .workbench .wb-art-viewer-work-title {
   display:block; font-family:var(--wb-editorial-title); font-weight:var(--wb-editorial-title-weight); font-size:1.22em;
@@ -6241,7 +6243,7 @@ body.is-mobile .workbench dialog.wb-art-viewer {
 .workbench .wb-art-viewer-panel { flex:1 1 0%; min-width:0; min-height:0; overflow:hidden; display:flex; flex-direction:column; }
 .workbench .wb-art-viewer .wb-art-viewer-guide { box-sizing:border-box; width:100%; max-width:640px; min-height:0; min-width:0; flex:1 1 0%; margin:0 auto; padding:12px 12px 18px; text-align:left; overflow:auto; overflow-wrap:anywhere; touch-action:pan-y; overscroll-behavior:contain; -webkit-overflow-scrolling:touch; }
 .workbench .wb-art-viewer-body.is-side .wb-art-viewer-guide { padding:14px 16px 24px; }
-.workbench .wb-art-viewer-body:not(.is-side) .wb-art-viewer-guide { padding:0 18px 24px; }
+.workbench .wb-art-viewer-body:not(.is-side) .wb-art-viewer-guide { padding:8px 18px 24px; }
 .workbench .wb-art-viewer :is(button,.wb-art-viewer-viewport,.wb-art-viewer-guide):focus-visible { outline:2px solid var(--interactive-accent); outline-offset:-2px; }
 @media (prefers-reduced-motion:no-preference) {
   .workbench .wb-feed-carousel-mode .wb-feed-page-dot[style*="--wb-dot-width"]::before {
