@@ -6151,7 +6151,7 @@ body:not(.is-mobile) .markdown-source-view.workbench .cm-editor > .cm-scroller {
   .workbench .wb-daily-painting button.wb-art-guide-entry:hover { color:var(--text-normal) !important; }
 }
 
-/* 数字美术馆：桌面真实分栏，手机整屏画布＋iOS 风格底部 Sheet。 */
+/* 数字美术馆：桌面真实分栏，手机自适应画布＋iOS 风格底部 Sheet。 */
 .workbench dialog.wb-art-viewer {
   box-sizing:border-box; position:fixed; inset:0; width:100vw; max-width:none; height:100vh; height:100dvh; max-height:none;
   margin:0; padding:12px; border:0; border-radius:0; box-shadow:none;
@@ -6182,12 +6182,12 @@ body.is-mobile .workbench dialog.wb-art-viewer {
 .workbench .wb-art-viewer-toolbar { display:flex; align-items:center; justify-content:flex-end; gap:12px; flex:0 0 auto; padding:0 4px; min-height:44px; }
 .workbench .wb-art-viewer-name { flex:1 1 auto; min-width:0; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; color:var(--wb-muted-text); font-size:var(--home-fs-meta); }
 .workbench .wb-art-viewer-body { --wb-art-panel-size:0px; position:relative; display:grid; grid-template-columns:minmax(0,1fr); grid-template-rows:minmax(0,1fr); flex:1 1 0%; min-width:0; min-height:0; overflow:hidden; }
-/* 手机画布与底部卡片独立，卡片拖动不改变 Panzoom 的父容器或初始图像尺寸。 */
-.workbench .wb-art-viewer-body:not(.is-side).has-sheet .wb-art-viewer-viewport { position:absolute; inset:0; width:100%; height:100%; }
-.workbench .wb-art-viewer-body:not(.is-side) .wb-art-viewer-stage > img.wb-art-viewer-image { position:absolute; inset:0 auto auto 0; height:var(--wb-art-image-height,100%) !important; object-position:center !important; }
+/* 手机画布与底部卡片共享真实可用高度；讲解不再覆盖画作。 */
+.workbench .wb-art-viewer-body:not(.is-side).has-sheet { grid-template-rows:minmax(0,1fr) calc(44px + var(--wb-art-panel-size)); }
+.workbench .wb-art-viewer-body:not(.is-side).has-sheet .wb-art-viewer-viewport { grid-row:1; grid-column:1; }
 .workbench .wb-art-viewer-sheet { min-height:0; min-width:0; display:flex; flex-direction:column; overflow:hidden; box-sizing:border-box; }
 .workbench .wb-art-viewer-body:not(.is-side) .wb-art-viewer-sheet {
-  position:absolute; z-index:2; inset:auto 0 0; height:calc(44px + var(--wb-art-panel-size));
+  grid-row:2; grid-column:1; z-index:2; height:100%;
   border-radius:20px 20px 0 0; background:color-mix(in srgb,var(--background-primary) 92%,var(--background-secondary) 8%);
   box-shadow:0 -1px 0 color-mix(in srgb,var(--background-modifier-border) 65%,transparent),0 -4px 16px color-mix(in srgb,var(--text-normal) 5%,transparent);
 }

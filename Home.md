@@ -1766,7 +1766,7 @@ if(canViewArt){
   let engine=null,enginePromise=null,pan=null,disposed=false,opening=0,raf=0;
   let trigger=imgWrap,keyboard=false,nativeActive=false,nativePending=false;
   let side=false,panelSize=0,deskFraction=.30,mobileHeight=null,rememberDesk=.30,rememberMobile=null,drag=null,ignoreClick=false,guideScroll=0;
-  let lastW=0,lastH=0,lastBase=0,needsInitialCover=false;
+  let lastW=0,lastH=0,needsInitialCover=false;
   // 已审阅的固定版本随 vault 同步；不使用 CDN，不把第三方对象挂到全局。
   const getEngine=()=>{
     if(engine)return Promise.resolve(engine);
@@ -1788,7 +1788,7 @@ if(canViewArt){
   // 用图像的实际等比内容矩形约束移动，而不是 Panzoom 的全尺寸外壳。
   const mobileGeometry=()=>{
     if(side||!handle)return null;
-    const vw=viewport.clientWidth,vh=viewport.clientHeight,visible=Math.max(1,lastBase||vh);
+    const vw=viewport.clientWidth,vh=viewport.clientHeight,visible=vh;
     const w=full.naturalWidth||bimg.naturalWidth,h=full.naturalHeight||bimg.naturalHeight;
     if(!w||!h||!vw||!vh)return null;
     const base=Math.min(vw/w,visible/h);
@@ -1800,8 +1800,8 @@ if(canViewArt){
     const {vw,vh,visible,iw,ih}=g;
     const axis=(center,extent,limit)=>extent>=limit?clamp(center,limit-extent/2,extent/2):limit/2;
     const cx=axis(vw/2+x*scale,iw*scale,vw);
-    const cy=axis(vh/2+(visible/2-vh/2+y)*scale,ih*scale,visible);
-    return{x:(cx-vw/2)/scale,y:(cy-vh/2)/scale+(vh-visible)/2};
+    const cy=axis(vh/2+y*scale,ih*scale,visible);
+    return{x:(cx-vw/2)/scale,y:(cy-vh/2)/scale};
   };
   const renderTransform=(element,value)=>{
     const {scale}=value;
@@ -1811,11 +1811,12 @@ if(canViewArt){
   // 无论当前 DOM 动画帧是否已经绘制，初始位置都只依赖已知布局和原画长宽比。
   const coverOptions=()=>{
     const g=mobileGeometry();
-    if(!g)return{startScale:1,startX:0,startY:0};
+    // 展开讲解后优先显示完整画幅；收起时保留原先的铺满取景。
+    if(!g||panelSize>mobileMin()+1)return{startScale:1,startX:0,startY:0};
     const scale=Math.max(1,g.cover);
     // 本日作品采用用户截图的偏右人物取景；其他作品无焦点数据则居中。
     const focus=titleParts?.[2]==="着衣的玛哈"?.74:.5;
-    const p=boundedPan((.5-focus)*g.iw,(g.vh-g.visible)*(scale-1)/(2*scale),scale);
+    const p=boundedPan((.5-focus)*g.iw,0,scale);
     return{startScale:scale,startX:p.x,startY:p.y};
   };
   const engineContain=()=>side||!handle?"outside":undefined;
@@ -1850,19 +1851,13 @@ if(canViewArt){
   const unmountEngine=()=>{
     if(pan){pan.destroy();pan.resetStyle();pan=null;}
     stage.style.removeProperty("transform");stage.style.removeProperty("transition");
-    lastW=lastH=lastBase=0;needsInitialCover=false;
+    lastW=lastH=0;needsInitialCover=false;
   };
-  // Sheet 默认只有作品标题；可连续拖到任意高度。画布几何仅随真正窗口尺寸改变。
+  // Sheet 默认只有作品标题；连续拖动时画布与讲解真实分配空间。
   const mobileAvailable=()=>Math.max(0,body.clientHeight-44);
   const mobileMin=()=>Math.min(mobileAvailable(),Math.max(1,mobileLabel?.offsetHeight||72));
-  const panelLimit=()=>side?Math.min(body.clientWidth*.55,650):Math.max(mobileMin(),mobileAvailable()*.88);
+  const panelLimit=()=>side?Math.min(body.clientWidth*.55,650):Math.max(mobileMin(),Math.min(mobileAvailable()*.88,mobileAvailable()-Math.min(160,body.clientHeight*.35)));
   const deskSize=fraction=>fraction===0?0:Math.min(panelLimit(),Math.max(Math.min(260,panelLimit()),body.clientWidth*fraction));
-  const updateImageArea=()=>{
-    if(side||!handle){stage.style.removeProperty("--wb-art-image-height");lastBase=0;return;}
-    // 始终以默认标题卡片以上的区域为初始画幅。拖动 Sheet 不改变图像变换基准。
-    lastBase=Math.max(1,mobileAvailable()-mobileMin());
-    stage.style.setProperty("--wb-art-image-height",lastBase+"px");
-  };
   const setSize=(value)=>{
     if(!handle||!section)return;
     panelSize=clamp(value,side?0:mobileMin(),panelLimit());
@@ -1884,17 +1879,15 @@ if(canViewArt){
     side=!artDoc.body.classList.contains("is-mobile")&&body.clientWidth>=760;
     body.classList.toggle("is-side",side);
     setSize(side?deskSize(deskFraction):(mobileHeight??mobileMin()));
-    updateImageArea();
   };
   const resizeFrame=()=>{
     if(!viewer.open||disposed||raf)return;
     raf=win.requestAnimationFrame(()=>{
       raf=0;
       if(!viewer.open||disposed)return;
-      const previousBase=lastBase;
       if(!drag)applyPanel();
       const w=viewport.clientWidth,h=viewport.clientHeight;
-      if(w!==lastW||h!==lastH||previousBase!==lastBase){
+      if(w!==lastW||h!==lastH){
         lastW=w;lastH=h;
         if(pan){
           const initial=coverOptions();
@@ -1930,7 +1923,7 @@ if(canViewArt){
         if(Math.abs(delta)>4)drag.moved=true;
         if(!drag.moved)return;
         consume(e);setSize(drag.size+delta);
-        if(side)resizeFrame();
+        resizeFrame();
       });
       const endDrag=(e,cancelled=false)=>{
         if(!drag||drag.id!==e.pointerId)return;
@@ -1998,7 +1991,7 @@ if(canViewArt){
     if(disposed||viewer.open||!viewer.isConnected)return;
     trigger=from;keyboard=fromKeyboard;opening++;
     drag=null;ignoreClick=false;guideScroll=0;deskFraction=.30;mobileHeight=null;rememberDesk=.30;rememberMobile=null;
-    needsInitialCover=false;lastBase=0;stage.style.removeProperty("--wb-art-image-height");
+    needsInitialCover=false;
     full.src=bimg.currentSrc||bimg.src;announce("正在准备画作…");
     if(section){section.hidden=false;reading.scrollTop=0;}
     try{
@@ -2067,7 +2060,6 @@ if(canViewArt){
   viewer.addEventListener("click",e=>e.stopPropagation());
   viewer.addEventListener("close",()=>{
     opening++;leaveNative();unmountEngine();drag=null;tap=null;touchTap=null;
-    stage.style.removeProperty("--wb-art-image-height");
     if(raf){win.cancelAnimationFrame(raf);raf=0;}
     if(!disposed&&trigger?.isConnected&&keyboard)trigger.focus({preventScroll:true});
   });
