@@ -12,7 +12,7 @@ on:
 permissions:
   contents: write
 
-# 三个机器人共用一个并发组:同一时间只允许一个在推,后来的排队等前一个跑完。
+# 索引重建使用并发组：同一时间只允许一个在推，后来的排队等前一个跑完。日更和每周 GC 的 Actions 已删除，现在主要是本工作流使用该组。
 # 不用 cancel-in-progress——它们各自的产物都要保留,取消掉等于当天没跑。
 concurrency:
   group: memory-bot-push
