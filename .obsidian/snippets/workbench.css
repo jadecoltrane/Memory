@@ -184,7 +184,7 @@
   max-width: none !important;
 }
 
-/* Home 长文与标题共用 --jade-font-text（Baskerville 及中文回退字族）。 */
+/* Home 长文与标题共用 --jade-font-text（Georgia 及中文回退字族）。 */
 :is(.markdown-preview-view.workbench, .markdown-source-view.workbench) {
   font-family: var(--wb-editorial-copy);
   /* Home 固定字号由末尾语义层统一指定。 */

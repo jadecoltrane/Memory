@@ -1,8 +1,8 @@
 # Home Design System — 私人刊物设计规范
 
-版本：2.75 · 2026-11-27
+版本：2.76 · 2026-11-27
 适用：Obsidian Home（阅读模式为视觉验收基准，实时预览兼容；桌面与手机）。
-基线：双端原生滚动条、NEWS/探索按相关数据刷新与增量布局协调、生活区自然高度及已完成画面替换、柔和鼠尾草绿、共享表单及按行编辑；独立 Demo 同步，手机赏画窗口刷新保护；每轮渲染资源统一释放，默认阅读模式。
+基线：Georgia 跨端共享字族、双端原生滚动条、NEWS/探索按相关数据刷新与增量布局协调、生活区自然高度及已完成画面替换、柔和鼠尾草绿、共享表单及按行编辑；独立 Demo 同步，手机赏画窗口刷新保护；每轮渲染资源统一释放，默认阅读模式。
 状态：现行视觉契约；客户端实际效果以实测为准。
 
 ## 0. 使用方式与优先级
@@ -33,7 +33,7 @@
 
 ## 3. 统一排版系统
 
-共享字族由 border-reading.css 的 `--jade-font-text` 维护，Home 通过 `--wb-editorial-text` 引用。西文、栏目、数字优先 Baskerville；回退链为 Iowan Old Style、Georgia、Times New Roman、PingFang SC、系统字体、Microsoft YaHei、Noto Sans CJK SC、Noto Sans SC、sans-serif（实际命中受设备字体覆盖范围影响）。中文优先使用可用的中文回退字族；不引入独立宋体、Avenir Next 栏目字体或新的网络字体。代码仍用原等宽字体。
+共享字族由 border-reading.css 的 `--jade-font-text` 唯一维护，Home 通过 `--wb-editorial-text` 引用。西文、栏目、数字首选 Georgia：兼顾小字号屏幕阅读的清晰度与私人杂志的衬线质感；回退顺序为 Noto Serif、Liberation Serif、Times New Roman、PingFang SC、系统字体、Microsoft YaHei、Noto Sans CJK SC、Noto Sans SC、sans-serif（实际命中取决于设备已有字体及字形覆盖，不能保证所有设备完全一致）。保留原中文回退、代码等宽字体、字号、字重及行高；不加载网络字体或新增字体文件，不另设 Home、Demo、普通笔记或界面字体覆盖。后续调整直接修改共享令牌及现行规范，清理已替代定义。
 
 四档实际字号，全部组件共用；栏目眉题保留语义别名，不另设字号：
 
