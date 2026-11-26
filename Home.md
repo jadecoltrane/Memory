@@ -3054,33 +3054,46 @@ const syncSpreadLayout=()=>{
     while(wrapper&&wrapper.parentElement!==sizer)wrapper=wrapper.parentElement;
     return wrapper&&wrapper!==top?{kind,wrapper}:null;
   });
-  if(rows.some(row=>!row)||new Set(rows.map(row=>row.wrapper)).size!==3){
-    // 虚拟滚动短暂缺少一个卡片时，不把已聚焦的其余栏目全部展开。
-    if(!focusSwitch?.isConnected)clearSpread();
-    return;
-  }
-  const next=[[sizer,"wb-magazine-spread"],[sizer,spreadWide?"wb-spread-wide":"wb-spread-compact"],...chain.map(node=>[node,"wb-spread-pass"]),[heading,"wb-spread-heading"],[reunion,"wb-spread-reunion"],...rows.flatMap(({kind,wrapper})=>[[wrapper,"wb-spread-row"],[wrapper,"wb-spread-"+kind]])];
-  if(focusSwitch?.isConnected&&next.length===spreadMarks.length&&next.every(([node,cls],i)=>node===spreadMarks[i][0]&&cls===spreadMarks[i][1]&&node.classList.contains(cls))){
-    syncFocusDirectory();
-    return;
-  }
-  const hadFocus=focusSwitch?.contains(sizer.ownerDocument.activeElement);
-  clearSpread();
-  spreadMarks=next;
-  for(const [node,cls] of spreadMarks)node.classList.add(cls);
-  focusPanels=[{key:"reunion",node:reunion},...rows.map(({kind,wrapper})=>({key:kind,node:wrapper}))];
-  focusSwitch=dv.container.createEl("nav",{cls:"wb-focus-switcher",attr:{"aria-label":"今日探索切换"}});
-  for(const [key,label,fullLabel] of focusOptions){
-    const btn=focusSwitch.createEl("button",{cls:"wb-focus-switch",text:spreadWide?"":label,attr:{type:"button","data-focus-key":key,"aria-label":fullLabel,"aria-pressed":"false",title:fullLabel}});
-    if(spreadWide){
-      btn.createEl("span",{cls:"wb-focus-directory-label",text:label.split(" ")[0]+" "+fullLabel});
-      btn.createEl("span",{cls:"wb-focus-directory-title"});
+  const present=rows.filter(Boolean);
+  const complete=present.length===3&&new Set(present.map(row=>row.wrapper)).size===3;
+  if(!complete&&!focusSwitch?.isConnected){clearSpread();return;}
+  // 虚拟滚动返回的包装节点可能不是同一对象；已建立的单卡布局逐项协调，
+  // 即使尚缺其他卡，也立刻给新到达节点应用正确的显隐，而不是先露出全文。
+  const next=[[sizer,"wb-magazine-spread"],[sizer,spreadWide?"wb-spread-wide":"wb-spread-compact"],...chain.map(node=>[node,"wb-spread-pass"]),[heading,"wb-spread-heading"],[reunion,"wb-spread-reunion"],...present.flatMap(({kind,wrapper})=>[[wrapper,"wb-spread-row"],[wrapper,"wb-spread-"+kind]])];
+  const panels=[{key:"reunion",node:reunion},...present.map(({kind,wrapper})=>({key:kind,node:wrapper}))];
+  // 对暂时未查询到但仍连接的旧节点保留原标记；明确被替换的节点才移除标记。
+  if(!complete)for(const old of focusPanels){
+    if(old.node.isConnected&&!panels.some(p=>p.key===old.key)&&sizer.contains(old.node)){
+      panels.push(old);
+      for(const mark of spreadMarks)if(mark[0]===old.node&&!next.some(([node,cls])=>node===mark[0]&&cls===mark[1]))next.push(mark);
     }
-    btn.onclick=event=>{event.preventDefault();event.stopPropagation();activateExplore(key,true);};
   }
-  activateExplore(focusActive);
+  for(const {node} of focusPanels)if(!panels.some(p=>p.node===node))node.classList.remove("wb-focus-off");
+  for(const [node,cls] of spreadMarks)if(!next.some(([n,c])=>n===node&&c===cls))node.classList.remove(cls);
+  for(const [node,cls] of next)if(!node.classList.contains(cls))node.classList.add(cls);
+  spreadMarks=next;focusPanels=panels;
+  const mode=spreadWide?"wide":"compact";
+  const rebuild=!focusSwitch?.isConnected||focusSwitch.dataset.mode!==mode;
+  const hadFocus=focusSwitch?.contains(sizer.ownerDocument.activeElement);
+  if(rebuild){
+    focusSwitch?.remove();
+    focusSwitch=dv.container.createEl("nav",{cls:"wb-focus-switcher",attr:{"aria-label":"今日探索切换","data-mode":mode}});
+    for(const [key,label,fullLabel] of focusOptions){
+      const btn=focusSwitch.createEl("button",{cls:"wb-focus-switch",text:spreadWide?"":label,attr:{type:"button","data-focus-key":key,"aria-label":fullLabel,"aria-pressed":"false",title:fullLabel}});
+      if(spreadWide){
+        btn.createEl("span",{cls:"wb-focus-directory-label",text:label.split(" ")[0]+" "+fullLabel});
+        btn.createEl("span",{cls:"wb-focus-directory-title"});
+      }
+      btn.onclick=event=>{event.preventDefault();event.stopPropagation();activateExplore(key,true);};
+    }
+  }
+  for(const {key,node} of focusPanels)if(node.classList.contains("wb-focus-off")!==(key!==focusActive))node.classList.toggle("wb-focus-off",key!==focusActive);
+  for(const btn of focusSwitch.querySelectorAll("button[data-focus-key]")){
+    const selected=String(btn.dataset.focusKey===focusActive);
+    if(btn.getAttribute("aria-pressed")!==selected)btn.setAttribute("aria-pressed",selected);
+  }
   syncFocusDirectory();
-  if(hadFocus)focusSwitch.querySelector('button[aria-pressed="true"]')?.focus({preventScroll:true});
+  if(rebuild&&hadFocus)focusSwitch.querySelector('button[aria-pressed="true"]')?.focus({preventScroll:true});
 };
 const editorialOwner=Symbol.for("jade.home.editorial.controller");
 const isEditorialMutation=record=>{
@@ -3215,6 +3228,12 @@ const readReunionNote=async path=>{
 };
 const reunionReduced = () => Boolean(reunionView.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches);
 let reunionBusy=false,reunionCurrent=null,reunionDrag=null,reunionSuppressUntil=0;
+let reunionReadVersion=null;
+const editorialFileVersion=path=>{
+  if(!path)return null;
+  const file=app.vault.getAbstractFileByPath(path);
+  return file?.stat?String(file.stat.mtime)+":"+String(file.stat.size):null;
+};
 const reunionAnimations=new Set();
 const reunionAnimate = async (el,frames,duration,easing="cubic-bezier(.22,.7,.25,1)") => {
   if(reunionReduced()||reunionDisposed||typeof el.animate!=="function")return;
@@ -3249,6 +3268,7 @@ const renderReunion = async (container, forceNew = false, direction = -1, startX
   }
   if(forceNew&&pick.file.path===reunionCurrent)return false;
   // 先读取新摘录，再原位替换，避免刷新闪屏。
+  const readVersion=editorialFileVersion(pick.file.path);
   const raw=await readReunionNote(pick.file.path);
   const body = (raw || "")
     .replace(/^---[\s\S]*?---\s*/, "")
@@ -3281,6 +3301,7 @@ const renderReunion = async (container, forceNew = false, direction = -1, startX
     reunionWrap.appendChild(outgoing);
   }
   reunionCurrent=pick.file.path;
+  reunionReadVersion=readVersion;
   try { reunionView.localStorage.setItem(REUNION_KEY,pick.file.path); } catch (_) {}
   container.classList.remove("wb-reunion-dragging");
   container.style.removeProperty("transform");
@@ -3470,6 +3491,38 @@ const ensureInitialReunion=()=>{
 ensureInitialReunion();
 mountEditorialOnce();
 queueEditorial();
+// Dataview 0.5.x 的 renderer 在索引变化后会先清空整个容器。
+// NEWS/探索仅依赖当前 Home 和已选重逢笔记；其他文件写入不需要重建版面。
+// 限定当前实例、真实阅读模式、源文件版本和已选笔记版本；兼容性不满足则走宿主原行为。
+const installEditorialRefreshGuard=()=>{
+  const component=dv.component,container=dv.container,origin=dv.current()?.file?.path;
+  if(!origin||component?.container!==container||typeof component.render!=="function"||typeof component.register!=="function")return;
+  const version=editorialFileVersion(origin);
+  if(version===null)return;
+  const original=component.render,own=Object.getOwnPropertyDescriptor(component,"render");
+  const restore=()=>{
+    if(component.render!==guard)return;
+    if(own)Object.defineProperty(component,"render",own);else delete component.render;
+  };
+  const guard=function(...args){
+    const intact=!editorialDisposed&&!reunionDisposed&&container.contains(reunionSection)&&
+      !!container.closest(".markdown-preview-view.workbench")&&editorialFileVersion(origin)===version;
+    const sameNote=reunionCurrent?reunionReadVersion!==null&&editorialFileVersion(reunionCurrent)===reunionReadVersion:
+      initialReunionLoading;
+    if(intact&&sameNote){
+      // 已有控制器处理真实节点重挂载，不能因无关索引 revision 再销毁它。
+      if(container.isConnected)queueEditorial();
+      return Promise.resolve();
+    }
+    restore();
+    return original.apply(this,args);
+  };
+  try{
+    component.render=guard;
+    if(component.render===guard)component.register(restore);
+  }catch(_){}
+};
+installEditorialRefreshGuard();
 ```
 
 > [!draw] 🎴 今日抽卡
