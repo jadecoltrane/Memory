@@ -4806,9 +4806,9 @@ body:not(.is-mobile) .workbench .wb-life-primary-card .wb-training-value > .wb-t
   -webkit-text-size-adjust:100%;
   text-size-adjust:100%;
 }
-/* 墙签层次：作者略重于年份，简介与年份之间只留一小段气口。 */
+/* 墙签层次：中文字体没有可靠斜体（且辅助层关闭了合成字形），改用颜色区分作者与年份。 */
 .workbench .wb-daily-painting .wb-daily-painting-artist {
-  font-style:italic !important;
+  font-style:normal !important;
   color:var(--text-normal) !important;
 }
 .workbench .wb-daily-painting .wb-daily-painting-meta {
