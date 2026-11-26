@@ -510,13 +510,24 @@ const rhythmHost=dv.container.closest(".markdown-preview-view.workbench, .markdo
   dv.container.closest(".workspace-leaf")||dv.container;
 const rhythmRegistry=window.__jadeWorkbenchRhythmRoots||
   (window.__jadeWorkbenchRhythmRoots=new WeakMap());
+// 所有生活区操作共用尺寸缓存；仅同视图、同宽度复用，不缓存正文或数据。
+const rhythmSizeRegistry=window.__jadeWorkbenchRhythmSizes||(window.__jadeWorkbenchRhythmSizes=new WeakMap());
+const previousRhythm=rhythmRegistry.get(rhythmHost);
+previousRhythm?.rememberSize?.();
+previousRhythm?.stopSizeObserver?.();
+const previousSize=rhythmSizeRegistry.get(rhythmHost);
 // 日记编辑状态仅在同一阅读/编辑视图的内存中保留，跨 Dataview 重绘恢复。
 const diaryRegistry=window.__jadeWorkbenchDiaryDrafts||(window.__jadeWorkbenchDiaryDrafts=new WeakMap());
 let diaryState=diaryRegistry.get(rhythmHost);
 if(!diaryState){diaryState={open:false,text:"",status:"",path:"",saving:false,holdHeight:0,sync:null,owner:null};diaryRegistry.set(rhythmHost,diaryState);}
 for(const old of rhythmHost.querySelectorAll(".wb-habits"))old.remove();
 const root=dv.container.createEl("div",{cls:"wb-habits"});
-if(diaryState.open&&diaryState.holdHeight>0)root.style.minHeight=diaryState.holdHeight+"px";
+const hostWidth=rhythmHost.clientWidth;
+if(previousSize?.height>0&&hostWidth>0&&Math.abs(previousSize.width-hostWidth)<2){
+  root.style.minHeight=previousSize.height+"px";
+}else if(diaryState.open&&diaryState.holdHeight>0){
+  root.style.minHeight=diaryState.holdHeight+"px";
+}
 const everydayHeading=root.createEl("div",{cls:"wb-life-editorial-heading",text:"EVERYDAY"});
 const everydayBody=root.createEl("div",{cls:"wb-everyday-body"});
 const lifeBody=everydayBody.createEl("div",{cls:"wb-everyday-main"});
@@ -525,12 +536,30 @@ const lifeCore=lifeBody.createEl("div",{cls:"wb-life-core wb-life-mockup-layout 
 const recentSlot=lifeCore.createEl("div",{cls:"wb-life-quick-slot"});
 const resetLifeBody=()=>{for(const child of Array.from(lifeCore.children))if(child!==recentSlot)child.remove();};
 lifeCore.createEl("div",{cls:"wb-rhythm-loading",text:"正在加载今日概览…",attr:{"aria-live":"polite"}});
+let lifeReady=false,lifeSizeObserver=null;
 const rhythmInstance={root};
 rhythmRegistry.set(rhythmHost,rhythmInstance);
 // 实例身份+Dataview 的 dispose 才是生命周期边界；root.isConnected 在首次挂载前可能为 false。
 const rhythmActive=()=>rhythmRegistry.get(rhythmHost)===rhythmInstance;
-// 只在创建时清理当前视图的旧生活卡，不订阅 DOM 变化，不周期扫描页面。
+const rememberLifeSize=()=>{
+  if(!lifeReady||!rhythmActive()||!root.isConnected)return;
+  const width=rhythmHost.clientWidth,height=root.offsetHeight;
+  if(width>0&&height>0)rhythmSizeRegistry.set(rhythmHost,{width,height});
+};
+const stopLifeSizeObserver=()=>{lifeSizeObserver?.disconnect();lifeSizeObserver=null;};
+rhythmInstance.rememberSize=rememberLifeSize;
+rhythmInstance.stopSizeObserver=stopLifeSizeObserver;
+const startLifeSizeObserver=()=>{
+  if(lifeSizeObserver)return;
+  const RO=root.ownerDocument.defaultView?.ResizeObserver;
+  if(typeof RO==="function"){
+    lifeSizeObserver=new RO(rememberLifeSize);
+    lifeSizeObserver.observe(root);
+  }
+};
+// 只读尺寸监听，不写 DOM、不轮询；实例卸载或接管时清理。
 if(dv.component?.register)dv.component.register(()=>{
+  rememberLifeSize();stopLifeSizeObserver();
   if(diaryState.owner===rhythmInstance){diaryState.sync=null;diaryState.owner=null;}
   if(rhythmRegistry.get(rhythmHost)===rhythmInstance){
     rhythmRegistry.delete(rhythmHost);
@@ -794,6 +823,7 @@ function rewriteMonthGoals(text,key,main){
 async function render(){
   const thisRender=++renderSerial;
   if(!rhythmActive())return;
+  rememberLifeSize();
   // 「相关页面」在 Home 底部默认收起，不继承上次展开状态。
   // 异步读取时保留现有内容或加载提示，只有成功拿到最新数据才清屏重画。
   if(!weekFile){root.style.removeProperty("min-height");resetLifeBody();label(lifeCore,"请先同步每周计划文件。");return;}
@@ -949,7 +979,7 @@ async function render(){
     else{
       resetTodayDraft();
       closeTodayEditor();
-      todayTitleTrigger.focus();
+      todayTitleTrigger.focus({preventScroll:true});
     }
   });
   todayPreview.addEventListener("click",openTodayEditor);
@@ -962,9 +992,9 @@ async function render(){
     const inputs=todayList.querySelectorAll("input");
     inputs[inputs.length-1]?.focus();
   });
-  todayCancel.addEventListener("click",()=>{resetTodayDraft();closeTodayEditor();todayTitleTrigger.focus();});
+  todayCancel.addEventListener("click",()=>{resetTodayDraft();closeTodayEditor();todayTitleTrigger.focus({preventScroll:true});});
   todayEdit.addEventListener("keydown",e=>{
-    if(e.key==="Escape"){e.preventDefault();resetTodayDraft();closeTodayEditor();todayTitleTrigger.focus();}
+    if(e.key==="Escape"){e.preventDefault();resetTodayDraft();closeTodayEditor();todayTitleTrigger.focus({preventScroll:true});}
   });
   todaySave.addEventListener("click",async()=>{
     const nextToday=[...new Set(todayDraft.map(x=>cleanPlanText(x.text)).filter(Boolean))];
@@ -979,6 +1009,7 @@ async function render(){
       const fixedReplacement=nextToday.map(text=>[nowDate,text]);
       const next=rewritePlanRows(raw,"确定日期",
         replaceMatchingRows(allFixed,r=>r[0]===nowDate,fixedReplacement));
+      rememberLifeSize();
       if(next!==raw)await app.vault.modify(weekFile,next);
       new Notice("今日计划已保存",1600);
       await render();
@@ -1153,7 +1184,7 @@ async function render(){
     weekEditor.hidden=true;
     weekFocus.classList.remove("is-editing-week");
     weekEditTrigger.setAttribute("aria-expanded","false");
-    weekEditTrigger.focus();
+    weekEditTrigger.focus({preventScroll:true});
   };
   const openWeekEditor=()=>{
     if(!weekEditor.hidden||weekSaving)return;
@@ -1213,6 +1244,7 @@ async function render(){
       weekSave.setAttribute("aria-busy","true");weekSave.setText("保存中…");
       try{
         if(typeof app.vault.process!=="function")throw Error("当前 Obsidian 版本不支持安全保存，请更新后重试。");
+        rememberLifeSize();
         await app.vault.process(weekFile,raw=>{
           const liveDay=Date.parse(beijingDay()+"T00:00:00Z");
           const liveMonday=new Date(liveDay-((new Date(liveDay).getUTCDay()+6)%7)*86400000).toISOString().slice(0,10);
@@ -1296,6 +1328,7 @@ async function render(){
   };
   const diaryPathFor=date=>({folder:"Diary/"+date.slice(0,4),path:"Diary/"+date.slice(0,4)+"/"+date.slice(0,7)+".md"});
   const ensureDiaryFile=async(date,entry)=>{
+    rememberLifeSize();
     if(typeof app.vault.process!=="function")throw Error("Vault.process unavailable");
     const {folder,path}=diaryPathFor(date);
     if(!app.vault.getAbstractFileByPath(folder)){
@@ -1327,6 +1360,7 @@ async function render(){
     return {state,path};
   };
   const removeDiaryEntry=async(date,entry)=>{
+    rememberLifeSize();
     if(typeof app.vault.process!=="function")throw Error("Vault.process unavailable");
     const {path}=diaryPathFor(date),file=app.vault.getAbstractFileByPath(path);
     if(!file)return "missing";
@@ -1624,15 +1658,15 @@ async function render(){
       else{
         resetDraft();
         closeEditor();
-        monthLabel.focus();
+        monthLabel.focus({preventScroll:true});
       }
     };
     editTrigger.addEventListener("click",openEditor);
     monthLabel.addEventListener("click",e=>{e.stopPropagation();toggleEditor();});
-    cancel.addEventListener("click",()=>{resetDraft();closeEditor();editTrigger.focus();});
+    cancel.addEventListener("click",()=>{resetDraft();closeEditor();editTrigger.focus({preventScroll:true});});
     mainInput.addEventListener("input",()=>error.setText(""));
     editForm.addEventListener("keydown",e=>{
-      if(e.key==="Escape"){e.preventDefault();resetDraft();closeEditor();editTrigger.focus();}
+      if(e.key==="Escape"){e.preventDefault();resetDraft();closeEditor();editTrigger.focus({preventScroll:true});}
     });
     save.addEventListener("click",async()=>{
       const value=clean(mainInput.value);
@@ -1643,6 +1677,7 @@ async function render(){
         const current=parseMonthlyGoal(list(raw,"月度目标"),monthKey);
         if(current.main!==goals.main)throw Error("计划已由其他设备修改，请刷新首页后重新编辑。");
         const next=rewriteMonthGoals(raw,monthKey,value);
+        rememberLifeSize();
         if(next!==raw)await app.vault.modify(monthGoalFile,next);
         new Notice("本月方向已保存",1600);
         await render();
@@ -1725,6 +1760,7 @@ async function render(){
   lifeCore.append(...draft.children);
   diaryState.owner=rhythmInstance;diaryState.sync=syncDiaryUI;
   root.style.removeProperty("min-height");
+  lifeReady=true;rememberLifeSize();startLifeSizeObserver();
   if(diaryState.open&&root.isConnected)diaryState.holdHeight=root.offsetHeight;
   lastRenderedDate=nowDate;
   rhythmInstance.refreshMonthLabel?.();
