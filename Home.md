@@ -1012,9 +1012,11 @@ async function render(){
   // 右侧是同一张白色总卡里的辅助信息列，不再单独包一张卡。
   const plansArea=lifeCore.createEl("section",{cls:"wb-life-section wb-life-plan wb-life-support-panel"});
   const weekFocus=plansArea.createEl("section",{cls:"wb-week-focus wb-side-week-focus"});
-  const weekEditTrigger=weekFocus.createEl("button",{cls:"wb-week-focus-title wb-week-edit-trigger",text:"🎯 本周重点",attr:{
+  const weekEditTrigger=weekFocus.createEl("button",{cls:"wb-week-focus-title wb-week-edit-trigger",attr:{
     type:"button","aria-label":"编辑本周重点","aria-expanded":"false",title:"编辑本周重点"
   }});
+  weekEditTrigger.createEl("span",{cls:"wb-week-title-icon",text:"🎯",attr:{"aria-hidden":"true"}});
+  weekEditTrigger.createEl("span",{cls:"wb-week-title-label",text:"本周重点"});
   const progressButtons=[];
   let completedList=null,completedSection=null,completedToggle=null,completedExpanded=false,activeList=null;
   if(weekItems.length){
@@ -1035,26 +1037,21 @@ async function render(){
       const item=activeList.createEl("div",{cls:"wb-week-focus-item"});
       const copy=item.createEl("div",{cls:"wb-week-focus-copy"});
       const ongoing=itemData.type!=="一次";
-      const title=copy.createEl(ongoing?"button":"div",{cls:"wb-week-focus-text"+(ongoing?" wb-week-focus-toggle":""),text:itemData.text});
+      const title=copy.createEl("button",{cls:"wb-week-focus-text wb-week-focus-toggle",text:itemData.text,attr:{
+        type:"button","aria-label":"展开事项操作："+itemData.text,"aria-expanded":"false"
+      }});
       const meta=copy.createEl("div",{cls:"wb-week-focus-meta"});
-      const menu=ongoing?copy.createEl("div",{cls:"wb-week-inline-ops"}):null;
-      if(menu)menu.hidden=true;
-      if(ongoing){
-        title.type="button";
-        title.setAttribute("aria-label","展开事项操作："+itemData.text);
-        title.setAttribute("aria-expanded","false");
-        title.addEventListener("click",()=>{
-          menu.hidden=!menu.hidden;
-          title.setAttribute("aria-expanded",String(!menu.hidden));
-        });
-      }
-      const finish=ongoing?menu.createEl("button",{cls:"wb-week-finish",text:"✓ 标记完成",attr:{
-        type:"button","aria-label":"将持续事项标记为完成："+itemData.text
-      }}):null;
-      if(menu){
-        const edit=menu.createEl("button",{cls:"wb-week-edit",text:"编辑计划",attr:{type:"button"}});
-        edit.addEventListener("click",()=>openWeekEditor());
-      }
+      const menu=copy.createEl("div",{cls:"wb-week-inline-ops"});
+      menu.hidden=true;
+      title.addEventListener("click",()=>{
+        menu.hidden=!menu.hidden;
+        title.setAttribute("aria-expanded",String(!menu.hidden));
+      });
+      const finish=menu.createEl("button",{cls:"wb-week-finish",text:"✓ 标记完成",attr:{
+        type:"button","aria-label":"标记事项完成："+itemData.text
+      }});
+      const edit=menu.createEl("button",{cls:"wb-week-edit",text:"编辑计划",attr:{type:"button"}});
+      edit.addEventListener("click",()=>openWeekEditor());
       const controls=item.createEl("div",{cls:"wb-week-focus-actions"});
       const done=controls.createEl("button",{cls:"wb-week-progress wb-action-pill",text:ongoing?"推进 →":"完成 ✓",attr:{
         type:"button","aria-label":ongoing?"记录今天推进："+itemData.text:"标记事项完成："+itemData.text
@@ -1424,6 +1421,7 @@ async function render(){
         button.hidden=false;
         if(title.classList.contains("wb-week-focus-toggle"))title.disabled=false;
       }
+      finish.disabled=completed;
       if(item.type==="一次"){
         meta.setText([item.note,"一次性事项"].filter(Boolean).join(" · "));
         button.setText("完成 ✓");
@@ -1445,7 +1443,6 @@ async function render(){
         button.setText(todayRecorded?"今日已推 ✓":"推进 →");
         button.classList.toggle("is-recorded",todayRecorded);
         button.disabled=completed||todayRecorded;
-        if(finish)finish.disabled=completed;
         button.setAttribute("aria-label",(todayRecorded?"今日已推进：":"记录今天推进：")+item.text);
       }
     }
