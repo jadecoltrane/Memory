@@ -277,12 +277,10 @@ body.is-mobile .markdown-source-view.workbench .cm-editor > .cm-scroller {
 }
 
 
-/* 刊头与名画共用宽度；统计与日期底部对齐。 */
+/* 刊头与名画、EVERYDAY 共用 Home 通栏宽度；统计与日期底部对齐。 */
 .workbench :is(.wb-quicknav,.wb-panel) {
   width:100%;
-  max-width:1120px;
   box-sizing:border-box;
-  margin-inline:auto;
   background:transparent;
   border:0;
   box-shadow:none;
@@ -317,9 +315,6 @@ body.is-mobile .markdown-source-view.workbench .cm-editor > .cm-scroller {
   font-family:var(--wb-editorial-title);
   font-weight:var(--wb-greeting-weight);
   color:var(--text-normal);
-}
-@container (max-width:859px) {
-  .workbench :is(.wb-quicknav,.wb-panel) { max-width:760px; }
 }
 
 .workbench .wb-heartbeat {
@@ -1975,10 +1970,8 @@ body:not(.is-mobile) .workbench:not(.wb-editorial-mobile) .wb-explore-native {
 
 
 
-/* 每日画作整体收窄、降低画面高度；保留原图比例和无框展墙。 */
+/* 每日画作与 EVERYDAY 通栏对齐；保留原图比例、高度上限和无框展墙。 */
 .workbench .wb-daily-painting {
-  max-width: 1120px;
-  margin-inline: auto;
   grid-template-columns: minmax(0, 1.08fr) minmax(0, .92fr);
   gap: clamp(18px, 2.4vw, 30px);
   padding: clamp(14px, 1.8vw, 22px);
@@ -5479,11 +5472,9 @@ body:not(.is-mobile) .workbench .wb-life-primary-card .wb-today-meta > .wb-meta-
   cursor:pointer; -webkit-tap-highlight-color:transparent;
   transition:background-color 180ms ease,color 180ms ease,opacity 180ms ease;
 }
-/* DAILY ART 复用 EVERYDAY 栏目眉题，宽度与画作外缘一致。 */
+/* DAILY ART 复用 EVERYDAY 栏目眉题，宽度与画作、刊头及 EVERYDAY 外缘一致。 */
 .workbench .wb-art-editorial-heading {
   width:100%;
-  max-width:1120px;
-  margin-inline:auto !important;
 }
 @container wb-home-content (width < 720px) {
   .workbench .wb-art-editorial-heading { max-width:760px; }
