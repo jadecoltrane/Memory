@@ -37,7 +37,10 @@
   --wb-lavender-ink: #755b96;
   --wb-apricot-ink: #94613d;
   --wb-sage-wash: color-mix(in srgb,var(--wb-sage) 12%,var(--wb-surface));
-  --wb-completion-ink: color-mix(in srgb,var(--wb-sage-ink) 55%,var(--text-muted));
+  --wb-completion-ink: color-mix(in srgb,var(--wb-sage-ink) 20%,var(--text-muted));
+  --wb-completion-fill: #89938b;
+  --wb-completion-mark: #fff;
+  --wb-completion-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 8L6.5 11L12.5 5' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
   --wb-blue-wash: color-mix(in srgb,var(--wb-blue) 12%,var(--wb-surface));
   --wb-lavender-wash: color-mix(in srgb,var(--wb-lavender) 12%,var(--wb-surface));
   --wb-apricot-wash: color-mix(in srgb,var(--wb-apricot) 12%,var(--wb-surface));
@@ -104,6 +107,8 @@
   --wb-lavender: #bba8d4;
   --wb-apricot: #d8b092;
   --wb-sage-ink: #b0cbb7;
+  --wb-completion-fill: #77817a;
+  --wb-completion-mark: #fff;
   --wb-blue-ink: #b5cbe5;
   --wb-lavender-ink: #cfbce6;
   --wb-apricot-ink: #e3c0a3;
@@ -2676,12 +2681,76 @@ body.is-mobile .workbench .wb-life-primary-card .wb-today-meta > .wb-meta-group 
   margin:0 0 7px;
 }
 .workbench .wb-life-primary-card .wb-today-plan-preview .wb-today-check-row:last-child { margin-bottom:0; }
-.workbench .wb-life-primary-card .wb-today-check {
+/* 保留真实 checkbox 的键盘/无障碍语义，覆盖 Border 的亮绿及默认勾形定位。 */
+.workbench .wb-life-primary-card input.wb-today-check[type="checkbox"] {
+  --checkbox-color:var(--wb-completion-fill);
+  --checkbox-color-hover:var(--wb-completion-fill);
+  --checkbox-marker-color:var(--wb-completion-mark);
+  appearance:none !important;
+  -webkit-appearance:none !important;
+  position:relative;
+  display:block;
+  box-sizing:border-box;
   width:15px;
   height:15px;
-  margin:0;
-  accent-color:var(--wb-completion-ink);
+  min-width:15px;
+  min-height:15px;
+  padding:0 !important;
+  margin:0 !important;
+  justify-self:center;
+  align-self:center;
+  border:1px solid var(--text-faint) !important;
+  border-radius:5px !important;
+  background:transparent !important;
+  box-shadow:none !important;
   cursor:pointer;
+  transition:none !important;
+}
+.workbench .wb-life-primary-card input.wb-today-check[type="checkbox"]:checked {
+  border-color:var(--wb-completion-fill) !important;
+  background:var(--wb-completion-fill) !important;
+  filter:none !important;
+}
+.workbench .wb-life-primary-card input.wb-today-check[type="checkbox"]::before { content:none !important; }
+.workbench .wb-life-primary-card input.wb-today-check[type="checkbox"]:checked::after {
+  content:"" !important;
+  position:absolute !important;
+  inset:0 !important;
+  margin:auto !important;
+  width:12px !important;
+  height:12px !important;
+  padding:0 !important;
+  background:var(--wb-completion-mark) !important;
+  -webkit-mask:var(--wb-completion-mask) center / contain no-repeat !important;
+  mask:var(--wb-completion-mask) center / contain no-repeat !important;
+  transform:none !important;
+  pointer-events:none;
+}
+.workbench .wb-life-primary-card input.wb-today-check[type="checkbox"]:focus-visible {
+  outline:1px solid var(--interactive-accent);
+  outline-offset:3px;
+}
+.workbench .wb-life-primary-card button.wb-today-edit-entry {
+  display:block;
+  width:100%;
+  min-width:0;
+  min-height:0;
+  height:auto;
+  padding:0;
+  margin:0;
+  text-align:start;
+  white-space:normal;
+  overflow-wrap:anywhere;
+  border:0 !important;
+  border-radius:0 !important;
+  background:transparent !important;
+  box-shadow:none !important;
+  font:inherit;
+  cursor:pointer;
+}
+.workbench .wb-life-primary-card button.wb-today-edit-entry:focus-visible {
+  outline:1px solid var(--interactive-accent);
+  outline-offset:3px;
 }
 .workbench .wb-life-primary-card .wb-today-check-row.is-completed .wb-today-check-text {
   color:var(--wb-muted-text);
@@ -2720,9 +2789,15 @@ body.is-mobile .workbench .wb-life-primary-card .wb-today-meta > .wb-meta-group 
   background:color-mix(in srgb,var(--wb-accent) 4%,var(--wb-surface));
 }
 .workbench .wb-life-primary-card .wb-today-progress-check {
-  color:var(--wb-completion-ink);
-  font-family:var(--wb-editorial-ui);
-  font-weight:var(--wb-editorial-title-weight);
+  display:inline-block;
+  width:14px;
+  height:14px;
+  align-self:center;
+  font-size:0 !important;
+  color:transparent;
+  background:var(--wb-completion-ink);
+  -webkit-mask:var(--wb-completion-mask) center / contain no-repeat;
+  mask:var(--wb-completion-mask) center / contain no-repeat;
 }
 .workbench .wb-life-primary-card .wb-today-progress-text {
   min-width:0;
