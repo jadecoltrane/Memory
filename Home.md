@@ -572,13 +572,13 @@ const FITNESS_NOTE="Notes/个人/身体/公司健身房四周入门计划-每周
 const MONTH_GOAL_SOURCE="Profile/2027年度生活地图.md";
 // 所有日期使用 Asia/Shanghai 北京时间；未指定日期的周事项与当天安排一起显示在「今日计划」中。
 const file=app.vault.getAbstractFileByPath(RHYTHM),weekFile=app.vault.getAbstractFileByPath(WEEK_PLAN),fitnessFile=app.vault.getAbstractFileByPath(FITNESS_NOTE),monthGoalFile=app.vault.getAbstractFileByPath(MONTH_GOAL_SOURCE);
-// 每个 Dataview 容器独立管理生活卡，宿主虚拟渲染实例不得移除其他实例的画面。
+// 每个可见/编辑视图各自管理生活卡，避免共用 workspace-leaf 的隐藏视图抢走根节点。
 // Obsidian 可能先执行 DataviewJS、随后才把容器接入 DOM，不能用 isConnected 阻止首次渲染。
 const rhythmHost=dv.container.closest(".markdown-preview-view.workbench, .markdown-source-view.workbench")||
   dv.container.closest(".workspace-leaf")||dv.container;
 const rhythmRegistry=window.__jadeWorkbenchRhythmRoots||
   (window.__jadeWorkbenchRhythmRoots=new WeakMap());
-const previousRhythm=rhythmRegistry.get(dv.container);
+const previousRhythm=rhythmRegistry.get(rhythmHost);
 // 兼容旧版接管：停止可能仍在运行的旧尺寸观察器，不再建立人工高度缓存。
 previousRhythm?.stopSizeObserver?.();
 // 日记编辑状态仅在同一阅读/编辑视图的内存中保留，跨 Dataview 重绘恢复。
@@ -593,7 +593,7 @@ const lifeContainer=dv.container;
 lifeContainer.style.removeProperty("min-height");
 let retainedRoot=previousRhythm?.container===lifeContainer
   ?(previousRhythm.ready?previousRhythm.root:previousRhythm.retainedRoot):null;
-for(const old of lifeContainer.querySelectorAll(":scope > .wb-habits"))if(old!==retainedRoot)old.remove();
+for(const old of rhythmHost.querySelectorAll(".wb-habits"))if(old!==retainedRoot)old.remove();
 if(retainedRoot){
   retainedRoot.style.removeProperty("min-height");
   retainedRoot.inert=true;
@@ -611,7 +611,7 @@ const recentSlot=lifeCore.createEl("div",{cls:"wb-life-quick-slot"});
 const resetLifeBody=()=>{for(const child of Array.from(lifeCore.children))if(child!==recentSlot)child.remove();};
 lifeCore.createEl("div",{cls:"wb-rhythm-loading",text:"正在加载今日概览…",attr:{"aria-live":"polite"}});
 const rhythmInstance={root,container:lifeContainer,retainedRoot,ready:false};
-rhythmRegistry.set(lifeContainer,rhythmInstance);
+rhythmRegistry.set(rhythmHost,rhythmInstance);
 const publishLifeRoot=()=>{
   if(root.parentElement!==lifeContainer){
     if(retainedRoot?.parentElement===lifeContainer)retainedRoot.replaceWith(root);
@@ -620,14 +620,14 @@ const publishLifeRoot=()=>{
   rhythmInstance.retainedRoot=null;retainedRoot=null;
 };
 // 实例身份+Dataview 的 dispose 才是生命周期边界；root.isConnected 在首次挂载前可能为 false。
-const rhythmActive=()=>wbRenderScope.active&&rhythmRegistry.get(lifeContainer)===rhythmInstance;
+const rhythmActive=()=>wbRenderScope.active&&rhythmRegistry.get(rhythmHost)===rhythmInstance;
 // 不监听或强制卡片高度；由实际内容自然决定，避免收起时二次缩短。
 wbRenderScope.register(rerender=>{
   if(diaryState.owner===rhythmInstance){diaryState.sync=null;diaryState.owner=null;}
   // 刷新接管只保留真实旧画面；旧定时器、监听器随本轮生命周期释放。
   if(rerender)return;
-  if(rhythmRegistry.get(lifeContainer)===rhythmInstance){
-    rhythmRegistry.delete(lifeContainer);
+  if(rhythmRegistry.get(rhythmHost)===rhythmInstance){
+    rhythmRegistry.delete(rhythmHost);
     root.remove();
     if(retainedRoot?.parentElement===lifeContainer)retainedRoot.remove();
   }

@@ -5563,8 +5563,6 @@ body:not(.is-mobile) .workbench .markdown-preview-sizer.wb-magazine-spread > .wb
   cursor:pointer; -webkit-tap-highlight-color:transparent;
   transition:background-color 180ms ease,color 180ms ease,opacity 180ms ease;
 }
-/* 首载生活卡未就绪时，画作保留自然测量尺寸但不提前闪现。 */
-.workbench:has(.wb-rhythm-loading) :is(.wb-art-editorial-heading,.wb-daily-painting) { visibility:hidden; }
 /* DAILY ART 复用 EVERYDAY 栏目眉题，宽度与画作、刊头及 EVERYDAY 外缘一致。 */
 .workbench .wb-art-editorial-heading {
   width:100%;
@@ -5860,6 +5858,26 @@ body.is-mobile .workbench .wb-life-core.wb-life-tabbed > .wb-life-support-panel 
     background:color-mix(in srgb,var(--interactive-accent,var(--color-accent)) 8%,transparent);
   }
 }
+
+/* BOARD CREST · 月相与日升；两页共享顶部淡墨拱形语言。 */
+:is(.wb-monthboard,.wb-yearmap) .wb-board-crest {
+  display:block; position:relative; isolation:isolate;
+  width:72px; height:32px; margin:0 0 6px;
+  pointer-events:none;
+}
+:is(.wb-monthboard,.wb-yearmap) .wb-board-crest::before {
+  content:""; position:absolute; inset:2px 4px 0;
+  border-radius:50% 50% 0 0 / 75% 75% 0 0;
+  background:color-mix(in srgb,var(--interactive-accent,var(--color-accent)) 5%,transparent);
+}
+:is(.wb-monthboard,.wb-yearmap) .wb-board-crest::after {
+  content:""; position:absolute; inset:0;
+  background-color:var(--wb-botanical-ink);
+  -webkit-mask:var(--wb-board-crest) center / 72px 30px no-repeat;
+  mask:var(--wb-board-crest) center / 72px 30px no-repeat;
+}
+.wb-monthboard { --wb-board-crest:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2072%2030%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.25%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M7%2023%20Q36%20-4%2065%2023%22%2F%3E%3Cpath%20d%3D%22M38%205%20C29%207%2029%2019%2038%2021%20C32%2017%2032%2010%2038%205Z%22%2F%3E%3Cpath%20d%3D%22M48%2010%20V16%20M45%2013%20H51%22%2F%3E%3Ccircle%20cx%3D%2223%22%20cy%3D%2216%22%20r%3D%221.2%22%20fill%3D%22black%22%20stroke%3D%22none%22%2F%3E%3Cpath%20d%3D%22M12%2026%20H60%22%20opacity%3D%22.42%22%2F%3E%3C%2Fsvg%3E"); }
+.wb-yearmap { --wb-board-crest:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2072%2030%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.25%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M6%2025%20Q36%20-3%2066%2025%22%2F%3E%3Cpath%20d%3D%22M20%2024%20A16%2016%200%200%201%2052%2024%20M36%204%20V8%20M21%209%20L24%2012%20M51%209%20L48%2012%20M13%2017%20L17%2019%20M59%2017%20L55%2019%22%2F%3E%3Cpath%20d%3D%22M12%2027%20Q36%2023%2060%2027%22%20opacity%3D%22.6%22%2F%3E%3C%2Fsvg%3E"); }
 
 /* MONTH INDEX · 月份是日历索引，不是普通操作按钮。 */
 .wb-month-index {
@@ -6305,14 +6323,12 @@ body:not(.is-mobile) .workbench .markdown-preview-sizer > :has(.wb-quicknav):has
 :is(body:not(.is-mobile) .workbench:not(.wb-editorial-mobile),body.is-mobile .workbench,.workbench.wb-editorial-mobile,.workbench) .markdown-preview-sizer.wb-magazine-spread.wb-spread-compact .wb-spread-reunion:not(.wb-focus-off) {
   padding-bottom:calc(8px + var(--wb-spread-tail)) !important;
 }
-/* 手机栏目间距计入真实 section 盒高；不改变 sizer/pusher 的原生布局。 */
+/* 手机 Home：由 Obsidian 自身决定阅读容器与 pusher 的布局，不覆盖虚拟滚动测量盒。 */
 body.is-mobile .markdown-preview-view.workbench .markdown-preview-sizer > :has(.wb-quicknav) {
-  margin-block-end:0 !important;
-  padding-block-end:16px !important;
+  margin-block-end:16px !important;
 }
 body.is-mobile .markdown-preview-view.workbench .markdown-preview-sizer > :has(.wb-habits,.wb-daily-painting,.callout[data-callout="feed"]) {
-  margin-block-end:0 !important;
-  padding-block-end:20px !important;
+  margin-block-end:20px !important;
 }
 body.is-mobile .markdown-preview-view.workbench .markdown-preview-sizer.wb-magazine-spread.wb-spread-compact .block-language-dataviewjs.wb-spread-pass {
   display:flex;
