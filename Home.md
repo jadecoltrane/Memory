@@ -1015,7 +1015,7 @@ async function render(){
   const weekEditTrigger=weekFocus.createEl("button",{cls:"wb-week-focus-title wb-week-edit-trigger",attr:{
     type:"button","aria-label":"编辑本周重点","aria-expanded":"false",title:"编辑本周重点"
   }});
-  weekEditTrigger.createEl("span",{cls:"wb-week-title-icon",text:"📌",attr:{"aria-hidden":"true"}});
+  weekEditTrigger.createEl("span",{cls:"wb-week-title-icon",text:"🌷",attr:{"aria-hidden":"true"}});
   weekEditTrigger.createEl("span",{cls:"wb-week-title-label",text:"本周重点"});
   const progressButtons=[];
   let completedList=null,completedSection=null,completedToggle=null,completedExpanded=false,activeList=null;
