@@ -5326,7 +5326,7 @@ body:not(.is-mobile) .workbench .wb-life-primary-card .wb-today-meta > .wb-meta-
 .workbench .wb-life-support-panel .wb-week-focus-meta {
   transition:color 150ms ease,opacity 150ms ease;
 }
-.workbench :is(.wb-month-save,.wb-diary-save)[aria-busy="true"] {
+.workbench .wb-month-save[aria-busy="true"] {
   cursor:progress;
 }
 @media (prefers-reduced-motion:reduce) {
@@ -6434,8 +6434,8 @@ body.is-mobile .workbench dialog.wb-art-viewer {
     width:var(--wb-dot-width); background:color-mix(in srgb,var(--wb-feed-dot-active) var(--wb-dot-ink),var(--wb-feed-dot-inactive));
     transition:none;
   }
-  .workbench :is(button.wb-action-pill,button.wb-diary-save,button.wb-month-save) { scale:1; transition:scale 150ms var(--wb-ease),background-color 150ms ease,color 150ms ease; }
-  .workbench :is(button.wb-action-pill,button.wb-diary-save,button.wb-month-save):not(:disabled):active { scale:.98; }
+  .workbench :is(button.wb-action-pill,button.wb-month-save) { scale:1; transition:scale 150ms var(--wb-ease),background-color 150ms ease,color 150ms ease; }
+  .workbench :is(button.wb-action-pill,button.wb-month-save):not(:disabled):active { scale:.98; }
   .workbench .wb-ticket.wb-explore-entry .wb-draw-answer-body { translate:0 -3px; transition:translate 250ms var(--wb-ease); }
   .workbench .wb-ticket.wb-explore-entry.wb-draw-answer-open .wb-draw-answer-body { translate:0 0; }
 }

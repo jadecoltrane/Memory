@@ -9,6 +9,28 @@ painting-guide: "背景:戈雅约1800—1807年绘制这幅横幅油画，当时
 ---
 
 ```dataviewjs
+const wbRenderScope=(()=>{
+  const component=dv.component,key=Symbol.for("jade.workbench.render-lifecycle.v1");
+  let holder=component[key];
+  if(!holder){
+    holder={current:null};component[key]=holder;
+    component.register(()=>{holder.current?.dispose(false);holder.current=null;if(component[key]===holder)delete component[key];});
+  }
+  holder.current?.dispose(true);
+  const cleanups=new Set();
+  const scope={
+    active:true,
+    register(fn){if(this.active)cleanups.add(fn);else fn(true);},
+    registerInterval(id){this.register(()=>clearInterval(id));return id;},
+    dispose(rerender){
+      if(!this.active)return;
+      this.active=false;
+      for(const fn of Array.from(cleanups).reverse())try{fn(rerender);}catch(e){console.warn("Home cleanup failed",e);}
+      cleanups.clear();
+    }
+  };
+  holder.current=scope;return scope;
+})();
 // Home 阅读模式统一防双击误入编辑；窗口级捕获、精确限定 Home 阅读 DOM，引用计数清理。
 (() => {
   const view=dv.container.ownerDocument.defaultView;
@@ -73,7 +95,7 @@ painting-guide: "背景:戈雅约1800—1807年绘制这幅横幅油画，当时
     view[key]=guard;
   }
   guard.refs++;
-  dv.component.register(()=>{
+  wbRenderScope.register(()=>{
     if(--guard.refs===0)guard.dispose();
   });
 })();
@@ -104,6 +126,28 @@ diagnostic.hidden = !diagnostic.childElementCount;
 ```
 
 ```dataviewjs
+const wbRenderScope=(()=>{
+  const component=dv.component,key=Symbol.for("jade.workbench.render-lifecycle.v1");
+  let holder=component[key];
+  if(!holder){
+    holder={current:null};component[key]=holder;
+    component.register(()=>{holder.current?.dispose(false);holder.current=null;if(component[key]===holder)delete component[key];});
+  }
+  holder.current?.dispose(true);
+  const cleanups=new Set();
+  const scope={
+    active:true,
+    register(fn){if(this.active)cleanups.add(fn);else fn(true);},
+    registerInterval(id){this.register(()=>clearInterval(id));return id;},
+    dispose(rerender){
+      if(!this.active)return;
+      this.active=false;
+      for(const fn of Array.from(cleanups).reverse())try{fn(rerender);}catch(e){console.warn("Home cleanup failed",e);}
+      cleanups.clear();
+    }
+  };
+  holder.current=scope;return scope;
+})();
 // Home 阅读模式统一防双击误入编辑；窗口级捕获、精确限定 Home 阅读 DOM，引用计数清理。
 (() => {
   const view=dv.container.ownerDocument.defaultView;
@@ -168,7 +212,7 @@ diagnostic.hidden = !diagnostic.childElementCount;
     view[key]=guard;
   }
   guard.refs++;
-  dv.component.register(()=>{
+  wbRenderScope.register(()=>{
     if(--guard.refs===0)guard.dispose();
   });
 })();
@@ -334,11 +378,13 @@ const dateEl = left.createEl("div", { cls: "wb-date" });
 const wd = ["周日", "周一", "周二", "周三", "周四", "周五", "周六"];
 const tickDate = () => {
   const d = new Date(), h = d.getHours();
-  greetEl.setText(h < 5 ? "夜深了，Mia" : h < 11 ? "早安，Mia" : h < 13 ? "午安，Mia" : h < 18 ? "下午好，Mia" : "晚上好，Mia");
-  dateEl.setText(`${d.getFullYear()} 年 ${d.getMonth() + 1} 月 ${d.getDate()} 日 · ${wd[d.getDay()]}`);
+  const greeting=h < 5 ? "夜深了，Mia" : h < 11 ? "早安，Mia" : h < 13 ? "午安，Mia" : h < 18 ? "下午好，Mia" : "晚上好，Mia";
+  const dateText=`${d.getFullYear()} 年 ${d.getMonth() + 1} 月 ${d.getDate()} 日 · ${wd[d.getDay()]}`;
+  if(greetEl.textContent!==greeting)greetEl.setText(greeting);
+  if(dateEl.textContent!==dateText)dateEl.setText(dateText);
 };
 tickDate();
-dv.component.registerInterval(setInterval(tickDate, 15000));
+wbRenderScope.registerInterval(setInterval(tickDate, 15000));
 const headerTools = quickNav.createEl("div", { cls: "wb-header-tools" });
 const bar = headerTools.createEl("div", { cls: "wb-cards" });
 const headerPanel = dv.container.createEl("div", { cls: "wb-panel" });
@@ -370,7 +416,7 @@ const closeOther=event=>{
   panel.hidden=true;panel.inert=true;panel.innerHTML="";
 };
 panelDoc.addEventListener(panelEvent,closeOther);
-dv.component.register(()=>{panelDoc.removeEventListener(panelEvent,closeOther);panelMotion?.cancel();});
+wbRenderScope.register(()=>{panelDoc.removeEventListener(panelEvent,closeOther);panelMotion?.cancel();});
 // 本地内联 SVG：三种线性图标共用 currentColor，不依赖外部图片或插件。
 const statIconPaths = {
   book: ["M4 19.5A2.5 2.5 0 0 1 6.5 17H20", "M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2Z","M8 6h8"],
@@ -429,6 +475,28 @@ linksCard.addEventListener("keydown", e => {if (e.key === "Enter" || e.key === "
 ```
 
 ```dataviewjs
+const wbRenderScope=(()=>{
+  const component=dv.component,key=Symbol.for("jade.workbench.render-lifecycle.v1");
+  let holder=component[key];
+  if(!holder){
+    holder={current:null};component[key]=holder;
+    component.register(()=>{holder.current?.dispose(false);holder.current=null;if(component[key]===holder)delete component[key];});
+  }
+  holder.current?.dispose(true);
+  const cleanups=new Set();
+  const scope={
+    active:true,
+    register(fn){if(this.active)cleanups.add(fn);else fn(true);},
+    registerInterval(id){this.register(()=>clearInterval(id));return id;},
+    dispose(rerender){
+      if(!this.active)return;
+      this.active=false;
+      for(const fn of Array.from(cleanups).reverse())try{fn(rerender);}catch(e){console.warn("Home cleanup failed",e);}
+      cleanups.clear();
+    }
+  };
+  holder.current=scope;return scope;
+})();
 // Home 阅读模式统一防双击误入编辑；窗口级捕获、精确限定 Home 阅读 DOM，引用计数清理。
 (() => {
   const view=dv.container.ownerDocument.defaultView;
@@ -493,7 +561,7 @@ linksCard.addEventListener("keydown", e => {if (e.key === "Enter" || e.key === "
     view[key]=guard;
   }
   guard.refs++;
-  dv.component.register(()=>{
+  wbRenderScope.register(()=>{
     if(--guard.refs===0)guard.dispose();
   });
 })();
@@ -523,7 +591,7 @@ delete diaryState.holdHeight;
 const lifeContainer=dv.container;
 // 清除历史版本写入的最小高度；已完成旧 DOM 自身提供真实占位。
 lifeContainer.style.removeProperty("min-height");
-const retainedRoot=previousRhythm?.container===lifeContainer
+let retainedRoot=previousRhythm?.container===lifeContainer
   ?(previousRhythm.ready?previousRhythm.root:previousRhythm.retainedRoot):null;
 for(const old of rhythmHost.querySelectorAll(".wb-habits"))if(old!==retainedRoot)old.remove();
 if(retainedRoot){
@@ -549,13 +617,15 @@ const publishLifeRoot=()=>{
     if(retainedRoot?.parentElement===lifeContainer)retainedRoot.replaceWith(root);
     else lifeContainer.append(root);
   }
-  rhythmInstance.retainedRoot=null;
+  rhythmInstance.retainedRoot=null;retainedRoot=null;
 };
 // 实例身份+Dataview 的 dispose 才是生命周期边界；root.isConnected 在首次挂载前可能为 false。
-const rhythmActive=()=>rhythmRegistry.get(rhythmHost)===rhythmInstance;
+const rhythmActive=()=>wbRenderScope.active&&rhythmRegistry.get(rhythmHost)===rhythmInstance;
 // 不监听或强制卡片高度；由实际内容自然决定，避免收起时二次缩短。
-if(dv.component?.register)dv.component.register(()=>{
+wbRenderScope.register(rerender=>{
   if(diaryState.owner===rhythmInstance){diaryState.sync=null;diaryState.owner=null;}
+  // 刷新接管只保留真实旧画面；旧定时器、监听器随本轮生命周期释放。
+  if(rerender)return;
   if(rhythmRegistry.get(rhythmHost)===rhythmInstance){
     rhythmRegistry.delete(rhythmHost);
     root.remove();
@@ -694,7 +764,7 @@ const closeOther=event=>{
   showMonth();
 };
 panelDoc.addEventListener(panelEvent,closeOther);
-dv.component.register(()=>{panelDoc.removeEventListener(panelEvent,closeOther);});
+wbRenderScope.register(()=>{panelDoc.removeEventListener(panelEvent,closeOther);});
 // 跨日重绘时更新月份文字；不销毁页签节点。
 rhythmInstance.refreshMonthLabel=refreshMonthLabel;
 
@@ -1741,7 +1811,7 @@ async function render(){
   rhythmInstance.refreshMonthLabel?.();
 }
 // 每分钟轻量检查北京时间日期；跨日重新渲染，重置「今日已推」按钮状态。
-dv.component.registerInterval(setInterval(()=>{
+wbRenderScope.registerInterval(setInterval(()=>{
   if(!rhythmActive()||!lastRenderedDate)return;
   const parts=Object.fromEntries(new Intl.DateTimeFormat("en-US",{
     timeZone:"Asia/Shanghai",year:"numeric",month:"2-digit",day:"2-digit"
@@ -1759,6 +1829,28 @@ void render().catch(e=>{
 ```
 
 ```dataviewjs
+const wbRenderScope=(()=>{
+  const component=dv.component,key=Symbol.for("jade.workbench.render-lifecycle.v1");
+  let holder=component[key];
+  if(!holder){
+    holder={current:null};component[key]=holder;
+    component.register(()=>{holder.current?.dispose(false);holder.current=null;if(component[key]===holder)delete component[key];});
+  }
+  holder.current?.dispose(true);
+  const cleanups=new Set();
+  const scope={
+    active:true,
+    register(fn){if(this.active)cleanups.add(fn);else fn(true);},
+    registerInterval(id){this.register(()=>clearInterval(id));return id;},
+    dispose(rerender){
+      if(!this.active)return;
+      this.active=false;
+      for(const fn of Array.from(cleanups).reverse())try{fn(rerender);}catch(e){console.warn("Home cleanup failed",e);}
+      cleanups.clear();
+    }
+  };
+  holder.current=scope;return scope;
+})();
 // Home 阅读模式统一防双击误入编辑；窗口级捕获、精确限定 Home 阅读 DOM，引用计数清理。
 (() => {
   const view=dv.container.ownerDocument.defaultView;
@@ -1823,7 +1915,7 @@ void render().catch(e=>{
     view[key]=guard;
   }
   guard.refs++;
-  dv.component.register(()=>{
+  wbRenderScope.register(()=>{
     if(--guard.refs===0)guard.dispose();
   });
 })();
@@ -2288,7 +2380,7 @@ if(canViewArt){
     if(!disposed&&trigger?.isConnected&&keyboard)trigger.focus({preventScroll:true});
     endArtRefreshHold(true);
   });
-  dv.component?.register?.(()=>{
+  wbRenderScope.register(()=>{
     disposed=true;endArtRefreshHold(false);opening++;leaveNative();unmountEngine();
     if(raf)win.cancelAnimationFrame(raf);
     observer?.disconnect();win.removeEventListener("resize",resizeFrame);
@@ -2398,6 +2490,28 @@ if (ageH > 48) dv.container.createEl("div", {
 > 原文：[All About Birds](https://www.allaboutbirds.org/)
 
 ```dataviewjs
+const wbRenderScope=(()=>{
+  const component=dv.component,key=Symbol.for("jade.workbench.render-lifecycle.v1");
+  let holder=component[key];
+  if(!holder){
+    holder={current:null};component[key]=holder;
+    component.register(()=>{holder.current?.dispose(false);holder.current=null;if(component[key]===holder)delete component[key];});
+  }
+  holder.current?.dispose(true);
+  const cleanups=new Set();
+  const scope={
+    active:true,
+    register(fn){if(this.active)cleanups.add(fn);else fn(true);},
+    registerInterval(id){this.register(()=>clearInterval(id));return id;},
+    dispose(rerender){
+      if(!this.active)return;
+      this.active=false;
+      for(const fn of Array.from(cleanups).reverse())try{fn(rerender);}catch(e){console.warn("Home cleanup failed",e);}
+      cleanups.clear();
+    }
+  };
+  holder.current=scope;return scope;
+})();
 // Home 阅读模式统一防双击误入编辑；窗口级捕获、精确限定 Home 阅读 DOM，引用计数清理。
 (() => {
   const view=dv.container.ownerDocument.defaultView;
@@ -2462,7 +2576,7 @@ if (ageH > 48) dv.container.createEl("div", {
     view[key]=guard;
   }
   guard.refs++;
-  dv.component.register(()=>{
+  wbRenderScope.register(()=>{
     if(--guard.refs===0)guard.dispose();
   });
 })();
@@ -2709,15 +2823,15 @@ const enhanceFeed=()=>{
         syncLayout();
       });
       resize.observe(track); // 轨道自身宽度变化已覆盖容器响应；纵向页面高度变化不必触发分页布局。
-      dv.component?.register?.(()=>{resize.disconnect();if(frame)cancelAnimationFrame(frame);});
+      wbRenderScope.register(()=>{resize.disconnect();if(frame)cancelAnimationFrame(frame);});
     }else{
       window.addEventListener("resize",syncLayout);
-      dv.component?.register?.(()=>window.removeEventListener("resize",syncLayout));
+      wbRenderScope.register(()=>window.removeEventListener("resize",syncLayout));
     }
     syncLayout();
     // 初次渲染或 CSS 同步稍晚时，在下一帧重新读取实际布局；无需轮询。
     const initialFrame=view.requestAnimationFrame(syncLayout);
-    dv.component?.register?.(()=>view.cancelAnimationFrame(initialFrame));
+    wbRenderScope.register(()=>view.cancelAnimationFrame(initialFrame));
   }
 };
 // 今日抽卡：内部按钮保留开关状态；界面不显示独立展开箭头。
@@ -3130,7 +3244,7 @@ const mountEditorialOnce=()=>{
 };
 // 仅用于宿主尚未挂载时的有限启动兜底；挂载后由事件驱动，不做轮询。
 const editorialTimers=[450,1200,4000].map(delay=>window.setTimeout(mountEditorialOnce,delay));
-dv.component?.register?.(disposeEditorial);
+wbRenderScope.register(disposeEditorial);
 // 从当前源文件识别合法的少于四条新闻，不依赖 RSS、网络或任何统计卡。
 Promise.resolve().then(async()=>{
   const file=app.vault.getAbstractFileByPath(dv.current().file.path);
@@ -3169,7 +3283,7 @@ const reunionCreated = pick => {
 const reunionView = dv.container.ownerDocument.defaultView || window;
 // 内容实例的生命周期与栏目布局控制器分离；布局接管不应取消仍有效的内容首载。
 let reunionDisposed=false;
-dv.component?.register?.(()=>{reunionDisposed=true;});
+wbRenderScope.register(()=>{reunionDisposed=true;});
 const reunionReadWithin=async (read,ms=4000)=>{
   let timer;
   try{
@@ -3402,7 +3516,7 @@ const bindReunionSwipe = () => {
   reunionEl.addEventListener("pointerup",event=>{void finish(event);});
   reunionEl.addEventListener("pointercancel",event=>{void finish(event,true);});
   reunionEl.addEventListener("lostpointercapture",event=>{void finish(event,true);});
-  dv.component?.register?.(()=>{
+  wbRenderScope.register(()=>{
     for(const animation of reunionAnimations)animation.cancel();
     reunionAnimations.clear();
     reunionResetDrag();
@@ -3484,7 +3598,7 @@ const installEditorialRefreshGuard=()=>{
   };
   try{
     component.render=guard;
-    if(component.render===guard)component.register(restore);
+    if(component.render===guard)wbRenderScope.register(restore);
   }catch(_){}
 };
 installEditorialRefreshGuard();
