@@ -12,12 +12,12 @@ painting-guide: "背景:戈雅约1800—1807年绘制这幅横幅油画，当时
 (() => {
   const view=dv.container.ownerDocument.defaultView;
   if(!view||!dv.component?.register||dv.current()?.file?.path!=="Home.md")return;
-  const key=Symbol.for("jade.home.reading.doubletap.guard.v1");
+  const key=Symbol.for("jade.home.reading.doubletap.guard.v2");
   let guard=view[key];
   if(!guard){
     const rootFor=event=>{
       const target=event.target?.nodeType===1?event.target:event.target?.parentElement;
-      if(!target||target.closest("input,textarea,select,option,[contenteditable]:not([contenteditable=false]),.cm-editor"))return null;
+      if(!target||target.closest(".wb-art-viewer,input,textarea,select,option,[contenteditable]:not([contenteditable=false]),.cm-editor"))return null;
       return target.closest(".markdown-preview-view.workbench");
     };
     let touch=null,last=null;
@@ -107,12 +107,12 @@ diagnostic.hidden = !diagnostic.childElementCount;
 (() => {
   const view=dv.container.ownerDocument.defaultView;
   if(!view||!dv.component?.register||dv.current()?.file?.path!=="Home.md")return;
-  const key=Symbol.for("jade.home.reading.doubletap.guard.v1");
+  const key=Symbol.for("jade.home.reading.doubletap.guard.v2");
   let guard=view[key];
   if(!guard){
     const rootFor=event=>{
       const target=event.target?.nodeType===1?event.target:event.target?.parentElement;
-      if(!target||target.closest("input,textarea,select,option,[contenteditable]:not([contenteditable=false]),.cm-editor"))return null;
+      if(!target||target.closest(".wb-art-viewer,input,textarea,select,option,[contenteditable]:not([contenteditable=false]),.cm-editor"))return null;
       return target.closest(".markdown-preview-view.workbench");
     };
     let touch=null,last=null;
@@ -432,12 +432,12 @@ linksCard.addEventListener("keydown", e => {if (e.key === "Enter" || e.key === "
 (() => {
   const view=dv.container.ownerDocument.defaultView;
   if(!view||!dv.component?.register||dv.current()?.file?.path!=="Home.md")return;
-  const key=Symbol.for("jade.home.reading.doubletap.guard.v1");
+  const key=Symbol.for("jade.home.reading.doubletap.guard.v2");
   let guard=view[key];
   if(!guard){
     const rootFor=event=>{
       const target=event.target?.nodeType===1?event.target:event.target?.parentElement;
-      if(!target||target.closest("input,textarea,select,option,[contenteditable]:not([contenteditable=false]),.cm-editor"))return null;
+      if(!target||target.closest(".wb-art-viewer,input,textarea,select,option,[contenteditable]:not([contenteditable=false]),.cm-editor"))return null;
       return target.closest(".markdown-preview-view.workbench");
     };
     let touch=null,last=null;
@@ -1590,12 +1590,12 @@ void render().catch(e=>{
 (() => {
   const view=dv.container.ownerDocument.defaultView;
   if(!view||!dv.component?.register||dv.current()?.file?.path!=="Home.md")return;
-  const key=Symbol.for("jade.home.reading.doubletap.guard.v1");
+  const key=Symbol.for("jade.home.reading.doubletap.guard.v2");
   let guard=view[key];
   if(!guard){
     const rootFor=event=>{
       const target=event.target?.nodeType===1?event.target:event.target?.parentElement;
-      if(!target||target.closest("input,textarea,select,option,[contenteditable]:not([contenteditable=false]),.cm-editor"))return null;
+      if(!target||target.closest(".wb-art-viewer,input,textarea,select,option,[contenteditable]:not([contenteditable=false]),.cm-editor"))return null;
       return target.closest(".markdown-preview-view.workbench");
     };
     let touch=null,last=null;
@@ -1732,7 +1732,7 @@ if(canViewArt){
   guideToggle.hidden=!guide;
   const close=toolbar.createEl("button",{cls:"wb-art-viewer-control",text:"退出全屏",attr:{type:"button","aria-label":"退出全屏赏画"}});
   const viewerBody=surface.createEl("div",{cls:"wb-art-viewer-body"});
-  const viewport=viewerBody.createEl("div",{cls:"wb-art-viewer-viewport",attr:{tabindex:"0","aria-label":"全屏画作："+bimg.alt+"；双指或滚轮缩放，拖动查看细节，键盘加减号缩放，0恢复完整画幅"}});
+  const viewport=viewerBody.createEl("div",{cls:"wb-art-viewer-viewport",attr:{tabindex:"0","aria-label":"全屏画作："+bimg.alt+"；双击、双指或滚轮缩放，拖动查看细节，键盘加减号缩放，0恢复完整画幅"}});
   const stage=viewport.createEl("div",{cls:"wb-art-viewer-stage"});
   const imageHit=stage.createEl("div",{cls:"wb-art-viewer-image-hit"});
   const full=imageHit.createEl("img",{cls:"wb-art-viewer-image",attr:{alt:bimg.alt,draggable:"false"}});
@@ -1754,7 +1754,7 @@ if(canViewArt){
     const exit=artDoc.exitFullscreen||artDoc.webkitExitFullscreen;
     if(typeof exit==="function")try{Promise.resolve(exit.call(artDoc)).catch(()=>{});}catch(_){}
   };
-  const points=new Map();
+  let drag=null,touchState=null,lastTap=null;
   const clamp=(v,lo,hi)=>Math.max(lo,Math.min(hi,v));
   const center=()=>{const r=viewport.getBoundingClientRect();return {x:r.left+viewport.clientWidth/2,y:r.top+viewport.clientHeight/2};};
   // 画布使用真实布局尺寸，不用 transform 制造不可滚达的负坐标。
@@ -1785,11 +1785,10 @@ if(canViewArt){
     frame=win.requestAnimationFrame(()=>{frame=0;layout();});
   };
   const clearPointers=()=>{
-    for(const id of points.keys()){
-      try{if(viewport.hasPointerCapture(id))viewport.releasePointerCapture(id);}catch(_){}
-    }
-    points.clear();
+    const id=drag?.id;drag=null;touchState=null;lastTap=null;
+    if(id!==undefined)try{if(viewport.hasPointerCapture(id))viewport.releasePointerCapture(id);}catch(_){}
   };
+  const toggleDetail=at=>layout(scale>1.001?1:2.5,at);
   const setGuide=(on)=>{
     if(!viewer.open||!section||on===guideOpen)return;
     clearPointers();
@@ -1850,7 +1849,7 @@ if(canViewArt){
       viewer.showModal();
       viewerBody.scrollTop=0;viewport.scrollTop=0;viewport.scrollLeft=0;
       if(section)section.scrollTop=0;
-      viewer.focus({preventScroll:true});
+      viewport.focus({preventScroll:true});
       layout(1);scheduleLayout();requestNative();
     }catch(_){}
   };
@@ -1866,41 +1865,77 @@ if(canViewArt){
   imgWrap.addEventListener("keydown",event=>{
     if(event.key==="Enter"||event.key===" "){consume(event);openArt(true);}
   });
-  // 双击恢复完整画幅，无需额外按钮；触摸双指/电脑滚轮仍可自由缩放。
-  imageHit.addEventListener("click",consume);
-  imageHit.addEventListener("dblclick",event=>{consume(event);layout(1);});
-  imageHit.addEventListener("contextmenu",consume);
+  // 画布从打开起即支持缩放；双击切换细节/全图，不改变讲解状态。
+  viewport.addEventListener("click",consume);
+  viewport.addEventListener("dblclick",event=>{
+    consume(event);
+    toggleDetail({x:event.clientX,y:event.clientY});
+  });
+  viewport.addEventListener("contextmenu",consume);
   viewport.addEventListener("wheel",event=>{
     if(!viewer.open)return;
     consume(event);
     const units=event.deltaMode===1?16:event.deltaMode===2?viewport.clientHeight:1;
     layout(scale*Math.exp(clamp(-event.deltaY*units*.002,-.8,.8)),{x:event.clientX,y:event.clientY});
   },{passive:false});
+  // 鼠标/笔仅在实际拖动时捕获指针，普通点击和双击保留正常目标。
   viewport.addEventListener("pointerdown",event=>{
-    if(!viewer.open||(event.pointerType==="mouse"&&event.button!==0))return;
-    if(points.size>=2)return;
-    consume(event);
-    points.set(event.pointerId,{x:event.clientX,y:event.clientY});
-    try{viewport.setPointerCapture(event.pointerId);}catch(_){}
+    if(!viewer.open||event.pointerType==="touch"||event.button!==0)return;
+    drag={id:event.pointerId,x:event.clientX,y:event.clientY,startX:event.clientX,startY:event.clientY,moved:false};
+    viewport.focus({preventScroll:true});
   });
-  const geometry=()=>{
-    const [a,b]=points.values();
-    return b?{x:(a.x+b.x)/2,y:(a.y+b.y)/2,d:Math.hypot(a.x-b.x,a.y-b.y)}:a;
-  };
   viewport.addEventListener("pointermove",event=>{
-    if(!viewer.open||!points.has(event.pointerId))return;
-    consume(event);
-    const prior=geometry();
-    points.set(event.pointerId,{x:event.clientX,y:event.clientY});
-    const now=geometry();
-    if(points.size===2&&prior.d>0&&now.d>0){
-      layout(scale*now.d/prior.d,prior,now);
-    }else if(scale>1){
-      viewport.scrollLeft+=prior.x-now.x;viewport.scrollTop+=prior.y-now.y;
+    if(!viewer.open||!drag||drag.id!==event.pointerId)return;
+    if(!drag.moved&&Math.hypot(event.clientX-drag.startX,event.clientY-drag.startY)>4){
+      drag.moved=true;
+      try{viewport.setPointerCapture(event.pointerId);}catch(_){}
     }
+    if(drag.moved&&scale>1){consume(event);viewport.scrollLeft+=drag.x-event.clientX;viewport.scrollTop+=drag.y-event.clientY;}
+    drag.x=event.clientX;drag.y=event.clientY;
   });
-  const dropPointer=event=>{points.delete(event.pointerId);};
-  for(const kind of ["pointerup","pointercancel","lostpointercapture"])viewport.addEventListener(kind,dropPointer);
+  for(const kind of ["pointerup","pointercancel","lostpointercapture","pointerleave"])viewport.addEventListener(kind,event=>{
+    if(drag?.id!==event.pointerId)return;
+    if(kind==="pointerleave"&&drag.moved&&viewport.hasPointerCapture(event.pointerId))return;
+    drag=null;
+  });
+  // iOS WebView 明确使用非被动 TouchEvent；不依赖多指 PointerEvent 捕获。
+  const touchGeometry=touches=>{
+    const a=touches[0],b=touches[1];
+    return b?{x:(a.clientX+b.clientX)/2,y:(a.clientY+b.clientY)/2,d:Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY),n:2}
+      :a?{x:a.clientX,y:a.clientY,d:0,n:1}:null;
+  };
+  viewport.addEventListener("touchstart",event=>{
+    if(!viewer.open)return;
+    consume(event);
+    const p=touchGeometry(event.touches);
+    if(!p)return;
+    if(p.n===2||touchState){lastTap=null;touchState={...p,moved:true,at:win.performance.now(),startX:p.x,startY:p.y};}
+    else touchState={...p,moved:false,at:win.performance.now(),startX:p.x,startY:p.y};
+  },{passive:false});
+  viewport.addEventListener("touchmove",event=>{
+    if(!viewer.open||!touchState)return;
+    consume(event);
+    const p=touchGeometry(event.touches),prior=touchState;
+    if(!p)return;
+    const moved=prior.moved||p.n!==prior.n||Math.hypot(p.x-prior.startX,p.y-prior.startY)>8;
+    if(p.n===2&&prior.n===2&&p.d>0&&prior.d>0)layout(scale*p.d/prior.d,prior,p);
+    else if(p.n===1&&prior.n===1&&moved&&scale>1){viewport.scrollLeft+=prior.x-p.x;viewport.scrollTop+=prior.y-p.y;}
+    touchState={...prior,...p,moved};
+    if(moved||p.n===2)lastTap=null;
+  },{passive:false});
+  viewport.addEventListener("touchend",event=>{
+    if(!touchState)return;
+    consume(event);
+    const prior=touchState,p=touchGeometry(event.touches);
+    if(p){touchState={...prior,...p,moved:true};lastTap=null;return;}
+    touchState=null;
+    const end=event.changedTouches[0],now=win.performance.now();
+    if(!end||prior.moved||prior.n!==1||now-prior.at>350||Math.hypot(end.clientX-prior.startX,end.clientY-prior.startY)>12){lastTap=null;return;}
+    const at={x:end.clientX,y:end.clientY};
+    if(lastTap&&now-lastTap.at<=350&&Math.hypot(at.x-lastTap.x,at.y-lastTap.y)<=26){lastTap=null;toggleDetail(at);}
+    else lastTap={...at,at:now};
+  },{passive:false});
+  viewport.addEventListener("touchcancel",()=>{touchState=null;lastTap=null;});
   viewport.addEventListener("keydown",event=>{
     if(!viewer.open)return;
     if(["+","=","-","_","0"].includes(event.key)){
@@ -2055,12 +2090,12 @@ if (ageH > 48) dv.container.createEl("div", {
 (() => {
   const view=dv.container.ownerDocument.defaultView;
   if(!view||!dv.component?.register||dv.current()?.file?.path!=="Home.md")return;
-  const key=Symbol.for("jade.home.reading.doubletap.guard.v1");
+  const key=Symbol.for("jade.home.reading.doubletap.guard.v2");
   let guard=view[key];
   if(!guard){
     const rootFor=event=>{
       const target=event.target?.nodeType===1?event.target:event.target?.parentElement;
-      if(!target||target.closest("input,textarea,select,option,[contenteditable]:not([contenteditable=false]),.cm-editor"))return null;
+      if(!target||target.closest(".wb-art-viewer,input,textarea,select,option,[contenteditable]:not([contenteditable=false]),.cm-editor"))return null;
       return target.closest(".markdown-preview-view.workbench");
     };
     let touch=null,last=null;
