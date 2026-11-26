@@ -5331,17 +5331,18 @@ body:not(.is-mobile) .workbench .wb-life-primary-card .wb-today-meta > .wb-meta-
   }
 }
 
-/* Botanical signature · 页末唯一手绘签名；其余栏目保留原生文字和 Emoji。 */
-.workbench {
-  --wb-mark-ink:color-mix(in srgb,var(--text-muted) 76%,var(--wb-accent));
+/* Botanical signature · Home / 年度地图 / 月度看板共用原手绘植物。 */
+:is(.workbench,.wb-yearmap,.wb-monthboard) {
+  --wb-mark-ink:color-mix(in srgb,var(--text-muted) 76%,var(--wb-accent,var(--jade-tint,var(--interactive-accent,var(--color-accent)))));
   /* 主题色文字统一使用85%原生强调色＋15%次级文字色；手绘植物签名保留原柔和混色。 */
-  --wb-botanical-ink:color-mix(in srgb,var(--wb-mark-ink) 65%,var(--wb-accent));
+  --wb-botanical-ink:color-mix(in srgb,var(--wb-mark-ink) 65%,var(--wb-accent,var(--jade-tint,var(--interactive-accent,var(--color-accent)))));
   --wb-text-accent-ink:color-mix(in srgb,var(--interactive-accent,var(--color-accent)) 85%,var(--text-muted) 15%);
   --wb-mark-botanical:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2042%2034%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.35%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M20%2031%20C18%2023%2021%2015%2023%208%22%2F%3E%3Cpath%20d%3D%22M21%2023%20C16%2017%209%2017%207%2012%20C14%2011%2020%2015%2021%2023%22%2F%3E%3Cpath%20d%3D%22M20%2027%20C26%2019%2031%2019%2035%2017%20C34%2024%2028%2028%2020%2027%22%2F%3E%3Cpath%20d%3D%22M23%208%20C17%208%2014%203%2018%202%20C21%200%2024%203%2024%206%20C27%201%2031%202%2031%205%20C31%209%2027%2011%2023%208%22%2F%3E%3Cpath%20d%3D%22M23%208%20C27%2011%2028%2015%2024%2016%20C20%2015%2020%2011%2023%208%22%2F%3E%3Cpath%20d%3D%22M11%2029%20C13%2030%2015%2030%2016%2030%22%2F%3E%3C%2Fsvg%3E");
 }
-/* 首页全部内容之后，独立整行居中；随内容滚动，不固定在窗口上。 */
+/* 三页全部内容之后，独立整行居中；随内容滚动，不固定在窗口上。 */
 .workbench .markdown-preview-sizer::after,
-.workbench.markdown-source-view.is-live-preview .cm-sizer::after {
+.workbench.markdown-source-view.is-live-preview .cm-sizer::after,
+:is(.wb-yearmap,.wb-monthboard)::after {
   content:"";
   display:block;
   flex:0 0 100%;
@@ -5860,6 +5861,38 @@ body.is-mobile .workbench .wb-life-core.wb-life-tabbed > .wb-life-support-panel 
   }
 }
 
+/* MONTH INDEX · 月份是日历索引，不是普通操作按钮。 */
+.wb-month-index {
+  display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,64px),1fr));
+  gap:6px 8px; margin:16px 0 19px;
+}
+.wb-month-index > .wb-month-index-item {
+  appearance:none; -webkit-appearance:none; position:relative;
+  display:flex; align-items:baseline; justify-content:center; gap:3px;
+  box-sizing:border-box; min-width:0; width:100%; min-height:40px; height:auto;
+  margin:0; padding:8px 2px; border:0; border-radius:0; box-shadow:none;
+  background:transparent; color:var(--text-muted);
+  font-family:var(--jade-font-text,var(--font-text)); font-weight:400; line-height:1.4;
+  cursor:pointer; -webkit-tap-highlight-color:transparent;
+}
+.wb-month-index-number { font-size:16px; font-variant-numeric:lining-nums tabular-nums; }
+.wb-month-index-unit { font-size:12px; }
+.wb-month-index > .wb-month-index-item[aria-current="date"] {
+  color:var(--interactive-accent,var(--color-accent));
+  font-weight:600;
+}
+.wb-month-index > .wb-month-index-item[aria-current="date"]::after {
+  content:""; position:absolute; inset-inline:calc(50% - 9px); bottom:3px;
+  height:2px; border-radius:2px; background:var(--interactive-accent,var(--color-accent));
+}
+.wb-month-index > .wb-month-index-item:focus-visible {
+  outline:1px solid var(--interactive-accent,var(--color-accent)); outline-offset:-1px;
+}
+@media (hover:hover) and (pointer:fine) {
+  .wb-month-index > .wb-month-index-item:hover { color:var(--text-normal); background:transparent; box-shadow:none; }
+}
+.wb-month-index > .wb-month-index-item:active { color:var(--interactive-accent,var(--color-accent)); background:transparent; box-shadow:none; }
+
 /* SHARED TEXT CONTROL · Home / 年度地图 / 月度看板 / 书影音 / 每周计划
    统一操作与紧凑选择器的视觉令牌，不作用于普通 Obsidian 按钮、纯文本入口或图标控件。 */
 :is(.workbench,.wb-yearmap,.wb-monthboard,.wb-library,.wb-week-plan) {
@@ -5912,7 +5945,6 @@ body.is-mobile .workbench .wb-life-core.wb-life-tabbed > .wb-life-support-panel 
   display:inline-flex; align-items:center; justify-content:center;
   min-width:0;
 }
-.wb-monthboard button.wb-control-pill { width:100%; }
 :is(.wb-yearmap,.wb-monthboard,.wb-library) .wb-control-pill > span,
 .workbench .wb-today-diary .wb-diary-trigger-main {
   font-family:inherit !important; font-size:inherit !important; font-weight:inherit !important;
@@ -5930,7 +5962,7 @@ body.is-mobile .workbench .wb-life-core.wb-life-tabbed > .wb-life-support-panel 
     .workbench .wb-reunion-retry.wb-action-pill,
     .workbench .wb-week-edit-type,
     :is(.wb-yearmap,.wb-monthboard,.wb-library) .wb-control-pill,
-    .wb-week-plan :is(.wb-week-plan-type,.wb-week-plan-add)):not(:disabled):is(:active,:focus-visible,[aria-current="date"]) {
+    .wb-week-plan :is(.wb-week-plan-type,.wb-week-plan-add)):not(:disabled):is(:active,:focus-visible) {
   color:var(--wb-control-ink) !important;
   background:color-mix(in srgb,var(--wb-control-accent) 10%,var(--wb-control-surface)) !important;
   border-color:var(--wb-control-active-border) !important;
