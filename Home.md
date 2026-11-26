@@ -339,6 +339,146 @@ const tickDate = () => {
 };
 tickDate();
 dv.component.registerInterval(setInterval(tickDate, 15000));
+// 临时滚动诊断：手动启动，45秒上限，报告仅存本窗口内存，不写文件或联网。
+(() => {
+  if(dv.current()?.file?.path!=="Home.md")return;
+  const doc=left.ownerDocument,win=doc.defaultView;
+  if(!win)return;
+  const key=Symbol.for("jade.home.scroll.diagnostic.v1");
+  const sessions=win[key]||(win[key]=new WeakMap());
+  const button=left.createEl("button",{text:"滚动诊断",attr:{type:"button","aria-label":"滚动诊断：启动或查看报告"}});
+  button.style.cssText="font:inherit;font-size:11px;color:var(--text-muted);background:transparent;border:0;box-shadow:none;padding:2px 0;height:auto;cursor:pointer;";
+  const sections={header:".wb-quicknav",everyday:".wb-habits",art:".wb-daily-painting",news:'.callout[data-callout="feed"]',explore:".wb-reunion-section",switcher:".wb-focus-switcher",sizer:".markdown-preview-sizer",pusher:".markdown-preview-pusher"};
+  const round=n=>Math.round(Number(n)||0);
+  const start=(owner,initialRoot)=>{
+    const began=win.performance.now(),rows=[],counts={},nodes={};
+    let root=null,observer=null,timer=null,deadline=null,frame=null,previous="",revision=null,ended=false,dropped=0,scrollEvents=0,dirty=0,rootId=0;
+    const record=(event,data={})=>{
+      if(rows.length>=700){dropped++;return;}
+      rows.push({ms:round(win.performance.now()-began),event,...data});
+    };
+    const state={running:true,report:"",stop:null};
+    const indexRevision=()=>{
+      const value=app.plugins?.plugins?.dataview?.index?.revision;
+      return Number.isFinite(value)?value:null;
+    };
+    const categorize=node=>{
+      const el=node?.nodeType===1?node:node?.parentElement;
+      if(!el)return "other";
+      for(const [name,selector] of Object.entries(sections)){
+        if(name==="sizer")continue;
+        if(el.closest(selector))return name;
+      }
+      return "other";
+    };
+    const onMutations=records=>{
+      for(const item of records){
+        dirty++;
+        const name=categorize(item.target);
+        counts[name]=(counts[name]||0)+1;
+      }
+      schedule();
+    };
+    const onScroll=()=>{scrollEvents++;schedule();};
+    const onViewport=()=>schedule();
+    const onLoad=event=>{if(event.target?.tagName==="IMG"){record("image-load",{section:categorize(event.target)});schedule();}};
+    const detach=()=>{
+      observer?.disconnect();observer=null;
+      if(root){root.removeEventListener("scroll",onScroll);root.removeEventListener("load",onLoad,true);}
+    };
+    const findRoot=()=>{
+      if(initialRoot.isConnected&&initialRoot.matches(".markdown-preview-view.workbench"))return initialRoot;
+      if(owner!==initialRoot&&owner.isConnected)return owner.querySelector(".markdown-preview-view.workbench");
+      return null;
+    };
+    const sample=()=>{
+      if(ended)return;
+      const next=findRoot();
+      if(next!==root){
+        detach();root=next;rootId++;previous="";
+        record("root",{id:rootId,present:Boolean(root)});
+        if(root){
+          root.addEventListener("scroll",onScroll,{passive:true});
+          root.addEventListener("load",onLoad,true);
+          if(typeof win.MutationObserver==="function"){
+            observer=new win.MutationObserver(onMutations);
+            observer.observe(root,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:["class","style","hidden"]});
+          }
+        }
+      }
+      if(dirty){record("dom",{count:dirty,sections:{...counts}});dirty=0;for(const name in counts)delete counts[name];}
+      const rev=indexRevision();
+      if(rev!==revision){record("dataview-index",{revision:rev});revision=rev;}
+      if(!root)return;
+      const dimensions={root:rootId,top:round(root.scrollTop),height:round(root.scrollHeight),viewport:round(root.clientHeight),width:round(root.clientWidth),visualHeight:round(win.visualViewport?.height||win.innerHeight),visualTop:round(win.visualViewport?.offsetTop)};
+      for(const [name,selector] of Object.entries(sections)){
+        const node=root.querySelector(selector);
+        if(nodes[name]!==node){record("section",{name,present:Boolean(node),replaced:Boolean(nodes[name]&&node)});nodes[name]=node;}
+        if(node)dimensions[name]=round(node.offsetHeight);
+      }
+      const value=JSON.stringify(dimensions);
+      if(value!==previous||scrollEvents){record("geometry",{...dimensions,scrollEvents});previous=value;scrollEvents=0;}
+    };
+    function schedule(){
+      if(ended||frame!==null)return;
+      frame=win.requestAnimationFrame(()=>{frame=null;sample();});
+    }
+    const pageHide=()=>stop("pagehide");
+    function stop(reason="manual"){
+      if(ended)return;
+      sample();record("end",{reason,dropped});ended=true;state.running=false;
+      win.clearInterval(timer);win.clearTimeout(deadline);
+      if(frame!==null)win.cancelAnimationFrame(frame);
+      detach();win.visualViewport?.removeEventListener("resize",onViewport);
+      win.visualViewport?.removeEventListener("scroll",onViewport);
+      win.removeEventListener("pagehide",pageHide);
+      state.report=JSON.stringify({version:1,durationMs:round(win.performance.now()-began),dropped,revisionAvailable:revision!==null,events:rows},null,1);
+      if(reason==="timeout")new Notice("滚动诊断已结束，返回刊头点击「滚动诊断」查看报告。");
+    }
+    state.stop=stop;
+    sessions.set(owner,state);
+    record("start",{revisionAvailable:indexRevision()!==null});
+    sample();
+    timer=win.setInterval(sample,250);
+    deadline=win.setTimeout(()=>stop("timeout"),45000);
+    win.visualViewport?.addEventListener("resize",onViewport,{passive:true});
+    win.visualViewport?.addEventListener("scroll",onViewport,{passive:true});
+    win.addEventListener("pagehide",pageHide,{once:true});
+    new Notice("已开始记录45秒：正常滑动，复现闪动后返回刊头。");
+  };
+  const show=(owner,root,state)=>{
+    const dialog=doc.createElement("dialog");
+    dialog.style.cssText="width:min(90vw,520px);max-height:80vh;padding:16px;border:1px solid var(--background-modifier-border);border-radius:12px;background:var(--background-primary);color:var(--text-normal);";
+    const title=dialog.createEl("h3",{text:"Home 滚动诊断报告"});
+    const info=dialog.createEl("p",{text:"仅包含布局尺寸和事件时间。复制报告后发给 AI 分析。"});
+    const area=dialog.createEl("textarea", {attr:{readonly:"","aria-label":"滚动诊断报告"}});
+    area.value=state.report;area.style.cssText="width:100%;height:35vh;font-size:12px;";
+    const actions=dialog.createEl("div");actions.style.cssText="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;";
+    const copy=actions.createEl("button",{text:"复制报告"});
+    const again=actions.createEl("button",{text:"重新记录"});
+    const close=actions.createEl("button",{text:"关闭"});
+    const dismiss=()=>{if(dialog.open&&typeof dialog.close==="function")dialog.close();dialog.remove();};
+    copy.onclick=async()=>{
+      try{await win.navigator.clipboard.writeText(area.value);new Notice("报告已复制");}
+      catch(_){area.focus({preventScroll:true});area.select();new Notice("请使用系统复制菜单复制选中的报告");}
+    };
+    again.onclick=()=>{dismiss();start(owner,root);};
+    close.onclick=dismiss;
+    dialog.addEventListener("close",()=>dialog.remove(),{once:true});
+    doc.body.appendChild(dialog);
+    if(typeof dialog.showModal==="function")dialog.showModal();
+    else{dialog.setAttribute("open","");dialog.style.position="fixed";dialog.style.zIndex="10000";dialog.style.inset="10vh auto auto 5vw";}
+  };
+  button.addEventListener("click",()=>{
+    const root=button.closest(".markdown-preview-view.workbench");
+    if(!root){new Notice("请在 Home 阅读模式下使用滚动诊断。");return;}
+    const owner=root.closest(".workspace-leaf")||root;
+    const state=sessions.get(owner);
+    if(!state){start(owner,root);return;}
+    if(state.running)state.stop();
+    show(owner,root,state);
+  });
+})();
 const headerTools = quickNav.createEl("div", { cls: "wb-header-tools" });
 const bar = headerTools.createEl("div", { cls: "wb-cards" });
 const headerPanel = dv.container.createEl("div", { cls: "wb-panel" });
