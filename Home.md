@@ -540,7 +540,6 @@ if(!diaryState){diaryState={open:false,text:"",status:"",path:"",saving:false,sy
 const lifeContainer=dv.container;
 for(const child of [...lifeContainer.children])if(child.classList.contains("wb-habits"))child.remove();
 const root=dv.container.createEl("div",{cls:"wb-habits"});
-const everydayHeading=root.createEl("div",{cls:"wb-life-editorial-heading",text:"EVERYDAY"});
 const everydayBody=root.createEl("div",{cls:"wb-everyday-body"});
 const lifeBody=everydayBody.createEl("div",{cls:"wb-everyday-main"});
 // 总卡及页签为稳定节点；重新读取生活数据时只重画计划正文。
@@ -3055,6 +3054,8 @@ const syncSpreadLayout=()=>{
   for(const [node,cls] of spreadMarks)node.classList.add(cls);
   focusPanels=[{key:"reunion",node:reunion},...rows.map(({kind,wrapper})=>({key:kind,node:wrapper}))];
   focusSwitch=dv.container.createEl("nav",{cls:"wb-focus-switcher",attr:{"aria-label":"今日探索切换"}});
+  // 紧凑文档流直接使用正确 DOM 顺序，不依赖宿主包装节点的 flex/order。
+  dv.container.insertBefore(focusSwitch,reunion);
   for(const [key,label,fullLabel] of focusOptions){
     const btn=focusSwitch.createEl("button",{cls:"wb-focus-switch",text:spreadWide?"":label,attr:{type:"button","data-focus-key":key,"aria-label":fullLabel,"aria-pressed":"false",title:fullLabel}});
     if(spreadWide){

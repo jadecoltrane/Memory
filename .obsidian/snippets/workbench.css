@@ -1961,7 +1961,7 @@ body:not(.is-mobile) .workbench:not(.wb-editorial-mobile) .wb-explore-native {
 }
 
 /* 月份卡片改用纯白小矩形，详见末尾按参考图定制的布局规则。 */
-/* 简讯与今日探索的栏目标题，统一借用 EVERYDAY 的轻量眉题样式。 */
+/* 画作、简讯与今日探索共用轻量眉题样式。 */
 .workbench .wb-life-editorial-heading,
 .workbench .callout[data-callout="feed"] > .callout-title,
 .workbench .wb-explore-heading {
@@ -5482,20 +5482,20 @@ body:not(.is-mobile) .workbench .wb-life-primary-card .wb-today-meta > .wb-meta-
   margin:0 !important;
 }
 .workbench .callout[data-callout="draw"].wb-ticket .wb-ticket-fallback { white-space:pre-wrap; }
-/* 今日探索单卡聚焦：维持原渲染块，仅控制网格角色与显隐。 */
-:is(body:not(.is-mobile) .workbench:not(.wb-editorial-mobile),body.is-mobile .workbench,.workbench.wb-editorial-mobile,.workbench) .markdown-preview-sizer.wb-magazine-spread {
+/* 今日探索：只有桌面改变宿主网格；手机文档流不随探索标记切换。 */
+.workbench .markdown-preview-sizer { --wb-spread-tail:16px; }
+body:not(.is-mobile) .workbench:not(.wb-editorial-mobile) .markdown-preview-sizer.wb-magazine-spread {
   display:grid !important;
   grid-template-columns:minmax(0,1fr);
   column-gap:16px; row-gap:20px; align-items:start; align-content:start;
-  --wb-spread-tail:16px;
 }
-:is(body:not(.is-mobile) .workbench:not(.wb-editorial-mobile),body.is-mobile .workbench,.workbench.wb-editorial-mobile,.workbench) .markdown-preview-sizer.wb-magazine-spread.wb-spread-wide {
+body:not(.is-mobile) .workbench:not(.wb-editorial-mobile) .markdown-preview-sizer.wb-magazine-spread.wb-spread-wide {
   grid-template-columns:minmax(0,1fr) auto;
   align-items:start; --wb-spread-tail:20px;
 }
-:is(body:not(.is-mobile) .workbench:not(.wb-editorial-mobile),body.is-mobile .workbench,.workbench.wb-editorial-mobile,.workbench) .markdown-preview-sizer.wb-magazine-spread > * { grid-column:1 / -1; min-width:0; }
-:is(body:not(.is-mobile) .workbench:not(.wb-editorial-mobile),body.is-mobile .workbench,.workbench.wb-editorial-mobile,.workbench) .markdown-preview-sizer.wb-magazine-spread .wb-spread-pass { display:contents !important; }
-:is(body:not(.is-mobile) .workbench:not(.wb-editorial-mobile),body.is-mobile .workbench,.workbench.wb-editorial-mobile,.workbench) .markdown-preview-sizer.wb-magazine-spread .wb-spread-heading { grid-column:1 / -1; order:1; margin:0 0 -8px !important; min-width:0; }
+body:not(.is-mobile) .workbench:not(.wb-editorial-mobile) .markdown-preview-sizer.wb-magazine-spread > * { grid-column:1 / -1; min-width:0; }
+body:not(.is-mobile) .workbench:not(.wb-editorial-mobile) .markdown-preview-sizer.wb-magazine-spread .wb-spread-pass { display:contents !important; }
+body:not(.is-mobile) .workbench:not(.wb-editorial-mobile) .markdown-preview-sizer.wb-magazine-spread .wb-spread-heading { grid-column:1 / -1; order:1; margin:0 0 -8px !important; min-width:0; }
 :is(body:not(.is-mobile) .workbench:not(.wb-editorial-mobile),body.is-mobile .workbench,.workbench.wb-editorial-mobile,.workbench) .markdown-preview-sizer.wb-magazine-spread .wb-spread-reunion { display:flex !important; flex-direction:column;
   align-self:stretch; width:100%; margin:0 !important;
   --wb-reunion-tail:var(--wb-spread-tail); padding-bottom:var(--wb-spread-tail) !important; box-sizing:border-box;
@@ -6305,9 +6305,10 @@ body:not(.is-mobile) .markdown-preview-view.workbench .markdown-preview-sizer > 
   border-radius:var(--wb-editorial-card-radius) var(--wb-editorial-card-radius) 0 0;
   background:var(--wb-surface);
   padding:8px 8px 6px;
-  margin:0 0 -20px !important;
+  margin:0 !important;
   gap:4px;
 }
+body:not(.is-mobile) .workbench:not(.wb-editorial-mobile) .markdown-preview-sizer.wb-magazine-spread.wb-spread-compact .wb-focus-switcher { margin:0 0 -20px !important; }
 :is(body:not(.is-mobile) .workbench:not(.wb-editorial-mobile),body.is-mobile .workbench,.workbench.wb-editorial-mobile,.workbench) .markdown-preview-sizer.wb-magazine-spread.wb-spread-compact .wb-spread-reunion:not(.wb-focus-off),
 :is(body:not(.is-mobile) .workbench:not(.wb-editorial-mobile),body.is-mobile .workbench,.workbench.wb-editorial-mobile,.workbench) .markdown-preview-sizer.wb-magazine-spread.wb-spread-compact > .wb-spread-row:not(.wb-focus-off) {
   box-sizing:border-box;
@@ -6321,35 +6322,22 @@ body:not(.is-mobile) .markdown-preview-view.workbench .markdown-preview-sizer > 
 :is(body:not(.is-mobile) .workbench:not(.wb-editorial-mobile),body.is-mobile .workbench,.workbench.wb-editorial-mobile,.workbench) .markdown-preview-sizer.wb-magazine-spread.wb-spread-compact .wb-spread-reunion:not(.wb-focus-off) {
   padding-bottom:calc(8px + var(--wb-spread-tail)) !important;
 }
-/* 手机 Home：原生阅读容器恢复纵向文档流，虚拟滚动占位不参与栏目间距。
-   仅探索块内部用 flex 排列已有节点，保留每个宿主 section 的真实布局盒。 */
-body.is-mobile .markdown-preview-view.workbench .markdown-preview-sizer {
+/* 手机 Home：固定普通纵向文档流，保留虚拟滚动测量盒；不随探索标记切换宿主包装布局。 */
+:is(body.is-mobile .markdown-preview-view.workbench,.markdown-preview-view.workbench.wb-editorial-mobile) .markdown-preview-sizer {
   display:flow-root !important;
 }
-body.is-mobile .markdown-preview-view.workbench .markdown-preview-sizer > .markdown-preview-pusher {
+:is(body.is-mobile .markdown-preview-view.workbench,.markdown-preview-view.workbench.wb-editorial-mobile) .markdown-preview-sizer > .markdown-preview-pusher {
   display:block !important;
   margin:0 !important;
   padding:0 !important;
 }
-body.is-mobile .markdown-preview-view.workbench .markdown-preview-sizer > :has(.wb-quicknav) {
+:is(body.is-mobile .markdown-preview-view.workbench,.markdown-preview-view.workbench.wb-editorial-mobile) .markdown-preview-sizer > :has(.wb-quicknav) {
   margin-block-end:16px !important;
 }
-body.is-mobile .markdown-preview-view.workbench .markdown-preview-sizer > :has(.wb-habits,.wb-daily-painting,.callout[data-callout="feed"]) {
+:is(body.is-mobile .markdown-preview-view.workbench,.markdown-preview-view.workbench.wb-editorial-mobile) .markdown-preview-sizer > :has(.wb-habits,.wb-daily-painting,.callout[data-callout="feed"]) {
   margin-block-end:20px !important;
 }
-body.is-mobile .markdown-preview-view.workbench .markdown-preview-sizer.wb-magazine-spread.wb-spread-compact .wb-spread-pass {
-  display:flex !important;
-  flex-direction:column;
-  gap:0;
-  min-width:0;
-}
-body.is-mobile .markdown-preview-view.workbench .markdown-preview-sizer.wb-magazine-spread.wb-spread-compact .wb-spread-heading {
-  margin:0 0 12px !important;
-}
-body.is-mobile .markdown-preview-view.workbench .markdown-preview-sizer.wb-magazine-spread.wb-spread-compact .wb-focus-switcher {
-  margin:0 !important;
-}
-body.is-mobile .markdown-preview-view.workbench .markdown-preview-sizer::after {
+:is(body.is-mobile .markdown-preview-view.workbench,.markdown-preview-view.workbench.wb-editorial-mobile) .markdown-preview-sizer::after {
   margin-block-start:24px;
 }
 
