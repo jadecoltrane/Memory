@@ -4,7 +4,8 @@
     "claudian-ui",
     "file-tree",
     "workbench",
-    "border-reading"
+    "border-reading",
+    "home-demo"
   ],
   "showRibbon": false,
   "theme": "system",
