@@ -6179,34 +6179,49 @@ body.is-mobile .workbench dialog.wb-art-viewer {
   width:100%; height:100%; max-width:none; max-height:none; margin:0; border:0; border-radius:0;
   padding:max(8px,env(safe-area-inset-top,0px)) max(8px,env(safe-area-inset-right,0px)) max(8px,env(safe-area-inset-bottom,0px)) max(8px,env(safe-area-inset-left,0px));
 }
-.workbench .wb-art-viewer-toolbar { display:flex; align-items:center; justify-content:space-between; gap:12px; flex:0 0 auto; padding:0 4px; min-height:40px; }
+.workbench .wb-art-viewer-toolbar { display:flex; align-items:center; justify-content:flex-end; gap:12px; flex:0 0 auto; padding:0 4px; min-height:44px; }
 .workbench .wb-art-viewer-name { flex:1 1 auto; min-width:0; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; color:var(--wb-muted-text); font-size:var(--home-fs-meta); }
 .workbench .wb-art-viewer-body { --wb-art-panel-size:0px; display:grid; grid-template-columns:minmax(0,1fr); grid-template-rows:minmax(0,1fr); flex:1 1 0%; min-width:0; min-height:0; overflow:hidden; }
-.workbench .wb-art-viewer-body:has(.wb-art-viewer-handle) { grid-template-rows:minmax(0,1fr) 44px var(--wb-art-panel-size); }
-.workbench .wb-art-viewer-body.is-side:has(.wb-art-viewer-handle) { grid-template-columns:minmax(0,1fr) 30px var(--wb-art-panel-size); grid-template-rows:minmax(0,1fr); }
+.workbench .wb-art-viewer-body:has(.wb-art-viewer-handle) { grid-template-rows:minmax(0,1fr) auto var(--wb-art-panel-size); }
+.workbench .wb-art-viewer-body.is-side:has(.wb-art-viewer-handle) { grid-template-columns:minmax(0,1fr) 18px var(--wb-art-panel-size); grid-template-rows:auto minmax(0,1fr); }
+.workbench .wb-art-viewer-body.is-side .wb-art-viewer-viewport { grid-column:1; grid-row:1 / 3; }
+.workbench .wb-art-viewer-body.is-side .wb-art-viewer-divider { grid-column:2; grid-row:1 / 3; }
+.workbench .wb-art-viewer-body.is-side .wb-art-viewer-handle { grid-column:3; grid-row:1; }
+.workbench .wb-art-viewer-body.is-side .wb-art-viewer-panel { grid-column:3; grid-row:2; }
+.workbench .wb-art-viewer-body.is-side.is-panel-closed .wb-art-viewer-handle { display:none !important; }
 .workbench .wb-art-viewer-viewport { position:relative; width:100%; height:100%; min-width:0; min-height:0; overflow:hidden; touch-action:none; overscroll-behavior:contain; user-select:none; }
 .workbench .wb-art-viewer-stage { position:relative; box-sizing:border-box; width:100%; height:100%; max-width:none; max-height:none; margin:0; padding:0; touch-action:none; user-select:none; }
 .workbench .wb-art-viewer-stage > img.wb-art-viewer-image { display:block; width:100% !important; height:100% !important; max-width:none !important; max-height:none !important; margin:0 !important; padding:0 !important; object-fit:contain; object-position:center; pointer-events:none !important; user-select:none; -webkit-user-drag:none; border:0; border-radius:0; }
 .workbench .wb-art-viewer-status { position:absolute; left:50%; bottom:12px; transform:translateX(-50%); max-width:90%; padding:6px 10px; border-radius:6px; background:var(--background-primary); color:var(--wb-muted-text); font-size:var(--home-fs-meta); text-align:center; pointer-events:none; }
 .workbench .wb-art-viewer [hidden] { display:none !important; }
-.workbench dialog.wb-art-viewer button:is(.wb-art-viewer-close,.wb-art-viewer-handle) {
+.workbench dialog.wb-art-viewer button:is(.wb-art-viewer-close,.wb-art-viewer-handle,.wb-art-viewer-divider) {
   appearance:none; -webkit-appearance:none; box-sizing:border-box; display:flex; align-items:center; justify-content:center;
   border:0 !important; border-radius:0 !important; background:transparent !important; box-shadow:none !important; color:var(--wb-muted-text) !important;
   margin:0; padding:0; min-width:0; min-height:0; font-family:var(--wb-editorial-text); font-weight:400; cursor:pointer; -webkit-tap-highlight-color:transparent;
 }
 .workbench dialog.wb-art-viewer button.wb-art-viewer-close { flex:0 0 44px; width:44px; height:44px; font-family:system-ui,sans-serif; font-size:30px; line-height:1; }
-.workbench dialog.wb-art-viewer button.wb-art-viewer-handle { width:100%; height:100%; flex-direction:column; gap:4px; touch-action:none; user-select:none; cursor:ns-resize; }
-.workbench .wb-art-viewer-grip { display:block; width:34px; height:4px; border-radius:999px; background:var(--text-muted); opacity:.55; }
-.workbench .wb-art-viewer-handle-label { font-size:10px; line-height:1; white-space:nowrap; }
-.workbench .wb-art-viewer-body.is-side .wb-art-viewer-handle { cursor:ew-resize; border-inline:1px solid color-mix(in srgb,var(--background-modifier-border) 45%,transparent) !important; }
-.workbench .wb-art-viewer-body.is-side .wb-art-viewer-grip { width:4px; height:34px; }
-.workbench .wb-art-viewer-body.is-side .wb-art-viewer-handle-label { writing-mode:vertical-rl; }
-.workbench .wb-art-viewer-panel { min-width:0; min-height:0; overflow:hidden; display:flex; flex-direction:column; border-top:1px solid var(--background-modifier-border); }
-.workbench .wb-art-viewer-body.is-side .wb-art-viewer-panel { border-top:0; }
-.workbench .wb-art-viewer .wb-art-viewer-guide { box-sizing:border-box; width:100%; max-width:640px; min-height:0; min-width:0; flex:1 1 0%; margin:0 auto; padding:14px 12px 18px; text-align:left; overflow:auto; overflow-wrap:anywhere; touch-action:pan-y; overscroll-behavior:contain; -webkit-overflow-scrolling:touch; }
-.workbench .wb-art-viewer-body.is-side .wb-art-viewer-guide { padding:18px 16px 24px; }
-.workbench .wb-art-viewer-work-title { font-family:var(--wb-editorial-title); font-weight:var(--wb-editorial-title-weight); font-size:1.25em; line-height:1.4; margin:0 0 6px; color:var(--text-normal); }
-.workbench .wb-art-viewer-work-meta { font-size:var(--home-fs-meta); line-height:1.5; margin:0 0 20px; color:var(--wb-muted-text); }
+.workbench dialog.wb-art-viewer button.wb-art-viewer-handle {
+  width:100%; height:auto; min-height:64px; justify-content:space-between; align-items:center; gap:16px;
+  padding:10px 12px 12px; touch-action:none; user-select:none; cursor:ns-resize; text-align:left;
+  white-space:normal; border-bottom:1px solid var(--background-modifier-border) !important;
+}
+.workbench .wb-art-viewer-wall-label { display:flex; flex-direction:column; align-items:flex-start; min-width:0; flex:1 1 auto; gap:2px; }
+.workbench .wb-art-viewer-work-title {
+  display:block; font-family:var(--wb-editorial-title); font-weight:var(--wb-editorial-title-weight); font-size:1.22em;
+  line-height:1.4; margin:0 0 3px; color:var(--text-normal); overflow-wrap:anywhere;
+}
+.workbench .wb-art-viewer-work-meta { display:block; font-size:var(--home-fs-meta); line-height:1.4; margin:0; color:var(--wb-muted-text); overflow-wrap:anywhere; }
+.workbench .wb-art-viewer-chevron { flex:0 0 8px; width:8px; height:8px; margin:0 6px; border-right:1px solid currentColor; border-bottom:1px solid currentColor; transform:rotate(45deg); }
+.workbench .wb-art-viewer-handle[aria-expanded="false"] .wb-art-viewer-chevron { transform:rotate(225deg); }
+.workbench dialog.wb-art-viewer button.wb-art-viewer-divider { display:none; }
+.workbench .wb-art-viewer-body.is-side button.wb-art-viewer-divider { display:flex; width:100%; height:100%; touch-action:none; cursor:ew-resize; }
+.workbench .wb-art-viewer-divider-mark { display:block; width:1px; height:100%; background:var(--background-modifier-border); }
+.workbench .wb-art-viewer-body.is-side.is-panel-closed .wb-art-viewer-divider-mark { width:7px; height:7px; background:transparent; border-right:1px solid currentColor; border-bottom:1px solid currentColor; transform:rotate(135deg); }
+.workbench .wb-art-viewer-body.is-side button.wb-art-viewer-handle { padding:14px 16px 12px; cursor:pointer; touch-action:manipulation; }
+.workbench .wb-art-viewer-body.is-side .wb-art-viewer-chevron { transform:rotate(-45deg); }
+.workbench .wb-art-viewer-panel { min-width:0; min-height:0; overflow:hidden; display:flex; flex-direction:column; }
+.workbench .wb-art-viewer .wb-art-viewer-guide { box-sizing:border-box; width:100%; max-width:640px; min-height:0; min-width:0; flex:1 1 0%; margin:0 auto; padding:12px 12px 18px; text-align:left; overflow:auto; overflow-wrap:anywhere; touch-action:pan-y; overscroll-behavior:contain; -webkit-overflow-scrolling:touch; }
+.workbench .wb-art-viewer-body.is-side .wb-art-viewer-guide { padding:14px 16px 24px; }
 .workbench .wb-art-viewer :is(button,.wb-art-viewer-viewport,.wb-art-viewer-guide):focus-visible { outline:2px solid var(--interactive-accent); outline-offset:-2px; }
 @media (prefers-reduced-motion:no-preference) {
   .workbench .wb-feed-carousel-mode .wb-feed-page-dot[style*="--wb-dot-width"]::before {

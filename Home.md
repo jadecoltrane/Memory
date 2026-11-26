@@ -1731,7 +1731,8 @@ if(canViewArt){
   const header=surface.createEl("div",{cls:"wb-art-viewer-toolbar"});
   const name=String(bimg.alt||"每日画作");
   const titleParts=name.match(/^(.+?)《(.+?)》(?:\((.*?)\))?$/);
-  header.createEl("div",{cls:"wb-art-viewer-name",text:titleParts?titleParts[2]:name});
+  // 有讲解时作品名只出现于墙签，不在页头重复。
+  if(!guide)header.createEl("div",{cls:"wb-art-viewer-name",text:titleParts?titleParts[2]:name});
   const close=header.createEl("button",{cls:"wb-art-viewer-close",text:"×",attr:{type:"button","aria-label":"关闭赏画"}});
   const body=surface.createEl("div",{cls:"wb-art-viewer-body"});
   const viewport=body.createEl("div",{cls:"wb-art-viewer-viewport",attr:{tabindex:"0","aria-label":"画作，双指、双击或滚轮缩放；拖动查看细节；键盘加减号缩放，0恢复全图"}});
@@ -1739,15 +1740,18 @@ if(canViewArt){
   const full=stage.createEl("img",{cls:"wb-art-viewer-image",attr:{alt:name,draggable:"false"}});
   const status=viewport.createEl("div",{cls:"wb-art-viewer-status",attr:{role:"status"}});
   status.hidden=true;
-  let handle=null,section=null,reading=null;
+  let handle=null,divider=null,section=null,reading=null;
   if(guide){
-    handle=body.createEl("button",{cls:"wb-art-viewer-handle",attr:{type:"button","aria-expanded":"true","aria-label":"拖动调整讲解，点击收起"}});
-    handle.createEl("span",{cls:"wb-art-viewer-grip",attr:{"aria-hidden":"true"}});
-    handle.createEl("span",{cls:"wb-art-viewer-handle-label",text:"讲解"});
+    divider=body.createEl("button",{cls:"wb-art-viewer-divider",attr:{type:"button","aria-expanded":"true","aria-label":"调整或收起作品讲解"}});
+    divider.createEl("span",{cls:"wb-art-viewer-divider-mark",attr:{"aria-hidden":"true"}});
+    handle=body.createEl("button",{cls:"wb-art-viewer-handle",attr:{type:"button","aria-expanded":"true","aria-label":"作品信息，拖动调整讲解或点击收起"}});
+    const label=handle.createEl("span",{cls:"wb-art-viewer-wall-label"});
+    label.createEl("span",{cls:"wb-art-viewer-work-title",text:titleParts?titleParts[2]:name});
+    if(titleParts)label.createEl("span",{cls:"wb-art-viewer-work-meta",text:titleParts[1]});
+    if(titleParts?.[3])label.createEl("span",{cls:"wb-art-viewer-work-meta",text:titleParts[3]});
+    handle.createEl("span",{cls:"wb-art-viewer-chevron",attr:{"aria-hidden":"true"}});
     section=body.createEl("section",{cls:"wb-art-viewer-panel",attr:{"aria-label":"作品讲解"}});
     reading=section.createEl("div",{cls:"wb-art-viewer-guide wb-painting-guide",attr:{tabindex:"0"}});
-    reading.createEl("div",{cls:"wb-art-viewer-work-title",text:titleParts?titleParts[2]:name});
-    if(titleParts)reading.createEl("div",{cls:"wb-art-viewer-work-meta",text:[titleParts[1],titleParts[3]].filter(Boolean).join(" · ")});
     renderGuideRows(reading);
   }
   const consume=e=>{if(e.cancelable)e.preventDefault();e.stopImmediatePropagation();};
@@ -1798,22 +1802,33 @@ if(canViewArt){
     stage.style.removeProperty("transform");stage.style.removeProperty("transition");
     lastW=lastH=0;
   };
+  // 标题墙签占自然高度，横幅初始优先消除多余留白；讲解仍有独立滚动空间。
+  const mobileAvailable=()=>Math.max(0,body.clientHeight-(handle?.offsetHeight||76));
+  const panelLimit=()=>side?Math.min(body.clientWidth*.55,650):mobileAvailable()*.78;
+  const deskSize=fraction=>fraction===0?0:Math.min(panelLimit(),Math.max(Math.min(260,panelLimit()),body.clientWidth*fraction));
+  const mobileSize=fraction=>{
+    const available=mobileAvailable();
+    if(fraction!==.44)return available*fraction;
+    const w=full.naturalWidth||bimg.naturalWidth,h=full.naturalHeight||bimg.naturalHeight;
+    if(!w||!h)return available*.44;
+    const artHeight=body.clientWidth*h/w;
+    return clamp(available-artHeight-12,available*.44,available*.72);
+  };
   const setSize=(value)=>{
     if(!handle||!section)return;
-    const max=side?Math.min(body.clientWidth*.55,650):Math.max(0,(body.clientHeight-44)*.78);
-    panelSize=clamp(value,0,max);
+    panelSize=clamp(value,0,panelLimit());
     const wasClosed=section.hidden,closed=panelSize<1;
     if(closed&&!wasClosed)guideScroll=reading.scrollTop;
+    if(closed&&side&&(handle===artDoc.activeElement||section.contains(artDoc.activeElement)))divider.focus({preventScroll:true});
     body.style.setProperty("--wb-art-panel-size",panelSize+"px");
     section.hidden=closed;
     body.classList.toggle("is-panel-closed",closed);
-    handle.setAttribute("aria-expanded",String(!closed));
-    handle.setAttribute("aria-label",closed?"展开讲解，或拖动调整大小":"拖动调整讲解，点击收起");
+    for(const control of [handle,divider]){
+      control.setAttribute("aria-expanded",String(!closed));
+      control.setAttribute("aria-label",closed?"展开作品讲解，或拖动调整大小":"收起作品讲解，或拖动调整大小");
+    }
     if(!closed&&wasClosed)reading.scrollTop=guideScroll;
   };
-  const panelLimit=()=>side?Math.min(body.clientWidth*.55,650):Math.max(0,(body.clientHeight-44)*.78);
-  const deskSize=fraction=>fraction===0?0:Math.min(panelLimit(),Math.max(Math.min(260,panelLimit()),body.clientWidth*fraction));
-  const mobileSize=fraction=>Math.max(0,body.clientHeight-44)*fraction;
   const applyPanel=()=>{
     if(!handle||!viewer.open)return;
     side=!artDoc.body.classList.contains("is-mobile")&&body.clientWidth>=760;
@@ -1842,13 +1857,16 @@ if(canViewArt){
     applyPanel();resizeFrame();
   };
   if(handle){
-    handle.addEventListener("pointerdown",e=>{
+    for(const control of [handle,divider]){
+    control.addEventListener("pointerdown",e=>{
       if(e.button!==0)return;
       ignoreClick=false;
+      // 桌面用分隔线调宽，墙签本身仅负责折叠；手机直接拖动墙签。
+      if(side&&control===handle)return;
       drag={id:e.pointerId,start:side?e.clientX:e.clientY,size:panelSize,moved:false,side};
-      try{handle.setPointerCapture(e.pointerId);}catch(_){}
+      try{control.setPointerCapture(e.pointerId);}catch(_){}
     });
-    handle.addEventListener("pointermove",e=>{
+    control.addEventListener("pointermove",e=>{
       if(!drag||e.pointerId!==drag.id)return;
       const delta=drag.start-(drag.side?e.clientX:e.clientY);
       if(Math.abs(delta)>4)drag.moved=true;
@@ -1865,19 +1883,19 @@ if(canViewArt){
           deskFraction=body.clientWidth?clamp(size/body.clientWidth,0,.55):.30;
           if(deskFraction)rememberDesk=deskFraction;
         }else{
-          const choices=[0,.44,.76],height=Math.max(1,body.clientHeight-44);
-          mobileSnap=choices.reduce((best,v)=>Math.abs(v-panelSize/height)<Math.abs(best-panelSize/height)?v:best,0);
+          const choices=[0,.44,.76];
+          mobileSnap=choices.reduce((best,v)=>Math.abs(mobileSize(v)-panelSize)<Math.abs(mobileSize(best)-panelSize)?v:best,0);
           if(mobileSnap)rememberMobile=mobileSnap;
         }
         applyPanel();resizeFrame();
       }
       if(cancelled)ignoreClick=false;
     };
-    handle.addEventListener("pointerup",e=>endDrag(e));
-    handle.addEventListener("pointercancel",e=>endDrag(e,true));
-    handle.addEventListener("lostpointercapture",e=>endDrag(e,true));
-    handle.addEventListener("click",e=>{consume(e);if(ignoreClick){ignoreClick=false;return;}togglePanel();});
-    handle.addEventListener("keydown",e=>{
+    control.addEventListener("pointerup",e=>endDrag(e));
+    control.addEventListener("pointercancel",e=>endDrag(e,true));
+    control.addEventListener("lostpointercapture",e=>endDrag(e,true));
+    control.addEventListener("click",e=>{consume(e);if(ignoreClick){ignoreClick=false;return;}togglePanel();});
+    control.addEventListener("keydown",e=>{
       if(!["ArrowLeft","ArrowRight","ArrowUp","ArrowDown","Home","End"].includes(e.key))return;
       consume(e);
       if(side){
@@ -1892,6 +1910,7 @@ if(canViewArt){
       }
       applyPanel();resizeFrame();
     });
+    }
   }
   const fullscreenElement=()=>artDoc.fullscreenElement||artDoc.webkitFullscreenElement||null;
   const ownFullscreen=()=>fullscreenElement()===surface;
@@ -1965,6 +1984,7 @@ if(canViewArt){
     consume(e);
     if(e.key==="0")fit();else if(e.key==="-"||e.key==="_")pan.zoomOut();else pan.zoomIn();
   });
+  full.addEventListener("load",resizeFrame);
   full.addEventListener("error",()=>{if(viewer.open)announce("画作未能加载，请检查网络后重新打开");});
   const observer=typeof win.ResizeObserver==="function"?new win.ResizeObserver(resizeFrame):null;
   observer?.observe(body);observer?.observe(viewport);
