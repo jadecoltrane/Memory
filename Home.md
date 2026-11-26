@@ -352,7 +352,7 @@ dv.component.registerInterval(setInterval(tickDate, 15000));
   const round=n=>Math.round(Number(n)||0);
   const start=(owner,initialRoot)=>{
     const began=win.performance.now(),rows=[],counts={},nodes={};
-    let root=null,observer=null,timer=null,deadline=null,frame=null,previous="",revision=null,ended=false,dropped=0,scrollEvents=0,dirty=0,rootId=0;
+    let root=null,observer=null,timer=null,deadline=null,frame=null,previous=null,revision=null,ended=false,dropped=0,scrollEvents=0,newsScrollEvents=0,dirty=0,rootId=0;
     const record=(event,data={})=>{
       if(rows.length>=700){dropped++;return;}
       rows.push({ms:round(win.performance.now()-began),event,...data});
@@ -379,12 +379,12 @@ dv.component.registerInterval(setInterval(tickDate, 15000));
       }
       schedule();
     };
-    const onScroll=()=>{scrollEvents++;schedule();};
+    const onScroll=event=>{if(event.target===root)scrollEvents++;else if(event.target?.matches?.(".wb-feed-track"))newsScrollEvents++;else return;schedule();};
     const onViewport=()=>schedule();
     const onLoad=event=>{if(event.target?.tagName==="IMG"){record("image-load",{section:categorize(event.target)});schedule();}};
     const detach=()=>{
       observer?.disconnect();observer=null;
-      if(root){root.removeEventListener("scroll",onScroll);root.removeEventListener("load",onLoad,true);}
+      if(root){root.removeEventListener("scroll",onScroll,true);root.removeEventListener("load",onLoad,true);}
     };
     const findRoot=()=>{
       if(initialRoot.isConnected&&initialRoot.matches(".markdown-preview-view.workbench"))return initialRoot;
@@ -395,10 +395,10 @@ dv.component.registerInterval(setInterval(tickDate, 15000));
       if(ended)return;
       const next=findRoot();
       if(next!==root){
-        detach();root=next;rootId++;previous="";
+        detach();root=next;rootId++;previous=null;
         record("root",{id:rootId,present:Boolean(root)});
         if(root){
-          root.addEventListener("scroll",onScroll,{passive:true});
+          root.addEventListener("scroll",onScroll,{capture:true,passive:true});
           root.addEventListener("load",onLoad,true);
           if(typeof win.MutationObserver==="function"){
             observer=new win.MutationObserver(onMutations);
@@ -416,8 +416,24 @@ dv.component.registerInterval(setInterval(tickDate, 15000));
         if(nodes[name]!==node){record("section",{name,present:Boolean(node),replaced:Boolean(nodes[name]&&node)});nodes[name]=node;}
         if(node)dimensions[name]=round(node.offsetHeight);
       }
-      const value=JSON.stringify(dimensions);
-      if(value!==previous||scrollEvents){record("geometry",{...dimensions,scrollEvents});previous=value;scrollEvents=0;}
+      const track=root.querySelector(".wb-feed-track");
+      if(track){
+        dimensions.newsX=Math.round(track.scrollLeft*100)/100;
+        dimensions.newsY=Math.round(track.scrollTop*100)/100;
+        dimensions.newsScrollWidth=round(track.scrollWidth);
+        dimensions.newsClientWidth=round(track.clientWidth);
+        dimensions.newsScrollHeight=round(track.scrollHeight);
+        dimensions.newsClientHeight=round(track.clientHeight);
+      }
+      // 首条完整快照，后续仅记录变化字段；null 表示原有字段消失。
+      const delta={};
+      for(const name of new Set([...Object.keys(previous||{}),...Object.keys(dimensions)])){
+        if(!previous||previous[name]!==dimensions[name])delta[name]=dimensions[name]??null;
+      }
+      if(Object.keys(delta).length||scrollEvents||newsScrollEvents){
+        record("geometry",{...delta,...(scrollEvents?{scrollEvents}:{}),...(newsScrollEvents?{newsScrollEvents}:{})});
+        previous=dimensions;scrollEvents=0;newsScrollEvents=0;
+      }
     };
     function schedule(){
       if(ended||frame!==null)return;
@@ -432,7 +448,7 @@ dv.component.registerInterval(setInterval(tickDate, 15000));
       detach();win.visualViewport?.removeEventListener("resize",onViewport);
       win.visualViewport?.removeEventListener("scroll",onViewport);
       win.removeEventListener("pagehide",pageHide);
-      state.report=JSON.stringify({version:1,durationMs:round(win.performance.now()-began),dropped,revisionAvailable:revision!==null,events:rows},null,1);
+      state.report=JSON.stringify({version:2,geometryEncoding:"delta",durationMs:round(win.performance.now()-began),dropped,revisionAvailable:revision!==null,events:rows});
       if(reason==="timeout")new Notice("滚动诊断已结束，返回刊头点击「滚动诊断」查看报告。");
     }
     state.stop=stop;
@@ -2652,6 +2668,8 @@ const enhanceFeed=()=>{
       return style.scrollSnapAlign==="none"&&twoFit?2:1;
     };
     let active=initialIndex,frame=0,lastWidth=0,lastSize=0;
+    const setFeedAttr=(node,name,value)=>{if(value===null){if(node.hasAttribute(name))node.removeAttribute(name);}else if(node.getAttribute(name)!==value)node.setAttribute(name,value);};
+    const setFeedStyle=(node,name,value)=>{if(node.style.getPropertyValue(name)!==value)node.style.setProperty(name,value);};
     const offset=item=>item.getBoundingClientRect().left-track.getBoundingClientRect().left+track.scrollLeft-(parseFloat(getComputedStyle(track).paddingLeft)||0);
     const updatePage=()=>{
       frame=0;
@@ -2677,27 +2695,31 @@ const enhanceFeed=()=>{
           break;
         }
       }
-      current.textContent=String(Math.floor(active/size)+1);
-      total.textContent=" / "+Math.ceil(items.length/size);
+      // 相同分页位置不重复改写 DOM；保留原连续插值及无障碍语义。
+      const currentText=String(Math.floor(active/size)+1),totalText=" / "+Math.ceil(items.length/size);
+      if(current.textContent!==currentText)current.textContent=currentText;
+      if(total.textContent!==totalText)total.textContent=totalText;
       dots.forEach((dot,i)=>{
         const visible=i%size===0;
-        dot.hidden=false; // 可见性只由 CSS 容器查询控制
-        dot.tabIndex=visible?0:-1;
-        if(visible){
-          dot.removeAttribute("aria-hidden");
-          dot.setAttribute("aria-label",size===2?"第 "+(i/size+1)+" 页新闻":"第 "+(i+1)+" 条新闻");
-        }else dot.setAttribute("aria-hidden","true");
-        dot.classList.toggle("is-active",i===active);
+        if(dot.hidden)dot.hidden=false; // 可见性只由 CSS 容器查询控制
+        if(dot.tabIndex!==(visible?0:-1))dot.tabIndex=visible?0:-1;
+        setFeedAttr(dot,"aria-hidden",visible?null:"true");
+        if(visible)setFeedAttr(dot,"aria-label",size===2?"第 "+(i/size+1)+" 页新闻":"第 "+(i+1)+" 条新闻");
+        if(dot.classList.contains("is-active")!==(i===active))dot.classList.toggle("is-active",i===active);
         const weight=left?.i===right?.i?(i===active?1:0):i===left?.i?1-fraction:i===right?.i?fraction:0;
-        dot.style.setProperty("--wb-dot-width",(4+10*weight).toFixed(2)+"px");
-        dot.style.setProperty("--wb-dot-ink",(100*weight).toFixed(1)+"%");
-        if(i===active)dot.setAttribute("aria-current","true");else dot.removeAttribute("aria-current");
+        setFeedStyle(dot,"--wb-dot-width",(4+10*weight).toFixed(2)+"px");
+        setFeedStyle(dot,"--wb-dot-ink",(100*weight).toFixed(1)+"%");
+        setFeedAttr(dot,"aria-current",i===active?"true":null);
       });
     };
     const go=(index,instant=false)=>{
       const size=pageSize(),start=Math.floor(Math.max(0,Math.min(items.length-1,index))/size)*size;
       const item=items[start];
-      if(item)track.scrollTo({left:offset(item),behavior:instant||feedReducedMotion()?"auto":"smooth"});
+      if(item){
+        const target=Math.max(0,Math.min(track.scrollWidth-track.clientWidth,offset(item)));
+        if(instant&&Math.abs(track.scrollLeft-target)<0.5)return;
+        track.scrollTo({left:target,behavior:instant||feedReducedMotion()?"auto":"smooth"});
+      }
     };
     groups.forEach((group,index)=>{
       // 全文为静态阅读内容，不再创建按钮或维护开合状态。

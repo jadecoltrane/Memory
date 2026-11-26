@@ -3805,7 +3805,7 @@ body.is-mobile .workbench .wb-action-pill:not(:disabled):active,
   scroll-padding-inline:16px;
   padding:4px 16px 8px;
   scrollbar-width:none;
-  -webkit-overflow-scrolling:touch;
+  /* 交由当前 WebKit 的原生横向滚动机制，不显式请求旧式独立滚动层。 */
   overscroll-behavior-x:contain;
 }
 .workbench .wb-feed-track::-webkit-scrollbar { display:none; }
