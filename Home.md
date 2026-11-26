@@ -510,35 +510,30 @@ const rhythmHost=dv.container.closest(".markdown-preview-view.workbench, .markdo
   dv.container.closest(".workspace-leaf")||dv.container;
 const rhythmRegistry=window.__jadeWorkbenchRhythmRoots||
   (window.__jadeWorkbenchRhythmRoots=new WeakMap());
-// 所有生活区操作共用尺寸缓存；仅同视图、同宽度复用，不缓存正文或数据。
-const rhythmSizeRegistry=window.__jadeWorkbenchRhythmSizes||(window.__jadeWorkbenchRhythmSizes=new WeakMap());
 const previousRhythm=rhythmRegistry.get(rhythmHost);
-previousRhythm?.rememberSize?.();
+// 兼容旧版接管：停止可能仍在运行的旧尺寸观察器，不再建立人工高度缓存。
 previousRhythm?.stopSizeObserver?.();
-const previousSize=rhythmSizeRegistry.get(rhythmHost);
 // 日记编辑状态仅在同一阅读/编辑视图的内存中保留，跨 Dataview 重绘恢复。
 const diaryRegistry=window.__jadeWorkbenchDiaryDrafts||(window.__jadeWorkbenchDiaryDrafts=new WeakMap());
 let diaryState=diaryRegistry.get(rhythmHost);
-if(!diaryState){diaryState={open:false,text:"",status:"",path:"",saving:false,holdHeight:0,sync:null,owner:null};diaryRegistry.set(rhythmHost,diaryState);}
+if(!diaryState){diaryState={open:false,text:"",status:"",path:"",saving:false,sync:null,owner:null};diaryRegistry.set(rhythmHost,diaryState);}
+delete diaryState.holdHeight;
 // DataviewJSRenderer.render 会先清空 container，再执行脚本。复用同一个代码块上次已完成的 DOM，
 // 新卡离屏构建；仅同一 container 内保留旧画面，禁止跨视图移动 DOM。
 const lifeContainer=dv.container;
+// 清除历史版本写入的最小高度；已完成旧 DOM 自身提供真实占位。
+lifeContainer.style.removeProperty("min-height");
 const retainedRoot=previousRhythm?.container===lifeContainer
   ?(previousRhythm.ready?previousRhythm.root:previousRhythm.retainedRoot):null;
 for(const old of rhythmHost.querySelectorAll(".wb-habits"))if(old!==retainedRoot)old.remove();
 if(retainedRoot){
+  retainedRoot.style.removeProperty("min-height");
   retainedRoot.inert=true;
   lifeContainer.append(retainedRoot);
 }
 const root=lifeContainer.ownerDocument.createElement("div");
 root.className="wb-habits";
 if(!retainedRoot)lifeContainer.append(root);
-const hostWidth=rhythmHost.clientWidth;
-if(previousSize?.height>0&&hostWidth>0&&Math.abs(previousSize.width-hostWidth)<2){
-  root.style.minHeight=previousSize.height+"px";
-}else if(diaryState.open&&diaryState.holdHeight>0){
-  root.style.minHeight=diaryState.holdHeight+"px";
-}
 const everydayHeading=root.createEl("div",{cls:"wb-life-editorial-heading",text:"EVERYDAY"});
 const everydayBody=root.createEl("div",{cls:"wb-everyday-body"});
 const lifeBody=everydayBody.createEl("div",{cls:"wb-everyday-main"});
@@ -547,7 +542,6 @@ const lifeCore=lifeBody.createEl("div",{cls:"wb-life-core wb-life-mockup-layout 
 const recentSlot=lifeCore.createEl("div",{cls:"wb-life-quick-slot"});
 const resetLifeBody=()=>{for(const child of Array.from(lifeCore.children))if(child!==recentSlot)child.remove();};
 lifeCore.createEl("div",{cls:"wb-rhythm-loading",text:"正在加载今日概览…",attr:{"aria-live":"polite"}});
-let lifeReady=false,lifeSizeObserver=null;
 const rhythmInstance={root,container:lifeContainer,retainedRoot,ready:false};
 rhythmRegistry.set(rhythmHost,rhythmInstance);
 const publishLifeRoot=()=>{
@@ -555,41 +549,17 @@ const publishLifeRoot=()=>{
     if(retainedRoot?.parentElement===lifeContainer)retainedRoot.replaceWith(root);
     else lifeContainer.append(root);
   }
-  root.style.removeProperty("min-height");
   rhythmInstance.retainedRoot=null;
 };
 // 实例身份+Dataview 的 dispose 才是生命周期边界；root.isConnected 在首次挂载前可能为 false。
 const rhythmActive=()=>rhythmRegistry.get(rhythmHost)===rhythmInstance;
-const rememberLifeSize=()=>{
-  if(!lifeReady||!rhythmActive()||!root.isConnected)return;
-  const width=rhythmHost.clientWidth,height=root.offsetHeight;
-  if(width>0&&height>0){
-    rhythmSizeRegistry.set(rhythmHost,{width,height});
-    // 外层占位在 Dataview 清空 innerHTML 时仍然有效；只随真实卡片尺寸更新。
-    const heightValue=height+"px";
-    if(lifeContainer.style.minHeight!==heightValue)lifeContainer.style.minHeight=heightValue;
-  }
-};
-const stopLifeSizeObserver=()=>{lifeSizeObserver?.disconnect();lifeSizeObserver=null;};
-rhythmInstance.rememberSize=rememberLifeSize;
-rhythmInstance.stopSizeObserver=stopLifeSizeObserver;
-const startLifeSizeObserver=()=>{
-  if(lifeSizeObserver)return;
-  const RO=root.ownerDocument.defaultView?.ResizeObserver;
-  if(typeof RO==="function"){
-    lifeSizeObserver=new RO(rememberLifeSize);
-    lifeSizeObserver.observe(root);
-  }
-};
-// 只读尺寸监听，不写 DOM、不轮询；实例卸载或接管时清理。
+// 不监听或强制卡片高度；由实际内容自然决定，避免收起时二次缩短。
 if(dv.component?.register)dv.component.register(()=>{
-  rememberLifeSize();stopLifeSizeObserver();
   if(diaryState.owner===rhythmInstance){diaryState.sync=null;diaryState.owner=null;}
   if(rhythmRegistry.get(rhythmHost)===rhythmInstance){
     rhythmRegistry.delete(rhythmHost);
     root.remove();
     if(retainedRoot?.parentElement===lifeContainer)retainedRoot.remove();
-    lifeContainer.style.removeProperty("min-height");
   }
 });
 // EVERYDAY 唯一近期入口实例；直接在稳定插槽内创建，不从其他 Dataview 块移动节点。
@@ -849,10 +819,9 @@ function rewriteMonthGoals(text,key,main){
 async function render(){
   const thisRender=++renderSerial;
   if(!rhythmActive())return;
-  rememberLifeSize();
   // 「相关页面」在 Home 底部默认收起，不继承上次展开状态。
   // 异步读取时保留现有内容或加载提示，只有成功拿到最新数据才清屏重画。
-  if(!weekFile){resetLifeBody();label(lifeCore,"请先同步每周计划文件。");publishLifeRoot();lifeContainer.style.removeProperty("min-height");return;}
+  if(!weekFile){resetLifeBody();label(lifeCore,"请先同步每周计划文件。");publishLifeRoot();return;}
   let weekTasks,dayTasks,fitnessText="";
   try{
     if(!weekFile)throw Error("Missing weekly file");
@@ -863,7 +832,7 @@ async function render(){
     if(thisRender===renderSerial&&rhythmActive()){
       resetLifeBody();
       label(lifeCore,"生活节奏暂时无法读取，请确认「每周计划」已同步。");
-      publishLifeRoot();lifeContainer.style.removeProperty("min-height");
+      publishLifeRoot();
     }
     console.warn("Home 生活节奏读取失败",e);
     return;
@@ -1038,7 +1007,6 @@ async function render(){
       const fixedReplacement=nextToday.map(text=>[nowDate,text]);
       const next=rewritePlanRows(raw,"确定日期",
         replaceMatchingRows(allFixed,r=>r[0]===nowDate,fixedReplacement));
-      rememberLifeSize();
       if(next!==raw)await app.vault.modify(weekFile,next);
       new Notice("今日计划已保存",1600);
       await render();
@@ -1270,7 +1238,6 @@ async function render(){
       weekSave.setAttribute("aria-busy","true");weekSave.setText("保存中…");
       try{
         if(typeof app.vault.process!=="function")throw Error("当前 Obsidian 版本不支持安全保存，请更新后重试。");
-        rememberLifeSize();
         await app.vault.process(weekFile,raw=>{
           const liveDay=Date.parse(beijingDay()+"T00:00:00Z");
           const liveMonday=new Date(liveDay-((new Date(liveDay).getUTCDay()+6)%7)*86400000).toISOString().slice(0,10);
@@ -1320,7 +1287,7 @@ async function render(){
   const closeDiaryEditor=(discard=false)=>{
     if(diaryState.saving)return;
     if(discard){diaryState.text="";diaryState.status="";diaryState.path="";}
-    diaryState.open=false;diaryState.holdHeight=0;
+    diaryState.open=false;
     syncDiaryUI();
     diaryToggle.focus({preventScroll:true});
   };
@@ -1354,7 +1321,6 @@ async function render(){
   };
   const diaryPathFor=date=>({folder:"Diary/"+date.slice(0,4),path:"Diary/"+date.slice(0,4)+"/"+date.slice(0,7)+".md"});
   const ensureDiaryFile=async(date,entry)=>{
-    rememberLifeSize();
     if(typeof app.vault.process!=="function")throw Error("Vault.process unavailable");
     const {folder,path}=diaryPathFor(date);
     if(!app.vault.getAbstractFileByPath(folder)){
@@ -1386,7 +1352,6 @@ async function render(){
     return {state,path};
   };
   const removeDiaryEntry=async(date,entry)=>{
-    rememberLifeSize();
     if(typeof app.vault.process!=="function")throw Error("Vault.process unavailable");
     const {path}=diaryPathFor(date),file=app.vault.getAbstractFileByPath(path);
     if(!file)return "missing";
@@ -1581,7 +1546,6 @@ async function render(){
     if(serial!==activitySyncSerial||thisRender!==renderSerial||!rhythmActive())return;
     applyWeeklyActivity(lineSets,today,todayLines);
     applyTodayProgressSummary(todayLines);
-    rememberLifeSize();
   };
   // 首次日记回显与月度、餐食读取并行；提交前等待完成，避免可见卡片分段增高。
   const initialDiarySync=Promise.allSettled([syncTodayCompletionChecks(),syncActivityViews()]);
@@ -1589,7 +1553,6 @@ async function render(){
     const entry=diaryInput.value;
     if(diaryState.saving||!entry.trim())return;
     diaryState.text=entry;diaryState.saving=true;diaryState.status="保存中…";diaryState.path="";
-    diaryState.holdHeight=root.offsetHeight;
     syncDiaryUI();
     try{
       const date=beijingDay();
@@ -1691,7 +1654,6 @@ async function render(){
         const current=parseMonthlyGoal(list(raw,"月度目标"),monthKey);
         if(current.main!==goals.main)throw Error("计划已由其他设备修改，请刷新首页后重新编辑。");
         const next=rewriteMonthGoals(raw,monthKey,value);
-        rememberLifeSize();
         if(next!==raw)await app.vault.modify(monthGoalFile,next);
         new Notice("本月方向已保存",1600);
         await render();
@@ -1774,8 +1736,7 @@ async function render(){
   lifeCore.append(...draft.children);
   diaryState.owner=rhythmInstance;diaryState.sync=syncDiaryUI;
   publishLifeRoot();
-  lifeReady=true;rhythmInstance.ready=true;rememberLifeSize();startLifeSizeObserver();
-  if(diaryState.open&&root.isConnected)diaryState.holdHeight=root.offsetHeight;
+  rhythmInstance.ready=true;
   lastRenderedDate=nowDate;
   rhythmInstance.refreshMonthLabel?.();
 }
@@ -1791,7 +1752,7 @@ void render().catch(e=>{
   if(rhythmActive()){
     resetLifeBody();
     label(lifeCore,"今日概览暂时无法显示，请重新打开首页。");
-    publishLifeRoot();lifeContainer.style.removeProperty("min-height");
+    publishLifeRoot();
   }
   console.warn("Home 生活节奏渲染失败",e);
 });
