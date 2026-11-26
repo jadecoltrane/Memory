@@ -807,7 +807,8 @@ async function render(){
   }
   // 旧一轮异步读取较晚完成时，不能再把「近期安排」叠加到新一轮界面。
   if(thisRender!==renderSerial||!rhythmActive())return;
-  resetLifeBody();
+  // 在离屏容器构建完整计划，旧卡及近期页签一直保留到全部初始读取完成。
+  const draft=lifeCore.ownerDocument.createElement("div");
   // 短动效只由真实用户操作触发；重新渲染和初始同步不播放。
   const lifeMotions=new WeakMap();
   const lifeCanAnimate=el=>rhythmActive()&&el?.isConnected&&typeof el.animate==="function"&&!el.ownerDocument.defaultView?.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
@@ -824,12 +825,10 @@ async function render(){
   };
   const cn=Object.fromEntries(new Intl.DateTimeFormat("en-US",{timeZone:"Asia/Shanghai",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",hourCycle:"h23"}).formatToParts(new Date()).filter(p=>p.type!=="literal").map(p=>[p.type,p.value]));
   const nowDate=[cn.year,cn.month,cn.day].join("-"),dateUTC=Date.parse(nowDate+"T00:00:00Z");
-  if(lastRenderedDate!==nowDate)lastRenderedDate=nowDate;
-  rhythmInstance.refreshMonthLabel?.();
   const day=new Date(dateUTC).getUTCDay();
   const weekMonday=new Date(dateUTC-((day+6)%7)*86400000).toISOString().slice(0,10);
   // EVERYDAY 使用「今日主视觉卡 + 月度辅助信息面板」；数据来源和交互逻辑保持不变。
-  const todayArea=lifeCore.createEl("section",{cls:"wb-life-section wb-life-today wb-life-primary-card"});
+  const todayArea=draft.createEl("section",{cls:"wb-life-section wb-life-today wb-life-primary-card"});
   const todayPlan=todayArea.createEl("section",{cls:"wb-today-plan"});
   const todayHead=todayPlan.createEl("div",{cls:"wb-today-head"});
   const todayTitle=todayHead.createEl("div",{cls:"wb-today-title-group wb-date-pair"});
@@ -1010,7 +1009,7 @@ async function render(){
   // 饮食是单独的灵感，不把菜式当成今天已确定的计划。
   const mealArea=todayMeta.createEl("section",{cls:"wb-meta-group wb-meal-group"});
   // 右侧是同一张白色总卡里的辅助信息列，不再单独包一张卡。
-  const plansArea=lifeCore.createEl("section",{cls:"wb-life-section wb-life-plan wb-life-support-panel"});
+  const plansArea=draft.createEl("section",{cls:"wb-life-section wb-life-plan wb-life-support-panel"});
   const weekFocus=plansArea.createEl("section",{cls:"wb-week-focus wb-side-week-focus"});
   const weekEditTrigger=weekFocus.createEl("button",{cls:"wb-week-focus-title wb-week-edit-trigger",attr:{
     type:"button","aria-label":"编辑本周重点","aria-expanded":"false",title:"编辑本周重点"
@@ -1507,9 +1506,8 @@ async function render(){
       });
     });
   };
-  syncTodayCompletionChecks();
-  syncWeeklyActivity();
-  syncTodayProgressSummary();
+  // 首次日记回显与月度、餐食读取并行；提交前等待完成，避免可见卡片分段增高。
+  const initialDiarySync=Promise.allSettled([syncTodayCompletionChecks(),syncWeeklyActivity(),syncTodayProgressSummary()]);
   diarySave.addEventListener("click",async()=>{
     const entry=diaryInput.value;
     if(!entry.trim())return;
@@ -1685,10 +1683,18 @@ async function render(){
     if(e.key==="Escape"){
       diaryEditor.hidden=true;
       diaryToggle.setAttribute("aria-expanded","false");
-      diaryToggle.focus();
+      diaryToggle.focus({preventScroll:true});
     }
   });
 
+  const diaryResults=await initialDiarySync;
+  for(const result of diaryResults)if(result.status==="rejected")console.warn("Home 日记初始回显失败",result.reason);
+  if(thisRender!==renderSerial||!rhythmActive())return;
+  // 同一同步提交内保留稳定页签、替换两个已完整构建的栏目；不主动写 scrollTop。
+  resetLifeBody();
+  lifeCore.append(...draft.children);
+  lastRenderedDate=nowDate;
+  rhythmInstance.refreshMonthLabel?.();
 }
 // 每分钟轻量检查北京时间日期；跨日重新渲染，重置「今日已推」按钮状态。
 dv.component.registerInterval(setInterval(()=>{
