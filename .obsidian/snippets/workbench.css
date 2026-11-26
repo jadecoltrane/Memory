@@ -3917,16 +3917,19 @@ body.is-mobile .workbench .wb-action-pill:not(:disabled):active,
   overflow-wrap:anywhere;
 }
 .workbench .wb-feed-carousel-mode .wb-feed-source-link { display:inline; margin:0 !important; color:inherit; }
-.workbench .wb-feed-carousel-mode .wb-feed-source a.external-link[href] {
-  color:var(--wb-feed-source-color) !important;
+.workbench .wb-feed-carousel-mode .wb-feed-source a.external-link[href],
+.workbench .wb-painting-guide > p.wb-painting-guide-source a.external-link[href] {
+  color:var(--wb-muted-text) !important;
   text-decoration:none !important;
 }
 @media (hover:hover) and (pointer:fine) {
-  .workbench .wb-feed-carousel-mode .wb-feed-source a.external-link[href]:hover {
+  .workbench .wb-feed-carousel-mode .wb-feed-source a.external-link[href]:hover,
+  .workbench .wb-painting-guide > p.wb-painting-guide-source a.external-link[href]:hover {
     color:var(--text-normal) !important; text-decoration:underline !important;
   }
 }
-.workbench .wb-feed-carousel-mode .wb-feed-source a.external-link[href]:focus-visible { outline:2px solid var(--interactive-accent); outline-offset:2px; }
+.workbench .wb-feed-carousel-mode .wb-feed-source a.external-link[href]:focus-visible,
+.workbench .wb-painting-guide > p.wb-painting-guide-source a.external-link[href]:focus-visible { outline:2px solid var(--interactive-accent); outline-offset:2px; }
 .workbench .wb-feed-carousel-mode .wb-feed-pagination {
   display:flex;
   justify-content:center;
@@ -4859,7 +4862,9 @@ body:not(.is-mobile) .workbench .wb-life-primary-card .wb-training-value > .wb-t
   font-family:var(--wb-editorial-ui);
   font-weight:var(--wb-editorial-body-weight);
   color:var(--wb-muted-text);
+  overflow-wrap:anywhere;
 }
+.workbench .wb-painting-guide > p.wb-painting-guide-source > strong { font-weight:inherit !important; }
 /* Keep cached legacy icon text hidden without font-size:0. */
 .workbench .wb-reroll-glyph,.workbench .wb-feed-toggle { overflow:hidden; text-indent:-9999px; }
 .workbench .wb-feed-toggle::before { text-indent:0; }
