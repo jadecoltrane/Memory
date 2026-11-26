@@ -3817,13 +3817,14 @@ body.is-mobile .workbench .wb-action-pill:not(:disabled):active,
   box-sizing:border-box;
   overflow-x:auto;
   overflow-y:hidden;
-  scroll-snap-type:x mandatory;
   scroll-padding-inline:16px;
   padding:4px 16px 8px;
   scrollbar-width:none;
   /* 交由当前 WebKit 的原生横向滚动机制，不显式请求旧式独立滚动层。 */
   overscroll-behavior-x:contain;
 }
+/* 手机 NEWS 保留自由横滑；仅桌面使用强制横向吸附，避免移动 WebKit 滚动校正干扰纵向浏览。 */
+body:not(.is-mobile) .workbench .wb-feed-carousel-mode .wb-feed-track { scroll-snap-type:x mandatory; }
 .workbench .wb-feed-track::-webkit-scrollbar { display:none; }
 .workbench .wb-feed-carousel-mode .wb-feed-item {
   box-sizing:border-box;
