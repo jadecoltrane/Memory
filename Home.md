@@ -1724,268 +1724,267 @@ const renderGuideRows=host=>{
 const canViewArt=Boolean(p["painting-url"]&&typeof artDoc.createElement("dialog").showModal==="function");
 let openGuideViewer=null;
 if(canViewArt){
-  const viewer=banner.createEl("dialog",{cls:"wb-art-viewer is-immersive",attr:{"aria-label":"全屏赏画",autofocus:""}});
-  // Fullscreen API 不允许对 dialog 本身发起请求；独立内容面是原生全屏目标。
-  const surface=viewer.createEl("div",{cls:"wb-art-viewer-surface"});
-  const toolbar=surface.createEl("div",{cls:"wb-art-viewer-toolbar"});
-  const guideToggle=toolbar.createEl("button",{cls:"wb-art-viewer-control wb-art-viewer-guide-toggle",text:"收起讲解",attr:{type:"button","aria-expanded":"true"}});
-  guideToggle.hidden=!guide;
-  const close=toolbar.createEl("button",{cls:"wb-art-viewer-control",text:"退出全屏",attr:{type:"button","aria-label":"退出全屏赏画"}});
-  const viewerBody=surface.createEl("div",{cls:"wb-art-viewer-body"});
-  const viewport=viewerBody.createEl("div",{cls:"wb-art-viewer-viewport",attr:{tabindex:"0","aria-label":"全屏画作："+bimg.alt+"；双击、双指或滚轮缩放，拖动查看细节，键盘加减号缩放，0恢复完整画幅"}});
-  const stage=viewport.createEl("div",{cls:"wb-art-viewer-stage"});
-  const imageHit=stage.createEl("div",{cls:"wb-art-viewer-image-hit"});
-  const full=imageHit.createEl("img",{cls:"wb-art-viewer-image",attr:{alt:bimg.alt,draggable:"false"}});
-  full.style.pointerEvents="none";
-  let section=null,guideTitle=null;
-  if(guide){
-    section=viewerBody.createEl("section",{cls:"wb-painting-guide wb-art-viewer-guide",attr:{tabindex:"0","aria-label":"看懂这幅画"}});
-    guideTitle=section.createEl("div",{cls:"wb-art-viewer-guide-title",text:"看懂这幅画"});
-    renderGuideRows(section);
-  }
-  const consume=event=>{if(event.cancelable)event.preventDefault();event.stopImmediatePropagation();};
+  // 单页数字美术馆：画布、可调讲解栏、唯一关闭入口。缩放交给本地固定版本 Panzoom。
   const win=artDoc.defaultView;
-  let keyboardFocus=false,artTrigger=imgWrap,scale=1,guideScroll=0,frame=0;
-  let nativeActive=false,nativePending=false,disposed=false,guideOpen=false;
+  const viewer=banner.createEl("dialog",{cls:"wb-art-viewer",attr:{"aria-label":"赏画",autofocus:""}});
+  const surface=viewer.createEl("div",{cls:"wb-art-viewer-surface"});
+  const header=surface.createEl("div",{cls:"wb-art-viewer-toolbar"});
+  const name=String(bimg.alt||"每日画作");
+  const titleParts=name.match(/^(.+?)《(.+?)》(?:\((.*?)\))?$/);
+  header.createEl("div",{cls:"wb-art-viewer-name",text:titleParts?titleParts[2]:name});
+  const close=header.createEl("button",{cls:"wb-art-viewer-close",text:"×",attr:{type:"button","aria-label":"关闭赏画"}});
+  const body=surface.createEl("div",{cls:"wb-art-viewer-body"});
+  const viewport=body.createEl("div",{cls:"wb-art-viewer-viewport",attr:{tabindex:"0","aria-label":"画作，双指、双击或滚轮缩放；拖动查看细节；键盘加减号缩放，0恢复全图"}});
+  const stage=viewport.createEl("div",{cls:"wb-art-viewer-stage"});
+  const full=stage.createEl("img",{cls:"wb-art-viewer-image",attr:{alt:name,draggable:"false"}});
+  const status=viewport.createEl("div",{cls:"wb-art-viewer-status",attr:{role:"status"}});
+  status.hidden=true;
+  let handle=null,section=null,reading=null;
+  if(guide){
+    handle=body.createEl("button",{cls:"wb-art-viewer-handle",attr:{type:"button","aria-expanded":"true","aria-label":"拖动调整讲解，点击收起"}});
+    handle.createEl("span",{cls:"wb-art-viewer-grip",attr:{"aria-hidden":"true"}});
+    handle.createEl("span",{cls:"wb-art-viewer-handle-label",text:"讲解"});
+    section=body.createEl("section",{cls:"wb-art-viewer-panel",attr:{"aria-label":"作品讲解"}});
+    reading=section.createEl("div",{cls:"wb-art-viewer-guide wb-painting-guide",attr:{tabindex:"0"}});
+    reading.createEl("div",{cls:"wb-art-viewer-work-title",text:titleParts?titleParts[2]:name});
+    if(titleParts)reading.createEl("div",{cls:"wb-art-viewer-work-meta",text:[titleParts[1],titleParts[3]].filter(Boolean).join(" · ")});
+    renderGuideRows(reading);
+  }
+  const consume=e=>{if(e.cancelable)e.preventDefault();e.stopImmediatePropagation();};
+  const clamp=(v,min,max)=>Math.min(max,Math.max(min,v));
+  let engine=null,enginePromise=null,pan=null,disposed=false,opening=0,raf=0;
+  let trigger=imgWrap,keyboard=false,nativeActive=false,nativePending=false;
+  let side=false,panelSize=0,deskFraction=.30,mobileSnap=.44,rememberDesk=.30,rememberMobile=.44,drag=null,ignoreClick=false,guideScroll=0;
+  let lastW=0,lastH=0;
+  // 已审阅的固定版本随 vault 同步；不使用 CDN，不把第三方对象挂到全局。
+  const getEngine=()=>{
+    if(engine)return Promise.resolve(engine);
+    if(!enginePromise){
+      enginePromise=app.vault.adapter.read("Meta/vendor/panzoom-4.6.2.min.js").then(source=>{
+        if(!source.includes("Panzoom 4.6.2"))throw Error("Unexpected Panzoom version");
+        const mod={exports:{}};
+        const make=new win.Function("module","exports","window","document",source+"\n;return module.exports;");
+        const factory=make(mod,mod.exports,win,artDoc);
+        if(typeof factory!=="function")throw Error("Panzoom factory missing");
+        engine=factory;return factory;
+      }).catch(error=>{enginePromise=null;throw error;});
+    }
+    return enginePromise;
+  };
+  const announce=message=>{status.setText(message);status.hidden=!message;};
+  const fit=()=>{if(pan)pan.reset({animate:false});};
+  const mountEngine=async ticket=>{
+    try{
+      const factory=await getEngine();
+      if(disposed||!viewer.open||ticket!==opening||pan)return;
+      // 变换对象与画布等大，图片 object-fit:contain。引擎的 outside 约束限定画布，
+      // 让整幅图所有角落可达，同时防止画布被拖离视窗。
+      pan=factory(stage,{canvas:true,minScale:1,maxScale:6,startScale:1,
+        contain:"outside",panOnlyWhenZoomed:true,pinchAndPan:true,step:.35,
+        touchAction:"none",cursor:"grab",overflow:"hidden",animate:false});
+      lastW=viewport.clientWidth;lastH=viewport.clientHeight;
+      announce("");
+    }catch(error){
+      if(!disposed&&viewer.open&&ticket===opening){
+        announce("缩放组件暂不可用 · 重新打开赏画可重试");
+        console.warn("赏画缩放组件加载失败",error);
+      }
+    }
+  };
+  // 提前读本地库，首页仍即时显示；打开时复用，失败下次自动重试。
+  void getEngine().catch(()=>{});
+  const unmountEngine=()=>{
+    if(pan){pan.destroy();pan.resetStyle();pan=null;}
+    stage.style.removeProperty("transform");stage.style.removeProperty("transition");
+    lastW=lastH=0;
+  };
+  const setSize=(value)=>{
+    if(!handle||!section)return;
+    const max=side?Math.min(body.clientWidth*.55,650):Math.max(0,(body.clientHeight-44)*.78);
+    panelSize=clamp(value,0,max);
+    const wasClosed=section.hidden,closed=panelSize<1;
+    if(closed&&!wasClosed)guideScroll=reading.scrollTop;
+    body.style.setProperty("--wb-art-panel-size",panelSize+"px");
+    section.hidden=closed;
+    body.classList.toggle("is-panel-closed",closed);
+    handle.setAttribute("aria-expanded",String(!closed));
+    handle.setAttribute("aria-label",closed?"展开讲解，或拖动调整大小":"拖动调整讲解，点击收起");
+    if(!closed&&wasClosed)reading.scrollTop=guideScroll;
+  };
+  const panelLimit=()=>side?Math.min(body.clientWidth*.55,650):Math.max(0,(body.clientHeight-44)*.78);
+  const deskSize=fraction=>fraction===0?0:Math.min(panelLimit(),Math.max(Math.min(260,panelLimit()),body.clientWidth*fraction));
+  const mobileSize=fraction=>Math.max(0,body.clientHeight-44)*fraction;
+  const applyPanel=()=>{
+    if(!handle||!viewer.open)return;
+    side=!artDoc.body.classList.contains("is-mobile")&&body.clientWidth>=760;
+    body.classList.toggle("is-side",side);
+    setSize(side?deskSize(deskFraction):mobileSize(mobileSnap));
+  };
+  const resizeFrame=()=>{
+    if(!viewer.open||disposed||raf)return;
+    raf=win.requestAnimationFrame(()=>{
+      raf=0;
+      if(!viewer.open||disposed)return;
+      if(!drag)applyPanel();
+      const w=viewport.clientWidth,h=viewport.clientHeight;
+      if(w!==lastW||h!==lastH){lastW=w;lastH=h;fit();}
+    });
+  };
+  const togglePanel=()=>{
+    if(!handle)return;
+    if(side){
+      if(panelSize>0){rememberDesk=deskFraction||.30;deskFraction=0;}
+      else deskFraction=rememberDesk||.30;
+    }else{
+      if(panelSize>0){rememberMobile=mobileSnap||.44;mobileSnap=0;}
+      else mobileSnap=rememberMobile||.44;
+    }
+    applyPanel();resizeFrame();
+  };
+  if(handle){
+    handle.addEventListener("pointerdown",e=>{
+      if(e.button!==0)return;
+      ignoreClick=false;
+      drag={id:e.pointerId,start:side?e.clientX:e.clientY,size:panelSize,moved:false,side};
+      try{handle.setPointerCapture(e.pointerId);}catch(_){}
+    });
+    handle.addEventListener("pointermove",e=>{
+      if(!drag||e.pointerId!==drag.id)return;
+      const delta=drag.start-(drag.side?e.clientX:e.clientY);
+      if(Math.abs(delta)>4)drag.moved=true;
+      if(!drag.moved)return;
+      consume(e);setSize(drag.size+delta);resizeFrame();
+    });
+    const endDrag=(e,cancelled=false)=>{
+      if(!drag||drag.id!==e.pointerId)return;
+      const moved=drag.moved;drag=null;
+      if(moved){
+        ignoreClick=true;
+        if(side){
+          const size=panelSize<120?0:Math.max(260,panelSize);
+          deskFraction=body.clientWidth?clamp(size/body.clientWidth,0,.55):.30;
+          if(deskFraction)rememberDesk=deskFraction;
+        }else{
+          const choices=[0,.44,.76],height=Math.max(1,body.clientHeight-44);
+          mobileSnap=choices.reduce((best,v)=>Math.abs(v-panelSize/height)<Math.abs(best-panelSize/height)?v:best,0);
+          if(mobileSnap)rememberMobile=mobileSnap;
+        }
+        applyPanel();resizeFrame();
+      }
+      if(cancelled)ignoreClick=false;
+    };
+    handle.addEventListener("pointerup",e=>endDrag(e));
+    handle.addEventListener("pointercancel",e=>endDrag(e,true));
+    handle.addEventListener("lostpointercapture",e=>endDrag(e,true));
+    handle.addEventListener("click",e=>{consume(e);if(ignoreClick){ignoreClick=false;return;}togglePanel();});
+    handle.addEventListener("keydown",e=>{
+      if(!["ArrowLeft","ArrowRight","ArrowUp","ArrowDown","Home","End"].includes(e.key))return;
+      consume(e);
+      if(side){
+        if(e.key==="Home")deskFraction=0;
+        else if(e.key==="End")deskFraction=.55;
+        else deskFraction=clamp(deskFraction+(e.key==="ArrowLeft"||e.key==="ArrowUp"?.05:-.05),0,.55);
+        if(deskFraction)rememberDesk=deskFraction;
+      }else{
+        const choices=[0,.44,.76],idx=Math.max(0,choices.indexOf(mobileSnap));
+        mobileSnap=e.key==="Home"?0:e.key==="End"?.76:choices[clamp(idx+(e.key==="ArrowUp"||e.key==="ArrowLeft"?1:-1),0,2)];
+        if(mobileSnap)rememberMobile=mobileSnap;
+      }
+      applyPanel();resizeFrame();
+    });
+  }
   const fullscreenElement=()=>artDoc.fullscreenElement||artDoc.webkitFullscreenElement||null;
-  const ownsFullscreen=()=>fullscreenElement()===surface;
-  const exitNative=()=>{
-    if(!ownsFullscreen())return;
+  const ownFullscreen=()=>fullscreenElement()===surface;
+  const leaveNative=()=>{
+    if(!ownFullscreen())return;
     const exit=artDoc.exitFullscreen||artDoc.webkitExitFullscreen;
     if(typeof exit==="function")try{Promise.resolve(exit.call(artDoc)).catch(()=>{});}catch(_){}
   };
-  let drag=null,touchState=null,lastTap=null;
-  const clamp=(v,lo,hi)=>Math.max(lo,Math.min(hi,v));
-  const center=()=>{const r=viewport.getBoundingClientRect();return {x:r.left+viewport.clientWidth/2,y:r.top+viewport.clientHeight/2};};
-  // 画布使用真实布局尺寸，不用 transform 制造不可滚达的负坐标。
-  const layout=(next=scale,origin=null,target=origin)=>{
-    if(!viewer.open||!full.naturalWidth||!full.naturalHeight)return;
-    const vw=viewport.clientWidth,vh=viewport.clientHeight;
-    if(vw<1||vh<1)return;
-    const before=full.getBoundingClientRect();
-    const at=origin||center(),dest=target||at;
-    const fx=before.width?clamp((at.x-before.left)/before.width,0,1):.5;
-    const fy=before.height?clamp((at.y-before.top)/before.height,0,1):.5;
-    scale=clamp(next,1,6);
-    const ratio=Math.min(vw/full.naturalWidth,vh/full.naturalHeight);
-    const iw=full.naturalWidth*ratio*scale,ih=full.naturalHeight*ratio*scale;
-    stage.style.width=Math.max(vw,iw)+"px";
-    stage.style.height=Math.max(vh,ih)+"px";
-    imageHit.style.width=iw+"px";
-    imageHit.style.height=ih+"px";
-    viewport.classList.toggle("is-detail",scale>1.001);
-    const after=full.getBoundingClientRect();
-    viewport.scrollLeft+=after.left+fx*after.width-dest.x;
-    viewport.scrollTop+=after.top+fy*after.height-dest.y;
-    if(scale===1){viewport.scrollLeft=0;viewport.scrollTop=0;}
-  };
-  const scheduleLayout=()=>{
-    if(!viewer.open)return;
-    if(frame)win.cancelAnimationFrame(frame);
-    frame=win.requestAnimationFrame(()=>{frame=0;layout();});
-  };
-  const clearPointers=()=>{
-    const id=drag?.id;drag=null;touchState=null;lastTap=null;
-    if(id!==undefined)try{if(viewport.hasPointerCapture(id))viewport.releasePointerCapture(id);}catch(_){}
-  };
-  const toggleDetail=at=>layout(scale>1.001?1:2.5,at);
-  const setGuide=(on)=>{
-    if(!viewer.open||!section||on===guideOpen)return;
-    clearPointers();
-    if(!on)guideScroll=section.scrollTop;
-    guideOpen=on;
-    viewer.classList.toggle("is-guide-open",on);
-    guideToggle.setText(on?"收起讲解":"讲解");
-    guideToggle.setAttribute("aria-expanded",String(on));
-    if(on)section.scrollTop=guideScroll;
-    else if(section.contains(artDoc.activeElement))guideToggle.focus({preventScroll:true});
-    // 每次开合都完整适配新的画布空间；保持全屏状态与阅读位置。
-    scale=1;layout(1);scheduleLayout();
-  };
-  const closeArt=()=>{
-    exitNative();
-    if(viewer.open)viewer.close();
-  };
+  const closeArt=()=>{leaveNative();if(viewer.open)viewer.close();};
   const onNativeChange=()=>{
-    const was=nativeActive;
-    nativeActive=ownsFullscreen();
-    if(nativeActive&&(disposed||!viewer.open)){exitNative();return;}
-    // 系统退出原生全屏时直接回首页，不回到第二层弹窗。
+    const was=nativeActive;nativeActive=ownFullscreen();
+    if(nativeActive&&(!viewer.open||disposed)){leaveNative();return;}
     if(was&&!nativeActive&&viewer.open){viewer.close();return;}
-    if(viewer.open)scheduleLayout();
+    resizeFrame();
   };
   const requestNative=()=>{
-    // 在首页的真实点击/键盘事件内同步请求；失败保留无边框整页赏画。
-    if(disposed||!viewer.open||ownsFullscreen()||fullscreenElement()||nativePending)return;
+    if(fullscreenElement()||nativePending)return;
     const request=surface.requestFullscreen||surface.webkitRequestFullscreen;
     if(typeof request!=="function"||(artDoc.fullscreenEnabled===false&&!artDoc.webkitFullscreenEnabled))return;
     nativePending=true;
-    try{
-      Promise.resolve(request.call(surface)).then(()=>{
-        nativePending=false;
-        onNativeChange();
-        if(viewer.open)scheduleLayout();
-      },()=>{
-        nativePending=false;
-        if(viewer.open)scheduleLayout();
-      });
-    }catch(_){nativePending=false;if(viewer.open)scheduleLayout();}
+    try{Promise.resolve(request.call(surface)).then(()=>{nativePending=false;onNativeChange();},()=>{nativePending=false;resizeFrame();});}
+    catch(_){nativePending=false;}
   };
-  artDoc.addEventListener("fullscreenchange",onNativeChange);
-  artDoc.addEventListener("webkitfullscreenchange",onNativeChange);
-  const openArt=(fromKeyboard,trigger=imgWrap)=>{
-    if(viewer.open||!viewer.isConnected||disposed)return;
-    keyboardFocus=fromKeyboard;artTrigger=trigger;
-    clearPointers();scale=1;guideScroll=0;
-    guideOpen=Boolean(section);
-    viewer.classList.toggle("is-guide-open",guideOpen);
-    guideToggle.setText("收起讲解");guideToggle.setAttribute("aria-expanded",String(guideOpen));
-    stage.style.removeProperty("width");stage.style.removeProperty("height");
-    imageHit.style.removeProperty("width");imageHit.style.removeProperty("height");
-    viewport.classList.remove("is-detail");
-    full.src=bimg.currentSrc||bimg.src;
+  const openArt=(fromKeyboard,from=imgWrap)=>{
+    if(disposed||viewer.open||!viewer.isConnected)return;
+    trigger=from;keyboard=fromKeyboard;opening++;
+    drag=null;ignoreClick=false;guideScroll=0;deskFraction=.30;mobileSnap=.44;rememberDesk=.30;rememberMobile=.44;
+    full.src=bimg.currentSrc||bimg.src;announce("正在准备画作…");
+    if(section){section.hidden=false;reading.scrollTop=0;}
     try{
-      // 唯一赏画页面：先准备图文状态，再打开 top layer；不呈现中间导览。
-      viewer.showModal();
-      viewerBody.scrollTop=0;viewport.scrollTop=0;viewport.scrollLeft=0;
-      if(section)section.scrollTop=0;
-      viewport.focus({preventScroll:true});
-      layout(1);scheduleLayout();requestNative();
-    }catch(_){}
+      viewer.showModal();applyPanel();viewer.focus({preventScroll:true});
+      requestNative();void mountEngine(opening);resizeFrame();
+    }catch(error){announce("赏画页面暂时无法打开");console.warn(error);}
   };
-  openGuideViewer=event=>{consume(event);openArt(event.detail===0,event.currentTarget);};
-  imgWrap.classList.add("wb-art-interactive");
-  imgWrap.setAttribute("role","button");imgWrap.tabIndex=0;
-  imgWrap.setAttribute("aria-label","欣赏："+bimg.alt);
-  imgWrap.setAttribute("aria-haspopup","dialog");
+  openGuideViewer=e=>{consume(e);openArt(e.detail===0,e.currentTarget);};
+  imgWrap.classList.add("wb-art-interactive");imgWrap.setAttribute("role","button");imgWrap.tabIndex=0;
+  imgWrap.setAttribute("aria-label","欣赏："+name);imgWrap.setAttribute("aria-haspopup","dialog");
   bimg.style.pointerEvents="none";bimg.draggable=false;
-  imgWrap.addEventListener("click",event=>{consume(event);openArt(event.detail===0);});
-  imgWrap.addEventListener("dblclick",consume);
-  imgWrap.addEventListener("contextmenu",consume);
-  imgWrap.addEventListener("keydown",event=>{
-    if(event.key==="Enter"||event.key===" "){consume(event);openArt(true);}
-  });
-  // 画布从打开起即支持缩放；双击切换细节/全图，不改变讲解状态。
-  viewport.addEventListener("click",consume);
-  viewport.addEventListener("dblclick",event=>{
-    consume(event);
-    toggleDetail({x:event.clientX,y:event.clientY});
-  });
-  viewport.addEventListener("contextmenu",consume);
-  viewport.addEventListener("wheel",event=>{
-    if(!viewer.open)return;
-    consume(event);
-    const units=event.deltaMode===1?16:event.deltaMode===2?viewport.clientHeight:1;
-    layout(scale*Math.exp(clamp(-event.deltaY*units*.002,-.8,.8)),{x:event.clientX,y:event.clientY});
-  },{passive:false});
-  // 鼠标/笔仅在实际拖动时捕获指针，普通点击和双击保留正常目标。
-  viewport.addEventListener("pointerdown",event=>{
-    if(!viewer.open||event.pointerType==="touch"||event.button!==0)return;
-    drag={id:event.pointerId,x:event.clientX,y:event.clientY,startX:event.clientX,startY:event.clientY,moved:false};
-    viewport.focus({preventScroll:true});
-  });
-  viewport.addEventListener("pointermove",event=>{
-    if(!viewer.open||!drag||drag.id!==event.pointerId)return;
-    if(!drag.moved&&Math.hypot(event.clientX-drag.startX,event.clientY-drag.startY)>4){
-      drag.moved=true;
-      try{viewport.setPointerCapture(event.pointerId);}catch(_){}
-    }
-    if(drag.moved&&scale>1){consume(event);viewport.scrollLeft+=drag.x-event.clientX;viewport.scrollTop+=drag.y-event.clientY;}
-    drag.x=event.clientX;drag.y=event.clientY;
-  });
-  for(const kind of ["pointerup","pointercancel","lostpointercapture","pointerleave"])viewport.addEventListener(kind,event=>{
-    if(drag?.id!==event.pointerId)return;
-    if(kind==="pointerleave"&&drag.moved&&viewport.hasPointerCapture(event.pointerId))return;
-    drag=null;
-  });
-  // iOS WebView 明确使用非被动 TouchEvent；不依赖多指 PointerEvent 捕获。
-  const touchGeometry=touches=>{
-    const a=touches[0],b=touches[1];
-    return b?{x:(a.clientX+b.clientX)/2,y:(a.clientY+b.clientY)/2,d:Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY),n:2}
-      :a?{x:a.clientX,y:a.clientY,d:0,n:1}:null;
+  imgWrap.addEventListener("click",e=>{consume(e);openArt(e.detail===0);});
+  imgWrap.addEventListener("dblclick",consume);imgWrap.addEventListener("contextmenu",consume);
+  imgWrap.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){consume(e);openArt(true);}});
+  // 手势由 Panzoom 处理，双击只是常用的放大/还原快捷操作。
+  const zoomAt=e=>{
+    if(!pan)return;
+    if(pan.getScale()>1.01)pan.reset({animate:true});
+    else pan.zoomToPoint(2.5,{clientX:e.clientX,clientY:e.clientY},{animate:false});
   };
-  viewport.addEventListener("touchstart",event=>{
-    if(!viewer.open)return;
-    consume(event);
-    const p=touchGeometry(event.touches);
-    if(!p)return;
-    if(p.n===2||touchState){lastTap=null;touchState={...p,moved:true,at:win.performance.now(),startX:p.x,startY:p.y};}
-    else touchState={...p,moved:false,at:win.performance.now(),startX:p.x,startY:p.y};
-  },{passive:false});
-  viewport.addEventListener("touchmove",event=>{
-    if(!viewer.open||!touchState)return;
-    consume(event);
-    const p=touchGeometry(event.touches),prior=touchState;
-    if(!p)return;
-    const moved=prior.moved||p.n!==prior.n||Math.hypot(p.x-prior.startX,p.y-prior.startY)>8;
-    if(p.n===2&&prior.n===2&&p.d>0&&prior.d>0)layout(scale*p.d/prior.d,prior,p);
-    else if(p.n===1&&prior.n===1&&moved&&scale>1){viewport.scrollLeft+=prior.x-p.x;viewport.scrollTop+=prior.y-p.y;}
-    touchState={...prior,...p,moved};
-    if(moved||p.n===2)lastTap=null;
-  },{passive:false});
-  viewport.addEventListener("touchend",event=>{
-    if(!touchState)return;
-    consume(event);
-    const prior=touchState,p=touchGeometry(event.touches);
-    if(p){touchState={...prior,...p,moved:true};lastTap=null;return;}
-    touchState=null;
-    const end=event.changedTouches[0],now=win.performance.now();
-    if(!end||prior.moved||prior.n!==1||now-prior.at>350||Math.hypot(end.clientX-prior.startX,end.clientY-prior.startY)>12){lastTap=null;return;}
-    const at={x:end.clientX,y:end.clientY};
-    if(lastTap&&now-lastTap.at<=350&&Math.hypot(at.x-lastTap.x,at.y-lastTap.y)<=26){lastTap=null;toggleDetail(at);}
-    else lastTap={...at,at:now};
-  },{passive:false});
-  viewport.addEventListener("touchcancel",()=>{touchState=null;lastTap=null;});
-  viewport.addEventListener("keydown",event=>{
-    if(!viewer.open)return;
-    if(["+","=","-","_","0"].includes(event.key)){
-      consume(event);layout(event.key==="0"?1:scale*(event.key==="-"||event.key==="_"?1/1.25:1.25));
-    }
+  viewport.addEventListener("wheel",e=>{if(pan){consume(e);pan.zoomWithWheel(e);}},{passive:false});
+  viewport.addEventListener("dblclick",e=>{consume(e);zoomAt(e);});
+  viewport.addEventListener("contextmenu",consume);
+  // 移动 WebView 不一定生成 dblclick；短触序列只作为双击快捷方式，不接管缩放/平移。
+  let tap=null,touchTap=null;
+  viewport.addEventListener("pointerdown",e=>{
+    if(e.pointerType!=="touch")return;
+    if(!e.isPrimary){tap=null;touchTap=null;return;}
+    touchTap={id:e.pointerId,x:e.clientX,y:e.clientY,at:win.performance.now()};
+  },true);
+  viewport.addEventListener("pointermove",e=>{
+    if(touchTap?.id===e.pointerId&&Math.hypot(e.clientX-touchTap.x,e.clientY-touchTap.y)>10){touchTap=null;tap=null;}
+  },true);
+  viewport.addEventListener("pointerup",e=>{
+    const t=touchTap;touchTap=null;
+    if(!t||t.id!==e.pointerId||win.performance.now()-t.at>350)return;
+    const now=win.performance.now();
+    if(tap&&now-tap.at<350&&Math.hypot(e.clientX-tap.x,e.clientY-tap.y)<26){tap=null;zoomAt(e);}
+    else tap={x:e.clientX,y:e.clientY,at:now};
+  },true);
+  viewport.addEventListener("pointercancel",()=>{tap=null;touchTap=null;},true);
+  viewport.addEventListener("keydown",e=>{
+    if(!pan||!["+","=","-","_","0"].includes(e.key))return;
+    consume(e);
+    if(e.key==="0")fit();else if(e.key==="-"||e.key==="_")pan.zoomOut();else pan.zoomIn();
   });
-  full.addEventListener("load",scheduleLayout);
-  const resize=typeof win.ResizeObserver==="function"?new win.ResizeObserver(scheduleLayout):null;
-  resize?.observe(viewport);
-  win.addEventListener("resize",scheduleLayout);
-  viewer.addEventListener("pointerdown",()=>{keyboardFocus=false;});
-  viewer.addEventListener("keydown",()=>{keyboardFocus=true;});
-  guideToggle.addEventListener("click",event=>{consume(event);setGuide(!guideOpen);});
-  // 下滑面板标题收起；正文继续原生纵向滚动，不与画布的双指手势竞争。
-  let guideSwipe=null;
-  guideTitle?.addEventListener("pointerdown",event=>{
-    if(!viewer.open||!guideOpen||!artDoc.body.classList.contains("is-mobile")||event.pointerType!=="touch")return;
-    guideSwipe={id:event.pointerId,x:event.clientX,y:event.clientY};
-    try{guideTitle.setPointerCapture(event.pointerId);}catch(_){}
-  });
-  guideTitle?.addEventListener("pointerup",event=>{
-    const start=guideSwipe;guideSwipe=null;
-    if(!start||start.id!==event.pointerId)return;
-    if(event.clientY-start.y>=48&&Math.abs(event.clientX-start.x)<60){consume(event);setGuide(false);}
-  });
-  for(const kind of ["pointercancel","lostpointercapture"])guideTitle?.addEventListener(kind,()=>{guideSwipe=null;});
-  close.addEventListener("click",event=>{consume(event);closeArt();});
-  viewer.addEventListener("click",event=>{
-    event.stopPropagation();
-    if(event.target!==viewer)return;
-    const r=viewer.getBoundingClientRect();
-    if(event.clientX<r.left||event.clientX>r.right||event.clientY<r.top||event.clientY>r.bottom){
-      consume(event);closeArt();
-    }
-  });
-  viewer.addEventListener("cancel",event=>{consume(event);closeArt();});
+  full.addEventListener("error",()=>{if(viewer.open)announce("画作未能加载，请检查网络后重新打开");});
+  const observer=typeof win.ResizeObserver==="function"?new win.ResizeObserver(resizeFrame):null;
+  observer?.observe(body);observer?.observe(viewport);
+  win.addEventListener("resize",resizeFrame);
+  artDoc.addEventListener("fullscreenchange",onNativeChange);artDoc.addEventListener("webkitfullscreenchange",onNativeChange);
+  viewer.addEventListener("pointerdown",()=>{keyboard=false;});viewer.addEventListener("keydown",()=>{keyboard=true;});
+  close.addEventListener("click",e=>{consume(e);closeArt();});
+  viewer.addEventListener("cancel",e=>{consume(e);closeArt();});
+  viewer.addEventListener("click",e=>e.stopPropagation());
   viewer.addEventListener("close",()=>{
-    exitNative();clearPointers();
-    if(frame){win.cancelAnimationFrame(frame);frame=0;}
-    if(!artTrigger?.isConnected)return;
-    if(keyboardFocus)artTrigger.focus({preventScroll:true});
-    else if(artDoc.activeElement===artTrigger)artTrigger.blur();
+    opening++;leaveNative();unmountEngine();drag=null;tap=null;touchTap=null;
+    if(raf){win.cancelAnimationFrame(raf);raf=0;}
+    if(!disposed&&trigger?.isConnected&&keyboard)trigger.focus({preventScroll:true});
   });
   dv.component?.register?.(()=>{
-    disposed=true;exitNative();
-    artDoc.removeEventListener("fullscreenchange",onNativeChange);
-    artDoc.removeEventListener("webkitfullscreenchange",onNativeChange);
-    resize?.disconnect();win.removeEventListener("resize",scheduleLayout);
-    if(frame)win.cancelAnimationFrame(frame);
-    clearPointers();if(viewer.open)viewer.close();viewer.remove();
+    disposed=true;opening++;leaveNative();unmountEngine();
+    if(raf)win.cancelAnimationFrame(raf);
+    observer?.disconnect();win.removeEventListener("resize",resizeFrame);
+    artDoc.removeEventListener("fullscreenchange",onNativeChange);artDoc.removeEventListener("webkitfullscreenchange",onNativeChange);
+    if(viewer.open)viewer.close();viewer.remove();
   });
 }
 // 原作保持完整比例、不裁切；衬纸与画框只由 CSS 呈现，不改动作品图像。
