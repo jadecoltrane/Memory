@@ -3027,10 +3027,6 @@ body.is-mobile .workbench .wb-life-primary-card .wb-today-meta > .wb-meta-group 
   color:var(--wb-text-accent-ink);
   background:#EEE9FF !important;
 }
-.workbench .wb-life-support-panel .wb-week-progress:focus-visible {
-  outline:2px solid var(--wb-accent-line);
-  outline-offset:2px;
-}
 .theme-dark .workbench .wb-life-support-panel .wb-week-progress {
   background:color-mix(in srgb,var(--wb-accent) 16%,var(--background-secondary)) !important;
 }
@@ -5862,14 +5858,6 @@ body.is-mobile .workbench .wb-life-core.wb-life-tabbed > .wb-life-support-panel 
   background:color-mix(in srgb,var(--wb-control-accent) 10%,var(--wb-control-surface)) !important;
   border-color:var(--wb-control-active-border) !important;
 }
-:is(body .workbench .wb-life-primary-card .wb-today-diary > .wb-life-quick-trigger,
-    body .workbench .wb-life-support-panel .wb-week-progress.wb-action-pill,
-    .workbench .wb-reunion-retry.wb-action-pill,
-    .workbench .wb-week-edit-type,
-    :is(.wb-yearmap,.wb-monthboard,.wb-library) .wb-control-pill,
-    .wb-week-plan :is(.wb-week-plan-type,.wb-week-plan-add)):focus-visible {
-  outline:2px solid var(--wb-control-accent); outline-offset:2px;
-}
 @media (hover:hover) and (pointer:fine) {
   :is(body .workbench .wb-life-primary-card .wb-today-diary > .wb-life-quick-trigger,
       body .workbench .wb-life-support-panel .wb-week-progress.wb-action-pill,
@@ -5881,6 +5869,25 @@ body.is-mobile .workbench .wb-life-core.wb-life-tabbed > .wb-life-support-panel 
     background:color-mix(in srgb,var(--wb-control-accent) 10%,var(--wb-control-surface)) !important;
     border-color:var(--wb-control-active-border) !important;
   }
+}
+/* 焦点反馈只使用原按钮边框，不叠加主题外圈或焦点投影。 */
+:is(body .workbench .wb-life-primary-card .wb-today-diary > .wb-life-quick-trigger,
+    body .workbench .wb-life-support-panel .wb-week-progress.wb-action-pill,
+    .workbench .wb-reunion-retry.wb-action-pill,
+    .workbench .wb-week-edit-type,
+    :is(.wb-yearmap,.wb-monthboard,.wb-library) .wb-control-pill,
+    .wb-week-plan :is(.wb-week-plan-type,.wb-week-plan-add)):is(:focus,:active) {
+  outline:none !important;
+  outline-offset:0 !important;
+  box-shadow:none !important;
+}
+:is(body .workbench .wb-life-primary-card .wb-today-diary > .wb-life-quick-trigger,
+    body .workbench .wb-life-support-panel .wb-week-progress.wb-action-pill,
+    .workbench .wb-reunion-retry.wb-action-pill,
+    .workbench .wb-week-edit-type,
+    :is(.wb-yearmap,.wb-monthboard,.wb-library) .wb-control-pill,
+    .wb-week-plan :is(.wb-week-plan-type,.wb-week-plan-add)):not(:disabled):focus-visible {
+  border-color:var(--wb-control-accent) !important;
 }
 .workbench .wb-life-support-panel .wb-week-progress.wb-action-pill.is-recorded:disabled {
   color:var(--text-muted) !important; background:var(--wb-control-surface) !important;
