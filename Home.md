@@ -1012,7 +1012,9 @@ async function render(){
   // 右侧是同一张白色总卡里的辅助信息列，不再单独包一张卡。
   const plansArea=lifeCore.createEl("section",{cls:"wb-life-section wb-life-plan wb-life-support-panel"});
   const weekFocus=plansArea.createEl("section",{cls:"wb-week-focus wb-side-week-focus"});
-  weekFocus.createEl("div",{cls:"wb-week-focus-title",text:"🎯 本周重点"});
+  const weekEditTrigger=weekFocus.createEl("button",{cls:"wb-week-focus-title wb-week-edit-trigger",text:"🎯 本周重点",attr:{
+    type:"button","aria-label":"编辑本周重点","aria-expanded":"false",title:"编辑本周重点"
+  }});
   const progressButtons=[];
   let completedList=null,completedSection=null,completedToggle=null,completedExpanded=false,activeList=null;
   if(weekItems.length){
@@ -1050,8 +1052,8 @@ async function render(){
         type:"button","aria-label":"将持续事项标记为完成："+itemData.text
       }}):null;
       if(menu){
-        const edit=menu.createEl("button",{cls:"wb-week-edit",text:"编辑计划 ↗",attr:{type:"button"}});
-        edit.addEventListener("click",()=>app.workspace.openLinkText(WEEK_PLAN,"",false));
+        const edit=menu.createEl("button",{cls:"wb-week-edit",text:"编辑计划",attr:{type:"button"}});
+        edit.addEventListener("click",()=>openWeekEditor());
       }
       const controls=item.createEl("div",{cls:"wb-week-focus-actions"});
       const done=controls.createEl("button",{cls:"wb-week-progress wb-action-pill",text:ongoing?"推进 →":"完成 ✓",attr:{
@@ -1102,8 +1104,130 @@ async function render(){
       });
     });
   }else{
-    weekFocus.createEl("div",{cls:"wb-week-focus-empty",text:"本周暂无重点"});
+    const empty=weekFocus.createEl("button",{cls:"wb-week-focus-empty wb-week-edit-trigger",text:"本周暂无重点",attr:{type:"button","aria-label":"添加本周重点"}});
+    empty.addEventListener("click",()=>openWeekEditor());
   }
+  // 周重点只编辑当前北京时间所在周，保留其他周、确定日期和所有日记事实。
+  const weekEditor=weekFocus.createEl("div",{cls:"wb-month-inline-edit wb-week-inline-edit"});
+  weekEditor.hidden=true;
+  const weekEditList=weekEditor.createEl("div",{cls:"wb-month-inline-extra-list"});
+  const weekAdd=weekEditor.createEl("button",{cls:"wb-month-add-direction",text:"＋ 添加",attr:{type:"button"}});
+  weekEditor.createEl("div",{cls:"wb-week-edit-hint",text:"改名或移除不会改写日记中的原始推进、完成记录；旧名称的记录不会自动归到新名称。"});
+  const weekEditError=weekEditor.createEl("div",{cls:"wb-month-edit-error",attr:{"aria-live":"polite"}});
+  const weekEditActions=weekEditor.createEl("div",{cls:"wb-month-inline-actions"});
+  const weekCancel=weekEditActions.createEl("button",{cls:"wb-month-cancel",text:"取消",attr:{type:"button"}});
+  const weekSave=weekEditActions.createEl("button",{cls:"wb-month-save",text:"保存",attr:{type:"button"}});
+  const originalWeekRows=weekTasks.filter(r=>r[0]===weekMonday);
+  const originalWeekDraft=originalWeekRows.map(r=>{
+    const typed=["持续","一次"].includes(r[1]);
+    return {type:typed?r[1]:"持续",text:(typed?r[2]||"":r.slice(2).join("｜")).trim(),
+      note:typed?r.slice(3).join("｜").trim():"",original:r};
+  });
+  let weekDraft=[],weekSaving=false;
+  const drawWeekDraft=()=>{
+    weekEditList.empty();
+    for(const item of weekDraft){
+      const wrap=weekEditList.createEl("div",{cls:"wb-week-edit-row"});
+      const type=wrap.createEl("select",{cls:"wb-week-edit-type",attr:{"aria-label":"事项类型"}});
+      for(const value of ["持续","一次"])type.createEl("option",{text:value,attr:{value}});
+      type.value=item.type;
+      type.addEventListener("change",()=>{item.type=type.value;weekEditError.setText("");});
+      const input=wrap.createEl("input",{cls:"wb-month-goal-input wb-week-edit-text",attr:{
+        type:"text",placeholder:"事项名称","aria-label":"事项名称"
+      }});
+      input.value=item.text;
+      input.addEventListener("input",()=>{item.text=input.value;weekEditError.setText("");});
+      const remove=wrap.createEl("button",{cls:"wb-month-inline-remove wb-week-edit-remove",text:"×",attr:{type:"button","aria-label":"移除事项"}});
+      remove.addEventListener("click",()=>{weekDraft=weekDraft.filter(x=>x!==item);drawWeekDraft();});
+      const note=wrap.createEl("input",{cls:"wb-month-goal-input wb-week-edit-note",attr:{
+        type:"text",placeholder:"备注（可选）","aria-label":"事项备注"
+      }});
+      note.value=item.note;
+      note.addEventListener("input",()=>{item.note=note.value;weekEditError.setText("");});
+    }
+  };
+  const closeWeekEditor=()=>{
+    if(weekSaving)return;
+    weekEditor.hidden=true;
+    weekFocus.classList.remove("is-editing-week");
+    weekEditTrigger.setAttribute("aria-expanded","false");
+    weekEditTrigger.focus();
+  };
+  const openWeekEditor=()=>{
+    if(!weekEditor.hidden||weekSaving)return;
+    weekDraft=originalWeekDraft.map(x=>({...x}));
+    weekEditError.setText("");
+    drawWeekDraft();
+    weekEditor.hidden=false;
+    weekFocus.classList.add("is-editing-week");
+    weekEditTrigger.setAttribute("aria-expanded","true");
+    (weekEditList.querySelector(".wb-week-edit-text")||weekAdd).focus();
+  };
+  weekEditTrigger.addEventListener("click",()=>{if(weekEditor.hidden)openWeekEditor();else closeWeekEditor();});
+  weekAdd.addEventListener("click",()=>{
+    weekDraft.push({type:"持续",text:"",note:""});
+    drawWeekDraft();
+    const inputs=weekEditList.querySelectorAll(".wb-week-edit-text");
+    inputs[inputs.length-1]?.focus();
+  });
+  weekCancel.addEventListener("click",closeWeekEditor);
+  weekEditor.addEventListener("keydown",e=>{if(e.key==="Escape"&&!weekSaving){e.preventDefault();closeWeekEditor();}});
+  // 仅替换当前周的数据行，其他行（含其他周与日期安排）保持原样。
+  function replaceCurrentWeek(raw,key,expected,replacements){
+    const actual=list(raw,"周重点").filter(r=>r[0]===key);
+    if(JSON.stringify(actual)!==JSON.stringify(expected))throw Error("本周计划已被其他设备修改，请刷新首页后重新编辑。");
+    const newline=raw.includes("\r\n")?"\r\n":"\n",lines=raw.split(/\r?\n/);
+    const start=lines.findIndex(s=>s.trim()==="## 周重点");
+    let end=start+1;while(end<lines.length&&!/^##\s/.test(lines[end]))end++;
+    const isCurrent=s=>/^\s*-\s+/.test(s)&&s.replace(/^\s*-\s+/,"").split("|")[0].trim()===key;
+    const inside=lines.slice(start+1,end);
+    if(inside.some(s=>s.trim()&&!/^\s*-\s+/.test(s)))throw Error("周重点数据格式异常，请先检查每周计划文件。");
+    let offset=0;
+    const next=inside.flatMap(s=>isCurrent(s)?(offset<replacements.length?[rowFor(replacements[offset++])]:[]):[s]);
+    let at=next.length;while(at>0&&!next[at-1].trim())at--;
+    if(offset<replacements.length)next.splice(at,0,...replacements.slice(offset).map(rowFor));
+    return lines.slice(0,start+1).concat(next,lines.slice(end)).join(newline);
+  }
+  weekSave.addEventListener("click",async()=>{
+    if(weekSaving)return;
+    weekEditError.setText("");
+    try{
+      if(originalWeekDraft.some(x=>!x.text))throw Error("现有周重点含无效事项，请先检查每周计划文件。");
+      const nextRows=[],names=new Set();
+      for(const item of weekDraft){
+        const name=item.text.trim(),note=item.note.trim();
+        if(!name){if(note)throw Error("请填写事项名称。");continue;}
+        if(/[|\r\n]/.test(name)||/[|\r\n]/.test(note))throw Error("事项和备注不能包含竖线或换行。");
+        const before=originalWeekDraft.find(x=>x.original===item.original);
+        if(name.length>160&&(!before||name!==before.text))throw Error("事项名称请控制在160字以内。");
+        if(names.has(name))throw Error("本周事项名称不能重复。");
+        names.add(name);
+        if(before&&before.type===item.type&&before.text===name&&before.note===note)nextRows.push(before.original);
+        else nextRows.push([weekMonday,item.type,name,...(note?[note]:[])]);
+      }
+      weekSaving=true;
+      const controls=Array.from(weekEditor.querySelectorAll("button,input,select"));
+      controls.forEach(el=>el.disabled=true);
+      weekSave.setAttribute("aria-busy","true");weekSave.setText("保存中…");
+      try{
+        if(typeof app.vault.process!=="function")throw Error("当前 Obsidian 版本不支持安全保存，请更新后重试。");
+        await app.vault.process(weekFile,raw=>{
+          const liveDay=Date.parse(beijingDay()+"T00:00:00Z");
+          const liveMonday=new Date(liveDay-((new Date(liveDay).getUTCDay()+6)%7)*86400000).toISOString().slice(0,10);
+          if(liveMonday!==weekMonday)throw Error("已经进入新的一周，请刷新首页后重新编辑。");
+          return replaceCurrentWeek(raw,weekMonday,originalWeekRows,nextRows);
+        });
+        new Notice("本周重点已保存",1600);
+        await render();
+      }finally{
+        weekSaving=false;
+        controls.forEach(el=>el.disabled=false);
+        weekSave.removeAttribute("aria-busy");weekSave.setText("保存");
+      }
+    }catch(e){
+      weekEditError.setText(e.message||"保存失败，请检查同步后重试。");
+    }
+  });
   // 日记入口固定在今日计划标题行；编辑器仍在标题下方全宽展开。
   const diaryForm=todayHead.createEl("div",{cls:"wb-diary-compose wb-today-diary"});
   const diaryToggle=diaryForm.createEl("button",{cls:"wb-life-quick-trigger"});

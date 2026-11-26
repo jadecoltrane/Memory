@@ -3043,6 +3043,59 @@ body.is-mobile .workbench .wb-life-primary-card .wb-today-meta > .wb-meta-group 
   font-weight:var(--wb-editorial-body-weight);
   font-family:var(--wb-editorial-copy);
 }
+/* 周重点编辑入口沿用无装饰正文语义；编辑时只隐藏列表，不修改记录状态。 */
+.workbench .wb-side-week-focus > .wb-week-edit-trigger {
+  appearance:none;
+  display:block;
+  width:fit-content;
+  max-width:100%;
+  min-height:0 !important;
+  height:auto !important;
+  margin:0;
+  padding:0 !important;
+  border:0 !important;
+  border-radius:0;
+  background:transparent !important;
+  box-shadow:none !important;
+  text-align:left;
+  cursor:pointer;
+}
+.workbench .wb-side-week-focus > .wb-week-edit-trigger:focus-visible {
+  outline:2px solid var(--wb-accent-line);
+  outline-offset:3px;
+}
+.workbench .wb-side-week-focus.is-editing-week > :is(.wb-week-focus-list,.wb-week-completed,.wb-week-focus-empty),
+.workbench .wb-side-week-focus > .wb-week-inline-edit[hidden] { display:none !important; }
+.workbench .wb-side-week-focus .wb-week-inline-edit {
+  margin:8px 0 0;
+  padding:8px 0 0;
+  border:0;
+  border-top:1px solid var(--wb-hairline);
+  border-radius:0;
+  background:transparent;
+}
+.workbench .wb-week-edit-row {
+  display:grid;
+  grid-template-columns:auto minmax(0,1fr) auto;
+  gap:5px 6px;
+  align-items:center;
+  min-width:0;
+}
+.workbench .wb-week-edit-row > :is(input,select) {
+  width:100%;
+  min-width:0;
+  max-width:100%;
+  box-sizing:border-box;
+  margin:0;
+  font-family:var(--wb-editorial-copy);
+}
+.workbench .wb-week-edit-row > .wb-week-edit-note { grid-column:2 / 4; }
+.workbench .wb-week-edit-row > .wb-week-edit-remove { min-width:24px; padding:0; }
+.workbench .wb-week-edit-hint {
+  color:var(--wb-muted-text);
+  font-size:var(--home-fs-meta);
+  font-family:var(--wb-editorial-ui);
+}
 
 /* 手机端画中画：白色外卡、跟随 Home 页面主题的浅色主卡、白色辅助双列。桌面端保持原样。 */
 body.is-mobile .workbench .wb-life-core.wb-life-mockup-layout {
