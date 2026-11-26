@@ -1691,7 +1691,7 @@ if(canViewArt){
   const toolbar=viewer.createEl("div",{cls:"wb-art-viewer-toolbar"});
   const zoom=toolbar.createEl("button",{cls:"wb-art-viewer-control",text:"放大",attr:{type:"button","aria-pressed":"false","aria-label":"放大画作"}});
   const close=toolbar.createEl("button",{cls:"wb-art-viewer-control",text:"关闭",attr:{type:"button","aria-label":"关闭赏画"}});
-  // 工具栏独立于正文滚动，导览再长也不会遮挡关闭入口。
+  // 工具栏、画作浏览区和署名固定；导览独立滚动，放大图像仍在画作区内原生平移。
   const viewerBody=viewer.createEl("div",{cls:"wb-art-viewer-body"});
   const viewport=viewerBody.createEl("div",{cls:"wb-art-viewer-viewport",attr:{tabindex:"0","aria-label":"画作浏览区，可滚动查看放大图像"}});
   const imageHit=viewport.createEl("div",{cls:"wb-art-viewer-image-hit",attr:{role:"button",tabindex:"0","aria-label":"放大画作："+bimg.alt,"aria-pressed":"false"}});
@@ -1699,7 +1699,7 @@ if(canViewArt){
   full.style.pointerEvents="none";
   viewerBody.createEl("div",{cls:"wb-art-viewer-caption",text:bimg.alt});
   if(guide){
-    const section=viewerBody.createEl("section",{cls:"wb-painting-guide wb-art-viewer-guide",attr:{"aria-label":"看懂这幅画"}});
+    const section=viewerBody.createEl("section",{cls:"wb-painting-guide wb-art-viewer-guide",attr:{tabindex:"0","aria-label":"看懂这幅画"}});
     section.createEl("div",{cls:"wb-art-viewer-guide-title",text:"看懂这幅画"});
     renderGuideRows(section);
   }
@@ -1729,6 +1729,8 @@ if(canViewArt){
     try{
       viewer.showModal();
       viewerBody.scrollTop=0;
+      const guideSection=viewerBody.querySelector(".wb-art-viewer-guide");
+      if(guideSection)guideSection.scrollTop=0;
       viewer.focus({preventScroll:true});
     }catch(_){}
   };

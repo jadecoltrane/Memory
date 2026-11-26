@@ -6167,12 +6167,19 @@ body.is-mobile .workbench dialog.wb-art-viewer {
 .workbench .wb-art-viewer-toolbar { display:flex; justify-content:flex-end; gap:8px; flex:0 0 auto; }
 .workbench .wb-art-viewer-body {
   display:flex; flex-direction:column; gap:12px; flex:0 1 auto;
-  min-height:0; min-width:0; overflow-y:auto; overflow-x:hidden;
-  overscroll-behavior:contain; -webkit-overflow-scrolling:touch;
+  min-height:0; min-width:0; overflow:hidden;
 }
+/* 有导览时窗口高度稳定，画作与署名不随文字滚动；短屏为导览预留空间。 */
+.workbench dialog.wb-art-viewer[open]:has(.wb-art-viewer-guide) {
+  height:var(--wb-art-safe-height);
+  --wb-art-image-limit:min(calc(var(--wb-art-safe-height) * .5),max(48px,calc(var(--wb-art-safe-height) - 208px)));
+}
+.workbench .wb-art-viewer-body:has(> .wb-art-viewer-guide) { flex:1 1 0%; }
 .workbench .wb-art-viewer .wb-art-viewer-guide {
-  flex:0 0 auto; margin:0; padding:0; max-height:none; overflow:visible;
+  flex:1 1 0%; min-height:0; min-width:0; margin:0; padding:0; max-height:none;
+  overflow-y:auto; overflow-x:hidden; overscroll-behavior:contain; -webkit-overflow-scrolling:touch;
 }
+.workbench .wb-art-viewer .wb-art-viewer-guide:focus-visible { outline:2px solid var(--interactive-accent); outline-offset:-2px; }
 .workbench .wb-art-viewer .wb-art-viewer-guide-title {
   font-family:var(--wb-editorial-text); font-size:var(--home-fs-meta);
   font-weight:var(--wb-editorial-body-weight); line-height:1.4; color:var(--wb-muted-text);
@@ -6190,7 +6197,7 @@ body.is-mobile .workbench dialog.wb-art-viewer {
 .workbench dialog.wb-art-viewer button.wb-art-viewer-control:focus-visible { border-color:var(--interactive-accent) !important; }
 .workbench .wb-art-viewer-viewport:focus-visible { outline:2px solid var(--interactive-accent); outline-offset:2px; }
 body.is-mobile .workbench dialog.wb-art-viewer button.wb-art-viewer-control { min-width:44px; min-height:44px; }
-.workbench .wb-art-viewer-viewport { flex:0 0 auto; min-height:0; max-height:max(80px,calc(var(--wb-art-safe-height) - 112px)); overflow:auto; overscroll-behavior:auto; touch-action:auto; }
+.workbench .wb-art-viewer-viewport { flex:0 0 auto; min-height:0; max-height:var(--wb-art-image-limit,max(80px,calc(var(--wb-art-safe-height) - 112px))); overflow:auto; overscroll-behavior:contain; touch-action:auto; }
 .workbench .wb-art-viewer-image-hit {
   display:block; width:fit-content; max-width:100%; margin-inline:auto;
   cursor:zoom-in; touch-action:auto; -webkit-touch-callout:none;
@@ -6198,7 +6205,7 @@ body.is-mobile .workbench dialog.wb-art-viewer button.wb-art-viewer-control { mi
 .workbench .wb-art-viewer-image-hit:focus-visible { outline:2px solid var(--interactive-accent); outline-offset:-2px; }
 .workbench .wb-art-viewer-image {
   display:block; margin:auto; width:auto; height:auto; max-width:100%;
-  max-height:max(80px,calc(var(--wb-art-safe-height) - 112px)); object-fit:contain;
+  max-height:var(--wb-art-image-limit,max(80px,calc(var(--wb-art-safe-height) - 112px))); object-fit:contain;
   pointer-events:none !important; user-select:none; -webkit-user-drag:none;
 }
 .workbench .wb-art-viewer-viewport.is-zoomed .wb-art-viewer-image-hit { width:200%; max-width:none; margin:0; cursor:zoom-out; }
