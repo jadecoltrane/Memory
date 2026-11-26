@@ -874,7 +874,7 @@ async function render(){
   }});
   const todayRows=dayTasks.filter(r=>r[0]===nowDate);
   const weekRows=weekTasks.filter(r=>r[0]===weekMonday&&r.length>=3&&r.slice(2).some(Boolean));
-  const todayEvents=todayRows.map(r=>r.slice(1).join("｜")).filter(Boolean);
+  const todayEvents=todayRows.map((r,index)=>({text:r.slice(1).join("｜"),index})).filter(item=>item.text);
   const weekItems=weekRows.map(r=>{
     const typed=["持续","一次"].includes(r[1]);
     return {
@@ -891,13 +891,13 @@ async function render(){
   const todayCheckItems=[];
   let todayEmpty=null;
   if(todayEvents.length){
-    todayEvents.forEach(text=>{
+    todayEvents.forEach(({text,index})=>{
       const line=todayPreview.createEl("div",{cls:"wb-today-check-row"});
       const check=line.createEl("input",{cls:"wb-today-check",attr:{
         type:"checkbox","aria-label":"标记今日计划已完成："+text
       }});
       const value=line.createEl("span",{cls:"wb-today-check-text",text});
-      todayCheckItems.push({text,check,line,value});
+      todayCheckItems.push({text,check,line,value,index});
       check.addEventListener("click",e=>e.stopPropagation());
       check.addEventListener("keydown",e=>e.stopPropagation());
       check.addEventListener("change",async e=>{
@@ -959,14 +959,16 @@ async function render(){
     todayError.setText("");
     drawTodayDraft();
   };
-  const openTodayEditor=()=>{
+  const openTodayEditor=(index=0)=>{
     if(!todayEdit.hidden)return;
     todayEdit.hidden=false;
     todayPreview.hidden=true;
     todayPreview.setAttribute("aria-expanded","true");
     todayTitleTrigger.setAttribute("aria-expanded","true");
     drawTodayDraft();
-    todayEdit.querySelector("input")?.focus();
+    const inputs=todayList.querySelectorAll(".wb-today-edit-input");
+    const target=inputs[index]||inputs[0]||todayAdd;
+    target.focus({preventScroll:true});
   };
   const closeTodayEditor=()=>{
     todayEdit.hidden=true;
@@ -982,7 +984,10 @@ async function render(){
       todayTitleTrigger.focus({preventScroll:true});
     }
   });
-  todayPreview.addEventListener("click",openTodayEditor);
+  todayPreview.addEventListener("click",event=>{
+    const hit=todayCheckItems.find(item=>item.line.contains(event.target));
+    openTodayEditor(hit?.index??0);
+  });
   todayPreview.addEventListener("keydown",e=>{
     if(e.key==="Enter"||e.key===" "){e.preventDefault();openTodayEditor();}
   });
