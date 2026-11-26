@@ -1,7 +1,8 @@
 ---
 cssclasses: workbench
 generated: 2026-11-26
-painting-url: "https://commons.wikimedia.org/wiki/Special:FilePath/Goya%20Maja%20ubrana2.jpg?width=1280"
+painting-url: "https://commons.wikimedia.org/wiki/Special:FilePath/Goya%20Maja%20ubrana2.jpg?width=2560"
+painting-focus: 0.74
 painting-title: "弗朗西斯科·德·戈雅《着衣的玛哈》(约1800—1807年)"
 painting-intro: "戈雅描绘一位衣着精致、斜卧于绿色长沙发上的女子。她直视观者，轻松的姿态与富有层次的衣料笔触，让传统肖像产生鲜明的个人气质。"
 painting-guide: "背景:戈雅约1800—1807年绘制这幅横幅油画，当时西班牙宫廷与上层社会的肖像传统仍很有影响力。作品现藏马德里普拉多博物馆。\n故事:它与《裸体的玛哈》成对，曾属于曼努埃尔·戈多伊的收藏。1808年财产清查已有记录，1901年进入普拉多；画中人的确切身份并无定论。\n怎么看:先看她正视观者的目光和双臂枕在脑后的姿态，再比较粉色腰带、黄色短外套与白色衣褶的笔触；柔软的织物和直接的目光形成张力。\n画派:戈雅横跨十八世纪末与十九世纪初，不能简单归入单一画派。此画借用了传统斜卧人物构图，却以日常衣装和较自由的笔触处理人物。\n资料:[戈雅基金会《着衣的玛哈》作品档案](https://fundaciongoyaenaragon.es/eng/obra/la-maja-vestida/581)"
@@ -1700,10 +1701,10 @@ const artSourceLinks=text=>{
 const renderGuideRows=host=>{
   for (const row of guide.split("\n").filter(row=>row.trim())) {
     const m = row.match(/^([^:：]+)[:：](.*)$/);
-    const para = host.createEl("p");
-    if(!m){para.setText(row);continue;}
+    if(!m){host.createEl("p",{cls:"wb-art-guide-body",text:row});continue;}
     const label=m[1].trim(),body=m[2].trim();
     if(label==="资料"){
+      const para = host.createEl("p");
       para.classList.add("wb-painting-guide-source");
       para.createEl("strong",{text:"资料 "});
       const links=artSourceLinks(body);
@@ -1715,12 +1716,14 @@ const renderGuideRows=host=>{
         if(i)para.appendText("；");
         para.createEl("a",{cls:"external-link",text:entry.label,attr:{href:entry.url,target:"_blank",rel:"noopener noreferrer",title:"打开原文"}});
       });
-    }else{
-      para.createEl("strong",{text:label+" "});
-      para.appendText(body);
+      continue;
     }
+    const section=host.createEl("section",{cls:"wb-art-guide-section"});
+    section.createEl("h3",{cls:"wb-art-guide-heading",text:label});
+    section.createEl("p",{cls:"wb-art-guide-body",text:body});
   }
 };
+
 const canViewArt=Boolean(p["painting-url"]&&typeof artDoc.createElement("dialog").showModal==="function");
 let openGuideViewer=null;
 if(canViewArt){
@@ -1766,7 +1769,7 @@ if(canViewArt){
   let engine=null,enginePromise=null,pan=null,disposed=false,opening=0,raf=0;
   let trigger=imgWrap,keyboard=false,nativeActive=false,nativePending=false;
   let side=false,panelSize=0,deskFraction=.30,mobileHeight=null,rememberDesk=.30,rememberMobile=null,drag=null,ignoreClick=false,guideScroll=0;
-  let lastW=0,lastH=0,needsInitialCover=false;
+  let lastWinW=0,lastWinH=0,lastSide=null,baseLayout=null,needsInitialCover=false;
   // 已审阅的固定版本随 vault 同步；不使用 CDN，不把第三方对象挂到全局。
   const getEngine=()=>{
     if(engine)return Promise.resolve(engine);
@@ -1783,24 +1786,43 @@ if(canViewArt){
     return enginePromise;
   };
   const announce=message=>{status.setText(message);status.hidden=!message;};
-  // 还原指完整画幅，而不是回到默认的铺满裁切。
-  const fit=()=>{if(pan)pan.reset({startScale:1,startX:0,startY:0,animate:false});};
-  // 用图像的实际等比内容矩形约束移动，而不是 Panzoom 的全尺寸外壳。
-  const mobileGeometry=()=>{
-    if(side||!handle)return null;
-    const vw=viewport.clientWidth,vh=viewport.clientHeight,visible=vh;
+  const imageSize=()=>{
     const w=full.naturalWidth||bimg.naturalWidth,h=full.naturalHeight||bimg.naturalHeight;
-    if(!w||!h||!vw||!vh)return null;
-    const base=Math.min(vw/w,visible/h);
-    return {vw,vh,visible,iw:w*base,ih:h*base,cover:Math.max(vw/w,visible/h)/base};
+    return w&&h?{w,h}:null;
   };
+  const parseFocus=()=>{
+    const raw=p["painting-focus"];
+    const n=typeof raw==="number"?raw:parseFloat(String(raw??""));
+    return Number.isFinite(n)?clamp(n,0,1):.5;
+  };
+  // 舞台正好是原图在基准视口里的 contain 尺寸，缩放 1 即完整未裁切原画。
+  const layoutFrom=(vw,vh)=>{
+    const img=imageSize();
+    if(!vw||!vh||!img)return null;
+    const base=Math.min(vw/img.w,vh/img.h);
+    return {vw,vh,iw:img.w*base,ih:img.h*base,base,cover:Math.max(vw/img.w,vh/img.h)/base};
+  };
+  const applyStage=g=>{
+    if(!g)return;
+    stage.style.width=g.iw+"px";
+    stage.style.height=g.ih+"px";
+  };
+  const captureBase=()=>{
+    const g=layoutFrom(viewport.clientWidth,viewport.clientHeight);
+    if(!g)return null;
+    baseLayout=g;applyStage(g);
+    lastWinW=win.innerWidth;lastWinH=win.innerHeight;lastSide=side;
+    return g;
+  };
+  // 平移边界相对当前可见窗口与原图像素矩形，不用外层画布外壳。
   const boundedPan=(x,y,scale)=>{
-    const g=mobileGeometry();
-    if(!g)return{x,y};
-    const {vw,vh,visible,iw,ih}=g;
+    const box=baseLayout,img=imageSize();
+    const vw=viewport.clientWidth,vh=viewport.clientHeight;
+    if(!box||!img||!vw||!vh||!scale)return{x,y};
+    const dw=box.iw*scale,dh=box.ih*scale;
     const axis=(center,extent,limit)=>extent>=limit?clamp(center,limit-extent/2,extent/2):limit/2;
-    const cx=axis(vw/2+x*scale,iw*scale,vw);
-    const cy=axis(vh/2+y*scale,ih*scale,visible);
+    const cx=axis(vw/2+x*scale,dw,vw);
+    const cy=axis(vh/2+y*scale,dh,vh);
     return{x:(cx-vw/2)/scale,y:(cy-vh/2)/scale};
   };
   const renderTransform=(element,value)=>{
@@ -1808,21 +1830,20 @@ if(canViewArt){
     const p=boundedPan(value.x,value.y,scale);
     element.style.transform="scale("+scale+") translate("+p.x+"px, "+p.y+"px)";
   };
-  // 无论当前 DOM 动画帧是否已经绘制，初始位置都只依赖已知布局和原画长宽比。
+  // 还原指完整画幅；手机初始是相对默认可见区域的 cover。
+  const fit=()=>{if(pan)pan.reset({startScale:1,startX:0,startY:0,animate:false});};
   const coverOptions=()=>{
-    const g=mobileGeometry();
-    // 展开讲解后优先显示完整画幅；收起时保留原先的铺满取景。
-    if(!g||panelSize>mobileMin()+1)return{startScale:1,startX:0,startY:0};
+    const g=baseLayout||captureBase();
+    if(!g)return{startScale:1,startX:0,startY:0};
+    if(side||!handle)return{startScale:1,startX:0,startY:0};
     const scale=Math.max(1,g.cover);
-    // 本日作品采用用户截图的偏右人物取景；其他作品无焦点数据则居中。
-    const focus=titleParts?.[2]==="着衣的玛哈"?.74:.5;
-    const p=boundedPan((.5-focus)*g.iw,0,scale);
+    const p=boundedPan((.5-parseFocus())*g.iw,0,scale);
     return{startScale:scale,startX:p.x,startY:p.y};
   };
-  const engineContain=()=>side||!handle?"outside":undefined;
+  const engineContain=()=>undefined;
   // 手势完成后同步受限坐标回引擎，避免下一次拖动从不可见位置起步。
   const syncBounds=()=>{
-    if(!pan||!mobileGeometry())return;
+    if(!pan||!baseLayout)return;
     const p=pan.getPan(),scale=pan.getScale(),q=boundedPan(p.x,p.y,scale);
     if(Math.abs(p.x-q.x)>.001||Math.abs(p.y-q.y)>.001)pan.pan(q.x,q.y,{force:true,animate:false});
   };
@@ -1830,14 +1851,14 @@ if(canViewArt){
     try{
       const factory=await getEngine();
       if(disposed||!viewer.open||ticket!==opening||pan)return;
-      // 真实原图始终 contain，不在图像层裁切像素。由引擎初始倍率实现铺满，缩小仍可看到全图。
+      // 真实原图按等比放入舞台；铺满靠初始倍率，缩小仍可看到完整原画。
+      captureBase();
       const initial=coverOptions();
       needsInitialCover=!side&&!!handle&&!(full.naturalWidth||bimg.naturalWidth);
       pan=factory(stage,{canvas:true,minScale:1,maxScale:Math.max(6,initial.startScale*2),...initial,
         contain:engineContain(),setTransform:renderTransform,panOnlyWhenZoomed:false,pinchAndPan:true,step:.35,
         touchAction:"none",cursor:"grab",overflow:"hidden",animate:false});
-      if(mobileGeometry())pan.reset({...initial,animate:false});
-      lastW=viewport.clientWidth;lastH=viewport.clientHeight;
+      if(baseLayout)pan.reset({...initial,animate:false});
       announce("");
     }catch(error){
       if(!disposed&&viewer.open&&ticket===opening){
@@ -1851,7 +1872,8 @@ if(canViewArt){
   const unmountEngine=()=>{
     if(pan){pan.destroy();pan.resetStyle();pan=null;}
     stage.style.removeProperty("transform");stage.style.removeProperty("transition");
-    lastW=lastH=0;needsInitialCover=false;
+    lastWinW=lastWinH=0;lastSide=null;baseLayout=null;needsInitialCover=false;
+    stage.style.removeProperty("width");stage.style.removeProperty("height");
   };
   // Sheet 默认只有作品标题；连续拖动时画布与讲解真实分配空间。
   const mobileAvailable=()=>Math.max(0,body.clientHeight-44);
@@ -1886,14 +1908,17 @@ if(canViewArt){
       raf=0;
       if(!viewer.open||disposed)return;
       if(!drag)applyPanel();
-      const w=viewport.clientWidth,h=viewport.clientHeight;
-      if(w!==lastW||h!==lastH){
-        lastW=w;lastH=h;
+      const winChanged=win.innerWidth!==lastWinW||win.innerHeight!==lastWinH||side!==lastSide;
+      if(winChanged||!baseLayout){
+        captureBase();
         if(pan){
           const initial=coverOptions();
           pan.setOptions({contain:engineContain(),maxScale:Math.max(6,initial.startScale*2)});
           pan.reset({...initial,animate:false});
         }
+      }else if(pan){
+        // 讲解卡片拖动只更新可见窗口的平移边界，不改画作基准或倍率。
+        syncBounds();
       }
     });
   };
@@ -2043,6 +2068,7 @@ if(canViewArt){
   full.addEventListener("load",()=>{
     if(viewer.open&&pan&&needsInitialCover){
       needsInitialCover=false;
+      captureBase();
       const initial=coverOptions();
       pan.setOptions({contain:engineContain(),maxScale:Math.max(6,initial.startScale*2)});
       pan.reset({...initial,animate:false});

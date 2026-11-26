@@ -368,7 +368,7 @@ body.is-mobile .markdown-source-view.workbench .cm-editor > .cm-scroller {
   place-items: center;
   min-width: 0;
   min-height: 0;
-  padding: clamp(12px, 2.4vw, 26px);
+  padding: 0;
   box-sizing: border-box;
   border-radius: 0;
   background: transparent;
@@ -416,8 +416,8 @@ body.is-mobile .markdown-source-view.workbench .cm-editor > .cm-scroller {
   max-width: 44ch;
   max-height: none;
   overflow: visible;
-  margin:22px 0 0;
-  padding-top:18px;
+  margin:10px 0 0;
+  padding-top:0;
   border-top:0;
   color:var(--text-normal);
   
@@ -1176,18 +1176,18 @@ body.is-mobile .markdown-source-view.workbench .cm-editor > .cm-scroller {
 @container (max-width: 859px) {
   .workbench .wb-daily-painting {
     gap: 20px;
-    padding: 18px;
+    padding: 12px;
   }
   .workbench .wb-daily-painting-imgwrap {
     min-height: 0;
-    padding: 16px;
+    padding: 0;
   }
-  .workbench .wb-daily-painting-img { max-height: min(64vh, 560px); }
+  .workbench .wb-daily-painting-img { max-height: min(58vh, 560px); }
   
 }
 @container (max-width: 520px) {
   .workbench .wb-daily-painting { gap: 18px; padding: 14px; }
-  .workbench .wb-daily-painting-imgwrap { padding: 12px; }
+  .workbench .wb-daily-painting-imgwrap { padding: 0; }
   .workbench .wb-daily-painting-img { padding: 0; }
 }
 /* Dataview 旧容器复活时的 CSS 兜底：第二张生活卡及跑到新闻后面的孤儿卡不展示。
@@ -1970,17 +1970,17 @@ body:not(.is-mobile) .workbench:not(.wb-editorial-mobile) .wb-explore-native {
 
 
 
-/* 每日画作与 EVERYDAY 通栏对齐；保留原图比例、高度上限和无框展墙。 */
+/* 每日画作与 EVERYDAY 通栏对齐；画作贴近卡片内缘，保留高度上限以免通栏后过大。 */
 .workbench .wb-daily-painting {
   grid-template-columns: minmax(0, 1.08fr) minmax(0, .92fr);
   gap: clamp(18px, 2.4vw, 30px);
-  padding: clamp(14px, 1.8vw, 22px);
+  padding: clamp(10px, 1.2vw, 14px);
 }
 .workbench .wb-daily-painting-imgwrap {
-  padding: clamp(8px, 1.6vw, 18px);
+  padding: 0;
 }
 .workbench .wb-daily-painting-img {
-  max-height: min(52vh, 500px);
+  max-height: min(58vh, 560px);
 }
 .workbench .wb-daily-painting-side {
   padding: 12px 0 12px clamp(18px, 2.2vw, 30px);
@@ -1995,7 +1995,7 @@ body:not(.is-mobile) .workbench:not(.wb-editorial-mobile) .wb-explore-native {
 }
 .workbench .wb-daily-painting-desc {
   max-width: 40ch;
-  margin-top:var(--wb-editorial-title-body-gap);
+  margin-top:10px;
   padding-top:0;
   
   font-weight:var(--wb-editorial-body-weight);
@@ -4806,6 +4806,21 @@ body:not(.is-mobile) .workbench .wb-life-primary-card .wb-training-value > .wb-t
   -webkit-text-size-adjust:100%;
   text-size-adjust:100%;
 }
+/* 墙签层次：作者略重于年份，简介与年份之间只留一小段气口。 */
+.workbench .wb-daily-painting .wb-daily-painting-artist {
+  font-style:italic !important;
+  color:var(--text-normal) !important;
+}
+.workbench .wb-daily-painting .wb-daily-painting-meta {
+  font-style:normal !important;
+  color:var(--wb-muted-text) !important;
+  margin-top:2px;
+}
+.workbench .wb-daily-painting .wb-daily-painting-desc {
+  margin-top:10px !important;
+  padding-top:0 !important;
+}
+
 
 .workbench .callout.wb-explore-draw > .callout-content > ol > li:first-child,
 .workbench .callout.wb-explore-entry > .callout-content > h4,
@@ -6188,9 +6203,9 @@ body.is-mobile .workbench dialog.wb-art-viewer {
 .workbench .wb-art-viewer-body.is-side .wb-art-viewer-divider { grid-column:2; grid-row:1; }
 .workbench .wb-art-viewer-body.is-side .wb-art-viewer-sheet { grid-column:3; grid-row:1; }
 .workbench .wb-art-viewer-body.is-side.is-panel-closed .wb-art-viewer-sheet { display:none !important; }
-.workbench .wb-art-viewer-viewport { position:relative; width:100%; height:100%; min-width:0; min-height:0; overflow:hidden; touch-action:none; overscroll-behavior:contain; user-select:none; }
-.workbench .wb-art-viewer-stage { position:relative; box-sizing:border-box; width:100%; height:100%; max-width:none; max-height:none; margin:0; padding:0; border:0; transform-origin:50% 50% !important; touch-action:none; user-select:none; }
-.workbench .wb-art-viewer-stage > img.wb-art-viewer-image { display:block; width:100% !important; height:100% !important; max-width:none !important; max-height:none !important; margin:0 !important; padding:0 !important; object-fit:contain; object-position:center; pointer-events:none !important; user-select:none; -webkit-user-drag:none; border:0; border-radius:0; }
+.workbench .wb-art-viewer-viewport { position:relative; display:grid; place-items:center; width:100%; height:100%; min-width:0; min-height:0; overflow:hidden; touch-action:none; overscroll-behavior:contain; user-select:none; }
+.workbench .wb-art-viewer-stage { position:relative; box-sizing:border-box; width:auto; height:auto; max-width:none; max-height:none; margin:0; padding:0; border:0; transform-origin:50% 50% !important; touch-action:none; user-select:none; }
+.workbench .wb-art-viewer-stage > img.wb-art-viewer-image { display:block; width:100% !important; height:100% !important; max-width:none !important; max-height:none !important; margin:0 !important; padding:0 !important; object-fit:fill; object-position:center; pointer-events:none !important; user-select:none; -webkit-user-drag:none; border:0; border-radius:0; }
 .workbench .wb-art-viewer-status { position:absolute; left:50%; bottom:12px; transform:translateX(-50%); max-width:90%; padding:6px 10px; border-radius:6px; background:var(--background-primary); color:var(--wb-muted-text); font-size:var(--home-fs-meta); text-align:center; pointer-events:none; }
 .workbench .wb-art-viewer [hidden] { display:none !important; }
 .workbench dialog.wb-art-viewer button:is(.wb-art-viewer-close,.wb-art-viewer-handle,.wb-art-viewer-divider) {
@@ -6235,6 +6250,25 @@ body.is-mobile .workbench dialog.wb-art-viewer {
 .workbench .wb-art-viewer .wb-art-viewer-guide { box-sizing:border-box; width:100%; max-width:640px; min-height:0; min-width:0; flex:1 1 0%; margin:0 auto; padding:12px 12px 18px; text-align:left; overflow:auto; overflow-wrap:anywhere; touch-action:pan-y; overscroll-behavior:contain; -webkit-overflow-scrolling:touch; }
 .workbench .wb-art-viewer-body.is-side .wb-art-viewer-guide { padding:14px 16px 24px; }
 .workbench .wb-art-viewer-body:not(.is-side) .wb-art-viewer-guide { padding:8px 18px 24px; }
+.workbench .wb-art-guide-section { margin:0 0 18px; }
+.workbench .wb-art-guide-section:last-child { margin-bottom:0; }
+.workbench .wb-art-guide-heading {
+  display:block; margin:0 0 6px;
+  font-family:var(--wb-editorial-text);
+  font-size:var(--home-fs-meta);
+  font-weight:var(--wb-editorial-title-weight);
+  line-height:1.4; letter-spacing:.08em;
+  color:var(--text-normal);
+}
+.workbench .wb-art-guide-body {
+  margin:0;
+  font-family:var(--wb-editorial-copy);
+  font-size:var(--home-fs-body);
+  font-weight:var(--wb-editorial-body-weight);
+  line-height:1.65;
+  color:var(--text-normal);
+}
+.workbench .wb-art-viewer-guide > p.wb-painting-guide-source { margin:18px 0 0; }
 .workbench .wb-art-viewer :is(button,.wb-art-viewer-viewport,.wb-art-viewer-guide):focus-visible { outline:2px solid var(--interactive-accent); outline-offset:-2px; }
 @media (prefers-reduced-motion:no-preference) {
   .workbench .wb-feed-carousel-mode .wb-feed-page-dot[style*="--wb-dot-width"]::before {
