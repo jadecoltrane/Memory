@@ -1732,13 +1732,9 @@ async function render(){
       }finally{save.disabled=false;cancel.disabled=false;save.removeAttribute("aria-busy");save.setText("保存");}
     });
   }
-  // 当前北京时间时段的餐次标题始终显示；只使用今天已经完整写入的该餐3条推荐。
-  // 今天尚未生成时不沿用昨天，正文显示「暂无建议」，并隐藏「换一换」。
-  const hour=Number(cn.hour),kind=hour<10?"早餐":hour<16?"午餐":"晚餐";
-  const mealHead=mealArea.createEl("div",{cls:"wb-meta-head"});
-  const mealEmoji={早餐:"🥐",午餐:"🍚",晚餐:"🍲"}[kind]||"🍽️";
-  mealHead.createEl("span",{cls:"wb-meta-title",text:mealEmoji+" "+kind+"灵感"});
-  const dish=mealArea.createEl("div",{cls:"wb-meta-value"});
+  // 今日完整菜单就绪前，延续最近一次已生成的晚餐；不把旧菜单冒称为今日早餐。
+  const hour=Number(cn.hour);
+  let kind=hour<10?"早餐":hour<16?"午餐":"晚餐";
   let currentChoices=[];
   try{
     const mealFile=app.vault.getAbstractFileByPath("Demo/Meta/每日三餐灵感.md");
@@ -1748,21 +1744,35 @@ async function render(){
       const m=line.match(/^- (\d{4}-\d{2}-\d{2}) \| (早餐|午餐|晚餐) \| ([^|]{1,80}) \| ([^|]{1,24})$/);
       return m?{date:m[1],kind:m[2],name:m[3].trim(),method:m[4].trim()}:null;
     }).filter(Boolean);
-    const names=new Set(),thisWeek=records.filter(r=>r.date>=weekMonday&&r.date<=nowDate);
-    for(const r of thisWeek){
-      const key=r.name.normalize("NFKC").replace(/[\s，。、＋+（）()·\-]/g,"").toLowerCase();
-      if(names.has(key))throw Error("本周推荐菜式出现重复");
-      names.add(key);
+    const kinds=["早餐","午餐","晚餐"];
+    const groups=new Map();
+    for(const r of records){
+      if(r.date>nowDate||!r.name||!r.method)continue;
+      if(!groups.has(r.date))groups.set(r.date,[]);
+      groups.get(r.date).push(r);
     }
-    const todayKindRows=records.filter(r=>r.date===nowDate&&r.kind===kind);
-    if(todayKindRows.length===3)currentChoices=todayKindRows.map(r=>[r.name,r.method]);
+    const normalize=name=>name.normalize("NFKC").replace(/[\s，。、＋+（）()·\-]/g,"").toLowerCase();
+    const complete=rows=>rows?.length===9&&kinds.every(k=>rows.filter(r=>r.kind===k).length===3)&&new Set(rows.map(r=>normalize(r.name))).size===9;
+    const today=groups.get(nowDate);
+    const thisWeek=records.filter(r=>r.date>=weekMonday&&r.date<=nowDate);
+    const weekUnique=new Set(thisWeek.map(r=>normalize(r.name))).size===thisWeek.length;
+    const todayReady=complete(today)&&weekUnique;
+    const prior=[...groups.keys()].filter(d=>d<nowDate&&complete(groups.get(d))).sort().pop();
+    const menuDate=todayReady?nowDate:prior;
+    if(menuDate){
+      kind=todayReady?kind:"晚餐";
+      currentChoices=groups.get(menuDate).filter(r=>r.kind===kind).map(r=>[r.name,r.method]);
+    }
   }catch(e){
     console.warn("今日"+kind+"灵感未就绪",e);
   }
   if(currentChoices.length!==3){
-    mealArea.classList.add("is-empty");
-    dish.setText("暂无建议");
+    mealArea.hidden=true;
   }else{
+    const mealHead=mealArea.createEl("div",{cls:"wb-meta-head"});
+    const mealEmoji={早餐:"🥐",午餐:"🍚",晚餐:"🍲"}[kind];
+    mealHead.createEl("span",{cls:"wb-meta-title",text:mealEmoji+" "+kind+"灵感"});
+    const dish=mealArea.createEl("div",{cls:"wb-meta-value"});
     const swap=mealHead.createEl("button",{cls:"wb-meta-action wb-meta-icon-action",text:"↻",
       attr:{type:"button","aria-label":"换一道"+kind+"灵感"}});
     let index=0;
