@@ -44,7 +44,7 @@ jobs:
           actual=$(git rev-parse HEAD)
           printf '触发事件：%s\n预期提交：%s\n实际提交：%s\n' "$GITHUB_EVENT_NAME" "$GITHUB_SHA" "$actual"
           test "$actual" = "$GITHUB_SHA"
-          sha256sum Home.md Meta/scripts/lint_memory.py Meta/scripts/test_lint_memory.py .github/workflows/lint.yml
+          sha256sum Home.md Meta/scripts/lint_memory.py Meta/scripts/test_lint_memory.py Meta/scripts/gc_report.py Meta/scripts/test_gc_report.py .github/workflows/lint.yml
 
       - uses: actions/setup-python@v5
         with:
@@ -53,7 +53,7 @@ jobs:
       - name: 体检器回归测试（防误报和漏报）
         run: |
           set -o pipefail
-          python3 -m unittest discover -s Meta/scripts -p 'test_lint_memory.py' -v 2>&1 | tee /tmp/lint-tests.txt
+          python3 -m unittest discover -s Meta/scripts -p 'test_*.py' -v 2>&1 | tee /tmp/lint-tests.txt
 
       - name: 体检(错误阻断,警告进摘要)
         run: |

@@ -28,14 +28,27 @@ PROFILE_STALE_DAYS = 90   # 画像页多久没动就提一句
 # 行数和"有没有 AI 铺陈"根本不相关——铺陈可能出现在 80 行的笔记里,300 行的清单
 # 可能一句废话没有。拿长度当入口的实际效果是该压的漏掉、不该动的每周被点名一次。
 # 瘦身的入口改成"这周动过的",判据改成"这段是不是 AI 的论证过程"(Meta/GC.md 3d)
-MERGE_SHARED_CONCEPTS = 3 # 同文件夹内共享这么多概念 → 同族合并候选
+# 同族合并:共享概念多 ≠ 该合并,本脚本只出机械工单,读原文之后才能提名。
+# 2026-11-26 收紧:阈值从 3 调到 4。同主题同伴笔记(如「偶像谱系」与其下篇)常共享
+# 3 个枢纽概念,但并不是重复。共享恰好 3 个时,只有标题也明显相近才列入,以免漏掉
+# 短篇、概念少、但标题几乎同一件事的真重复。
+MERGE_SHARED_CONCEPTS = 4
+MERGE_SHARED_WITH_SIMILAR_TITLE = 3
+MERGE_TITLE_SIMILARITY = 0.5
 OPEN_Q_BACKLOG = 4        # 单个概念页开放问题堆到这个数 → 提示挑一条推进
 STALE_SURFACED_DAYS = 120 # 这么久没被工作台抽中过 → 列出来(不建议删,只是让它被看见)
 # 归档候选的成长期:工作台每天只抽几篇,一百多篇的库轮一圈要好几个月,所以
 # "还没被抽中过"对刚进库的笔记是默认状态、不是冷落。不设这个下限,这一档就会
 # 把每篇新写的参考层笔记在进库当周报成归档候选
 ARCHIVE_GRACE_DAYS = 60
-NAME_SIMILARITY = 0.5     # 概念名相似度超过这个 → 提示考虑 aliases 收编
+# 概念名近义:2026-11-26 将阈值从 0.5 收到 0.8。0.5 会把只共享「可…性」这类后
+# 缀的短名(可逆性 × 可塑性、可逆性 × 可复述性)报成 aliases 候选。真近义通常是
+# 一方包含另一方,或去掉常见后缀后词干仍高度相近。短名另用更高阈值。
+NAME_SIMILARITY = 0.8
+NAME_SIMILARITY_SHORT = 0.85
+SHORT_LABEL_LEN = 3
+CONCEPT_AFFIXES = ("效应", "模式网络", "模式", "网络", "思维", "风格", "机制")
+CONCEPT_SUFFIX_CHARS = ("性", "感", "化")
 
 # profile 正文里的时间承诺。只认真正的截止表达——"(2026-07-25)"那种出处日期
 # 满仓都是,当承诺抓会把这一节淹掉,不如不做。
@@ -62,6 +75,75 @@ def date_of(s):
         return datetime.date.fromisoformat(s.strip()[:10])
     except Exception:
         return None
+
+
+
+def strip_concept_affixes(label: str) -> str:
+    """去掉常见后缀,再比词干。先匹配较长的复合后缀。"""
+    s = label.strip()
+    for affix in CONCEPT_AFFIXES:
+        if s.endswith(affix) and len(s) > len(affix):
+            s = s[: -len(affix)]
+            break
+    if s.endswith(CONCEPT_SUFFIX_CHARS) and len(s) > 1:
+        s = s[:-1]
+    return s
+
+
+def concept_labels_look_like_aliases(a: str, b: str) -> bool:
+    """两个称呼是否像同一概念的别名,而不是只共享一个常见后缀。"""
+    a, b = a.strip(), b.strip()
+    if not a or not b:
+        return False
+    if a == b:
+        return True
+    shorter, longer = (a, b) if len(a) <= len(b) else (b, a)
+    if len(shorter) >= 2 and shorter in longer:
+        return True
+    ratio = difflib.SequenceMatcher(None, a, b).ratio()
+    threshold = NAME_SIMILARITY_SHORT if min(len(a), len(b)) <= SHORT_LABEL_LEN else NAME_SIMILARITY
+    if ratio >= threshold:
+        return True
+    sa, sb = strip_concept_affixes(a), strip_concept_affixes(b)
+    if sa and sb and (sa, sb) != (a, b):
+        if sa == sb:
+            return True
+        shorter, longer = (sa, sb) if len(sa) <= len(sb) else (sb, sa)
+        if len(shorter) >= 2 and shorter in longer:
+            return True
+    return False
+
+
+def best_label_ratio(names_a, names_b) -> float:
+    return max(
+        (difflib.SequenceMatcher(None, a, b).ratio() for a in names_a for b in names_b),
+        default=0.0,
+    )
+
+
+def is_near_synonym_pair(names_a, names_b) -> bool:
+    return any(
+        concept_labels_look_like_aliases(a, b)
+        for a in names_a
+        for b in names_b
+    )
+
+
+def note_title_similarity(title_a: str, title_b: str) -> float:
+    return difflib.SequenceMatcher(None, title_a, title_b).ratio()
+
+
+def is_same_family_candidate(concepts_a, concepts_b, title_a: str, title_b: str) -> bool:
+    """同文件夹两篇是否构成机械合并候选。共享概念多仍不等于该合并。"""
+    shared = len(set(concepts_a) & set(concepts_b))
+    if shared >= MERGE_SHARED_CONCEPTS:
+        return True
+    if (
+        shared >= MERGE_SHARED_WITH_SIMILAR_TITLE
+        and note_title_similarity(title_a, title_b) >= MERGE_TITLE_SIMILARITY
+    ):
+        return True
+    return False
 
 
 def section(title, rows, hint=""):
@@ -135,7 +217,8 @@ def main():
         arch.append(f"{p_.relative_to(ROOT).as_posix()}({why},入链 {inbound})")
     section("🗄 归档候选", arch,
             f"判据:参考层 + verified: false(来源没核实过)+ 入库满 {ARCHIVE_GRACE_DAYS} 天且这么久没在工作台露面 + 入链 ≤1(没人在用)。"
-            "⚠️ 这不是删除名单,也不要自行归档——把这几条写进待裁决 issue 问一句「这几条还要留在库里吗」")
+            "⚠️ 这不是删除名单,也不要自行归档——把仍须提问的条目写进待裁决 issue 问一句「这几条还要留在库里吗」。"
+            "写入前须按 Meta/GC.md「同一候选不要每周重问」过滤:已在 open Issue 里的只更新原 Issue,已关闭且无明确选项或已有裁决且无实质变化的不要再提名")
 
     # 4. 同族合并候选
     by_folder = defaultdict(list)
@@ -148,11 +231,13 @@ def main():
         for i in range(len(items)):
             for j in range(i + 1, len(items)):
                 shared = items[i][1] & items[j][1]
-                if len(shared) >= MERGE_SHARED_CONCEPTS:
+                if is_same_family_candidate(items[i][1], items[j][1], items[i][0].stem, items[j][0].stem):
                     pairs.append(f"{items[i][0].stem} × {items[j][0].stem} "
                                  f"(共享 {len(shared)} 个概念:{', '.join(sorted(x.split('/')[-1] for x in shared))})")
     section("同族合并候选", pairs,
-            "共享概念多 ≠ 该合并。先读一遍:真重复就合并成主笔记+差异点,只是同主题就别动")
+            "默认共享 ≥4 个概念才列入;共享 3 个时还须标题明显相近。"
+            "共享概念多 ≠ 该合并。先读一遍:真重复就合并成主笔记+差异点,只是同主题就别动。"
+            "写入 Issue 前须按 Meta/GC.md「同一候选不要每周重问」过滤")
 
     # 5. 开放问题积压
     backlog = []
@@ -239,12 +324,12 @@ def main():
     keys = sorted(names)
     for i in range(len(keys)):
         for j in range(i + 1, len(keys)):
-            best = max(difflib.SequenceMatcher(None, a, b).ratio()
-                       for a in names[keys[i]] for b in names[keys[j]])
-            if best >= NAME_SIMILARITY:
+            if is_near_synonym_pair(names[keys[i]], names[keys[j]]):
+                best = best_label_ratio(names[keys[i]], names[keys[j]])
                 close.append(f"{keys[i]} × {keys[j]}(相似度 {best:.2f})")
     section("概念名近义,考虑 aliases 收编", close,
-            "像 ≠ 是同一个。真是同义 → 合并进一页的 aliases 并改写旧链接;是对立面/子集 → 什么都不做,在「相关概念」互相指一下就够")
+            "像 ≠ 是同一个。只共享「可…性」这类后缀不够。真是同义 → 合并进一页的 aliases 并改写旧链接;是对立面/子集 → 什么都不做,在「相关概念」互相指一下就够。"
+            "写入 Issue 前须按 Meta/GC.md「同一候选不要每周重问」过滤")
 
     # 7. 分层与出口
     tiers = defaultdict(int)
