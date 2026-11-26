@@ -267,8 +267,6 @@ body.is-mobile .workspace-leaf-content[data-type="markdown"]:has(.markdown-sourc
    但不恢复最初多余的 200px+ 顶部留白。阅读与实时预览一致。 */
 body.is-mobile .markdown-preview-view.workbench {
   padding-top: 64px !important;
-  /* 仅首页手机阅读滚动边界：抑制 WebKit 回弹，保留原生正常滚动及滚动条。 */
-  overscroll-behavior-y: none;
 }
 body.is-mobile .markdown-preview-view.workbench .markdown-preview-sizer {
   padding-top: 0 !important;
@@ -6130,10 +6128,10 @@ body:not(.is-mobile) .markdown-source-view.workbench .cm-sizer {
 body:not(.is-mobile) .markdown-source-view.workbench .cm-editor > .cm-scroller {
   padding-top:8px !important;
 }
-/* 标题/属性本身早已隐藏；双端空壳不再额外占一行 grid/flex 间距。
-   手机64px悬浮操作安全净空仍保留；只隐藏明确空的零高 pusher。 */
+/* 标题/属性空壳双端不占位；仅桌面网格隐藏明确为空的零高 pusher。
+   手机文档流保留 pusher 的原生测量盒，不在零高/非零高之间切换显示。 */
 .markdown-preview-view.workbench .markdown-preview-sizer > .mod-header:not(:has(> :not(.inline-title,.metadata-container))),
-.markdown-preview-view.workbench .markdown-preview-sizer > .markdown-preview-pusher:empty:is(:not([style]),[style="height: 0px;"],[style="height:0px;"],[style="height: 0px"],[style="height:0px"]) {
+body:not(.is-mobile) .markdown-preview-view.workbench .markdown-preview-sizer > .markdown-preview-pusher:empty:is(:not([style]),[style="height: 0px;"],[style="height:0px;"],[style="height: 0px"],[style="height:0px"]) {
   display:none !important;
 }
 /* 刊头后若直接为 EVERYDAY，沿用首栏16px间距；不改变其他模块间距。 */
@@ -6221,6 +6219,38 @@ body:not(.is-mobile) .markdown-source-view.workbench .cm-editor > .cm-scroller {
 :is(body:not(.is-mobile) .workbench:not(.wb-editorial-mobile),body.is-mobile .workbench,.workbench.wb-editorial-mobile,.workbench) .markdown-preview-sizer.wb-magazine-spread.wb-spread-compact .wb-spread-reunion:not(.wb-focus-off) {
   padding-bottom:calc(8px + var(--wb-spread-tail)) !important;
 }
+/* 手机 Home：原生阅读容器恢复纵向文档流，虚拟滚动占位不参与栏目间距。
+   仅探索块内部用 flex 排列已有节点，保留每个宿主 section 的真实布局盒。 */
+body.is-mobile .markdown-preview-view.workbench .markdown-preview-sizer {
+  display:flow-root !important;
+}
+body.is-mobile .markdown-preview-view.workbench .markdown-preview-sizer > .markdown-preview-pusher {
+  display:block !important;
+  margin:0 !important;
+  padding:0 !important;
+}
+body.is-mobile .markdown-preview-view.workbench .markdown-preview-sizer > :has(.wb-quicknav) {
+  margin-block-end:16px !important;
+}
+body.is-mobile .markdown-preview-view.workbench .markdown-preview-sizer > :has(.wb-habits,.wb-daily-painting,.callout[data-callout="feed"]) {
+  margin-block-end:20px !important;
+}
+body.is-mobile .markdown-preview-view.workbench .markdown-preview-sizer.wb-magazine-spread.wb-spread-compact .wb-spread-pass {
+  display:flex !important;
+  flex-direction:column;
+  gap:0;
+  min-width:0;
+}
+body.is-mobile .markdown-preview-view.workbench .markdown-preview-sizer.wb-magazine-spread.wb-spread-compact .wb-spread-heading {
+  margin:0 0 12px !important;
+}
+body.is-mobile .markdown-preview-view.workbench .markdown-preview-sizer.wb-magazine-spread.wb-spread-compact .wb-focus-switcher {
+  margin:0 !important;
+}
+body.is-mobile .markdown-preview-view.workbench .markdown-preview-sizer::after {
+  margin-block-start:24px;
+}
+
 .workbench .wb-reunion-section .wb-reunion-retry {
   align-self:flex-start;
   margin-top:8px !important;
