@@ -37,6 +37,7 @@
   --wb-lavender-ink: #755b96;
   --wb-apricot-ink: #94613d;
   --wb-sage-wash: color-mix(in srgb,var(--wb-sage) 12%,var(--wb-surface));
+  --wb-completion-ink: color-mix(in srgb,var(--wb-sage-ink) 55%,var(--text-muted));
   --wb-blue-wash: color-mix(in srgb,var(--wb-blue) 12%,var(--wb-surface));
   --wb-lavender-wash: color-mix(in srgb,var(--wb-lavender) 12%,var(--wb-surface));
   --wb-apricot-wash: color-mix(in srgb,var(--wb-apricot) 12%,var(--wb-surface));
@@ -2732,7 +2733,7 @@ body.is-mobile .workbench .wb-life-primary-card .wb-today-meta > .wb-meta-group 
   width:15px;
   height:15px;
   margin:0;
-  accent-color:var(--wb-text-accent-ink);
+  accent-color:var(--wb-completion-ink);
   cursor:pointer;
 }
 .workbench .wb-life-primary-card .wb-today-check-row.is-completed .wb-today-check-text {
@@ -2772,7 +2773,7 @@ body.is-mobile .workbench .wb-life-primary-card .wb-today-meta > .wb-meta-group 
   background:color-mix(in srgb,var(--wb-accent) 4%,var(--wb-surface));
 }
 .workbench .wb-life-primary-card .wb-today-progress-check {
-  color:var(--wb-sage);
+  color:var(--wb-completion-ink);
   font-family:var(--wb-editorial-ui);
   font-weight:var(--wb-editorial-title-weight);
 }

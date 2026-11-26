@@ -907,7 +907,7 @@ async function render(){
         try{
           await toggleTodayCompletion(text,wanted);
           line.classList.toggle("is-completed",wanted);
-          if(wanted)void lifeMotion(check,[{transform:"scale(.92)"},{transform:"scale(1.08)",offset:.55},{transform:"scale(1)"}],150);
+          // 完成只改变勾选状态，不触发额外缩放动画。
         }catch(err){
           check.checked=!wanted;
           line.classList.toggle("is-completed",check.checked);
@@ -1103,8 +1103,7 @@ async function render(){
         try{
           if(ongoing)await recordWeeklyProgress(itemData.text);
           else await recordWeeklyCompletion(itemData.text);
-          await syncWeeklyActivity(true);
-          await syncTodayProgressSummary();
+          await syncActivityViews();
         }catch(e){
           done.disabled=false;
           if(finish)finish.disabled=false;
@@ -1116,8 +1115,7 @@ async function render(){
         finish.disabled=true;
         try{
           await recordWeeklyCompletion(itemData.text);
-          await syncWeeklyActivity(true);
-          await syncTodayProgressSummary();
+          await syncActivityViews();
         }catch(e){
           done.disabled=false;
           finish.disabled=false;
@@ -1128,8 +1126,7 @@ async function render(){
         undo.disabled=true;
         try{
           await undoWeeklyCompletion(itemData.text);
-          await syncWeeklyActivity(true);
-          await syncTodayProgressSummary();
+          await syncActivityViews();
         }catch(e){
           undo.disabled=false;
           new Notice("撤销完成失败，请检查同步后重试。");
@@ -1450,18 +1447,9 @@ async function render(){
     }
     if(!removed)throw Error("Missing weekly completion entry");
   };
-  const syncWeeklyActivity=async(animate=false)=>{
+  // 同一份日记快照同步更新两个栏目，不在两次布局之间等待 IO 或播放高度动画。
+  const applyWeeklyActivity=(lineSets,today,todayLines)=>{
     if(!progressButtons.length)return;
-    const lineSets=await Promise.all(weekDates.map(readDiaryDayLines));
-    const today=beijingDay();
-    const todayIndex=weekDates.indexOf(today);
-    const todayLines=todayIndex>=0?lineSets[todayIndex]:await readDiaryDayLines(today);
-    // FLIP：记录重排前位置，再根据真实完成数据迁移；折叠的已完成区仍保持折叠。
-    const moving=animate&&lifeCanAnimate(weekFocus);
-    const fromHeight=moving?getComputedStyle(weekFocus).height:"";
-    const fromRows=moving?new Map(progressButtons.filter(x=>x.row.getClientRects().length).map(x=>[x.row,x.row.getBoundingClientRect()])):null;
-    const fromCount=completedList.children.length;
-    if(moving){stopLifeMotion(weekFocus);for(const {row} of progressButtons)stopLifeMotion(row);}
     let completedCount=0;
     for(const entry of progressButtons){
       const {item,button,finish,undo,menu,title,meta,row}=entry;
@@ -1515,22 +1503,8 @@ async function render(){
       completedToggle.setAttribute("aria-expanded",String(!completedList.hidden));
       completedToggle.setText("已完成 "+completedCount+" 项 "+(completedList.hidden?"⌄":"⌃"));
     }
-    if(moving){
-      const toHeight=getComputedStyle(weekFocus).height;
-      if(fromHeight!==toHeight)void lifeMotion(weekFocus,[{height:fromHeight},{height:toHeight}],250);
-      for(const {row} of progressButtons){
-        if(!row.getClientRects().length)continue;
-        const from=fromRows.get(row),to=row.getBoundingClientRect();
-        if(from){
-          const x=from.left-to.left,y=from.top-to.top;
-          if(Math.abs(x)+Math.abs(y)>1)void lifeMotion(row,[{transform:"translate("+x+"px,"+y+"px)"},{transform:"translate(0,0)"}],250);
-        }else void lifeMotion(row,[{opacity:.35,transform:"translateY(4px)"},{opacity:1,transform:"translateY(0)"}],180);
-      }
-      if(fromCount!==completedCount&&completedToggle.getClientRects().length)void lifeMotion(completedToggle,[{opacity:.45},{opacity:1}],180);
-    }
   };
-  const syncTodayProgressSummary=async()=>{
-    const lines=await readDiaryDayLines(beijingDay());
+  const applyTodayProgressSummary=lines=>{
     const actual=weekItems.flatMap(item=>{
       if(lines.has(weekDoneEntry(item.text)))return [{item,completed:true}];
       if(item.type!=="一次"&&lines.has(progressEntry(item.text)))return [{item,completed:false}];
@@ -1560,8 +1534,7 @@ async function render(){
         undo.disabled=true;
         try{
           await undoWeeklyActivity(item,completed);
-          await syncWeeklyActivity(true);
-          await syncTodayProgressSummary();
+          await syncActivityViews();
         }catch(e){
           undo.disabled=false;
           new Notice("撤销失败，请检查同步后重试。");
@@ -1569,8 +1542,20 @@ async function render(){
       });
     });
   };
+  let activitySyncSerial=0;
+  const syncActivityViews=async()=>{
+    const serial=++activitySyncSerial;
+    const today=beijingDay();
+    const lineSets=await Promise.all(weekDates.map(readDiaryDayLines));
+    const todayIndex=weekDates.indexOf(today);
+    const todayLines=todayIndex>=0?lineSets[todayIndex]:await readDiaryDayLines(today);
+    if(serial!==activitySyncSerial||thisRender!==renderSerial||!rhythmActive())return;
+    applyWeeklyActivity(lineSets,today,todayLines);
+    applyTodayProgressSummary(todayLines);
+    rememberLifeSize();
+  };
   // 首次日记回显与月度、餐食读取并行；提交前等待完成，避免可见卡片分段增高。
-  const initialDiarySync=Promise.allSettled([syncTodayCompletionChecks(),syncWeeklyActivity(),syncTodayProgressSummary()]);
+  const initialDiarySync=Promise.allSettled([syncTodayCompletionChecks(),syncActivityViews()]);
   diarySave.addEventListener("click",async()=>{
     const entry=diaryInput.value;
     if(diaryState.saving||!entry.trim())return;
