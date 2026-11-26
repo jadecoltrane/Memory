@@ -3056,6 +3056,7 @@ const clearSpread=()=>{
   focusMotion?.cancel();focusMotion=null;
   for(const {node} of focusPanels)node.classList.remove("wb-focus-off");
   focusPanels=[];
+  if(spreadSizer)delete spreadSizer.dataset.wbExploreActive;
   focusSwitch?.remove();focusSwitch=null;
   for(const [node,cls] of spreadMarks)node.classList.remove(cls);
   spreadMarks=[];
@@ -3086,9 +3087,10 @@ const syncFocusDirectory=()=>{
   }
 };
 const activateExplore=(key,animate=false)=>{
-  if(!focusPanels.some(item=>item.key===key))return;
+  if(!focusOptions.some(([id])=>id===key))return;
   const changed=focusActive!==key;
   focusActive=key;
+  if(spreadSizer)spreadSizer.dataset.wbExploreActive=key;
   try{window.localStorage.setItem(focusKey,key);}catch(_){}
   focusMotion?.cancel();focusMotion=null;
   for(const {key:id,node} of focusPanels)node.classList.toggle("wb-focus-off",id!==key);
@@ -3126,27 +3128,21 @@ const syncSpreadLayout=()=>{
   for(let node=dv.container;node&&node!==sizer;node=node.parentElement)chain.push(node);
   const top=chain[chain.length-1];
   if(!top||top.parentElement!==sizer){if(!focusSwitch?.isConnected)clearSpread();return;}
-  const rows=["draw","seed","read"].map(kind=>{
-    const cards=[...sizer.querySelectorAll('.callout[data-callout="'+kind+'"]')];
-    if(cards.length!==1)return null;
-    let wrapper=cards[0];
+  // 选中项独立于虚拟渲染节点；先建立导航，后到的卡片也遵循当前选中项。
+  sizer.dataset.wbExploreActive=focusActive;
+  const present=["draw","seed","read"].flatMap(kind=>{
+    const card=sizer.querySelector('.callout[data-callout="'+kind+'"]');
+    if(!card)return [];
+    let wrapper=card;
     while(wrapper&&wrapper.parentElement!==sizer)wrapper=wrapper.parentElement;
-    return wrapper&&wrapper!==top?{kind,wrapper}:null;
+    const exclusive=wrapper&&wrapper!==top&&
+      !wrapper.querySelector('.callout[data-callout="feed"],.wb-quicknav,.wb-habits,.wb-daily-painting')&&
+      (wrapper.matches('.callout[data-callout="'+kind+'"]')||
+        wrapper.querySelectorAll('.callout:is([data-callout="draw"],[data-callout="seed"],[data-callout="read"])').length===1);
+    return [{kind,node:exclusive?wrapper:card,exclusive}];
   });
-  const present=rows.filter(Boolean);
-  const complete=present.length===3&&new Set(present.map(row=>row.wrapper)).size===3;
-  if(!complete&&!focusSwitch?.isConnected){clearSpread();return;}
-  // 虚拟滚动返回的包装节点可能不是同一对象；已建立的单卡布局逐项协调，
-  // 即使尚缺其他卡，也立刻给新到达节点应用正确的显隐，而不是先露出全文。
-  const next=[[sizer,"wb-magazine-spread"],[sizer,spreadWide?"wb-spread-wide":"wb-spread-compact"],...chain.map(node=>[node,"wb-spread-pass"]),[heading,"wb-spread-heading"],[reunion,"wb-spread-reunion"],...present.flatMap(({kind,wrapper})=>[[wrapper,"wb-spread-row"],[wrapper,"wb-spread-"+kind]])];
-  const panels=[{key:"reunion",node:reunion},...present.map(({kind,wrapper})=>({key:kind,node:wrapper}))];
-  // 对暂时未查询到但仍连接的旧节点保留原标记；明确被替换的节点才移除标记。
-  if(!complete)for(const old of focusPanels){
-    if(old.node.isConnected&&!panels.some(p=>p.key===old.key)&&sizer.contains(old.node)){
-      panels.push(old);
-      for(const mark of spreadMarks)if(mark[0]===old.node&&!next.some(([node,cls])=>node===mark[0]&&cls===mark[1]))next.push(mark);
-    }
-  }
+  const next=[[sizer,"wb-magazine-spread"],[sizer,spreadWide?"wb-spread-wide":"wb-spread-compact"],...chain.map(node=>[node,"wb-spread-pass"]),[heading,"wb-spread-heading"],[reunion,"wb-spread-reunion"],...present.filter(row=>row.exclusive).flatMap(({kind,node})=>[[node,"wb-spread-row"],[node,"wb-spread-"+kind]])];
+  const panels=[{key:"reunion",node:reunion},...present.map(({kind,node})=>({key:kind,node}))];
   for(const {node} of focusPanels)if(!panels.some(p=>p.node===node))node.classList.remove("wb-focus-off");
   for(const [node,cls] of spreadMarks)if(!next.some(([n,c])=>n===node&&c===cls))node.classList.remove(cls);
   for(const [node,cls] of next)if(!node.classList.contains(cls))node.classList.add(cls);
