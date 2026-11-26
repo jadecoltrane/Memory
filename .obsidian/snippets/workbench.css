@@ -1117,8 +1117,16 @@ body.is-mobile .markdown-source-view.workbench .cm-editor > .cm-scroller {
   font-family:var(--wb-editorial-copy);
 }
 .workbench .wb-diary-editor > .wb-month-inline-actions { margin-top:9px; }
+.workbench .wb-diary-feedback {
+  margin-top:7px;
+  min-height:3em;
+  line-height:1.4;
+  font-size:var(--home-fs-meta);
+}
+.workbench .wb-diary-feedback > .wb-diary-open { display:block; width:fit-content; }
+.workbench .wb-diary-feedback > .wb-diary-open[hidden] { display:none !important; }
 .workbench .wb-diary-status {
-  margin-top: 7px;  color:var(--wb-muted-text);
+  margin:0; color:var(--wb-muted-text);
   overflow-wrap: anywhere;
   font-weight:var(--wb-editorial-body-weight);
   font-family:var(--wb-editorial-ui);
