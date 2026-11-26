@@ -6176,6 +6176,7 @@ body.is-mobile .workbench dialog.wb-art-viewer {
 }
 .workbench dialog.wb-art-viewer:not([open]) { display:none; }
 .workbench dialog.wb-art-viewer[open] { display:flex; flex-direction:column; gap:12px; }
+.workbench .wb-art-viewer-surface { display:flex; flex-direction:column; flex:1 1 auto; gap:12px; min-width:0; min-height:0; overflow:hidden; }
 .workbench dialog.wb-art-viewer::backdrop { background:color-mix(in srgb,var(--background-primary) 76%,var(--text-normal) 24%); }
 .workbench .wb-art-viewer-toolbar { display:flex; justify-content:flex-end; gap:8px; flex:0 0 auto; }
 .workbench .wb-art-viewer-body {
@@ -6235,7 +6236,19 @@ body.is-mobile .workbench dialog.wb-art-viewer[open].is-immersive {
   width:calc(100vw - max(12px,env(safe-area-inset-left,0px)) - max(12px,env(safe-area-inset-right,0px)));
   max-width:none; padding:8px;
 }
+.workbench .wb-art-viewer.is-immersive .wb-art-viewer-surface { flex:1 1 0%; gap:8px; }
 .workbench .wb-art-viewer.is-immersive :is(.wb-art-viewer-caption,.wb-art-viewer-guide) { display:none !important; }
+/* 真正的原生全屏只作用于赏画内容面，不修改宿主窗口状态或其他页面。 */
+.workbench .wb-art-viewer-surface:fullscreen {
+  box-sizing:border-box; width:100%; height:100%; max-width:none; max-height:none;
+  margin:0; padding:max(8px,env(safe-area-inset-top,0px)) max(8px,env(safe-area-inset-right,0px)) max(8px,env(safe-area-inset-bottom,0px)) max(8px,env(safe-area-inset-left,0px));
+  border:0; border-radius:0; background:var(--background-primary); color:var(--text-normal); overflow:hidden;
+}
+.workbench .wb-art-viewer-surface:-webkit-full-screen {
+  box-sizing:border-box; width:100%; height:100%; max-width:none; max-height:none;
+  margin:0; padding:max(8px,env(safe-area-inset-top,0px)) max(8px,env(safe-area-inset-right,0px)) max(8px,env(safe-area-inset-bottom,0px)) max(8px,env(safe-area-inset-left,0px));
+  border:0; border-radius:0; background:var(--background-primary); color:var(--text-normal); overflow:hidden;
+}
 .workbench .wb-art-viewer.is-immersive .wb-art-viewer-body { flex:1 1 0%; min-height:0; }
 .workbench .wb-art-viewer.is-immersive .wb-art-viewer-viewport {
   flex:1 1 0%; min-height:0; max-height:none; width:100%; overflow:auto;
