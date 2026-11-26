@@ -1740,18 +1740,24 @@ if(canViewArt){
   const full=stage.createEl("img",{cls:"wb-art-viewer-image",attr:{alt:name,draggable:"false"}});
   const status=viewport.createEl("div",{cls:"wb-art-viewer-status",attr:{role:"status"}});
   status.hidden=true;
-  let handle=null,divider=null,section=null,reading=null;
+  let handle=null,divider=null,sheet=null,section=null,reading=null;
   if(guide){
     divider=body.createEl("button",{cls:"wb-art-viewer-divider",attr:{type:"button","aria-expanded":"true","aria-label":"调整或收起作品讲解"}});
     divider.createEl("span",{cls:"wb-art-viewer-divider-mark",attr:{"aria-hidden":"true"}});
-    handle=body.createEl("button",{cls:"wb-art-viewer-handle",attr:{type:"button","aria-expanded":"true","aria-label":"作品信息，拖动调整讲解或点击收起"}});
+    body.classList.add("has-sheet");
+    sheet=body.createEl("div",{cls:"wb-art-viewer-sheet"});
+    handle=sheet.createEl("button",{cls:"wb-art-viewer-handle",attr:{type:"button","aria-expanded":"true","aria-label":"拖动调整讲解或点击收起"}});
+    handle.createEl("span",{cls:"wb-art-viewer-sheet-grip",attr:{"aria-hidden":"true"}});
     const label=handle.createEl("span",{cls:"wb-art-viewer-wall-label"});
     label.createEl("span",{cls:"wb-art-viewer-work-title",text:titleParts?titleParts[2]:name});
     if(titleParts)label.createEl("span",{cls:"wb-art-viewer-work-meta",text:titleParts[1]});
     if(titleParts?.[3])label.createEl("span",{cls:"wb-art-viewer-work-meta",text:titleParts[3]});
     handle.createEl("span",{cls:"wb-art-viewer-chevron",attr:{"aria-hidden":"true"}});
-    section=body.createEl("section",{cls:"wb-art-viewer-panel",attr:{"aria-label":"作品讲解"}});
+    section=sheet.createEl("section",{cls:"wb-art-viewer-panel",attr:{"aria-label":"作品讲解"}});
     reading=section.createEl("div",{cls:"wb-art-viewer-guide wb-painting-guide",attr:{tabindex:"0"}});
+    const mobileLabel=reading.createEl("div",{cls:"wb-art-viewer-sheet-label"});
+    mobileLabel.createEl("div",{cls:"wb-art-viewer-work-title",text:titleParts?titleParts[2]:name});
+    if(titleParts)mobileLabel.createEl("div",{cls:"wb-art-viewer-work-meta",text:[titleParts[1],titleParts[3]].filter(Boolean).join(" · ")});
     renderGuideRows(reading);
   }
   const consume=e=>{if(e.cancelable)e.preventDefault();e.stopImmediatePropagation();};
@@ -1802,12 +1808,12 @@ if(canViewArt){
     stage.style.removeProperty("transform");stage.style.removeProperty("transition");
     lastW=lastH=0;
   };
-  // 手机画布固定为整个 body；墙签和讲解仅覆盖底部，缩放不改变画布尺寸。
-  const mobileAvailable=()=>Math.max(0,body.clientHeight-(handle?.offsetHeight||76));
+  // 手机画布始终占满 body；iOS 风格 Sheet 仅覆盖底部，握柄高度固定。
+  const mobileAvailable=()=>Math.max(0,body.clientHeight-44);
   const updateImageArea=()=>{
     if(side||!handle){stage.style.removeProperty("--wb-art-image-height");return;}
     if(zoomed)return; // 保持缩放基准不动，避免捏合时画作突然跳位。
-    const height=Math.max(1,body.clientHeight-(handle.offsetHeight||76)-panelSize);
+    const height=Math.max(1,mobileAvailable()-panelSize);
     stage.style.setProperty("--wb-art-image-height",height+"px");
   };
   const panelLimit=()=>side?Math.min(body.clientWidth*.55,650):mobileAvailable()*.78;
@@ -1818,7 +1824,7 @@ if(canViewArt){
     const w=full.naturalWidth||bimg.naturalWidth,h=full.naturalHeight||bimg.naturalHeight;
     if(!w||!h)return available*.44;
     const artHeight=body.clientWidth*h/w;
-    return clamp(available-artHeight-20,available*.30,available*.60);
+    return clamp(available-artHeight-16,available*.30,available*.68);
   };
   const setSize=(value)=>{
     if(!handle||!section)return;
@@ -1871,7 +1877,7 @@ if(canViewArt){
       if(e.button!==0)return;
       ignoreClick=false;
       autoHidden=false;
-      // 桌面用分隔线调宽，墙签本身仅负责折叠；手机直接拖动墙签。
+      // 桌面分隔线调宽；手机只拖动卡片顶部握柄，不抢讲解正文滚动。
       if(side&&control===handle)return;
       drag={id:e.pointerId,start:side?e.clientX:e.clientY,size:panelSize,moved:false,side};
       try{control.setPointerCapture(e.pointerId);}catch(_){}
