@@ -6322,9 +6322,17 @@ body:not(.is-mobile) .workbench:not(.wb-editorial-mobile) .markdown-preview-size
 :is(body:not(.is-mobile) .workbench:not(.wb-editorial-mobile),body.is-mobile .workbench,.workbench.wb-editorial-mobile,.workbench) .markdown-preview-sizer.wb-magazine-spread.wb-spread-compact .wb-spread-reunion:not(.wb-focus-off) {
   padding-bottom:calc(8px + var(--wb-spread-tail)) !important;
 }
-/* 手机 Home：固定普通纵向文档流，保留虚拟滚动测量盒；不随探索标记切换宿主包装布局。 */
+/* 手机 Home：固定纵向文档流；保留顶部虚拟滚动测量盒。
+   末尾原始 READ 块已挂载时，真实内容和植物签名决定页尾，不再保留宿主额外尾高。 */
 :is(body.is-mobile .markdown-preview-view.workbench,.markdown-preview-view.workbench.wb-editorial-mobile) .markdown-preview-sizer {
   display:flow-root !important;
+}
+:is(body.is-mobile .markdown-preview-view.workbench,.markdown-preview-view.workbench.wb-editorial-mobile):has(> .markdown-preview-sizer > :has(.callout[data-callout="read"])) {
+  padding-bottom:max(12px, env(safe-area-inset-bottom, 0px)) !important;
+}
+:is(body.is-mobile .markdown-preview-view.workbench,.markdown-preview-view.workbench.wb-editorial-mobile) > .markdown-preview-sizer:has(> :has(.callout[data-callout="read"])) {
+  min-height:0 !important;
+  padding-bottom:0 !important;
 }
 :is(body.is-mobile .markdown-preview-view.workbench,.markdown-preview-view.workbench.wb-editorial-mobile) .markdown-preview-sizer > .markdown-preview-pusher {
   display:block !important;
