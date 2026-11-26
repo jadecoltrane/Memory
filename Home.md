@@ -2208,6 +2208,32 @@ if(canViewArt){
     const exit=artDoc.exitFullscreen||artDoc.webkitExitFullscreen;
     if(typeof exit==="function")try{Promise.resolve(exit.call(artDoc)).catch(()=>{});}catch(_){}
   };
+  // 仅在本赏画窗口打开时延后当前 Dataview renderer 的重绘，关闭后补一次。
+  let artRefreshHold=null;
+  const beginArtRefreshHold=()=>{
+    const component=dv.component;
+    if(artRefreshHold||component?.container!==dv.container||typeof component.render!=="function")return;
+    const original=component.render,own=Object.getOwnPropertyDescriptor(component,"render");
+    const hold={component,original,own,pending:null,wrapper:null};
+    hold.wrapper=function(...args){
+      if(!disposed&&viewer.open){hold.pending=args;return Promise.resolve();}
+      return original.apply(this,args);
+    };
+    try{component.render=hold.wrapper;if(component.render===hold.wrapper)artRefreshHold=hold;}catch(_){}
+  };
+  const endArtRefreshHold=flush=>{
+    const hold=artRefreshHold;
+    if(!hold)return;
+    artRefreshHold=null;
+    const {component,original,own,pending,wrapper}=hold;
+    if(component.render!==wrapper)return;
+    try{
+      if(own)Object.defineProperty(component,"render",own);else delete component.render;
+      if(flush&&pending&&!disposed&&dv.container.isConnected)Promise.resolve().then(()=>{
+        if(!disposed&&!viewer.open&&dv.container.isConnected&&component.render===original)return original.apply(component,pending);
+      }).catch(e=>console.warn("Home 赏画退出后刷新失败",e));
+    }catch(e){console.warn("Home 赏画刷新恢复失败",e);}
+  };
   const closeArt=()=>{leaveNative();if(viewer.open)viewer.close();};
   const onNativeChange=()=>{
     const was=nativeActive;nativeActive=ownFullscreen();
@@ -2216,7 +2242,7 @@ if(canViewArt){
     resizeFrame();
   };
   const requestNative=()=>{
-    if(fullscreenElement()||nativePending)return;
+    if(artDoc.body.classList.contains("is-mobile")||fullscreenElement()||nativePending)return;
     const request=surface.requestFullscreen||surface.webkitRequestFullscreen;
     if(typeof request!=="function"||(artDoc.fullscreenEnabled===false&&!artDoc.webkitFullscreenEnabled))return;
     nativePending=true;
@@ -2231,9 +2257,9 @@ if(canViewArt){
     full.src=bimg.currentSrc||bimg.src;announce("正在准备画作…");
     if(section){section.hidden=false;reading.scrollTop=0;}
     try{
-      viewer.showModal();applyPanel();viewer.focus({preventScroll:true});
+      viewer.showModal();beginArtRefreshHold();applyPanel();viewer.focus({preventScroll:true});
       requestNative();void mountEngine(opening);resizeFrame();
-    }catch(error){announce("赏画页面暂时无法打开");console.warn(error);}
+    }catch(error){endArtRefreshHold(false);announce("赏画页面暂时无法打开");console.warn(error);}
   };
   openGuideViewer=e=>{consume(e);openArt(e.detail===0,e.currentTarget);};
   imgWrap.classList.add("wb-art-interactive");imgWrap.setAttribute("role","button");imgWrap.tabIndex=0;
@@ -2299,9 +2325,10 @@ if(canViewArt){
     opening++;leaveNative();unmountEngine();drag=null;tap=null;touchTap=null;
     if(raf){win.cancelAnimationFrame(raf);raf=0;}
     if(!disposed&&trigger?.isConnected&&keyboard)trigger.focus({preventScroll:true});
+    endArtRefreshHold(true);
   });
   dv.component?.register?.(()=>{
-    disposed=true;opening++;leaveNative();unmountEngine();
+    disposed=true;endArtRefreshHold(false);opening++;leaveNative();unmountEngine();
     if(raf)win.cancelAnimationFrame(raf);
     observer?.disconnect();win.removeEventListener("resize",resizeFrame);
     artDoc.removeEventListener("fullscreenchange",onNativeChange);artDoc.removeEventListener("webkitfullscreenchange",onNativeChange);
@@ -2716,8 +2743,7 @@ const enhanceFeed=()=>{
         if(!track.isConnected){resize.disconnect();return;}
         syncLayout();
       });
-      resize.observe(track);
-      if(sizer)resize.observe(sizer);
+      resize.observe(track); // 轨道自身宽度变化已覆盖容器响应；纵向页面高度变化不必触发分页布局。
       dv.component?.register?.(()=>{resize.disconnect();if(frame)cancelAnimationFrame(frame);});
     }else{
       window.addEventListener("resize",syncLayout);
@@ -2989,7 +3015,7 @@ const activateExplore=(key,animate=false)=>{
   for(const {key:id,node} of focusPanels)node.classList.toggle("wb-focus-off",id!==key);
   for(const btn of focusSwitch?.querySelectorAll("button[data-focus-key]")||[]){
     const selected=btn.dataset.focusKey===key;
-    btn.setAttribute("aria-pressed",String(selected));
+    if(btn.getAttribute("aria-pressed")!==String(selected))btn.setAttribute("aria-pressed",String(selected));
   }
   const panel=focusPanels.find(item=>item.key===key)?.node;
   if(changed&&animate&&panel?.animate&&!panel.ownerDocument.defaultView?.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches){
@@ -3016,11 +3042,11 @@ const syncSpreadLayout=()=>{
   spreadWide=spreadIsWide(sizer);
   const reunion=dv.container.querySelector(":scope > .wb-reunion-section");
   const heading=dv.container.querySelector(":scope > .wb-explore-only-heading");
-  if(!reunion||!heading){clearSpread();return;}
+  if(!reunion||!heading){if(!focusSwitch?.isConnected)clearSpread();return;}
   const chain=[];
   for(let node=dv.container;node&&node!==sizer;node=node.parentElement)chain.push(node);
   const top=chain[chain.length-1];
-  if(!top||top.parentElement!==sizer){clearSpread();return;}
+  if(!top||top.parentElement!==sizer){if(!focusSwitch?.isConnected)clearSpread();return;}
   const rows=["draw","seed","read"].map(kind=>{
     const cards=[...sizer.querySelectorAll('.callout[data-callout="'+kind+'"]')];
     if(cards.length!==1)return null;
@@ -3028,7 +3054,11 @@ const syncSpreadLayout=()=>{
     while(wrapper&&wrapper.parentElement!==sizer)wrapper=wrapper.parentElement;
     return wrapper&&wrapper!==top?{kind,wrapper}:null;
   });
-  if(rows.some(row=>!row)||new Set(rows.map(row=>row.wrapper)).size!==3){clearSpread();return;}
+  if(rows.some(row=>!row)||new Set(rows.map(row=>row.wrapper)).size!==3){
+    // 虚拟滚动短暂缺少一个卡片时，不把已聚焦的其余栏目全部展开。
+    if(!focusSwitch?.isConnected)clearSpread();
+    return;
+  }
   const next=[[sizer,"wb-magazine-spread"],[sizer,spreadWide?"wb-spread-wide":"wb-spread-compact"],...chain.map(node=>[node,"wb-spread-pass"]),[heading,"wb-spread-heading"],[reunion,"wb-spread-reunion"],...rows.flatMap(({kind,wrapper})=>[[wrapper,"wb-spread-row"],[wrapper,"wb-spread-"+kind]])];
   if(focusSwitch?.isConnected&&next.length===spreadMarks.length&&next.every(([node,cls],i)=>node===spreadMarks[i][0]&&cls===spreadMarks[i][1]&&node.classList.contains(cls))){
     syncFocusDirectory();

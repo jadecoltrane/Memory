@@ -12,7 +12,7 @@ painting-guide: "背景:戈雅约1800—1807年绘制这幅横幅油画，当时
 // Home 阅读模式统一防双击误入编辑；窗口级捕获、精确限定 Home 阅读 DOM，引用计数清理。
 (() => {
   const view=dv.container.ownerDocument.defaultView;
-  if(!view||!dv.component?.register||dv.current()?.file?.path!=="Home.md")return;
+  if(!view||!dv.component?.register||dv.current()?.file?.path!=="Demo/Home.md")return;
   const key=Symbol.for("demo.home.reading.doubletap.guard.v2");
   let guard=view[key];
   if(!guard){
@@ -107,7 +107,7 @@ diagnostic.hidden = !diagnostic.childElementCount;
 // Home 阅读模式统一防双击误入编辑；窗口级捕获、精确限定 Home 阅读 DOM，引用计数清理。
 (() => {
   const view=dv.container.ownerDocument.defaultView;
-  if(!view||!dv.component?.register||dv.current()?.file?.path!=="Home.md")return;
+  if(!view||!dv.component?.register||dv.current()?.file?.path!=="Demo/Home.md")return;
   const key=Symbol.for("demo.home.reading.doubletap.guard.v2");
   let guard=view[key];
   if(!guard){
@@ -432,7 +432,7 @@ linksCard.addEventListener("keydown", e => {if (e.key === "Enter" || e.key === "
 // Home 阅读模式统一防双击误入编辑；窗口级捕获、精确限定 Home 阅读 DOM，引用计数清理。
 (() => {
   const view=dv.container.ownerDocument.defaultView;
-  if(!view||!dv.component?.register||dv.current()?.file?.path!=="Home.md")return;
+  if(!view||!dv.component?.register||dv.current()?.file?.path!=="Demo/Home.md")return;
   const key=Symbol.for("demo.home.reading.doubletap.guard.v2");
   let guard=view[key];
   if(!guard){
@@ -510,8 +510,35 @@ const rhythmHost=dv.container.closest(".markdown-preview-view.workbench, .markdo
   dv.container.closest(".workspace-leaf")||dv.container;
 const rhythmRegistry=window.__demoWorkbenchRhythmRoots||
   (window.__demoWorkbenchRhythmRoots=new WeakMap());
-for(const old of rhythmHost.querySelectorAll(".wb-habits"))old.remove();
-const root=dv.container.createEl("div",{cls:"wb-habits"});
+// 所有生活区操作共用尺寸缓存；仅同视图、同宽度复用，不缓存正文或数据。
+const rhythmSizeRegistry=window.__demoWorkbenchRhythmSizes||(window.__demoWorkbenchRhythmSizes=new WeakMap());
+const previousRhythm=rhythmRegistry.get(rhythmHost);
+previousRhythm?.rememberSize?.();
+previousRhythm?.stopSizeObserver?.();
+const previousSize=rhythmSizeRegistry.get(rhythmHost);
+// 日记编辑状态仅在同一阅读/编辑视图的内存中保留，跨 Dataview 重绘恢复。
+const diaryRegistry=window.__demoWorkbenchDiaryDrafts||(window.__demoWorkbenchDiaryDrafts=new WeakMap());
+let diaryState=diaryRegistry.get(rhythmHost);
+if(!diaryState){diaryState={open:false,text:"",status:"",path:"",saving:false,holdHeight:0,sync:null,owner:null};diaryRegistry.set(rhythmHost,diaryState);}
+// DataviewJSRenderer.render 会先清空 container，再执行脚本。复用同一个代码块上次已完成的 DOM，
+// 新卡离屏构建；仅同一 container 内保留旧画面，禁止跨视图移动 DOM。
+const lifeContainer=dv.container;
+const retainedRoot=previousRhythm?.container===lifeContainer
+  ?(previousRhythm.ready?previousRhythm.root:previousRhythm.retainedRoot):null;
+for(const old of rhythmHost.querySelectorAll(".wb-habits"))if(old!==retainedRoot)old.remove();
+if(retainedRoot){
+  retainedRoot.inert=true;
+  lifeContainer.append(retainedRoot);
+}
+const root=lifeContainer.ownerDocument.createElement("div");
+root.className="wb-habits";
+if(!retainedRoot)lifeContainer.append(root);
+const hostWidth=rhythmHost.clientWidth;
+if(previousSize?.height>0&&hostWidth>0&&Math.abs(previousSize.width-hostWidth)<2){
+  root.style.minHeight=previousSize.height+"px";
+}else if(diaryState.open&&diaryState.holdHeight>0){
+  root.style.minHeight=diaryState.holdHeight+"px";
+}
 const everydayHeading=root.createEl("div",{cls:"wb-life-editorial-heading",text:"EVERYDAY"});
 const everydayBody=root.createEl("div",{cls:"wb-everyday-body"});
 const lifeBody=everydayBody.createEl("div",{cls:"wb-everyday-main"});
@@ -520,15 +547,49 @@ const lifeCore=lifeBody.createEl("div",{cls:"wb-life-core wb-life-mockup-layout 
 const recentSlot=lifeCore.createEl("div",{cls:"wb-life-quick-slot"});
 const resetLifeBody=()=>{for(const child of Array.from(lifeCore.children))if(child!==recentSlot)child.remove();};
 lifeCore.createEl("div",{cls:"wb-rhythm-loading",text:"正在加载今日概览…",attr:{"aria-live":"polite"}});
-const rhythmInstance={root};
+let lifeReady=false,lifeSizeObserver=null;
+const rhythmInstance={root,container:lifeContainer,retainedRoot,ready:false};
 rhythmRegistry.set(rhythmHost,rhythmInstance);
+const publishLifeRoot=()=>{
+  if(root.parentElement!==lifeContainer){
+    if(retainedRoot?.parentElement===lifeContainer)retainedRoot.replaceWith(root);
+    else lifeContainer.append(root);
+  }
+  root.style.removeProperty("min-height");
+  rhythmInstance.retainedRoot=null;
+};
 // 实例身份+Dataview 的 dispose 才是生命周期边界；root.isConnected 在首次挂载前可能为 false。
 const rhythmActive=()=>rhythmRegistry.get(rhythmHost)===rhythmInstance;
-// 只在创建时清理当前视图的旧生活卡，不订阅 DOM 变化，不周期扫描页面。
+const rememberLifeSize=()=>{
+  if(!lifeReady||!rhythmActive()||!root.isConnected)return;
+  const width=rhythmHost.clientWidth,height=root.offsetHeight;
+  if(width>0&&height>0){
+    rhythmSizeRegistry.set(rhythmHost,{width,height});
+    // 外层占位在 Dataview 清空 innerHTML 时仍然有效；只随真实卡片尺寸更新。
+    const heightValue=height+"px";
+    if(lifeContainer.style.minHeight!==heightValue)lifeContainer.style.minHeight=heightValue;
+  }
+};
+const stopLifeSizeObserver=()=>{lifeSizeObserver?.disconnect();lifeSizeObserver=null;};
+rhythmInstance.rememberSize=rememberLifeSize;
+rhythmInstance.stopSizeObserver=stopLifeSizeObserver;
+const startLifeSizeObserver=()=>{
+  if(lifeSizeObserver)return;
+  const RO=root.ownerDocument.defaultView?.ResizeObserver;
+  if(typeof RO==="function"){
+    lifeSizeObserver=new RO(rememberLifeSize);
+    lifeSizeObserver.observe(root);
+  }
+};
+// 只读尺寸监听，不写 DOM、不轮询；实例卸载或接管时清理。
 if(dv.component?.register)dv.component.register(()=>{
+  rememberLifeSize();stopLifeSizeObserver();
+  if(diaryState.owner===rhythmInstance){diaryState.sync=null;diaryState.owner=null;}
   if(rhythmRegistry.get(rhythmHost)===rhythmInstance){
     rhythmRegistry.delete(rhythmHost);
     root.remove();
+    if(retainedRoot?.parentElement===lifeContainer)retainedRoot.remove();
+    lifeContainer.style.removeProperty("min-height");
   }
 });
 // EVERYDAY 唯一近期入口实例；直接在稳定插槽内创建，不从其他 Dataview 块移动节点。
@@ -788,9 +849,10 @@ function rewriteMonthGoals(text,key,main){
 async function render(){
   const thisRender=++renderSerial;
   if(!rhythmActive())return;
+  rememberLifeSize();
   // 「相关页面」在 Home 底部默认收起，不继承上次展开状态。
   // 异步读取时保留现有内容或加载提示，只有成功拿到最新数据才清屏重画。
-  if(!weekFile){resetLifeBody();label(lifeCore,"请先同步每周计划文件。");return;}
+  if(!weekFile){resetLifeBody();label(lifeCore,"请先同步每周计划文件。");publishLifeRoot();lifeContainer.style.removeProperty("min-height");return;}
   let weekTasks,dayTasks,fitnessText="";
   try{
     if(!weekFile)throw Error("Missing weekly file");
@@ -801,13 +863,15 @@ async function render(){
     if(thisRender===renderSerial&&rhythmActive()){
       resetLifeBody();
       label(lifeCore,"生活节奏暂时无法读取，请确认「每周计划」已同步。");
+      publishLifeRoot();lifeContainer.style.removeProperty("min-height");
     }
     console.warn("Home 生活节奏读取失败",e);
     return;
   }
   // 旧一轮异步读取较晚完成时，不能再把「近期安排」叠加到新一轮界面。
   if(thisRender!==renderSerial||!rhythmActive())return;
-  resetLifeBody();
+  // 在离屏容器构建完整计划，旧卡及近期页签一直保留到全部初始读取完成。
+  const draft=lifeCore.ownerDocument.createElement("div");
   // 短动效只由真实用户操作触发；重新渲染和初始同步不播放。
   const lifeMotions=new WeakMap();
   const lifeCanAnimate=el=>rhythmActive()&&el?.isConnected&&typeof el.animate==="function"&&!el.ownerDocument.defaultView?.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
@@ -824,12 +888,10 @@ async function render(){
   };
   const cn=Object.fromEntries(new Intl.DateTimeFormat("en-US",{timeZone:"Asia/Shanghai",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",hourCycle:"h23"}).formatToParts(new Date()).filter(p=>p.type!=="literal").map(p=>[p.type,p.value]));
   const nowDate=[cn.year,cn.month,cn.day].join("-"),dateUTC=Date.parse(nowDate+"T00:00:00Z");
-  if(lastRenderedDate!==nowDate)lastRenderedDate=nowDate;
-  rhythmInstance.refreshMonthLabel?.();
   const day=new Date(dateUTC).getUTCDay();
   const weekMonday=new Date(dateUTC-((day+6)%7)*86400000).toISOString().slice(0,10);
   // EVERYDAY 使用「今日主视觉卡 + 月度辅助信息面板」；数据来源和交互逻辑保持不变。
-  const todayArea=lifeCore.createEl("section",{cls:"wb-life-section wb-life-today wb-life-primary-card"});
+  const todayArea=draft.createEl("section",{cls:"wb-life-section wb-life-today wb-life-primary-card"});
   const todayPlan=todayArea.createEl("section",{cls:"wb-today-plan"});
   const todayHead=todayPlan.createEl("div",{cls:"wb-today-head"});
   const todayTitle=todayHead.createEl("div",{cls:"wb-today-title-group wb-date-pair"});
@@ -839,7 +901,7 @@ async function render(){
   }});
   const todayRows=dayTasks.filter(r=>r[0]===nowDate);
   const weekRows=weekTasks.filter(r=>r[0]===weekMonday&&r.length>=3&&r.slice(2).some(Boolean));
-  const todayEvents=todayRows.map(r=>r.slice(1).join("｜")).filter(Boolean);
+  const todayEvents=todayRows.map((r,index)=>({text:r.slice(1).join("｜"),index})).filter(item=>item.text);
   const weekItems=weekRows.map(r=>{
     const typed=["持续","一次"].includes(r[1]);
     return {
@@ -850,19 +912,21 @@ async function render(){
   }).filter(x=>x.text);
 
   // 今日计划只负责当天明确安排；本周重点是持续一整周的方向，不要求分配到某一天。
-  const todayPreview=todayPlan.createEl("div",{cls:"wb-today-plan-preview",attr:{
-    role:"button",tabindex:"0","aria-label":"编辑今日计划","aria-expanded":"false"
-  }});
+  const todayPreview=todayPlan.createEl("div",{cls:"wb-today-plan-preview"});
   const todayCheckItems=[];
   let todayEmpty=null;
   if(todayEvents.length){
-    todayEvents.forEach(text=>{
+    todayEvents.forEach(({text,index})=>{
       const line=todayPreview.createEl("div",{cls:"wb-today-check-row"});
       const check=line.createEl("input",{cls:"wb-today-check",attr:{
         type:"checkbox","aria-label":"标记今日计划已完成："+text
       }});
-      const value=line.createEl("span",{cls:"wb-today-check-text",text});
-      todayCheckItems.push({text,check,line,value});
+      const value=line.createEl("button",{cls:"wb-today-check-text wb-today-edit-entry",text,attr:{type:"button","aria-label":"编辑今日事项："+text}});
+      value.addEventListener("click",event=>{
+        event.preventDefault();event.stopPropagation();
+        openTodayEditor(index);
+      });
+      todayCheckItems.push({text,check,line,value,index});
       check.addEventListener("click",e=>e.stopPropagation());
       check.addEventListener("keydown",e=>e.stopPropagation());
       check.addEventListener("change",async e=>{
@@ -872,7 +936,7 @@ async function render(){
         try{
           await toggleTodayCompletion(text,wanted);
           line.classList.toggle("is-completed",wanted);
-          if(wanted)void lifeMotion(check,[{transform:"scale(.92)"},{transform:"scale(1.08)",offset:.55},{transform:"scale(1)"}],150);
+          // 完成只改变勾选状态，不触发额外缩放动画。
         }catch(err){
           check.checked=!wanted;
           line.classList.toggle("is-completed",check.checked);
@@ -880,7 +944,10 @@ async function render(){
         }finally{check.disabled=false;}
       });
     });
-  }else todayEmpty=todayPreview.createEl("div",{cls:"wb-today-plan-empty",text:"今天没有提前安排"});
+  }else{
+    todayEmpty=todayPreview.createEl("button",{cls:"wb-today-plan-empty wb-today-edit-entry",text:"今天没有提前安排",attr:{type:"button","aria-label":"添加今日事项"}});
+    todayEmpty.addEventListener("click",event=>{event.preventDefault();event.stopPropagation();openTodayEditor();});
+  }
 
   const todayEdit=todayPlan.createEl("div",{cls:"wb-month-inline-edit wb-today-inline-edit"});
   todayEdit.hidden=true;
@@ -924,19 +991,18 @@ async function render(){
     todayError.setText("");
     drawTodayDraft();
   };
-  const openTodayEditor=()=>{
+  const openTodayEditor=(index=0)=>{
     if(!todayEdit.hidden)return;
     todayEdit.hidden=false;
     todayPreview.hidden=true;
-    todayPreview.setAttribute("aria-expanded","true");
     todayTitleTrigger.setAttribute("aria-expanded","true");
-    drawTodayDraft();
-    todayEdit.querySelector("input")?.focus();
+    const inputs=todayList.querySelectorAll(".wb-today-edit-input");
+    const target=inputs[index]||inputs[0]||todayAdd;
+    target.focus({preventScroll:true});
   };
   const closeTodayEditor=()=>{
     todayEdit.hidden=true;
     todayPreview.hidden=false;
-    todayPreview.setAttribute("aria-expanded","false");
     todayTitleTrigger.setAttribute("aria-expanded","false");
   };
   todayTitleTrigger.addEventListener("click",()=>{
@@ -944,22 +1010,20 @@ async function render(){
     else{
       resetTodayDraft();
       closeTodayEditor();
-      todayTitleTrigger.focus();
+      todayTitleTrigger.focus({preventScroll:true});
     }
   });
-  todayPreview.addEventListener("click",openTodayEditor);
-  todayPreview.addEventListener("keydown",e=>{
-    if(e.key==="Enter"||e.key===" "){e.preventDefault();openTodayEditor();}
-  });
+  // 提前构建输入节点；点击独立事项按钮时同步显示并聚焦对应真实输入，避免父层回落首行。
+  drawTodayDraft();
   todayAdd.addEventListener("click",()=>{
     todayDraft.push({text:""});
     drawTodayDraft();
     const inputs=todayList.querySelectorAll("input");
     inputs[inputs.length-1]?.focus();
   });
-  todayCancel.addEventListener("click",()=>{resetTodayDraft();closeTodayEditor();todayTitleTrigger.focus();});
+  todayCancel.addEventListener("click",()=>{resetTodayDraft();closeTodayEditor();todayTitleTrigger.focus({preventScroll:true});});
   todayEdit.addEventListener("keydown",e=>{
-    if(e.key==="Escape"){e.preventDefault();resetTodayDraft();closeTodayEditor();todayTitleTrigger.focus();}
+    if(e.key==="Escape"){e.preventDefault();resetTodayDraft();closeTodayEditor();todayTitleTrigger.focus({preventScroll:true});}
   });
   todaySave.addEventListener("click",async()=>{
     const nextToday=[...new Set(todayDraft.map(x=>cleanPlanText(x.text)).filter(Boolean))];
@@ -974,6 +1038,7 @@ async function render(){
       const fixedReplacement=nextToday.map(text=>[nowDate,text]);
       const next=rewritePlanRows(raw,"确定日期",
         replaceMatchingRows(allFixed,r=>r[0]===nowDate,fixedReplacement));
+      rememberLifeSize();
       if(next!==raw)await app.vault.modify(weekFile,next);
       new Notice("今日计划已保存",1600);
       await render();
@@ -1010,7 +1075,7 @@ async function render(){
   // 饮食是单独的灵感，不把菜式当成今天已确定的计划。
   const mealArea=todayMeta.createEl("section",{cls:"wb-meta-group wb-meal-group"});
   // 右侧是同一张白色总卡里的辅助信息列，不再单独包一张卡。
-  const plansArea=lifeCore.createEl("section",{cls:"wb-life-section wb-life-plan wb-life-support-panel"});
+  const plansArea=draft.createEl("section",{cls:"wb-life-section wb-life-plan wb-life-support-panel"});
   const weekFocus=plansArea.createEl("section",{cls:"wb-week-focus wb-side-week-focus"});
   const weekEditTrigger=weekFocus.createEl("button",{cls:"wb-week-focus-title wb-week-edit-trigger",attr:{
     type:"button","aria-label":"编辑本周重点","aria-expanded":"false",title:"编辑本周重点"
@@ -1067,8 +1132,7 @@ async function render(){
         try{
           if(ongoing)await recordWeeklyProgress(itemData.text);
           else await recordWeeklyCompletion(itemData.text);
-          await syncWeeklyActivity(true);
-          await syncTodayProgressSummary();
+          await syncActivityViews();
         }catch(e){
           done.disabled=false;
           if(finish)finish.disabled=false;
@@ -1080,8 +1144,7 @@ async function render(){
         finish.disabled=true;
         try{
           await recordWeeklyCompletion(itemData.text);
-          await syncWeeklyActivity(true);
-          await syncTodayProgressSummary();
+          await syncActivityViews();
         }catch(e){
           done.disabled=false;
           finish.disabled=false;
@@ -1092,8 +1155,7 @@ async function render(){
         undo.disabled=true;
         try{
           await undoWeeklyCompletion(itemData.text);
-          await syncWeeklyActivity(true);
-          await syncTodayProgressSummary();
+          await syncActivityViews();
         }catch(e){
           undo.disabled=false;
           new Notice("撤销完成失败，请检查同步后重试。");
@@ -1148,7 +1210,7 @@ async function render(){
     weekEditor.hidden=true;
     weekFocus.classList.remove("is-editing-week");
     weekEditTrigger.setAttribute("aria-expanded","false");
-    weekEditTrigger.focus();
+    weekEditTrigger.focus({preventScroll:true});
   };
   const openWeekEditor=()=>{
     if(!weekEditor.hidden||weekSaving)return;
@@ -1208,6 +1270,7 @@ async function render(){
       weekSave.setAttribute("aria-busy","true");weekSave.setText("保存中…");
       try{
         if(typeof app.vault.process!=="function")throw Error("当前 Obsidian 版本不支持安全保存，请更新后重试。");
+        rememberLifeSize();
         await app.vault.process(weekFile,raw=>{
           const liveDay=Date.parse(beijingDay()+"T00:00:00Z");
           const liveMonday=new Date(liveDay-((new Date(liveDay).getUTCDay()+6)%7)*86400000).toISOString().slice(0,10);
@@ -1235,10 +1298,33 @@ async function render(){
   const diaryInput=diaryEditor.createEl("textarea",{attr:{
     rows:"3",placeholder:"今天发生了什么？有什么心情、发现或变化？","aria-label":"今日日记"
   }});
-  const diaryActions=diaryEditor.createEl("div",{cls:"wb-diary-actions"});
-  const diarySave=diaryActions.createEl("button",{cls:"wb-diary-save",text:"保存日记"});
-  diarySave.type="button";
-  const diaryStatus=diaryEditor.createEl("div",{cls:"wb-diary-status",attr:{"aria-live":"polite"}});
+  const diaryActions=diaryEditor.createEl("div",{cls:"wb-month-inline-actions"});
+  const diaryCancel=diaryActions.createEl("button",{cls:"wb-month-cancel",text:"取消",attr:{type:"button"}});
+  const diarySave=diaryActions.createEl("button",{cls:"wb-month-save",text:"保存",attr:{type:"button"}});
+  const diaryFeedback=diaryEditor.createEl("div",{cls:"wb-diary-feedback"});
+  const diaryStatus=diaryFeedback.createEl("div",{cls:"wb-diary-status",attr:{"aria-live":"polite"}});
+  const diaryLink=diaryFeedback.createEl("a",{cls:"wb-rhythm-link wb-diary-open",text:"查看当日日记 ↗",attr:{href:"#"}});
+  diaryLink.hidden=true;
+  diaryLink.addEventListener("click",e=>{e.preventDefault();if(diaryState.path?.startsWith("Demo/Diary/"))app.workspace.openLinkText(diaryState.path,"Demo/Home.md",false);});
+  const syncDiaryUI=()=>{
+    diaryEditor.hidden=!diaryState.open;
+    diaryToggle.setAttribute("aria-expanded",String(diaryState.open));
+    if(diaryInput.value!==diaryState.text)diaryInput.value=diaryState.text;
+    if(diaryStatus.textContent!==diaryState.status)diaryStatus.setText(diaryState.status);
+    diaryLink.hidden=!diaryState.path;
+    diarySave.disabled=diaryState.saving;diaryCancel.disabled=diaryState.saving;diaryToggle.disabled=diaryState.saving;diaryInput.readOnly=diaryState.saving;
+    if(diaryState.saving)diarySave.setAttribute("aria-busy","true");else diarySave.removeAttribute("aria-busy");
+    diarySave.setText(diaryState.saving?"保存中…":"保存");
+  };
+  diaryInput.addEventListener("input",()=>{if(!diaryState.saving)diaryState.text=diaryInput.value;});
+  const closeDiaryEditor=(discard=false)=>{
+    if(diaryState.saving)return;
+    if(discard){diaryState.text="";diaryState.status="";diaryState.path="";}
+    diaryState.open=false;diaryState.holdHeight=0;
+    syncDiaryUI();
+    diaryToggle.focus({preventScroll:true});
+  };
+  diaryCancel.addEventListener("click",()=>closeDiaryEditor(true));
   const beijingDay=()=>{
     const parts=Object.fromEntries(new Intl.DateTimeFormat("en-US",{
       timeZone:"Asia/Shanghai",year:"numeric",month:"2-digit",day:"2-digit"
@@ -1268,6 +1354,7 @@ async function render(){
   };
   const diaryPathFor=date=>({folder:"Demo/Diary/"+date.slice(0,4),path:"Demo/Diary/"+date.slice(0,4)+"/"+date.slice(0,7)+".md"});
   const ensureDiaryFile=async(date,entry)=>{
+    rememberLifeSize();
     if(typeof app.vault.process!=="function")throw Error("Vault.process unavailable");
     const {folder,path}=diaryPathFor(date);
     if(!app.vault.getAbstractFileByPath(folder)){
@@ -1299,6 +1386,7 @@ async function render(){
     return {state,path};
   };
   const removeDiaryEntry=async(date,entry)=>{
+    rememberLifeSize();
     if(typeof app.vault.process!=="function")throw Error("Vault.process unavailable");
     const {path}=diaryPathFor(date),file=app.vault.getAbstractFileByPath(path);
     if(!file)return "missing";
@@ -1388,18 +1476,9 @@ async function render(){
     }
     if(!removed)throw Error("Missing weekly completion entry");
   };
-  const syncWeeklyActivity=async(animate=false)=>{
+  // 同一份日记快照同步更新两个栏目，不在两次布局之间等待 IO 或播放高度动画。
+  const applyWeeklyActivity=(lineSets,today,todayLines)=>{
     if(!progressButtons.length)return;
-    const lineSets=await Promise.all(weekDates.map(readDiaryDayLines));
-    const today=beijingDay();
-    const todayIndex=weekDates.indexOf(today);
-    const todayLines=todayIndex>=0?lineSets[todayIndex]:await readDiaryDayLines(today);
-    // FLIP：记录重排前位置，再根据真实完成数据迁移；折叠的已完成区仍保持折叠。
-    const moving=animate&&lifeCanAnimate(weekFocus);
-    const fromHeight=moving?getComputedStyle(weekFocus).height:"";
-    const fromRows=moving?new Map(progressButtons.filter(x=>x.row.getClientRects().length).map(x=>[x.row,x.row.getBoundingClientRect()])):null;
-    const fromCount=completedList.children.length;
-    if(moving){stopLifeMotion(weekFocus);for(const {row} of progressButtons)stopLifeMotion(row);}
     let completedCount=0;
     for(const entry of progressButtons){
       const {item,button,finish,undo,menu,title,meta,row}=entry;
@@ -1453,22 +1532,8 @@ async function render(){
       completedToggle.setAttribute("aria-expanded",String(!completedList.hidden));
       completedToggle.setText("已完成 "+completedCount+" 项 "+(completedList.hidden?"⌄":"⌃"));
     }
-    if(moving){
-      const toHeight=getComputedStyle(weekFocus).height;
-      if(fromHeight!==toHeight)void lifeMotion(weekFocus,[{height:fromHeight},{height:toHeight}],250);
-      for(const {row} of progressButtons){
-        if(!row.getClientRects().length)continue;
-        const from=fromRows.get(row),to=row.getBoundingClientRect();
-        if(from){
-          const x=from.left-to.left,y=from.top-to.top;
-          if(Math.abs(x)+Math.abs(y)>1)void lifeMotion(row,[{transform:"translate("+x+"px,"+y+"px)"},{transform:"translate(0,0)"}],250);
-        }else void lifeMotion(row,[{opacity:.35,transform:"translateY(4px)"},{opacity:1,transform:"translateY(0)"}],180);
-      }
-      if(fromCount!==completedCount&&completedToggle.getClientRects().length)void lifeMotion(completedToggle,[{opacity:.45},{opacity:1}],180);
-    }
   };
-  const syncTodayProgressSummary=async()=>{
-    const lines=await readDiaryDayLines(beijingDay());
+  const applyTodayProgressSummary=lines=>{
     const actual=weekItems.flatMap(item=>{
       if(lines.has(weekDoneEntry(item.text)))return [{item,completed:true}];
       if(item.type!=="一次"&&lines.has(progressEntry(item.text)))return [{item,completed:false}];
@@ -1498,8 +1563,7 @@ async function render(){
         undo.disabled=true;
         try{
           await undoWeeklyActivity(item,completed);
-          await syncWeeklyActivity(true);
-          await syncTodayProgressSummary();
+          await syncActivityViews();
         }catch(e){
           undo.disabled=false;
           new Notice("撤销失败，请检查同步后重试。");
@@ -1507,26 +1571,38 @@ async function render(){
       });
     });
   };
-  syncTodayCompletionChecks();
-  syncWeeklyActivity();
-  syncTodayProgressSummary();
+  let activitySyncSerial=0;
+  const syncActivityViews=async()=>{
+    const serial=++activitySyncSerial;
+    const today=beijingDay();
+    const lineSets=await Promise.all(weekDates.map(readDiaryDayLines));
+    const todayIndex=weekDates.indexOf(today);
+    const todayLines=todayIndex>=0?lineSets[todayIndex]:await readDiaryDayLines(today);
+    if(serial!==activitySyncSerial||thisRender!==renderSerial||!rhythmActive())return;
+    applyWeeklyActivity(lineSets,today,todayLines);
+    applyTodayProgressSummary(todayLines);
+    rememberLifeSize();
+  };
+  // 首次日记回显与月度、餐食读取并行；提交前等待完成，避免可见卡片分段增高。
+  const initialDiarySync=Promise.allSettled([syncTodayCompletionChecks(),syncActivityViews()]);
   diarySave.addEventListener("click",async()=>{
     const entry=diaryInput.value;
-    if(!entry.trim())return;
-    diarySave.disabled=true;diarySave.setAttribute("aria-busy","true");diarySave.setText("保存中…");diaryStatus.setText("");
+    if(diaryState.saving||!entry.trim())return;
+    diaryState.text=entry;diaryState.saving=true;diaryState.status="保存中…";diaryState.path="";
+    diaryState.holdHeight=root.offsetHeight;
+    syncDiaryUI();
     try{
       const date=beijingDay();
       const {path}=await ensureDiaryFile(date,entry);
-      diaryInput.value="";
-      diaryStatus.setText("✓ 已保存至 "+date+"，可继续写。");
-      void lifeMotion(diaryStatus,[{opacity:.35,transform:"translateY(3px)"},{opacity:1,transform:"translateY(0)"}]);
-      const old=diaryActions.querySelector(".wb-diary-open");
-      if(old)old.remove();
-      const view=diaryActions.createEl("a",{cls:"wb-rhythm-link wb-diary-open",text:"查看当日日记 ↗",attr:{href:"#"}});
-      view.addEventListener("click",e=>{e.preventDefault();app.workspace.openLinkText(path,"/",false);});
+      diaryState.text="";diaryState.status="✓ 已保存，可继续写。";diaryState.path=path;
+      new Notice("日记已保存",1600);
     }catch(e){
-      diaryStatus.setText("保存失败，文字仍在输入框。请检查同步后重试。");
-    }finally{diarySave.disabled=false;diarySave.removeAttribute("aria-busy");diarySave.setText("保存日记");}
+      diaryState.status="保存失败，文字仍在输入框。请重试。";
+    }finally{
+      diaryState.saving=false;
+      // 写入可能已触发 Dataview 重绘；只回显当前已接管的编辑器。
+      diaryState.sync?.();
+    }
   });
   // 月度层只保留一个方向。
   const monthKey=nowDate.slice(0,7);
@@ -1596,15 +1672,15 @@ async function render(){
       else{
         resetDraft();
         closeEditor();
-        monthLabel.focus();
+        monthLabel.focus({preventScroll:true});
       }
     };
     editTrigger.addEventListener("click",openEditor);
     monthLabel.addEventListener("click",e=>{e.stopPropagation();toggleEditor();});
-    cancel.addEventListener("click",()=>{resetDraft();closeEditor();editTrigger.focus();});
+    cancel.addEventListener("click",()=>{resetDraft();closeEditor();editTrigger.focus({preventScroll:true});});
     mainInput.addEventListener("input",()=>error.setText(""));
     editForm.addEventListener("keydown",e=>{
-      if(e.key==="Escape"){e.preventDefault();resetDraft();closeEditor();editTrigger.focus();}
+      if(e.key==="Escape"){e.preventDefault();resetDraft();closeEditor();editTrigger.focus({preventScroll:true});}
     });
     save.addEventListener("click",async()=>{
       const value=clean(mainInput.value);
@@ -1615,6 +1691,7 @@ async function render(){
         const current=parseMonthlyGoal(list(raw,"月度目标"),monthKey);
         if(current.main!==goals.main)throw Error("计划已由其他设备修改，请刷新首页后重新编辑。");
         const next=rewriteMonthGoals(raw,monthKey,value);
+        rememberLifeSize();
         if(next!==raw)await app.vault.modify(monthGoalFile,next);
         new Notice("本月方向已保存",1600);
         await render();
@@ -1677,18 +1754,30 @@ async function render(){
   }
   // 单一生活记录入口：日记留在今日主卡中，记录日常、感受与成长发现。
   diaryToggle.addEventListener("click",()=>{
-    const open=diaryEditor.hidden;
-    diaryEditor.hidden=!open;
-    diaryToggle.setAttribute("aria-expanded",String(open));
+    if(diaryState.saving)return;
+    if(!diaryEditor.hidden){closeDiaryEditor();return;}
+    diaryState.open=true;syncDiaryUI();
   });
   diaryEditor.addEventListener("keydown",e=>{
-    if(e.key==="Escape"){
-      diaryEditor.hidden=true;
-      diaryToggle.setAttribute("aria-expanded","false");
-      diaryToggle.focus();
+    if(e.key==="Escape"&&!e.isComposing&&!diaryState.saving){
+      e.preventDefault();
+      closeDiaryEditor(true);
     }
   });
 
+  const diaryResults=await initialDiarySync;
+  for(const result of diaryResults)if(result.status==="rejected")console.warn("Home 日记初始回显失败",result.reason);
+  if(thisRender!==renderSerial||!rhythmActive())return;
+  // 同一同步提交内保留稳定页签、替换两个已完整构建的栏目；不主动写 scrollTop。
+  syncDiaryUI();
+  resetLifeBody();
+  lifeCore.append(...draft.children);
+  diaryState.owner=rhythmInstance;diaryState.sync=syncDiaryUI;
+  publishLifeRoot();
+  lifeReady=true;rhythmInstance.ready=true;rememberLifeSize();startLifeSizeObserver();
+  if(diaryState.open&&root.isConnected)diaryState.holdHeight=root.offsetHeight;
+  lastRenderedDate=nowDate;
+  rhythmInstance.refreshMonthLabel?.();
 }
 // 每分钟轻量检查北京时间日期；跨日重新渲染，重置「今日已推」按钮状态。
 dv.component.registerInterval(setInterval(()=>{
@@ -1702,6 +1791,7 @@ void render().catch(e=>{
   if(rhythmActive()){
     resetLifeBody();
     label(lifeCore,"今日概览暂时无法显示，请重新打开首页。");
+    publishLifeRoot();lifeContainer.style.removeProperty("min-height");
   }
   console.warn("Home 生活节奏渲染失败",e);
 });
@@ -1711,7 +1801,7 @@ void render().catch(e=>{
 // Home 阅读模式统一防双击误入编辑；窗口级捕获、精确限定 Home 阅读 DOM，引用计数清理。
 (() => {
   const view=dv.container.ownerDocument.defaultView;
-  if(!view||!dv.component?.register||dv.current()?.file?.path!=="Home.md")return;
+  if(!view||!dv.component?.register||dv.current()?.file?.path!=="Demo/Home.md")return;
   const key=Symbol.for("demo.home.reading.doubletap.guard.v2");
   let guard=view[key];
   if(!guard){
@@ -2118,6 +2208,32 @@ if(canViewArt){
     const exit=artDoc.exitFullscreen||artDoc.webkitExitFullscreen;
     if(typeof exit==="function")try{Promise.resolve(exit.call(artDoc)).catch(()=>{});}catch(_){}
   };
+  // 仅在本赏画窗口打开时延后当前 Dataview renderer 的重绘，关闭后补一次。
+  let artRefreshHold=null;
+  const beginArtRefreshHold=()=>{
+    const component=dv.component;
+    if(artRefreshHold||component?.container!==dv.container||typeof component.render!=="function")return;
+    const original=component.render,own=Object.getOwnPropertyDescriptor(component,"render");
+    const hold={component,original,own,pending:null,wrapper:null};
+    hold.wrapper=function(...args){
+      if(!disposed&&viewer.open){hold.pending=args;return Promise.resolve();}
+      return original.apply(this,args);
+    };
+    try{component.render=hold.wrapper;if(component.render===hold.wrapper)artRefreshHold=hold;}catch(_){}
+  };
+  const endArtRefreshHold=flush=>{
+    const hold=artRefreshHold;
+    if(!hold)return;
+    artRefreshHold=null;
+    const {component,original,own,pending,wrapper}=hold;
+    if(component.render!==wrapper)return;
+    try{
+      if(own)Object.defineProperty(component,"render",own);else delete component.render;
+      if(flush&&pending&&!disposed&&dv.container.isConnected)Promise.resolve().then(()=>{
+        if(!disposed&&!viewer.open&&dv.container.isConnected&&component.render===original)return original.apply(component,pending);
+      }).catch(e=>console.warn("Home 赏画退出后刷新失败",e));
+    }catch(e){console.warn("Home 赏画刷新恢复失败",e);}
+  };
   const closeArt=()=>{leaveNative();if(viewer.open)viewer.close();};
   const onNativeChange=()=>{
     const was=nativeActive;nativeActive=ownFullscreen();
@@ -2126,7 +2242,7 @@ if(canViewArt){
     resizeFrame();
   };
   const requestNative=()=>{
-    if(fullscreenElement()||nativePending)return;
+    if(artDoc.body.classList.contains("is-mobile")||fullscreenElement()||nativePending)return;
     const request=surface.requestFullscreen||surface.webkitRequestFullscreen;
     if(typeof request!=="function"||(artDoc.fullscreenEnabled===false&&!artDoc.webkitFullscreenEnabled))return;
     nativePending=true;
@@ -2141,9 +2257,9 @@ if(canViewArt){
     full.src=bimg.currentSrc||bimg.src;announce("正在准备画作…");
     if(section){section.hidden=false;reading.scrollTop=0;}
     try{
-      viewer.showModal();applyPanel();viewer.focus({preventScroll:true});
+      viewer.showModal();beginArtRefreshHold();applyPanel();viewer.focus({preventScroll:true});
       requestNative();void mountEngine(opening);resizeFrame();
-    }catch(error){announce("赏画页面暂时无法打开");console.warn(error);}
+    }catch(error){endArtRefreshHold(false);announce("赏画页面暂时无法打开");console.warn(error);}
   };
   openGuideViewer=e=>{consume(e);openArt(e.detail===0,e.currentTarget);};
   imgWrap.classList.add("wb-art-interactive");imgWrap.setAttribute("role","button");imgWrap.tabIndex=0;
@@ -2209,9 +2325,10 @@ if(canViewArt){
     opening++;leaveNative();unmountEngine();drag=null;tap=null;touchTap=null;
     if(raf){win.cancelAnimationFrame(raf);raf=0;}
     if(!disposed&&trigger?.isConnected&&keyboard)trigger.focus({preventScroll:true});
+    endArtRefreshHold(true);
   });
   dv.component?.register?.(()=>{
-    disposed=true;opening++;leaveNative();unmountEngine();
+    disposed=true;endArtRefreshHold(false);opening++;leaveNative();unmountEngine();
     if(raf)win.cancelAnimationFrame(raf);
     observer?.disconnect();win.removeEventListener("resize",resizeFrame);
     artDoc.removeEventListener("fullscreenchange",onNativeChange);artDoc.removeEventListener("webkitfullscreenchange",onNativeChange);
@@ -2323,7 +2440,7 @@ if (ageH > 48) dv.container.createEl("div", {
 // Home 阅读模式统一防双击误入编辑；窗口级捕获、精确限定 Home 阅读 DOM，引用计数清理。
 (() => {
   const view=dv.container.ownerDocument.defaultView;
-  if(!view||!dv.component?.register||dv.current()?.file?.path!=="Home.md")return;
+  if(!view||!dv.component?.register||dv.current()?.file?.path!=="Demo/Home.md")return;
   const key=Symbol.for("demo.home.reading.doubletap.guard.v2");
   let guard=view[key];
   if(!guard){
@@ -2510,6 +2627,8 @@ const enhanceFeed=()=>{
       return style.scrollSnapAlign==="none"&&twoFit?2:1;
     };
     let active=initialIndex,frame=0,lastWidth=0,lastSize=0;
+    const setFeedAttr=(node,name,value)=>{if(value===null){if(node.hasAttribute(name))node.removeAttribute(name);}else if(node.getAttribute(name)!==value)node.setAttribute(name,value);};
+    const setFeedStyle=(node,name,value)=>{if(node.style.getPropertyValue(name)!==value)node.style.setProperty(name,value);};
     const offset=item=>item.getBoundingClientRect().left-track.getBoundingClientRect().left+track.scrollLeft-(parseFloat(getComputedStyle(track).paddingLeft)||0);
     const updatePage=()=>{
       frame=0;
@@ -2535,27 +2654,31 @@ const enhanceFeed=()=>{
           break;
         }
       }
-      current.textContent=String(Math.floor(active/size)+1);
-      total.textContent=" / "+Math.ceil(items.length/size);
+      // 相同分页位置不重复改写 DOM；保留原连续插值及无障碍语义。
+      const currentText=String(Math.floor(active/size)+1),totalText=" / "+Math.ceil(items.length/size);
+      if(current.textContent!==currentText)current.textContent=currentText;
+      if(total.textContent!==totalText)total.textContent=totalText;
       dots.forEach((dot,i)=>{
         const visible=i%size===0;
-        dot.hidden=false; // 可见性只由 CSS 容器查询控制
-        dot.tabIndex=visible?0:-1;
-        if(visible){
-          dot.removeAttribute("aria-hidden");
-          dot.setAttribute("aria-label",size===2?"第 "+(i/size+1)+" 页新闻":"第 "+(i+1)+" 条新闻");
-        }else dot.setAttribute("aria-hidden","true");
-        dot.classList.toggle("is-active",i===active);
+        if(dot.hidden)dot.hidden=false; // 可见性只由 CSS 容器查询控制
+        if(dot.tabIndex!==(visible?0:-1))dot.tabIndex=visible?0:-1;
+        setFeedAttr(dot,"aria-hidden",visible?null:"true");
+        if(visible)setFeedAttr(dot,"aria-label",size===2?"第 "+(i/size+1)+" 页新闻":"第 "+(i+1)+" 条新闻");
+        if(dot.classList.contains("is-active")!==(i===active))dot.classList.toggle("is-active",i===active);
         const weight=left?.i===right?.i?(i===active?1:0):i===left?.i?1-fraction:i===right?.i?fraction:0;
-        dot.style.setProperty("--wb-dot-width",(4+10*weight).toFixed(2)+"px");
-        dot.style.setProperty("--wb-dot-ink",(100*weight).toFixed(1)+"%");
-        if(i===active)dot.setAttribute("aria-current","true");else dot.removeAttribute("aria-current");
+        setFeedStyle(dot,"--wb-dot-width",(4+10*weight).toFixed(2)+"px");
+        setFeedStyle(dot,"--wb-dot-ink",(100*weight).toFixed(1)+"%");
+        setFeedAttr(dot,"aria-current",i===active?"true":null);
       });
     };
     const go=(index,instant=false)=>{
       const size=pageSize(),start=Math.floor(Math.max(0,Math.min(items.length-1,index))/size)*size;
       const item=items[start];
-      if(item)track.scrollTo({left:offset(item),behavior:instant||feedReducedMotion()?"auto":"smooth"});
+      if(item){
+        const target=Math.max(0,Math.min(track.scrollWidth-track.clientWidth,offset(item)));
+        if(instant&&Math.abs(track.scrollLeft-target)<0.5)return;
+        track.scrollTo({left:target,behavior:instant||feedReducedMotion()?"auto":"smooth"});
+      }
     };
     groups.forEach((group,index)=>{
       // 全文为静态阅读内容，不再创建按钮或维护开合状态。
@@ -2624,8 +2747,7 @@ const enhanceFeed=()=>{
         if(!track.isConnected){resize.disconnect();return;}
         syncLayout();
       });
-      resize.observe(track);
-      if(sizer)resize.observe(sizer);
+      resize.observe(track); // 轨道自身宽度变化已覆盖容器响应；纵向页面高度变化不必触发分页布局。
       dv.component?.register?.(()=>{resize.disconnect();if(frame)cancelAnimationFrame(frame);});
     }else{
       window.addEventListener("resize",syncLayout);
@@ -2897,7 +3019,7 @@ const activateExplore=(key,animate=false)=>{
   for(const {key:id,node} of focusPanels)node.classList.toggle("wb-focus-off",id!==key);
   for(const btn of focusSwitch?.querySelectorAll("button[data-focus-key]")||[]){
     const selected=btn.dataset.focusKey===key;
-    btn.setAttribute("aria-pressed",String(selected));
+    if(btn.getAttribute("aria-pressed")!==String(selected))btn.setAttribute("aria-pressed",String(selected));
   }
   const panel=focusPanels.find(item=>item.key===key)?.node;
   if(changed&&animate&&panel?.animate&&!panel.ownerDocument.defaultView?.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches){
@@ -2924,11 +3046,11 @@ const syncSpreadLayout=()=>{
   spreadWide=spreadIsWide(sizer);
   const reunion=dv.container.querySelector(":scope > .wb-reunion-section");
   const heading=dv.container.querySelector(":scope > .wb-explore-only-heading");
-  if(!reunion||!heading){clearSpread();return;}
+  if(!reunion||!heading){if(!focusSwitch?.isConnected)clearSpread();return;}
   const chain=[];
   for(let node=dv.container;node&&node!==sizer;node=node.parentElement)chain.push(node);
   const top=chain[chain.length-1];
-  if(!top||top.parentElement!==sizer){clearSpread();return;}
+  if(!top||top.parentElement!==sizer){if(!focusSwitch?.isConnected)clearSpread();return;}
   const rows=["draw","seed","read"].map(kind=>{
     const cards=[...sizer.querySelectorAll('.callout[data-callout="'+kind+'"]')];
     if(cards.length!==1)return null;
@@ -2936,7 +3058,11 @@ const syncSpreadLayout=()=>{
     while(wrapper&&wrapper.parentElement!==sizer)wrapper=wrapper.parentElement;
     return wrapper&&wrapper!==top?{kind,wrapper}:null;
   });
-  if(rows.some(row=>!row)||new Set(rows.map(row=>row.wrapper)).size!==3){clearSpread();return;}
+  if(rows.some(row=>!row)||new Set(rows.map(row=>row.wrapper)).size!==3){
+    // 虚拟滚动短暂缺少一个卡片时，不把已聚焦的其余栏目全部展开。
+    if(!focusSwitch?.isConnected)clearSpread();
+    return;
+  }
   const next=[[sizer,"wb-magazine-spread"],[sizer,spreadWide?"wb-spread-wide":"wb-spread-compact"],...chain.map(node=>[node,"wb-spread-pass"]),[heading,"wb-spread-heading"],[reunion,"wb-spread-reunion"],...rows.flatMap(({kind,wrapper})=>[[wrapper,"wb-spread-row"],[wrapper,"wb-spread-"+kind]])];
   if(focusSwitch?.isConnected&&next.length===spreadMarks.length&&next.every(([node,cls],i)=>node===spreadMarks[i][0]&&cls===spreadMarks[i][1]&&node.classList.contains(cls))){
     syncFocusDirectory();

@@ -37,8 +37,8 @@
   --wb-lavender-ink: #755b96;
   --wb-apricot-ink: #94613d;
   --wb-sage-wash: color-mix(in srgb,var(--wb-sage) 12%,var(--wb-surface));
-  --wb-completion-ink: color-mix(in srgb,var(--wb-sage-ink) 20%,var(--text-muted));
-  --wb-completion-fill: #89938b;
+  --wb-completion-ink: color-mix(in srgb,var(--wb-sage-ink) 45%,var(--text-muted));
+  --wb-completion-fill: #769b7e;
   --wb-completion-mark: #fff;
   --wb-completion-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 8L6.5 11L12.5 5' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
   --wb-blue-wash: color-mix(in srgb,var(--wb-blue) 12%,var(--wb-surface));
@@ -107,7 +107,7 @@
   --wb-lavender: #bba8d4;
   --wb-apricot: #d8b092;
   --wb-sage-ink: #b0cbb7;
-  --wb-completion-fill: #77817a;
+  --wb-completion-fill: #72957c;
   --wb-completion-mark: #fff;
   --wb-blue-ink: #b5cbe5;
   --wb-lavender-ink: #cfbce6;
