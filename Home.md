@@ -1729,6 +1729,8 @@ if(canViewArt){
   const surface=viewer.createEl("div",{cls:"wb-art-viewer-surface"});
   const toolbar=surface.createEl("div",{cls:"wb-art-viewer-toolbar"});
   const mode=toolbar.createEl("button",{cls:"wb-art-viewer-control",text:"全屏赏画",attr:{type:"button","aria-pressed":"false"}});
+  const guideToggle=toolbar.createEl("button",{cls:"wb-art-viewer-control wb-art-viewer-guide-toggle",text:"讲解",attr:{type:"button","aria-expanded":"false"}});
+  guideToggle.hidden=true;
   const fit=toolbar.createEl("button",{cls:"wb-art-viewer-control wb-art-viewer-fit",text:"适应屏幕",attr:{type:"button","aria-label":"恢复完整画幅"}});
   const close=toolbar.createEl("button",{cls:"wb-art-viewer-control",text:"关闭",attr:{type:"button","aria-label":"关闭赏画"}});
   fit.hidden=true;
@@ -1739,16 +1741,16 @@ if(canViewArt){
   const full=imageHit.createEl("img",{cls:"wb-art-viewer-image",attr:{alt:bimg.alt,draggable:"false"}});
   full.style.pointerEvents="none";
   viewerBody.createEl("div",{cls:"wb-art-viewer-caption",text:bimg.alt});
-  let section=null;
+  let section=null,guideTitle=null;
   if(guide){
     section=viewerBody.createEl("section",{cls:"wb-painting-guide wb-art-viewer-guide",attr:{tabindex:"0","aria-label":"看懂这幅画"}});
-    section.createEl("div",{cls:"wb-art-viewer-guide-title",text:"看懂这幅画"});
+    guideTitle=section.createEl("div",{cls:"wb-art-viewer-guide-title",text:"看懂这幅画"});
     renderGuideRows(section);
   }
   const consume=event=>{if(event.cancelable)event.preventDefault();event.stopImmediatePropagation();};
   const win=artDoc.defaultView;
   let keyboardFocus=false,artTrigger=imgWrap,immersive=false,scale=1,guideScroll=0,frame=0;
-  let nativeActive=false,nativePending=false,disposed=false;
+  let nativeActive=false,nativePending=false,disposed=false,guideOpen=false;
   const fullscreenElement=()=>artDoc.fullscreenElement||artDoc.webkitFullscreenElement||null;
   const ownsFullscreen=()=>fullscreenElement()===surface;
   const exitNative=()=>{
@@ -1792,17 +1794,35 @@ if(canViewArt){
     }
     points.clear();
   };
+  const setGuide=(on)=>{
+    if(!immersive||!section||on===guideOpen)return;
+    clearPointers();
+    if(!on)guideScroll=section.scrollTop;
+    guideOpen=on;
+    viewer.classList.toggle("is-guide-open",on);
+    guideToggle.setText(on?"收起讲解":"讲解");
+    guideToggle.setAttribute("aria-expanded",String(on));
+    if(on)section.scrollTop=guideScroll;
+    else if(section.contains(artDoc.activeElement))guideToggle.focus({preventScroll:true});
+    // 每次开合都完整适配新的画布空间；保持全屏状态与阅读位置。
+    scale=1;layout(1);scheduleLayout();
+  };
   const setMode=(on,focus=true)=>{
     if(on===immersive)return;
     clearPointers();
     if(frame){win.cancelAnimationFrame(frame);frame=0;}
-    if(on)guideScroll=section?.scrollTop||0;
+    if(on||guideOpen)guideScroll=section?.scrollTop||0;
+    guideOpen=false;
+    viewer.classList.remove("is-guide-open");
+    guideToggle.setText("讲解");guideToggle.setAttribute("aria-expanded","false");
     immersive=on;scale=1;
     viewer.classList.toggle("is-immersive",on);
     viewer.setAttribute("aria-label",on?"全屏赏画":"赏画导览");
-    mode.setText(on?"返回导览":"全屏赏画");
+    mode.setText(on?"退出全屏":"全屏赏画");
     mode.setAttribute("aria-pressed",String(on));
     fit.hidden=!on;
+    guideToggle.hidden=!on||!section;
+    close.hidden=on;
     imageHit.tabIndex=on?-1:0;
     if(on){imageHit.removeAttribute("role");imageHit.removeAttribute("aria-label");}
     else{imageHit.setAttribute("role","button");imageHit.setAttribute("aria-label","全屏赏画："+bimg.alt);}
@@ -1921,6 +1941,20 @@ if(canViewArt){
   viewer.addEventListener("pointerdown",()=>{keyboardFocus=false;});
   viewer.addEventListener("keydown",()=>{keyboardFocus=true;});
   mode.addEventListener("click",event=>{consume(event);if(immersive)setMode(false);else enterImmersive();});
+  guideToggle.addEventListener("click",event=>{consume(event);setGuide(!guideOpen);});
+  // 下滑面板标题收起；正文继续原生纵向滚动，不与画布的双指手势竞争。
+  let guideSwipe=null;
+  guideTitle?.addEventListener("pointerdown",event=>{
+    if(!immersive||!guideOpen||!artDoc.body.classList.contains("is-mobile")||event.pointerType!=="touch")return;
+    guideSwipe={id:event.pointerId,x:event.clientX,y:event.clientY};
+    try{guideTitle.setPointerCapture(event.pointerId);}catch(_){}
+  });
+  guideTitle?.addEventListener("pointerup",event=>{
+    const start=guideSwipe;guideSwipe=null;
+    if(!start||start.id!==event.pointerId)return;
+    if(event.clientY-start.y>=48&&Math.abs(event.clientX-start.x)<60){consume(event);setGuide(false);}
+  });
+  for(const kind of ["pointercancel","lostpointercapture"])guideTitle?.addEventListener(kind,()=>{guideSwipe=null;});
   fit.addEventListener("click",event=>{consume(event);layout(1);viewport.focus({preventScroll:true});});
   close.addEventListener("click",event=>{consume(event);setMode(false,false);if(viewer.open)viewer.close();});
   viewer.addEventListener("click",event=>{

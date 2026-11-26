@@ -6237,7 +6237,13 @@ body.is-mobile .workbench dialog.wb-art-viewer[open].is-immersive {
   max-width:none; padding:8px;
 }
 .workbench .wb-art-viewer.is-immersive .wb-art-viewer-surface { flex:1 1 0%; gap:8px; }
-.workbench .wb-art-viewer.is-immersive :is(.wb-art-viewer-caption,.wb-art-viewer-guide) { display:none !important; }
+.workbench .wb-art-viewer.is-immersive .wb-art-viewer-caption,
+.workbench .wb-art-viewer.is-immersive:not(.is-guide-open) .wb-art-viewer-guide { display:none !important; }
+/* 全屏与讲解是独立状态：三枚轻量操作始终在同一内容面内。 */
+.workbench .wb-art-viewer.is-immersive .wb-art-viewer-toolbar { flex-wrap:wrap; }
+.workbench .wb-art-viewer.is-immersive .wb-art-viewer-guide-toggle { order:-2; }
+.workbench .wb-art-viewer.is-immersive .wb-art-viewer-fit { order:-1; }
+.workbench .wb-art-viewer .wb-art-viewer-guide-toggle[aria-expanded="true"] { color:var(--text-normal); background:color-mix(in srgb,var(--interactive-accent) 10%,var(--background-primary)); }
 /* 真正的原生全屏只作用于赏画内容面，不修改宿主窗口状态或其他页面。 */
 .workbench .wb-art-viewer-surface:fullscreen {
   box-sizing:border-box; width:100%; height:100%; max-width:none; max-height:none;
@@ -6255,6 +6261,35 @@ body.is-mobile .workbench dialog.wb-art-viewer[open].is-immersive {
   touch-action:none; overscroll-behavior:contain; scrollbar-width:none;
 }
 .workbench .wb-art-viewer.is-immersive .wb-art-viewer-viewport::-webkit-scrollbar { display:none; }
+/* 开启讲解时给画布真实腾出空间；不是覆盖图片的浮层。窄屏与手机为底部面板。 */
+.workbench .wb-art-viewer.is-immersive.is-guide-open .wb-art-viewer-body { gap:12px; }
+.workbench .wb-art-viewer.is-immersive.is-guide-open .wb-art-viewer-guide {
+  box-sizing:border-box; flex:0 0 44%; min-height:0; min-width:0; width:100%; max-width:640px;
+  align-self:center; margin:0; padding:10px 8px 0;
+  border-top:1px solid var(--wb-card-border,var(--background-modifier-border));
+  border-left:0; text-align:left; overflow-y:auto; overflow-x:hidden; overscroll-behavior:contain;
+  touch-action:pan-y; background:var(--background-primary);
+}
+body.is-mobile .workbench .wb-art-viewer.is-immersive.is-guide-open .wb-art-viewer-guide { max-width:none; }
+body.is-mobile .workbench .wb-art-viewer.is-immersive.is-guide-open .wb-art-viewer-guide-title {
+  position:sticky; top:0; z-index:1; padding:6px 0 8px; background:var(--background-primary); touch-action:none;
+}
+@media (min-width:760px) {
+  body:not(.is-mobile) .workbench .wb-art-viewer.is-immersive.is-guide-open .wb-art-viewer-body { flex-direction:row; gap:18px; }
+  body:not(.is-mobile) .workbench .wb-art-viewer.is-immersive.is-guide-open .wb-art-viewer-viewport { width:auto; min-width:0; }
+  body:not(.is-mobile) .workbench .wb-art-viewer.is-immersive.is-guide-open .wb-art-viewer-guide {
+    flex:0 0 min(360px,42%); width:auto; max-width:360px; align-self:stretch;
+    padding:0 12px 0 18px; border-top:0; border-left:1px solid var(--wb-card-border,var(--background-modifier-border));
+  }
+}
+@media (prefers-reduced-motion:no-preference) {
+  .workbench .wb-art-viewer.is-immersive.is-guide-open .wb-art-viewer-guide { animation:wb-art-guide-in 180ms var(--wb-ease); }
+  @keyframes wb-art-guide-in { from { opacity:0; translate:0 8px; } to { opacity:1; translate:0 0; } }
+  @media (min-width:760px) {
+    body:not(.is-mobile) .workbench .wb-art-viewer.is-immersive.is-guide-open .wb-art-viewer-guide { animation-name:wb-art-guide-side-in; }
+    @keyframes wb-art-guide-side-in { from { opacity:0; translate:8px 0; } to { opacity:1; translate:0 0; } }
+  }
+}
 .workbench .wb-art-viewer.is-immersive .wb-art-viewer-stage {
   display:flex; justify-content:center; align-items:center;
   min-width:100%; min-height:100%; box-sizing:border-box; touch-action:none;
