@@ -267,10 +267,6 @@ body.is-mobile .workspace-leaf-content[data-type="markdown"]:has(.markdown-sourc
    但不恢复最初多余的 200px+ 顶部留白。阅读与实时预览一致。 */
 body.is-mobile .markdown-preview-view.workbench {
   padding-top: 64px !important;
-  /* 支持标准滚动条属性的 WebKit 使用系统细滑块，绕开主题旧式伪元素。
-     不隐藏滚动条、不模拟滚动、不改变内层 NEWS 或编辑视图。 */
-  scrollbar-width: thin !important;
-  scrollbar-color: auto !important;
 }
 body.is-mobile .markdown-preview-view.workbench .markdown-preview-sizer {
   padding-top: 0 !important;

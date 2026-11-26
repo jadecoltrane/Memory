@@ -442,47 +442,6 @@ body.theme-dark :is(.markdown-preview-view, .markdown-source-view.mod-cm6):not(.
   --jade-quote-dot: var(--cr-quote-dot);
 }
 
-/* 08. 电脑普通笔记滚动条
-   Border 的 :hover::-webkit-scrollbar-thumb 范围较广，会在阅读区域长期显色。
-   这里只覆盖笔记阅读/编辑滚动容器。默认滑块透明；直接悬停/拖动才显示。
-   CSS 本身不能检测“滚动停止后淡出”，系统原生行为仍取决于 macOS 设置。 */
-body:not(.is-mobile):not(.restored-scrollbars)
-  .markdown-preview-view:not(.workbench)::-webkit-scrollbar,
-body:not(.is-mobile):not(.restored-scrollbars)
-  .markdown-source-view.mod-cm6:not(.workbench) .cm-scroller::-webkit-scrollbar {
-  width: 7px !important;
-  height: 7px !important;
-}
-body:not(.is-mobile):not(.restored-scrollbars)
-  .markdown-preview-view:not(.workbench)::-webkit-scrollbar-track,
-body:not(.is-mobile):not(.restored-scrollbars)
-  .markdown-source-view.mod-cm6:not(.workbench) .cm-scroller::-webkit-scrollbar-track {
-  background: transparent !important;
-  border: 0 !important;
-}
-body:not(.is-mobile):not(.restored-scrollbars)
-  .markdown-preview-view:not(.workbench)::-webkit-scrollbar-thumb,
-body:not(.is-mobile):not(.restored-scrollbars)
-  .markdown-source-view.mod-cm6:not(.workbench) .cm-scroller::-webkit-scrollbar-thumb {
-  background-color: transparent !important;
-  border: 1px solid transparent !important;
-  background-clip: padding-box !important;
-  border-radius: 999px !important;
-  min-height: 20px !important;
-}
-body:not(.is-mobile):not(.restored-scrollbars)
-  .markdown-preview-view:not(.workbench)::-webkit-scrollbar-thumb:hover,
-body:not(.is-mobile):not(.restored-scrollbars)
-  .markdown-source-view.mod-cm6:not(.workbench) .cm-scroller::-webkit-scrollbar-thumb:hover {
-  background-color: color-mix(in srgb, var(--text-muted) 35%, transparent) !important;
-}
-body:not(.is-mobile):not(.restored-scrollbars)
-  .markdown-preview-view:not(.workbench)::-webkit-scrollbar-thumb:active,
-body:not(.is-mobile):not(.restored-scrollbars)
-  .markdown-source-view.mod-cm6:not(.workbench) .cm-scroller::-webkit-scrollbar-thumb:active {
-  background-color: color-mix(in srgb, var(--text-muted) 55%, transparent) !important;
-}
-
 /* 全局字体唯一来源：沿用 Home 原字族及完整回退顺序。
    英文栏目眉题、正文、标题、数字及普通界面共用 Baskerville 字族。
    不覆盖 --font-monospace，不改变标题层级、字号、字重或行距。 */
