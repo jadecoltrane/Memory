@@ -1672,7 +1672,7 @@ const imgWrap = banner.createEl("div", { cls: "wb-daily-painting-imgwrap" });
 const bimg = imgWrap.createEl("img", { cls: "wb-daily-painting-img" });
 if (p["painting-url"]) bimg.src = p["painting-url"];
 bimg.alt = String(p["painting-title"] ?? "每日画作");
-// 主动赏画：由非 IMG 点击层独占打开/缩放；不接管触摸滚动或捏合。
+// 主动赏画：非 IMG 点击层打开导览；仅全屏赏画接管局部缩放手势。
 const artDoc=banner.ownerDocument;
 const guide = String(p["painting-guide"] ?? "").trim();
 // 资料只渲染真实文献外链，不展示图片文件页或裸 URL；与其他 Home 外链共享原生样式。
@@ -1724,59 +1724,106 @@ const renderGuideRows=host=>{
 const canViewArt=Boolean(p["painting-url"]&&typeof artDoc.createElement("dialog").showModal==="function");
 let openGuideViewer=null;
 if(canViewArt){
-  const viewer=banner.createEl("dialog",{cls:"wb-art-viewer",attr:{"aria-label":"沉浸赏画",autofocus:""}});
+  const viewer=banner.createEl("dialog",{cls:"wb-art-viewer",attr:{"aria-label":"赏画导览",autofocus:""}});
   const toolbar=viewer.createEl("div",{cls:"wb-art-viewer-toolbar"});
-  const zoom=toolbar.createEl("button",{cls:"wb-art-viewer-control",text:"放大",attr:{type:"button","aria-pressed":"false","aria-label":"放大画作"}});
+  const mode=toolbar.createEl("button",{cls:"wb-art-viewer-control",text:"全屏赏画",attr:{type:"button","aria-pressed":"false"}});
+  const fit=toolbar.createEl("button",{cls:"wb-art-viewer-control wb-art-viewer-fit",text:"适应屏幕",attr:{type:"button","aria-label":"恢复完整画幅"}});
   const close=toolbar.createEl("button",{cls:"wb-art-viewer-control",text:"关闭",attr:{type:"button","aria-label":"关闭赏画"}});
-  // 工具栏、画作浏览区和署名固定；导览独立滚动，放大图像仍在画作区内原生平移。
+  fit.hidden=true;
   const viewerBody=viewer.createEl("div",{cls:"wb-art-viewer-body"});
-  const viewport=viewerBody.createEl("div",{cls:"wb-art-viewer-viewport",attr:{tabindex:"0","aria-label":"画作浏览区，可滚动查看放大图像"}});
-  const imageHit=viewport.createEl("div",{cls:"wb-art-viewer-image-hit",attr:{role:"button",tabindex:"0","aria-label":"放大画作："+bimg.alt,"aria-pressed":"false"}});
-  const full=imageHit.createEl("img",{cls:"wb-art-viewer-image",attr:{alt:bimg.alt,draggable:"false","aria-hidden":"true"}});
+  const viewport=viewerBody.createEl("div",{cls:"wb-art-viewer-viewport",attr:{tabindex:"0","aria-label":"画作浏览区"}});
+  const stage=viewport.createEl("div",{cls:"wb-art-viewer-stage"});
+  const imageHit=stage.createEl("div",{cls:"wb-art-viewer-image-hit",attr:{role:"button",tabindex:"0","aria-label":"全屏赏画："+bimg.alt}});
+  const full=imageHit.createEl("img",{cls:"wb-art-viewer-image",attr:{alt:bimg.alt,draggable:"false"}});
   full.style.pointerEvents="none";
   viewerBody.createEl("div",{cls:"wb-art-viewer-caption",text:bimg.alt});
+  let section=null;
   if(guide){
-    const section=viewerBody.createEl("section",{cls:"wb-painting-guide wb-art-viewer-guide",attr:{tabindex:"0","aria-label":"看懂这幅画"}});
+    section=viewerBody.createEl("section",{cls:"wb-painting-guide wb-art-viewer-guide",attr:{tabindex:"0","aria-label":"看懂这幅画"}});
     section.createEl("div",{cls:"wb-art-viewer-guide-title",text:"看懂这幅画"});
     renderGuideRows(section);
   }
   const consume=event=>{if(event.cancelable)event.preventDefault();event.stopImmediatePropagation();};
-  let keyboardFocus=false,artTrigger=imgWrap;
-  const setZoom=(on,event)=>{
-    const rect=full.getBoundingClientRect();
-    const fx=event&&rect.width?Math.max(0,Math.min(1,(event.clientX-rect.left)/rect.width)):.5;
-    const fy=event&&rect.height?Math.max(0,Math.min(1,(event.clientY-rect.top)/rect.height)):.5;
-    viewport.classList.toggle("is-zoomed",on);
-    zoom.setAttribute("aria-pressed",String(on));
-    zoom.setAttribute("aria-label",on?"还原画作":"放大画作");
-    zoom.setText(on?"还原":"放大");
-    imageHit.setAttribute("aria-pressed",String(on));
-    imageHit.setAttribute("aria-label",(on?"还原画作：":"放大画作：")+bimg.alt);
-    if(on){
-      viewport.scrollLeft=full.offsetWidth*fx-viewport.clientWidth/2;
-      viewport.scrollTop=full.offsetHeight*fy-viewport.clientHeight/2;
-    }else{viewport.scrollTop=0;viewport.scrollLeft=0;}
+  const win=artDoc.defaultView;
+  let keyboardFocus=false,artTrigger=imgWrap,immersive=false,scale=1,guideScroll=0,frame=0;
+  const points=new Map();
+  const clamp=(v,lo,hi)=>Math.max(lo,Math.min(hi,v));
+  const center=()=>{const r=viewport.getBoundingClientRect();return {x:r.left+viewport.clientWidth/2,y:r.top+viewport.clientHeight/2};};
+  // 画布使用真实布局尺寸，不用 transform 制造不可滚达的负坐标。
+  const layout=(next=scale,origin=null,target=origin)=>{
+    if(!immersive||!viewer.open||!full.naturalWidth||!full.naturalHeight)return;
+    const vw=viewport.clientWidth,vh=viewport.clientHeight;
+    if(vw<1||vh<1)return;
+    const before=full.getBoundingClientRect();
+    const at=origin||center(),dest=target||at;
+    const fx=before.width?clamp((at.x-before.left)/before.width,0,1):.5;
+    const fy=before.height?clamp((at.y-before.top)/before.height,0,1):.5;
+    scale=clamp(next,1,6);
+    const ratio=Math.min(vw/full.naturalWidth,vh/full.naturalHeight);
+    const iw=full.naturalWidth*ratio*scale,ih=full.naturalHeight*ratio*scale;
+    stage.style.width=Math.max(vw,iw)+"px";
+    stage.style.height=Math.max(vh,ih)+"px";
+    imageHit.style.width=iw+"px";
+    imageHit.style.height=ih+"px";
+    viewport.classList.toggle("is-detail",scale>1.001);
+    const after=full.getBoundingClientRect();
+    viewport.scrollLeft+=after.left+fx*after.width-dest.x;
+    viewport.scrollTop+=after.top+fy*after.height-dest.y;
+    if(scale===1){viewport.scrollLeft=0;viewport.scrollTop=0;}
+  };
+  const scheduleLayout=()=>{
+    if(!immersive||!viewer.open)return;
+    if(frame)win.cancelAnimationFrame(frame);
+    frame=win.requestAnimationFrame(()=>{frame=0;layout();});
+  };
+  const clearPointers=()=>{
+    for(const id of points.keys()){
+      try{if(viewport.hasPointerCapture(id))viewport.releasePointerCapture(id);}catch(_){}
+    }
+    points.clear();
+  };
+  const setMode=(on,focus=true)=>{
+    if(on===immersive)return;
+    clearPointers();
+    if(frame){win.cancelAnimationFrame(frame);frame=0;}
+    if(on)guideScroll=section?.scrollTop||0;
+    immersive=on;scale=1;
+    viewer.classList.toggle("is-immersive",on);
+    viewer.setAttribute("aria-label",on?"全屏赏画":"赏画导览");
+    mode.setText(on?"返回导览":"全屏赏画");
+    mode.setAttribute("aria-pressed",String(on));
+    fit.hidden=!on;
+    imageHit.tabIndex=on?-1:0;
+    if(on){imageHit.removeAttribute("role");imageHit.removeAttribute("aria-label");}
+    else{imageHit.setAttribute("role","button");imageHit.setAttribute("aria-label","全屏赏画："+bimg.alt);}
+    viewport.setAttribute("aria-label",on?"全屏画作："+bimg.alt+"；双指或滚轮缩放，拖动查看细节，键盘加减号缩放":"画作浏览区");
+    stage.style.removeProperty("width");stage.style.removeProperty("height");
+    imageHit.style.removeProperty("width");imageHit.style.removeProperty("height");
+    viewport.classList.remove("is-detail");
+    viewport.scrollTop=0;viewport.scrollLeft=0;
+    if(on){layout(1);scheduleLayout();if(focus)viewport.focus({preventScroll:true});}
+    else{
+      if(section)section.scrollTop=guideScroll;
+      if(focus)mode.focus({preventScroll:true});
+    }
   };
   const openArt=(fromKeyboard,trigger=imgWrap)=>{
     if(viewer.open||!viewer.isConnected)return;
-    keyboardFocus=fromKeyboard;
-    artTrigger=trigger;
+    keyboardFocus=fromKeyboard;artTrigger=trigger;
     full.src=bimg.currentSrc||bimg.src;
-    setZoom(false);
+    setMode(false,false);guideScroll=0;
     try{
       viewer.showModal();
-      viewerBody.scrollTop=0;
-      const guideSection=viewerBody.querySelector(".wb-art-viewer-guide");
-      if(guideSection)guideSection.scrollTop=0;
+      viewerBody.scrollTop=0;viewport.scrollTop=0;viewport.scrollLeft=0;
+      if(section)section.scrollTop=0;
       viewer.focus({preventScroll:true});
     }catch(_){}
   };
   openGuideViewer=event=>{consume(event);openArt(event.detail===0,event.currentTarget);};
   imgWrap.classList.add("wb-art-interactive");
   imgWrap.setAttribute("role","button");imgWrap.tabIndex=0;
-  imgWrap.setAttribute("aria-label","沉浸欣赏："+bimg.alt);
+  imgWrap.setAttribute("aria-label","欣赏："+bimg.alt);
   imgWrap.setAttribute("aria-haspopup","dialog");
-  // IMG 本身不接收指针，避免宿主图片查看器把同一次点击解释为原生预览。
   bimg.style.pointerEvents="none";bimg.draggable=false;
   imgWrap.addEventListener("click",event=>{consume(event);openArt(event.detail===0);});
   imgWrap.addEventListener("dblclick",consume);
@@ -1784,20 +1831,60 @@ if(canViewArt){
   imgWrap.addEventListener("keydown",event=>{
     if(event.key==="Enter"||event.key===" "){consume(event);openArt(true);}
   });
-  imageHit.addEventListener("click",event=>{
-    consume(event);setZoom(!viewport.classList.contains("is-zoomed"),event.detail?event:undefined);
-  });
+  imageHit.addEventListener("click",event=>{consume(event);if(!immersive)setMode(true);});
   imageHit.addEventListener("dblclick",consume);
   imageHit.addEventListener("contextmenu",consume);
   imageHit.addEventListener("keydown",event=>{
-    if(event.key==="Enter"||event.key===" "){consume(event);setZoom(!viewport.classList.contains("is-zoomed"));}
+    if(!immersive&&(event.key==="Enter"||event.key===" ")){consume(event);setMode(true);}
   });
+  // 只在沉浸模式接管手势，普通导览保持原生文字滚动与链接交互。
+  viewport.addEventListener("wheel",event=>{
+    if(!immersive)return;
+    consume(event);
+    const units=event.deltaMode===1?16:event.deltaMode===2?viewport.clientHeight:1;
+    layout(scale*Math.exp(clamp(-event.deltaY*units*.002,-.8,.8)),{x:event.clientX,y:event.clientY});
+  },{passive:false});
+  viewport.addEventListener("pointerdown",event=>{
+    if(!immersive||(event.pointerType==="mouse"&&event.button!==0))return;
+    if(points.size>=2)return;
+    consume(event);
+    points.set(event.pointerId,{x:event.clientX,y:event.clientY});
+    try{viewport.setPointerCapture(event.pointerId);}catch(_){}
+  });
+  const geometry=()=>{
+    const [a,b]=points.values();
+    return b?{x:(a.x+b.x)/2,y:(a.y+b.y)/2,d:Math.hypot(a.x-b.x,a.y-b.y)}:a;
+  };
+  viewport.addEventListener("pointermove",event=>{
+    if(!immersive||!points.has(event.pointerId))return;
+    consume(event);
+    const prior=geometry();
+    points.set(event.pointerId,{x:event.clientX,y:event.clientY});
+    const now=geometry();
+    if(points.size===2&&prior.d>0&&now.d>0){
+      layout(scale*now.d/prior.d,prior,now);
+    }else if(scale>1){
+      viewport.scrollLeft+=prior.x-now.x;viewport.scrollTop+=prior.y-now.y;
+    }
+  });
+  const dropPointer=event=>{points.delete(event.pointerId);};
+  for(const kind of ["pointerup","pointercancel","lostpointercapture"])viewport.addEventListener(kind,dropPointer);
+  viewport.addEventListener("keydown",event=>{
+    if(!immersive)return;
+    if(["+","=","-","_","0"].includes(event.key)){
+      consume(event);layout(event.key==="0"?1:scale*(event.key==="-"||event.key==="_"?1/1.25:1.25));
+    }
+  });
+  full.addEventListener("load",scheduleLayout);
+  const resize=typeof win.ResizeObserver==="function"?new win.ResizeObserver(scheduleLayout):null;
+  resize?.observe(viewport);
+  win.addEventListener("resize",scheduleLayout);
   viewer.addEventListener("pointerdown",()=>{keyboardFocus=false;});
   viewer.addEventListener("keydown",()=>{keyboardFocus=true;});
-  zoom.addEventListener("click",event=>{consume(event);setZoom(!viewport.classList.contains("is-zoomed"));});
+  mode.addEventListener("click",event=>{consume(event);setMode(!immersive);});
+  fit.addEventListener("click",event=>{consume(event);layout(1);viewport.focus({preventScroll:true});});
   close.addEventListener("click",event=>{consume(event);if(viewer.open)viewer.close();});
   viewer.addEventListener("click",event=>{
-    // 关闭或缩放的点击不穿透对话框。仅真正点击外部背景才关闭。
     event.stopPropagation();
     if(event.target!==viewer)return;
     const r=viewer.getBoundingClientRect();
@@ -1805,14 +1892,18 @@ if(canViewArt){
       consume(event);if(viewer.open)viewer.close();
     }
   });
-  viewer.addEventListener("cancel",event=>{consume(event);if(viewer.open)viewer.close();});
+  viewer.addEventListener("cancel",event=>{consume(event);if(immersive)setMode(false);else if(viewer.open)viewer.close();});
   viewer.addEventListener("close",()=>{
-    setZoom(false);
+    setMode(false,false);
     if(!artTrigger?.isConnected)return;
     if(keyboardFocus)artTrigger.focus({preventScroll:true});
     else if(artDoc.activeElement===artTrigger)artTrigger.blur();
   });
-  dv.component?.register?.(()=>{if(viewer.open)viewer.close();viewer.remove();});
+  dv.component?.register?.(()=>{
+    resize?.disconnect();win.removeEventListener("resize",scheduleLayout);
+    if(frame)win.cancelAnimationFrame(frame);
+    clearPointers();if(viewer.open)viewer.close();viewer.remove();
+  });
 }
 // 原作保持完整比例、不裁切；衬纸与画框只由 CSS 呈现，不改动作品图像。
 const caption = banner.createEl("div", { cls: "wb-daily-painting-side" });
