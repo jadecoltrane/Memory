@@ -1234,10 +1234,23 @@ async function render(){
   const diaryInput=diaryEditor.createEl("textarea",{attr:{
     rows:"3",placeholder:"今天发生了什么？有什么心情、发现或变化？","aria-label":"今日日记"
   }});
-  const diaryActions=diaryEditor.createEl("div",{cls:"wb-diary-actions"});
-  const diarySave=diaryActions.createEl("button",{cls:"wb-diary-save",text:"保存日记"});
-  diarySave.type="button";
+  const diaryActions=diaryEditor.createEl("div",{cls:"wb-month-inline-actions"});
+  const diaryCancel=diaryActions.createEl("button",{cls:"wb-month-cancel",text:"取消",attr:{type:"button"}});
+  const diarySave=diaryActions.createEl("button",{cls:"wb-month-save",text:"保存",attr:{type:"button"}});
   const diaryStatus=diaryEditor.createEl("div",{cls:"wb-diary-status",attr:{"aria-live":"polite"}});
+  let diarySaving=false;
+  const closeDiaryEditor=(discard=false)=>{
+    if(diarySaving)return;
+    if(discard){
+      diaryInput.value="";
+      diaryStatus.setText("");
+      diaryEditor.querySelector(".wb-diary-open")?.remove();
+    }
+    diaryEditor.hidden=true;
+    diaryToggle.setAttribute("aria-expanded","false");
+    diaryToggle.focus({preventScroll:true});
+  };
+  diaryCancel.addEventListener("click",()=>closeDiaryEditor(true));
   const beijingDay=()=>{
     const parts=Object.fromEntries(new Intl.DateTimeFormat("en-US",{
       timeZone:"Asia/Shanghai",year:"numeric",month:"2-digit",day:"2-digit"
@@ -1510,21 +1523,26 @@ async function render(){
   const initialDiarySync=Promise.allSettled([syncTodayCompletionChecks(),syncWeeklyActivity(),syncTodayProgressSummary()]);
   diarySave.addEventListener("click",async()=>{
     const entry=diaryInput.value;
-    if(!entry.trim())return;
-    diarySave.disabled=true;diarySave.setAttribute("aria-busy","true");diarySave.setText("保存中…");diaryStatus.setText("");
+    if(diarySaving||!entry.trim())return;
+    diarySaving=true;
+    diarySave.disabled=true;diaryCancel.disabled=true;diaryToggle.disabled=true;diaryInput.readOnly=true;
+    diarySave.setAttribute("aria-busy","true");diarySave.setText("保存中…");diaryStatus.setText("");
     try{
       const date=beijingDay();
       const {path}=await ensureDiaryFile(date,entry);
       diaryInput.value="";
       diaryStatus.setText("✓ 已保存至 "+date+"，可继续写。");
       void lifeMotion(diaryStatus,[{opacity:.35,transform:"translateY(3px)"},{opacity:1,transform:"translateY(0)"}]);
-      const old=diaryActions.querySelector(".wb-diary-open");
+      const old=diaryEditor.querySelector(".wb-diary-open");
       if(old)old.remove();
-      const view=diaryActions.createEl("a",{cls:"wb-rhythm-link wb-diary-open",text:"查看当日日记 ↗",attr:{href:"#"}});
+      const view=diaryEditor.createEl("a",{cls:"wb-rhythm-link wb-diary-open",text:"查看当日日记 ↗",attr:{href:"#"}});
       view.addEventListener("click",e=>{e.preventDefault();app.workspace.openLinkText(path,"/",false);});
     }catch(e){
       diaryStatus.setText("保存失败，文字仍在输入框。请检查同步后重试。");
-    }finally{diarySave.disabled=false;diarySave.removeAttribute("aria-busy");diarySave.setText("保存日记");}
+    }finally{
+      diarySaving=false;diarySave.disabled=false;diaryCancel.disabled=false;diaryToggle.disabled=false;diaryInput.readOnly=false;
+      diarySave.removeAttribute("aria-busy");diarySave.setText("保存");
+    }
   });
   // 月度层只保留一个方向。
   const monthKey=nowDate.slice(0,7);
@@ -1675,15 +1693,15 @@ async function render(){
   }
   // 单一生活记录入口：日记留在今日主卡中，记录日常、感受与成长发现。
   diaryToggle.addEventListener("click",()=>{
-    const open=diaryEditor.hidden;
-    diaryEditor.hidden=!open;
-    diaryToggle.setAttribute("aria-expanded",String(open));
+    if(diarySaving)return;
+    if(!diaryEditor.hidden){closeDiaryEditor();return;}
+    diaryEditor.hidden=false;
+    diaryToggle.setAttribute("aria-expanded","true");
   });
   diaryEditor.addEventListener("keydown",e=>{
-    if(e.key==="Escape"){
-      diaryEditor.hidden=true;
-      diaryToggle.setAttribute("aria-expanded","false");
-      diaryToggle.focus({preventScroll:true});
+    if(e.key==="Escape"&&!e.isComposing&&!diarySaving){
+      e.preventDefault();
+      closeDiaryEditor(true);
     }
   });
 

@@ -1116,16 +1116,7 @@ body.is-mobile .markdown-source-view.workbench .cm-editor > .cm-scroller {
   font-weight:var(--wb-editorial-body-weight);
   font-family:var(--wb-editorial-copy);
 }
-.workbench .wb-diary-actions {
-  display: flex; flex-wrap: wrap; align-items: center;
-  gap: 10px 15px; margin-top: 9px;
-}
-.workbench .wb-diary-actions > button {
-  font: inherit;  padding: 6px 11px;
-  border-radius: 8px; cursor: pointer;
-  font-weight:var(--wb-editorial-body-weight);
-  font-family:var(--wb-editorial-ui);
-}
+.workbench .wb-diary-editor > .wb-month-inline-actions { margin-top:9px; }
 .workbench .wb-diary-status {
   margin-top: 7px;  color:var(--wb-muted-text);
   overflow-wrap: anywhere;
@@ -4759,7 +4750,6 @@ body.is-mobile .workbench .wb-life-core.wb-life-mockup-layout {
 .workbench .wb-cat-name,
 .workbench .wb-cat-num,
 .workbench .wb-claim-meta,
-.workbench .wb-diary-actions > button,
 .workbench .wb-diary-compose > summary,
 .workbench .wb-diary-status,
 .workbench .wb-diary-trigger-main,
