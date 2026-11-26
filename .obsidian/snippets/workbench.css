@@ -2358,7 +2358,9 @@ body.is-mobile .workbench .wb-daily-painting-img {
   min-width: 0;
   margin: 0;
   padding: 0;
-  
+  overflow:hidden;
+  white-space:nowrap;
+  text-overflow:ellipsis;
 }
 .workbench .wb-life-primary-card .wb-meta-action {
   flex: 0 0 auto;
@@ -2379,14 +2381,38 @@ body.is-mobile .workbench .wb-daily-painting-img {
   cursor: pointer;
 }
 
+/* 训练和餐食正文共用固定两行预算，换餐不改变外卡高度。 */
 .workbench .wb-life-primary-card .wb-meta-value {
-  display: block;
-  flex: none;
-  min-width: 0;
-  min-height: 0;
-  margin: 0 !important;
-  padding: 0 !important;
-  overflow-wrap: anywhere;
+  display:block;
+  flex:none;
+  min-width:0;
+  block-size:calc(2 * 1.6 * var(--home-fs-body));
+  min-block-size:0;
+  margin:0 !important;
+  padding:0 !important;
+  overflow:hidden;
+  overflow-wrap:anywhere;
+}
+.workbench .wb-life-primary-card .wb-meal-group .wb-meta-value,
+.workbench .wb-life-primary-card .wb-training-value:not(:has(.wb-training-duration)) {
+  display:-webkit-box;
+  -webkit-box-orient:vertical;
+  -webkit-line-clamp:2;
+}
+.workbench .wb-life-primary-card .wb-training-value:has(.wb-training-duration) > .wb-training-task {
+  display:block;
+  overflow:hidden;
+  white-space:nowrap;
+  text-overflow:ellipsis;
+}
+.workbench .wb-life-primary-card .wb-training-value > .wb-training-separator { display:none; }
+.workbench .wb-life-primary-card .wb-training-value > .wb-training-duration {
+  display:block;
+  margin-top:3px;
+  color:var(--wb-muted-text);
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
 }
 @container (max-width: 520px) {
   .workbench .wb-life-primary-card > .wb-today-plan {
@@ -2621,6 +2647,7 @@ body.is-mobile .workbench .wb-life-primary-card .wb-today-meta > .wb-meta-group 
   align-items:center;
   gap:8px;
   width:100%;
+  height:28px;
   min-height:28px;
   margin:0;
   padding:0;
@@ -3234,19 +3261,6 @@ body.is-mobile .workbench .wb-life-support-panel .wb-week-progress:focus-visible
 body.is-mobile .workbench .wb-life-primary-card .wb-today-plan-empty {
   color:var(--wb-muted-text);
 }
-/* 运动项目与时长拆行，仅影响窄屏；区间数字不从连字符处断开。 */
-body.is-mobile .workbench .wb-life-primary-card .wb-training-value > .wb-training-separator {
-  display:none;
-}
-body.is-mobile .workbench .wb-life-primary-card .wb-training-value > .wb-training-duration {
-  display:block;
-  margin-top:3px;
-  color:var(--wb-muted-text);
-  
-  white-space:nowrap;
-  font-weight:var(--wb-editorial-body-weight);
-  font-family:var(--wb-editorial-ui);
-}
 /* 「暂无建议」为空状态，弱于真实训练和餐食内容。 */
 body.is-mobile .workbench .wb-life-primary-card .wb-today-meta > .wb-meal-group.is-empty .wb-meta-value {
   color:var(--wb-muted-text);
@@ -3288,7 +3302,7 @@ body.is-mobile.theme-dark .workbench .wb-life-primary-card .wb-today-meta > .wb-
     padding-top:20px;
   }
 
-  /* 与手机端统一：纯白轻卡、运动项目/时长分两行。 */
+  /* 与手机端统一：纯白轻卡。 */
   body:not(.is-mobile) .workbench .wb-life-primary-card .wb-today-meta > .wb-meta-group {
     background:#FFFFFF;
     border:1px solid transparent;
@@ -3298,18 +3312,6 @@ body.is-mobile.theme-dark .workbench .wb-life-primary-card .wb-today-meta > .wb-
     background:#FFFFFF;
     border:1px dashed #DCDCE6;
   }
-  body:not(.is-mobile) .workbench .wb-life-primary-card .wb-training-value > .wb-training-separator {
-    display:none;
-  }
-  body:not(.is-mobile) .workbench .wb-life-primary-card .wb-training-value > .wb-training-duration {
-    display:block;
-    margin-top:3px;
-    color:var(--wb-muted-text);
-    
-    white-space:nowrap;
-  font-weight:var(--wb-editorial-body-weight);
-  font-family:var(--wb-editorial-ui);
-}
   body:not(.is-mobile) .workbench .wb-life-primary-card .wb-today-plan-empty,
   body:not(.is-mobile) .workbench .wb-life-primary-card .wb-meal-group.is-empty .wb-meta-value {
     color:var(--wb-muted-text);
