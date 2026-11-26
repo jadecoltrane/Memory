@@ -1,0 +1,6 @@
+views:
+  - type: table
+    name: "全部笔记"
+    filters:
+      and:
+        - 'file.inFolder("Notes")'
