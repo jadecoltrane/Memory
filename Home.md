@@ -572,13 +572,13 @@ const FITNESS_NOTE="Notes/个人/身体/公司健身房四周入门计划-每周
 const MONTH_GOAL_SOURCE="Profile/2027年度生活地图.md";
 // 所有日期使用 Asia/Shanghai 北京时间；未指定日期的周事项与当天安排一起显示在「今日计划」中。
 const file=app.vault.getAbstractFileByPath(RHYTHM),weekFile=app.vault.getAbstractFileByPath(WEEK_PLAN),fitnessFile=app.vault.getAbstractFileByPath(FITNESS_NOTE),monthGoalFile=app.vault.getAbstractFileByPath(MONTH_GOAL_SOURCE);
-// 每个可见/编辑视图各自管理生活卡，避免共用 workspace-leaf 的隐藏视图抢走根节点。
+// 每个 Dataview 容器独立管理生活卡，宿主虚拟渲染实例不得移除其他实例的画面。
 // Obsidian 可能先执行 DataviewJS、随后才把容器接入 DOM，不能用 isConnected 阻止首次渲染。
 const rhythmHost=dv.container.closest(".markdown-preview-view.workbench, .markdown-source-view.workbench")||
   dv.container.closest(".workspace-leaf")||dv.container;
 const rhythmRegistry=window.__jadeWorkbenchRhythmRoots||
   (window.__jadeWorkbenchRhythmRoots=new WeakMap());
-const previousRhythm=rhythmRegistry.get(rhythmHost);
+const previousRhythm=rhythmRegistry.get(dv.container);
 // 兼容旧版接管：停止可能仍在运行的旧尺寸观察器，不再建立人工高度缓存。
 previousRhythm?.stopSizeObserver?.();
 // 日记编辑状态仅在同一阅读/编辑视图的内存中保留，跨 Dataview 重绘恢复。
@@ -593,7 +593,7 @@ const lifeContainer=dv.container;
 lifeContainer.style.removeProperty("min-height");
 let retainedRoot=previousRhythm?.container===lifeContainer
   ?(previousRhythm.ready?previousRhythm.root:previousRhythm.retainedRoot):null;
-for(const old of rhythmHost.querySelectorAll(".wb-habits"))if(old!==retainedRoot)old.remove();
+for(const old of lifeContainer.querySelectorAll(":scope > .wb-habits"))if(old!==retainedRoot)old.remove();
 if(retainedRoot){
   retainedRoot.style.removeProperty("min-height");
   retainedRoot.inert=true;
@@ -611,7 +611,7 @@ const recentSlot=lifeCore.createEl("div",{cls:"wb-life-quick-slot"});
 const resetLifeBody=()=>{for(const child of Array.from(lifeCore.children))if(child!==recentSlot)child.remove();};
 lifeCore.createEl("div",{cls:"wb-rhythm-loading",text:"正在加载今日概览…",attr:{"aria-live":"polite"}});
 const rhythmInstance={root,container:lifeContainer,retainedRoot,ready:false};
-rhythmRegistry.set(rhythmHost,rhythmInstance);
+rhythmRegistry.set(lifeContainer,rhythmInstance);
 const publishLifeRoot=()=>{
   if(root.parentElement!==lifeContainer){
     if(retainedRoot?.parentElement===lifeContainer)retainedRoot.replaceWith(root);
@@ -620,14 +620,14 @@ const publishLifeRoot=()=>{
   rhythmInstance.retainedRoot=null;retainedRoot=null;
 };
 // 实例身份+Dataview 的 dispose 才是生命周期边界；root.isConnected 在首次挂载前可能为 false。
-const rhythmActive=()=>wbRenderScope.active&&rhythmRegistry.get(rhythmHost)===rhythmInstance;
+const rhythmActive=()=>wbRenderScope.active&&rhythmRegistry.get(lifeContainer)===rhythmInstance;
 // 不监听或强制卡片高度；由实际内容自然决定，避免收起时二次缩短。
 wbRenderScope.register(rerender=>{
   if(diaryState.owner===rhythmInstance){diaryState.sync=null;diaryState.owner=null;}
   // 刷新接管只保留真实旧画面；旧定时器、监听器随本轮生命周期释放。
   if(rerender)return;
-  if(rhythmRegistry.get(rhythmHost)===rhythmInstance){
-    rhythmRegistry.delete(rhythmHost);
+  if(rhythmRegistry.get(lifeContainer)===rhythmInstance){
+    rhythmRegistry.delete(lifeContainer);
     root.remove();
     if(retainedRoot?.parentElement===lifeContainer)retainedRoot.remove();
   }
@@ -2578,8 +2578,8 @@ const wbRenderScope=(()=>{
 })();
 // 随机重逢:选中的笔记存 localStorage,重开页面保持不变,点击卡片或主动横滑才换一篇；只有重逢胶囊打开原笔记(存的那篇被删/改名则退回随机一篇)
 // 新闻和探索的独立渲染控制器；仅当前 Home 视图，不依赖统计或随机笔记数据。
-const editorialRoot=()=>dv.container.closest(".workbench")||
-  dv.container.closest(".workspace-leaf")||dv.container;
+const editorialRoot=()=>dv.container.closest(".markdown-preview-view,.markdown-source-view")||
+  dv.container.closest(".workbench")||dv.container;
 const editorialSelector='.callout[data-callout="feed"],.callout[data-callout="draw"],.callout[data-callout="seed"],.callout[data-callout="read"]';
 let expectedFeedCount=4;
 const feedSourceShape=raw=>{
@@ -3052,9 +3052,7 @@ const clearSpread=()=>{
   focusMotion?.cancel();focusMotion=null;
   for(const {node} of focusPanels)node.classList.remove("wb-focus-off");
   focusPanels=[];
-  if(spreadSizer)delete spreadSizer.dataset.wbExploreActive;
-  focusSwitch?.remove();focusSwitch=null;
-  for(const [node,cls] of spreadMarks)node.classList.remove(cls);
+   for(const [node,cls] of spreadMarks)node.classList.remove(cls);
   spreadMarks=[];
 };
 const detachSpread=()=>{
@@ -3086,7 +3084,8 @@ const activateExplore=(key,animate=false)=>{
   if(!focusOptions.some(([id])=>id===key))return;
   const changed=focusActive!==key;
   focusActive=key;
-  if(spreadSizer)spreadSizer.dataset.wbExploreActive=key;
+  const host=editorialRoot();
+  if(host!==dv.container)host.dataset.wbExploreActive=key;
   try{window.localStorage.setItem(focusKey,key);}catch(_){}
   focusMotion?.cancel();focusMotion=null;
   for(const {key:id,node} of focusPanels)node.classList.toggle("wb-focus-off",id!==key);
@@ -3103,9 +3102,29 @@ const activateExplore=(key,animate=false)=>{
     }catch(_){}
   }
 };
+const ensureFocusSwitch=wide=>{
+  const mode=wide?"wide":"compact";
+  const rebuild=focusSwitch?.parentElement!==dv.container||focusSwitch.dataset.mode!==mode;
+  const hadFocus=focusSwitch?.contains(dv.container.ownerDocument.activeElement);
+  if(rebuild){
+    focusSwitch?.remove();
+    focusSwitch=dv.container.createEl("nav",{cls:"wb-focus-switcher",attr:{"aria-label":"今日探索切换","data-mode":mode}});
+    for(const [key,label,fullLabel] of focusOptions){
+      const btn=focusSwitch.createEl("button",{cls:"wb-focus-switch",text:wide?"":label,attr:{type:"button","data-focus-key":key,"aria-label":fullLabel,"aria-pressed":String(key===focusActive),title:fullLabel}});
+      if(wide){
+        btn.createEl("span",{cls:"wb-focus-directory-label",text:label.split(" ")[0]+" "+fullLabel});
+        btn.createEl("span",{cls:"wb-focus-directory-title"});
+      }
+      btn.onclick=event=>{event.preventDefault();event.stopPropagation();activateExplore(key,true);};
+    }
+    const reunion=dv.container.querySelector(":scope > .wb-reunion-section");
+    if(reunion)dv.container.insertBefore(focusSwitch,reunion);
+  }
+  if(rebuild&&hadFocus)focusSwitch.querySelector('button[aria-pressed="true"]')?.focus({preventScroll:true});
+};
 const syncSpreadLayout=()=>{
   const sizer=dv.container.closest(".markdown-preview-sizer");
-  if(!sizer||!sizer.closest(".markdown-preview-view.workbench")||!sizer.isConnected){detachSpread();return;}
+  if(!sizer||!sizer.closest(".markdown-preview-view.workbench")||!sizer.isConnected){detachSpread();ensureFocusSwitch(false);return;}
   if(spreadSizer!==sizer){
     detachSpread();spreadSizer=sizer;
     const RO=sizer.ownerDocument.defaultView.ResizeObserver;
@@ -3125,8 +3144,7 @@ const syncSpreadLayout=()=>{
   const top=chain[chain.length-1];
   if(!top||top.parentElement!==sizer){if(!focusSwitch?.isConnected)clearSpread();return;}
   // 选中项独立于虚拟渲染节点；先建立导航，后到的卡片也遵循当前选中项。
-  sizer.dataset.wbExploreActive=focusActive;
-  const present=["draw","seed","read"].flatMap(kind=>{
+   const present=["draw","seed","read"].flatMap(kind=>{
     const card=sizer.querySelector('.callout[data-callout="'+kind+'"]');
     if(!card)return [];
     let wrapper=card;
@@ -3143,28 +3161,13 @@ const syncSpreadLayout=()=>{
   for(const [node,cls] of spreadMarks)if(!next.some(([n,c])=>n===node&&c===cls))node.classList.remove(cls);
   for(const [node,cls] of next)if(!node.classList.contains(cls))node.classList.add(cls);
   spreadMarks=next;focusPanels=panels;
-  const mode=spreadWide?"wide":"compact";
-  const rebuild=!focusSwitch?.isConnected||focusSwitch.dataset.mode!==mode;
-  const hadFocus=focusSwitch?.contains(sizer.ownerDocument.activeElement);
-  if(rebuild){
-    focusSwitch?.remove();
-    focusSwitch=dv.container.createEl("nav",{cls:"wb-focus-switcher",attr:{"aria-label":"今日探索切换","data-mode":mode}});
-    for(const [key,label,fullLabel] of focusOptions){
-      const btn=focusSwitch.createEl("button",{cls:"wb-focus-switch",text:spreadWide?"":label,attr:{type:"button","data-focus-key":key,"aria-label":fullLabel,"aria-pressed":"false",title:fullLabel}});
-      if(spreadWide){
-        btn.createEl("span",{cls:"wb-focus-directory-label",text:label.split(" ")[0]+" "+fullLabel});
-        btn.createEl("span",{cls:"wb-focus-directory-title"});
-      }
-      btn.onclick=event=>{event.preventDefault();event.stopPropagation();activateExplore(key,true);};
-    }
-  }
+  ensureFocusSwitch(spreadWide);
   for(const {key,node} of focusPanels)if(node.classList.contains("wb-focus-off")!==(key!==focusActive))node.classList.toggle("wb-focus-off",key!==focusActive);
   for(const btn of focusSwitch.querySelectorAll("button[data-focus-key]")){
     const selected=String(btn.dataset.focusKey===focusActive);
     if(btn.getAttribute("aria-pressed")!==selected)btn.setAttribute("aria-pressed",selected);
   }
   syncFocusDirectory();
-  if(rebuild&&hadFocus)focusSwitch.querySelector('button[aria-pressed="true"]')?.focus({preventScroll:true});
 };
 const editorialOwner=Symbol.for("jade.home.editorial.controller");
 const isEditorialMutation=record=>{
@@ -3206,7 +3209,9 @@ const disposeEditorial=()=>{
   if(editorialFrame)window.cancelAnimationFrame(editorialFrame);
   editorialFrame=0;
   editorialTimers.forEach(timer=>window.clearTimeout(timer));
+  if(editorialHost?.[editorialOwner]===disposeEditorial)delete editorialHost.dataset.wbExploreActive;
   detachEditorialHost();
+  focusSwitch?.remove();focusSwitch=null;
 };
 const mountEditorialOnce=()=>{
   if(editorialDisposed)return;
@@ -3224,6 +3229,7 @@ const mountEditorialOnce=()=>{
     });
   }
   editorialObserver?.disconnect();
+  host.dataset.wbExploreActive=focusActive;
   try{
     try{setEditorialPlatform();}catch(e){console.warn("Home 平台样式初始化失败",e);}
     try{enhanceFeed();}catch(e){console.warn("Home feed 初始化失败",e);}
@@ -3559,6 +3565,7 @@ const ensureInitialReunion=()=>{
     if(!reunionDisposed&&!editorialDisposed)syncFocusDirectory();
   });
 };
+ensureFocusSwitch(false);
 ensureInitialReunion();
 mountEditorialOnce();
 queueEditorial();
