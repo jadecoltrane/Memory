@@ -1785,16 +1785,45 @@ if(canViewArt){
   const announce=message=>{status.setText(message);status.hidden=!message;};
   // 还原指完整画幅，而不是回到默认的铺满裁切。
   const fit=()=>{if(pan)pan.reset({startScale:1,startX:0,startY:0,animate:false});};
-  const coverOptions=()=>{
-    const vw=viewport.clientWidth,vh=viewport.clientHeight;
+  // 用图像的实际等比内容矩形约束移动，而不是 Panzoom 的全尺寸外壳。
+  const mobileGeometry=()=>{
+    if(side||!handle)return null;
+    const vw=viewport.clientWidth,vh=viewport.clientHeight,visible=Math.max(1,lastBase||vh);
     const w=full.naturalWidth||bimg.naturalWidth,h=full.naturalHeight||bimg.naturalHeight;
-    if(side||!handle||!w||!h||!vw||!vh)return {startScale:1,startX:0,startY:0};
-    const visible=Math.max(1,lastBase||vh);
+    if(!w||!h||!vw||!vh)return null;
     const base=Math.min(vw/w,visible/h);
-    const scale=Math.max(1,Math.max(vw/w,visible/h)/base);
-    // stage 与整个画布等大，完整图以 visible/2 为中心；缩放后仍以该点为中心。
-    const y=(vh-visible)*(scale-1)/(2*scale);
-    return {startScale:scale,startX:0,startY:y};
+    return {vw,vh,visible,iw:w*base,ih:h*base,cover:Math.max(vw/w,visible/h)/base};
+  };
+  const boundedPan=(x,y,scale)=>{
+    const g=mobileGeometry();
+    if(!g)return{x,y};
+    const {vw,vh,visible,iw,ih}=g;
+    const axis=(center,extent,limit)=>extent>=limit?clamp(center,limit-extent/2,extent/2):limit/2;
+    const cx=axis(vw/2+x*scale,iw*scale,vw);
+    const cy=axis(vh/2+(visible/2-vh/2+y)*scale,ih*scale,visible);
+    return{x:(cx-vw/2)/scale,y:(cy-vh/2)/scale+(vh-visible)/2};
+  };
+  const renderTransform=(element,value)=>{
+    const {scale}=value;
+    const p=boundedPan(value.x,value.y,scale);
+    element.style.transform="scale("+scale+") translate("+p.x+"px, "+p.y+"px)";
+  };
+  // 无论当前 DOM 动画帧是否已经绘制，初始位置都只依赖已知布局和原画长宽比。
+  const coverOptions=()=>{
+    const g=mobileGeometry();
+    if(!g)return{startScale:1,startX:0,startY:0};
+    const scale=Math.max(1,g.cover);
+    // 本日作品采用用户截图的偏右人物取景；其他作品无焦点数据则居中。
+    const focus=titleParts?.[2]==="着衣的玛哈"?.74:.5;
+    const p=boundedPan((.5-focus)*g.iw,(g.vh-g.visible)*(scale-1)/(2*scale),scale);
+    return{startScale:scale,startX:p.x,startY:p.y};
+  };
+  const engineContain=()=>side||!handle?"outside":undefined;
+  // 手势完成后同步受限坐标回引擎，避免下一次拖动从不可见位置起步。
+  const syncBounds=()=>{
+    if(!pan||!mobileGeometry())return;
+    const p=pan.getPan(),scale=pan.getScale(),q=boundedPan(p.x,p.y,scale);
+    if(Math.abs(p.x-q.x)>.001||Math.abs(p.y-q.y)>.001)pan.pan(q.x,q.y,{force:true,animate:false});
   };
   const mountEngine=async ticket=>{
     try{
@@ -1804,8 +1833,9 @@ if(canViewArt){
       const initial=coverOptions();
       needsInitialCover=!side&&!!handle&&!(full.naturalWidth||bimg.naturalWidth);
       pan=factory(stage,{canvas:true,minScale:1,maxScale:Math.max(6,initial.startScale*2),...initial,
-        contain:"outside",panOnlyWhenZoomed:false,pinchAndPan:true,step:.35,
+        contain:engineContain(),setTransform:renderTransform,panOnlyWhenZoomed:false,pinchAndPan:true,step:.35,
         touchAction:"none",cursor:"grab",overflow:"hidden",animate:false});
+      if(mobileGeometry())pan.reset({...initial,animate:false});
       lastW=viewport.clientWidth;lastH=viewport.clientHeight;
       announce("");
     }catch(error){
@@ -1866,11 +1896,11 @@ if(canViewArt){
       const w=viewport.clientWidth,h=viewport.clientHeight;
       if(w!==lastW||h!==lastH||previousBase!==lastBase){
         lastW=w;lastH=h;
-        if(pan){if(side)fit();else{
+        if(pan){
           const initial=coverOptions();
-          pan.setOptions({maxScale:Math.max(6,initial.startScale*2)});
+          pan.setOptions({contain:engineContain(),maxScale:Math.max(6,initial.startScale*2)});
           pan.reset({...initial,animate:false});
-        }}
+        }
       }
     });
   };
@@ -1987,9 +2017,10 @@ if(canViewArt){
   const zoomAt=e=>{
     if(!pan)return;
     if(pan.getScale()>1.01)fit();
-    else pan.zoomToPoint(Math.max(2.5,coverOptions().startScale),{clientX:e.clientX,clientY:e.clientY},{animate:false});
+    else{pan.zoomToPoint(Math.max(2.5,coverOptions().startScale),{clientX:e.clientX,clientY:e.clientY},{animate:false});syncBounds();}
   };
-  viewport.addEventListener("wheel",e=>{if(pan){consume(e);pan.zoomWithWheel(e);}},{passive:false});
+  stage.addEventListener("panzoomend",syncBounds);
+  viewport.addEventListener("wheel",e=>{if(pan){consume(e);pan.zoomWithWheel(e);syncBounds();}},{passive:false});
   viewport.addEventListener("dblclick",e=>{consume(e);zoomAt(e);});
   viewport.addEventListener("contextmenu",consume);
   // 移动 WebView 不一定生成 dblclick；短触序列只作为双击快捷方式，不接管缩放/平移。
@@ -2013,13 +2044,14 @@ if(canViewArt){
   viewport.addEventListener("keydown",e=>{
     if(!pan||!["+","=","-","_","0"].includes(e.key))return;
     consume(e);
-    if(e.key==="0")fit();else if(e.key==="-"||e.key==="_")pan.zoomOut();else pan.zoomIn();
+    if(e.key==="0")fit();else if(e.key==="-"||e.key==="_")pan.zoomOut({animate:false});else pan.zoomIn({animate:false});
+    syncBounds();
   });
   full.addEventListener("load",()=>{
     if(viewer.open&&pan&&needsInitialCover){
       needsInitialCover=false;
       const initial=coverOptions();
-      pan.setOptions({maxScale:Math.max(6,initial.startScale*2)});
+      pan.setOptions({contain:engineContain(),maxScale:Math.max(6,initial.startScale*2)});
       pan.reset({...initial,animate:false});
     }
     resizeFrame();
