@@ -4,7 +4,7 @@ generated: 2026-11-26
 painting-url: "https://commons.wikimedia.org/wiki/Special:FilePath/Goya%20Maja%20ubrana2.jpg?width=1280"
 painting-title: "弗朗西斯科·德·戈雅《着衣的玛哈》(约1800—1807年)"
 painting-intro: "戈雅描绘一位衣着精致、斜卧于绿色长沙发上的女子。她直视观者，轻松的姿态与富有层次的衣料笔触，让传统肖像产生鲜明的个人气质。"
-painting-guide: "背景:戈雅约1800—1807年绘制这幅横幅油画，当时西班牙宫廷与上层社会的肖像传统仍很有影响力。作品现藏马德里普拉多博物馆。\n故事:它与《裸体的玛哈》成对，曾属于曼努埃尔·戈多伊的收藏。1808年财产清查已有记录，1901年进入普拉多；画中人的确切身份并无定论。\n怎么看:先看她正视观者的目光和双臂枕在脑后的姿态，再比较粉色腰带、黄色短外套与白色衣褶的笔触；柔软的织物和直接的目光形成张力。\n画派:戈雅横跨十八世纪末与十九世纪初，不能简单归入单一画派。此画借用了传统斜卧人物构图，却以日常衣装和较自由的笔触处理人物。\n资料:Fundación Goya en Aragón《The Clothed Maja》作品档案（https://fundaciongoyaenaragon.es/eng/obra/la-maja-vestida/581）；Wikimedia Commons 文件页（https://commons.wikimedia.org/wiki/File:Goya_Maja_ubrana2.jpg）。"
+painting-guide: "背景:戈雅约1800—1807年绘制这幅横幅油画，当时西班牙宫廷与上层社会的肖像传统仍很有影响力。作品现藏马德里普拉多博物馆。\n故事:它与《裸体的玛哈》成对，曾属于曼努埃尔·戈多伊的收藏。1808年财产清查已有记录，1901年进入普拉多；画中人的确切身份并无定论。\n怎么看:先看她正视观者的目光和双臂枕在脑后的姿态，再比较粉色腰带、黄色短外套与白色衣褶的笔触；柔软的织物和直接的目光形成张力。\n画派:戈雅横跨十八世纪末与十九世纪初，不能简单归入单一画派。此画借用了传统斜卧人物构图，却以日常衣装和较自由的笔触处理人物。\n资料:[戈雅基金会《着衣的玛哈》作品档案](https://fundaciongoyaenaragon.es/eng/obra/la-maja-vestida/581)"
 ---
 
 ```dataviewjs
@@ -1675,13 +1675,50 @@ bimg.alt = String(p["painting-title"] ?? "每日画作");
 // 主动赏画：由非 IMG 点击层独占打开/缩放；不接管触摸滚动或捏合。
 const artDoc=banner.ownerDocument;
 const guide = String(p["painting-guide"] ?? "").trim();
+// 资料只渲染真实文献外链，不展示图片文件页或裸 URL；与其他 Home 外链共享原生样式。
+const artSourceLinks=text=>{
+  const entries=[];
+  for(const part of text.split("；").map(s=>s.trim()).filter(Boolean)){
+    const m=part.match(/^\[([^\[\]\r\n]+)\]\((https?:\/\/[^\s()<>"\\]+)\)$/i);
+    // 兼容旧版“资料名称（URL）”记录；新日更只写 Markdown 链接。
+    const legacy=m?null:part.match(/^(.+?)\s*[（(](https?:\/\/[^\s()<>"\\）]+)[）)]。?$/i);
+    const hit=m||legacy;
+    if(!hit)continue;
+    const label=hit[1].trim();
+    try{
+      const url=new URL(hit[2]);
+      const path=decodeURIComponent(url.pathname);
+      if(!/^https?:$/.test(url.protocol)||url.username||url.password||
+        /^(?:commons|upload)\.wikimedia\.org$/i.test(url.hostname)||
+        /(?:\/(?:File|Special:FilePath|Special:Redirect\/file):|\/Special:FilePath\/|\.(?:jpe?g|png|gif|webp|svg|tiff?|avif|bmp)$)/i.test(path)||
+        /(?:图片资源|图片文件|图片直链|Wikimedia Commons|^https?:)/i.test(label))continue;
+      if(!entries.some(x=>x.url===url.href))entries.push({label,url:url.href});
+    }catch(_){}
+  }
+  return entries;
+};
 const renderGuideRows=host=>{
   for (const row of guide.split("\n").filter(row=>row.trim())) {
-    const m = row.match(/^([^::]+)[::](.*)$/);
+    const m = row.match(/^([^:：]+)[:：](.*)$/);
     const para = host.createEl("p");
-    if (m && m[1] === "资料") para.classList.add("wb-painting-guide-source");
-    if (m) { para.createEl("strong", { text: m[1] + " " }); para.appendText(m[2].trim()); }
-    else para.setText(row);
+    if(!m){para.setText(row);continue;}
+    const label=m[1].trim(),body=m[2].trim();
+    if(label==="资料"){
+      para.classList.add("wb-painting-guide-source");
+      para.createEl("strong",{text:"资料 "});
+      const links=artSourceLinks(body);
+      if(!links.length){
+        para.appendText(body==="模型知识,未联网核查"||body==="模型知识，未联网核查"?body:"暂无可核实的阅读资料");
+        continue;
+      }
+      links.forEach((entry,i)=>{
+        if(i)para.appendText("；");
+        para.createEl("a",{cls:"external-link",text:entry.label,attr:{href:entry.url,target:"_blank",rel:"noopener noreferrer",title:"打开原文"}});
+      });
+    }else{
+      para.createEl("strong",{text:label+" "});
+      para.appendText(body);
+    }
   }
 };
 const canViewArt=Boolean(p["painting-url"]&&typeof artDoc.createElement("dialog").showModal==="function");

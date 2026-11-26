@@ -16,12 +16,35 @@ import json
 import re
 import sys
 from pathlib import Path
+from urllib.parse import unquote, urlsplit
 
 ROOT = Path(__file__).resolve().parents[2]
 HOME = ROOT / "Home.md"
 SECTIONS = ("背景", "故事", "怎么看", "画派", "资料")
 MAX_SECTION = 260     # 单段字数上限:卡片在手机上展开,太长就成了维基搬运
 MAX_TOTAL = 1100
+SOURCE_LINK = re.compile(r"\[([^\[\]\r\n]+)\]\((https?://[^\s()<>\"\\]+)\)", re.I)
+IMAGE_SOURCE_PATH = re.compile(r"(?:/(?:File|Special:FilePath|Special:Redirect/file):|/Special:FilePath/|\.(?:jpe?g|png|gif|webp|svg|tiff?|avif|bmp)$)", re.I)
+IMAGE_SOURCE_LABEL = re.compile(r"图片资源|图片文件|图片直链|Wikimedia Commons|^https?:", re.I)
+
+
+def validate_sources(text):
+    if text in ("模型知识,未联网核查", "模型知识，未联网核查"):
+        return
+    seen = set()
+    for part in text.split("；"):
+        m = SOURCE_LINK.fullmatch(part.strip())
+        if not m:
+            raise ValueError("资料须为 [资料名](https://实际文章网址)，多条用全角分号分隔；无可靠资料时标注未联网核查")
+        label, url = m.groups()
+        parsed = urlsplit(url)
+        if (not label.strip() or not parsed.hostname or parsed.username or parsed.password
+                or parsed.hostname.lower() in ("commons.wikimedia.org", "upload.wikimedia.org")
+                or IMAGE_SOURCE_PATH.search(unquote(parsed.path)) or IMAGE_SOURCE_LABEL.search(label.strip())):
+            raise ValueError("资料只能是可阅读的文字来源，不列图片文件页或图片直链")
+        if url in seen:
+            raise ValueError("资料链接重复")
+        seen.add(url)
 
 
 def parse(text):
@@ -47,6 +70,7 @@ def validate(text):
     for k, v in secs.items():
         if k != "资料" and len(v) > MAX_SECTION:
             raise ValueError(f"「{k}」{len(v)} 字,超过 {MAX_SECTION}")
+    validate_sources(secs["资料"])
     if sum(len(v) for v in secs.values()) > MAX_TOTAL:
         raise ValueError(f"总长超过 {MAX_TOTAL} 字")
     return "\n".join(f"{s}:{secs[s]}" for s in SECTIONS)
