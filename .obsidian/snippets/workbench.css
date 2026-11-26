@@ -6227,7 +6227,19 @@ body:not(.is-mobile) .markdown-source-view.workbench .cm-editor > .cm-scroller {
 
 /* Home 微交互：主动赏画、跟手分页与纸面操作。静止布局和原数据保持不变。 */
 .workbench .wb-art-interactive { cursor:zoom-in; }
-.workbench .wb-art-interactive:focus-visible { outline:2px solid var(--interactive-accent); outline-offset:2px; }
+/* 赏画返回时 WebView 可能恢复焦点；画面本身永远不绘制焦点框。 */
+.workbench .wb-art-interactive:is(:focus,:focus-visible,:active) {
+  outline:none !important;
+  outline-offset:0 !important;
+  box-shadow:none !important;
+}
+.workbench .wb-art-interactive { -webkit-tap-highlight-color:transparent; }
+/* 键盘焦点改由墙签作品名提示，不在画面周围加框。 */
+.workbench .wb-daily-painting:has(.wb-art-interactive:focus-visible) .wb-daily-painting-name {
+  text-decoration:underline !important;
+  text-underline-offset:3px;
+  text-decoration-thickness:1px;
+}
 .workbench .wb-art-interactive > .wb-daily-painting-img { pointer-events:none !important; -webkit-user-drag:none; }
 .workbench .wb-art-interactive { -webkit-touch-callout:none; }
 /* 墙签文字入口：共享原导览的辅助字号、字族与墨色，不另造卡片或按钮底色。 */
@@ -6238,8 +6250,13 @@ body:not(.is-mobile) .markdown-source-view.workbench .cm-editor > .cm-scroller {
   background:transparent !important; box-shadow:none !important; color:var(--wb-muted-text) !important;
   cursor:pointer; text-align:left; -webkit-tap-highlight-color:transparent;
 }
-.workbench .wb-daily-painting button.wb-art-guide-entry:focus-visible {
-  outline:2px solid var(--interactive-accent); outline-offset:2px;
+.workbench .wb-daily-painting button.wb-art-guide-entry:is(:focus,:focus-visible,:active) {
+  outline:none !important; outline-offset:0 !important; box-shadow:none !important;
+}
+.workbench .wb-daily-painting button.wb-art-guide-entry:focus-visible > span:first-child {
+  text-decoration:underline !important;
+  text-underline-offset:3px;
+  text-decoration-thickness:1px;
 }
 .workbench .wb-art-guide-entry .wb-art-guide-arrow { font:inherit; }
 @media (hover:hover) and (pointer:fine) {
