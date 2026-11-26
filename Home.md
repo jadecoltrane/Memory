@@ -2590,7 +2590,8 @@ const wbRenderScope=(()=>{
 // 新闻和探索的独立渲染控制器；仅当前 Home 视图，不依赖统计或随机笔记数据。
 const editorialRoot=()=>dv.container.closest(".markdown-preview-view,.markdown-source-view")||
   dv.container.closest(".workbench")||dv.container;
-const editorialSelector='.callout[data-callout="feed"],.callout[data-callout="draw"],.callout[data-callout="seed"],.callout[data-callout="read"]';
+const editorialSelector='.callout[data-callout="feed"]';
+const exploreRoot=dv.container.createEl("section",{cls:"wb-magazine-spread wb-spread-compact",attr:{"aria-label":"今日探索"}});
 let expectedFeedCount=4;
 const feedSourceShape=raw=>{
   const block=raw.match(/^> \[!feed\][+-]? 简讯\s*\n((?:>[^\n]*(?:\n|$))*)/m)?.[1]||"";
@@ -2989,7 +2990,7 @@ const enhanceDraw=(card,title,content)=>{
 // 今日探索仍沿用自身原生 details；按真实 DOM 重新同步，避免迟到的正文漏掉。
 const enhanceExplore=()=>{
   for(const kind of ["draw","seed","read"]){
-    for(const card of editorialRoot().querySelectorAll('.callout[data-callout="'+kind+'"]')){
+    for(const card of exploreRoot.querySelectorAll('.callout[data-callout="'+kind+'"]')){
       const title=card.querySelector(":scope > .callout-title"),content=card.querySelector(":scope > .callout-content");
       if(!title||!content)continue;
       try{
@@ -3046,8 +3047,7 @@ const enhanceExplore=()=>{
     }
   }
 };
-// 手机可能在首次成功后因切换视图/滚动而重新创建 Callout。只观察当前 Home 视图内
-// 有关四个模块的结构变化，合并到下一帧；处理自身 DOM 变更时暂停观察，避免自激循环。
+// NEWS 观察宿主新闻块；探索由独立本地面板管理。
 let editorialDisposed=false,editorialHost=null,editorialObserver=null,editorialFrame=0;
 // 单卡聚焦：保留四个真实渲染节点及其事件，不搬动 Markdown 或重建内容。
 const focusOptions=[["reunion","🎲 重逢","随机重逢"],["draw","🎴 抽卡","今日抽卡"],["seed","🌱 延伸","今日延伸"],["read","📖 一读","今日一读"]];
@@ -3057,27 +3057,17 @@ try{
   const saved=window.localStorage.getItem(focusKey);
   if(focusOptions.some(([key])=>key===saved))focusActive=saved;
 }catch(_){}
-let spreadSizer=null,spreadObserver=null,spreadWide=null,spreadMarks=[],focusPanels=[],focusSwitch=null,focusMotion=null;
-const clearSpread=()=>{
-  focusMotion?.cancel();focusMotion=null;
-  for(const {node} of focusPanels)node.classList.remove("wb-focus-off");
-  focusPanels=[];
-   for(const [node,cls] of spreadMarks)node.classList.remove(cls);
-  spreadMarks=[];
-};
-const detachSpread=()=>{
-  clearSpread();
-  spreadObserver?.disconnect();spreadObserver=null;
-  spreadSizer=null;spreadWide=null;
-};
-const spreadIsWide=sizer=>{
-  if(!sizer||editorialMobile())return false;
-  const style=sizer.ownerDocument.defaultView.getComputedStyle(sizer);
-  return sizer.clientWidth-(parseFloat(style.paddingLeft)||0)-(parseFloat(style.paddingRight)||0)>=768;
+let spreadObserver=null,spreadWide=false,focusPanels=[],focusSwitch=null,focusMotion=null;
+const spreadIsWide=()=>!editorialMobile()&&exploreRoot.clientWidth>=768;
+const showFocusPanels=()=>{
+  for(const {key,node} of focusPanels){
+    const hidden=key!==focusActive;
+    if(node.hidden!==hidden)node.hidden=hidden;
+  }
 };
 // 目录只在宽屏创建标题行，直接读取真实节点（包括隐藏卡片），不读取摘要或复制内容。
 const syncFocusDirectory=()=>{
-  if(!spreadWide||!focusSwitch?.isConnected)return;
+  if(!spreadWide||focusSwitch?.parentElement!==exploreRoot)return;
   for(const {key,node} of focusPanels){
     const btn=focusSwitch.querySelector('button[data-focus-key="'+key+'"]');
     const line=btn?.querySelector(".wb-focus-directory-title");
@@ -3094,11 +3084,9 @@ const activateExplore=(key,animate=false)=>{
   if(!focusOptions.some(([id])=>id===key))return;
   const changed=focusActive!==key;
   focusActive=key;
-  const host=editorialRoot();
-  if(host!==dv.container)host.dataset.wbExploreActive=key;
   try{window.localStorage.setItem(focusKey,key);}catch(_){}
   focusMotion?.cancel();focusMotion=null;
-  for(const {key:id,node} of focusPanels)node.classList.toggle("wb-focus-off",id!==key);
+  showFocusPanels();
   for(const btn of focusSwitch?.querySelectorAll("button[data-focus-key]")||[]){
     const selected=btn.dataset.focusKey===key;
     if(btn.getAttribute("aria-pressed")!==String(selected))btn.setAttribute("aria-pressed",String(selected));
@@ -3114,11 +3102,11 @@ const activateExplore=(key,animate=false)=>{
 };
 const ensureFocusSwitch=wide=>{
   const mode=wide?"wide":"compact";
-  const rebuild=focusSwitch?.parentElement!==dv.container||focusSwitch.dataset.mode!==mode;
-  const hadFocus=focusSwitch?.contains(dv.container.ownerDocument.activeElement);
+  const rebuild=focusSwitch?.parentElement!==exploreRoot||focusSwitch.dataset.mode!==mode;
+  const hadFocus=focusSwitch?.contains(exploreRoot.ownerDocument.activeElement);
   if(rebuild){
     focusSwitch?.remove();
-    focusSwitch=dv.container.createEl("nav",{cls:"wb-focus-switcher",attr:{"aria-label":"今日探索切换","data-mode":mode}});
+    focusSwitch=exploreRoot.createEl("nav",{cls:"wb-focus-switcher",attr:{"aria-label":"今日探索切换","data-mode":mode}});
     for(const [key,label,fullLabel] of focusOptions){
       const btn=focusSwitch.createEl("button",{cls:"wb-focus-switch",text:wide?"":label,attr:{type:"button","data-focus-key":key,"aria-label":fullLabel,"aria-pressed":String(key===focusActive),title:fullLabel}});
       if(wide){
@@ -3127,85 +3115,73 @@ const ensureFocusSwitch=wide=>{
       }
       btn.onclick=event=>{event.preventDefault();event.stopPropagation();activateExplore(key,true);};
     }
-    const reunion=dv.container.querySelector(":scope > .wb-reunion-section");
-    if(reunion)dv.container.insertBefore(focusSwitch,reunion);
+    const reunion=exploreRoot.querySelector(":scope > .wb-reunion-section");
+    if(reunion)exploreRoot.insertBefore(focusSwitch,reunion);
   }
   if(rebuild&&hadFocus)focusSwitch.querySelector('button[aria-pressed="true"]')?.focus({preventScroll:true});
 };
 const syncSpreadLayout=()=>{
-  const sizer=dv.container.closest(".markdown-preview-sizer");
-  if(!sizer||!sizer.closest(".markdown-preview-view.workbench")||!sizer.isConnected){detachSpread();ensureFocusSwitch(false);return;}
-  if(spreadSizer!==sizer){
-    detachSpread();spreadSizer=sizer;
-    const RO=sizer.ownerDocument.defaultView.ResizeObserver;
-    if(typeof RO==="function"){
-      spreadObserver=new RO(()=>{
-        if(spreadSizer===sizer&&spreadIsWide(sizer)!==spreadWide)queueEditorial();
-      });
-      spreadObserver.observe(sizer);
-    }
+  const wide=spreadIsWide();
+  if(wide!==spreadWide){
+    spreadWide=wide;
+    exploreRoot.classList.toggle("wb-spread-wide",wide);
+    exploreRoot.classList.toggle("wb-spread-compact",!wide);
   }
-  spreadWide=spreadIsWide(sizer);
-  const reunion=dv.container.querySelector(":scope > .wb-reunion-section");
-  const heading=dv.container.querySelector(":scope > .wb-explore-only-heading");
-  if(!reunion||!heading){if(!focusSwitch?.isConnected)clearSpread();return;}
-  const chain=[];
-  for(let node=dv.container;node&&node!==sizer;node=node.parentElement)chain.push(node);
-  const top=chain[chain.length-1];
-  if(!top||top.parentElement!==sizer){if(!focusSwitch?.isConnected)clearSpread();return;}
-  // 选中项独立于虚拟渲染节点；先建立导航，后到的卡片也遵循当前选中项。
-   const present=["draw","seed","read"].flatMap(kind=>{
-    const card=sizer.querySelector('.callout[data-callout="'+kind+'"]');
-    if(!card)return [];
-    let wrapper=card;
-    while(wrapper&&wrapper.parentElement!==sizer)wrapper=wrapper.parentElement;
-    const exclusive=wrapper&&wrapper!==top&&
-      !wrapper.querySelector('.callout[data-callout="feed"],.wb-quicknav,.wb-habits,.wb-daily-painting')&&
-      (wrapper.matches('.callout[data-callout="'+kind+'"]')||
-        wrapper.querySelectorAll('.callout:is([data-callout="draw"],[data-callout="seed"],[data-callout="read"])').length===1);
-    return [{kind,node:exclusive?wrapper:card,exclusive}];
-  });
-  const next=[[sizer,"wb-magazine-spread"],[sizer,spreadWide?"wb-spread-wide":"wb-spread-compact"],...chain.map(node=>[node,"wb-spread-pass"]),[heading,"wb-spread-heading"],[reunion,"wb-spread-reunion"],...present.filter(row=>row.exclusive).flatMap(({kind,node})=>[[node,"wb-spread-row"],[node,"wb-spread-"+kind]])];
-  const panels=[{key:"reunion",node:reunion},...present.map(({kind,node})=>({key:kind,node}))];
-  for(const {node} of focusPanels)if(!panels.some(p=>p.node===node))node.classList.remove("wb-focus-off");
-  for(const [node,cls] of spreadMarks)if(!next.some(([n,c])=>n===node&&c===cls))node.classList.remove(cls);
-  for(const [node,cls] of next)if(!node.classList.contains(cls))node.classList.add(cls);
-  spreadMarks=next;focusPanels=panels;
-  ensureFocusSwitch(spreadWide);
-  for(const {key,node} of focusPanels)if(node.classList.contains("wb-focus-off")!==(key!==focusActive))node.classList.toggle("wb-focus-off",key!==focusActive);
-  for(const btn of focusSwitch.querySelectorAll("button[data-focus-key]")){
-    const selected=String(btn.dataset.focusKey===focusActive);
-    if(btn.getAttribute("aria-pressed")!==selected)btn.setAttribute("aria-pressed",selected);
-  }
+  ensureFocusSwitch(wide);
+  showFocusPanels();
   syncFocusDirectory();
+};
+const readExploreSource=raw=>{
+  const match=/^<!-- wb-explore-source[ \t]*\r?\n([\s\S]*?)^-->[ \t]*$/m.exec(raw);
+  if(!match)throw Error("Missing exploration source");
+  const body=match[1],heads=[...body.matchAll(/^> \[!(draw|seed|read)\](?:[+-])?[^\n]*$/gm)];
+  if(heads.map(h=>h[1]).join(",")!=="draw,seed,read")throw Error("Invalid exploration source");
+  return heads.map((h,i)=>[h[1],body.slice(h.index,heads[i+1]?.index??body.length).trim()]);
+};
+const mountExploreCards=async()=>{
+  const origin=dv.current()?.file?.path;
+  if(origin!=="Home.md")return;
+  let source;
+  try{source=readExploreSource(await app.vault.cachedRead(app.vault.getAbstractFileByPath(origin)));}
+  catch(e){
+    if(wbRenderScope.active)for(const {key,node} of focusPanels)if(key!=="reunion")node.textContent="探索内容暂无法读取，请检查 Home 源文件。";
+    console.warn("Home exploration source unavailable",e);return;
+  }
+  if(!wbRenderScope.active)return;
+  // 原生 Markdown 渲染异步完成；只监听本地面板，处理自身变更时断开。
+  const observer=new MutationObserver(()=>{
+    if(!wbRenderScope.active)return;
+    observer.disconnect();
+    try{enhanceExplore();syncFocusDirectory();}
+    finally{if(wbRenderScope.active)for(const {node} of focusPanels)observer.observe(node,{childList:true,subtree:true,characterData:true});}
+  });
+  wbRenderScope.register(()=>observer.disconnect());
+  for(const [key,markdown] of source){
+    const panel=focusPanels.find(p=>p.key===key)?.node;
+    if(!panel)continue;
+    panel.replaceChildren();
+    dv.el("div",markdown,{container:panel});
+  }
+  try{enhanceExplore();syncFocusDirectory();}
+  finally{for(const {node} of focusPanels)observer.observe(node,{childList:true,subtree:true,characterData:true});}
 };
 const editorialOwner=Symbol.for("jade.home.editorial.controller");
 const isEditorialMutation=record=>{
   const target=record.target.nodeType===1?record.target:record.target.parentElement;
-  // 分页数字、折叠控件和生成的内容的正常交互不触发重新初始化。
-  if(target?.closest(".wb-feed-track,.wb-feed-pagination,.wb-feed-counter,.wb-explore-native,.wb-draw-answer-toggle,.wb-ticket-stub,.wb-seed-sources,.wb-draw-answer-panel"))return false;
-  if(spreadWide&&target?.closest(".wb-reunion-note:not(.wb-reunion-outgoing)"))return true;
+  if(target?.closest(".wb-feed-track,.wb-feed-pagination,.wb-feed-counter"))return false;
   if(target?.closest(editorialSelector))return true;
   return [...record.addedNodes,...record.removedNodes].some(node=>node.nodeType===1&&
-    (node.matches(editorialSelector+",.wb-explore")||node.querySelector(editorialSelector+",.wb-explore")));
+    (node.matches(editorialSelector)||node.querySelector(editorialSelector)));
 };
 const handleExploreTitleClick=event=>{
   const card=event.target?.closest?.(editorialSelector);
-  if(!card||!editorialHost?.contains(card))return;
-  const kind=card.getAttribute("data-callout");
-  if(kind==="feed"){
-    if(!card.querySelector(".wb-feed-track"))mountEditorialOnce();
-    return;
-  }
-  // 延伸、一读只阅读；抽卡副券继续独立处理开合。
-  if(kind==="draw"&&!card.querySelector(".wb-ticket-stub"))mountEditorialOnce();
+  if(card&&editorialHost?.contains(card)&&!card.querySelector(".wb-feed-track"))mountEditorialOnce();
 };
 const queueEditorial=()=>{
   if(editorialDisposed||editorialFrame)return;
   editorialFrame=window.requestAnimationFrame(()=>{editorialFrame=0;mountEditorialOnce();});
 };
 const detachEditorialHost=()=>{
-  detachSpread();
   editorialObserver?.disconnect();editorialObserver=null;
   if(editorialHost){
     editorialHost.removeEventListener("click",handleExploreTitleClick);
@@ -3219,9 +3195,7 @@ const disposeEditorial=()=>{
   if(editorialFrame)window.cancelAnimationFrame(editorialFrame);
   editorialFrame=0;
   editorialTimers.forEach(timer=>window.clearTimeout(timer));
-  if(editorialHost?.[editorialOwner]===disposeEditorial)delete editorialHost.dataset.wbExploreActive;
   detachEditorialHost();
-  focusSwitch?.remove();focusSwitch=null;
 };
 const mountEditorialOnce=()=>{
   if(editorialDisposed)return;
@@ -3239,13 +3213,9 @@ const mountEditorialOnce=()=>{
     });
   }
   editorialObserver?.disconnect();
-  host.dataset.wbExploreActive=focusActive;
   try{
     try{setEditorialPlatform();}catch(e){console.warn("Home 平台样式初始化失败",e);}
     try{enhanceFeed();}catch(e){console.warn("Home feed 初始化失败",e);}
-    try{enhanceExplore();}catch(e){console.warn("Home explore 初始化失败",e);}
-    try{syncSpreadLayout();}catch(e){clearSpread();console.warn("Home magazine layout failed",e);}
-    try{ensureInitialReunion();}catch(e){console.warn("Home reunion initialization failed",e);}
   }finally{
     if(!editorialDisposed&&editorialHost?.isConnected)editorialObserver?.observe(editorialHost,{childList:true,subtree:true,characterData:true});
   }
@@ -3532,9 +3502,13 @@ const bindReunionSwipe = () => {
     reunionWrap.querySelectorAll(".wb-reunion-outgoing").forEach(node=>node.remove());
   });
 };
-// 双端共用今日探索眉题；默认重逢，syncSpreadLayout 负责单卡聚焦。
-dv.container.createEl("div", { cls: "wb-explore-heading wb-explore-only-heading", text: "TODAY'S EXPLORATION" });
-const reunionSection = dv.container.createEl("section", { cls: "wb-explore wb-reunion-section", attr: {"aria-label":"随机重逢"} });
+// 四张卡均在同一组件内，创建时即应用选中态。
+exploreRoot.createEl("div", { cls: "wb-explore-heading wb-explore-only-heading wb-spread-heading", text: "TODAY'S EXPLORATION" });
+const reunionSection = exploreRoot.createEl("section", { cls: "wb-explore wb-reunion-section wb-spread-reunion", attr: {"aria-label":"随机重逢"} });
+focusPanels=[{key:"reunion",node:reunionSection},...["draw","seed","read"].map(key=>({
+  key,node:exploreRoot.createEl("div",{cls:"wb-spread-row wb-spread-"+key,text:"正在读取…"})
+}))];
+showFocusPanels();
 const reunionWrap = reunionSection.createEl("div", { cls: "wb-reunion-note-wrap" });
 // 背纸是真实独立 DOM 节点，不依赖负 z-index 或主题伪元素。
 reunionWrap.createEl("div", { cls: "wb-reunion-back-paper", attr: {"aria-hidden":"true"} });
@@ -3572,11 +3546,17 @@ const ensureInitialReunion=()=>{
     initialReunionLoading=false;
     initialReunionReady=true;
     reunionEl.removeAttribute("aria-busy");
-    if(!reunionDisposed&&!editorialDisposed)syncFocusDirectory();
+    if(!reunionDisposed&&wbRenderScope.active)syncFocusDirectory();
   });
 };
-ensureFocusSwitch(false);
+syncSpreadLayout();
+if(typeof ResizeObserver==="function"){
+  spreadObserver=new ResizeObserver(()=>{if(wbRenderScope.active&&spreadIsWide()!==spreadWide)syncSpreadLayout();});
+  spreadObserver.observe(exploreRoot);
+}
+wbRenderScope.register(()=>{spreadObserver?.disconnect();focusMotion?.cancel();});
 ensureInitialReunion();
+void mountExploreCards();
 mountEditorialOnce();
 queueEditorial();
 // Dataview 0.5.x 的 renderer 在索引变化后会先清空整个容器。
@@ -3613,6 +3593,8 @@ const installEditorialRefreshGuard=()=>{
 installEditorialRefreshGuard();
 ```
 
+<!-- wb-explore-source
+
 > [!draw] 🎴 今日抽卡
 > #### 三种人生原型，喜欢和把握为什么反着排？
 > [[Notes/个人/我要什么/三个奥德赛计划-喜欢和自信反着排,先拿设计审美博主当原型试|三个奥德赛计划]]
@@ -3644,3 +3626,5 @@ installEditorialRefreshGuard();
 > 参考研究：[Lally等（2010），How are habits formed](https://doi.org/10.1002/ejsp.674)
 >
 > **落点：** 把最低练习量当作启动工具，不当作获得休息的资格；看长期是否回到重要行动，而非漏掉一天就判定整段努力作废。
+
+-->
