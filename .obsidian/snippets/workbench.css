@@ -267,6 +267,8 @@ body.is-mobile .workspace-leaf-content[data-type="markdown"]:has(.markdown-sourc
    但不恢复最初多余的 200px+ 顶部留白。阅读与实时预览一致。 */
 body.is-mobile .markdown-preview-view.workbench {
   padding-top: 64px !important;
+  /* 仅首页手机阅读滚动边界：抑制 WebKit 回弹，保留原生正常滚动及滚动条。 */
+  overscroll-behavior-y: none;
 }
 body.is-mobile .markdown-preview-view.workbench .markdown-preview-sizer {
   padding-top: 0 !important;
