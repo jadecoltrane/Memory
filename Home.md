@@ -1759,7 +1759,7 @@ if(canViewArt){
   let engine=null,enginePromise=null,pan=null,disposed=false,opening=0,raf=0;
   let trigger=imgWrap,keyboard=false,nativeActive=false,nativePending=false;
   let side=false,panelSize=0,deskFraction=.30,mobileSnap=.44,rememberDesk=.30,rememberMobile=.44,drag=null,ignoreClick=false,guideScroll=0;
-  let lastW=0,lastH=0;
+  let lastW=0,lastH=0,zoomed=false,autoHidden=false;
   // 已审阅的固定版本随 vault 同步；不使用 CDN，不把第三方对象挂到全局。
   const getEngine=()=>{
     if(engine)return Promise.resolve(engine);
@@ -1802,8 +1802,14 @@ if(canViewArt){
     stage.style.removeProperty("transform");stage.style.removeProperty("transition");
     lastW=lastH=0;
   };
-  // 标题墙签占自然高度，横幅初始优先消除多余留白；讲解仍有独立滚动空间。
+  // 手机画布固定为整个 body；墙签和讲解仅覆盖底部，缩放不改变画布尺寸。
   const mobileAvailable=()=>Math.max(0,body.clientHeight-(handle?.offsetHeight||76));
+  const updateImageArea=()=>{
+    if(side||!handle){stage.style.removeProperty("--wb-art-image-height");return;}
+    if(zoomed)return; // 保持缩放基准不动，避免捏合时画作突然跳位。
+    const height=Math.max(1,body.clientHeight-(handle.offsetHeight||76)-panelSize);
+    stage.style.setProperty("--wb-art-image-height",height+"px");
+  };
   const panelLimit=()=>side?Math.min(body.clientWidth*.55,650):mobileAvailable()*.78;
   const deskSize=fraction=>fraction===0?0:Math.min(panelLimit(),Math.max(Math.min(260,panelLimit()),body.clientWidth*fraction));
   const mobileSize=fraction=>{
@@ -1812,7 +1818,7 @@ if(canViewArt){
     const w=full.naturalWidth||bimg.naturalWidth,h=full.naturalHeight||bimg.naturalHeight;
     if(!w||!h)return available*.44;
     const artHeight=body.clientWidth*h/w;
-    return clamp(available-artHeight-12,available*.44,available*.72);
+    return clamp(available-artHeight-20,available*.30,available*.60);
   };
   const setSize=(value)=>{
     if(!handle||!section)return;
@@ -1828,6 +1834,7 @@ if(canViewArt){
       control.setAttribute("aria-label",closed?"展开作品讲解，或拖动调整大小":"收起作品讲解，或拖动调整大小");
     }
     if(!closed&&wasClosed)reading.scrollTop=guideScroll;
+    updateImageArea();
   };
   const applyPanel=()=>{
     if(!handle||!viewer.open)return;
@@ -1843,10 +1850,12 @@ if(canViewArt){
       if(!drag)applyPanel();
       const w=viewport.clientWidth,h=viewport.clientHeight;
       if(w!==lastW||h!==lastH){lastW=w;lastH=h;fit();}
+      updateImageArea();
     });
   };
   const togglePanel=()=>{
     if(!handle)return;
+    autoHidden=false; // 主动开合优先，不替用户反复收起讲解。
     if(side){
       if(panelSize>0){rememberDesk=deskFraction||.30;deskFraction=0;}
       else deskFraction=rememberDesk||.30;
@@ -1861,6 +1870,7 @@ if(canViewArt){
     control.addEventListener("pointerdown",e=>{
       if(e.button!==0)return;
       ignoreClick=false;
+      autoHidden=false;
       // 桌面用分隔线调宽，墙签本身仅负责折叠；手机直接拖动墙签。
       if(side&&control===handle)return;
       drag={id:e.pointerId,start:side?e.clientX:e.clientY,size:panelSize,moved:false,side};
@@ -1898,6 +1908,7 @@ if(canViewArt){
     control.addEventListener("keydown",e=>{
       if(!["ArrowLeft","ArrowRight","ArrowUp","ArrowDown","Home","End"].includes(e.key))return;
       consume(e);
+      autoHidden=false;
       if(side){
         if(e.key==="Home")deskFraction=0;
         else if(e.key==="End")deskFraction=.55;
@@ -1938,6 +1949,7 @@ if(canViewArt){
     if(disposed||viewer.open||!viewer.isConnected)return;
     trigger=from;keyboard=fromKeyboard;opening++;
     drag=null;ignoreClick=false;guideScroll=0;deskFraction=.30;mobileSnap=.44;rememberDesk=.30;rememberMobile=.44;
+    zoomed=false;autoHidden=false;body.classList.remove("is-zoomed");stage.style.removeProperty("--wb-art-image-height");
     full.src=bimg.currentSrc||bimg.src;announce("正在准备画作…");
     if(section){section.hidden=false;reading.scrollTop=0;}
     try{
@@ -1952,6 +1964,23 @@ if(canViewArt){
   imgWrap.addEventListener("click",e=>{consume(e);openArt(e.detail===0);});
   imgWrap.addEventListener("dblclick",consume);imgWrap.addEventListener("contextmenu",consume);
   imgWrap.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){consume(e);openArt(true);}});
+  // 原生引擎报告真实缩放状态；手机放大时自动让出整屏，绝不重置缩放。
+  stage.addEventListener("panzoomchange",()=>{
+    if(!viewer.open||!pan||side||!handle)return;
+    const next=pan.getScale()>1.015;
+    if(next===zoomed)return;
+    zoomed=next;
+    body.classList.toggle("is-zoomed",next);
+    if(next){
+      if(mobileSnap>0){
+        rememberMobile=mobileSnap;mobileSnap=0;autoHidden=true;
+        applyPanel();
+      }
+    }else{
+      if(autoHidden){mobileSnap=rememberMobile||.44;autoHidden=false;applyPanel();}
+      updateImageArea();
+    }
+  });
   // 手势由 Panzoom 处理，双击只是常用的放大/还原快捷操作。
   const zoomAt=e=>{
     if(!pan)return;
@@ -1996,6 +2025,7 @@ if(canViewArt){
   viewer.addEventListener("click",e=>e.stopPropagation());
   viewer.addEventListener("close",()=>{
     opening++;leaveNative();unmountEngine();drag=null;tap=null;touchTap=null;
+    zoomed=false;autoHidden=false;body.classList.remove("is-zoomed");stage.style.removeProperty("--wb-art-image-height");
     if(raf){win.cancelAnimationFrame(raf);raf=0;}
     if(!disposed&&trigger?.isConnected&&keyboard)trigger.focus({preventScroll:true});
   });
