@@ -751,7 +751,7 @@ const renderRows = (host, arr, rightOf) => {
   if (!arr.length) { host.createEl("div", { cls: "wb-panel-empty", text: "还没有内容" }); return; }
   const listEl = host.createEl("div",{cls:"wb-recent-list"});
   for (const pg of arr.slice(0,8)) {
-    const row = listEl.createEl("div", { cls: "wb-panel-row" });
+    const row = listEl.createEl("div", { cls: "wb-panel-row", attr: {"data-note-path":pg.file.path} });
     row.createEl("span", { cls: "wb-panel-row-title", text: pg.file.name });
     row.createEl("span", { cls: "wb-panel-row-date", text: rightOf(pg) });
     row.onclick = () => open(pg.file.path);
@@ -798,7 +798,7 @@ const viewedPanel = (host) => {
   if (!files.length) { host.createEl("div", { cls: "wb-panel-empty", text: "还没有浏览记录" }); return; }
   const listEl = host.createEl("div",{cls:"wb-recent-list"});
   for (const f of files) {
-    const row = listEl.createEl("div", { cls: "wb-panel-row" });
+    const row = listEl.createEl("div", { cls: "wb-panel-row", attr: {"data-note-path":f.path} });
     row.createEl("span", { cls: "wb-panel-row-title", text: f.basename });
     // 右列给顶层文件夹:这份列表没有打开时刻,编辑时间又会把"看过"误读成"改过"
     row.createEl("span", { cls: "wb-panel-row-date", text: f.path.split("/").length > 2 ? f.path.split("/")[1] : "" });
@@ -975,7 +975,7 @@ async function render(indexRefresh=false){
   const lookup=path=>app.vault.getAbstractFileByPath(path);
   const weekFile=lookup(WEEK_PLAN),fitnessFile=lookup(FITNESS_NOTE),monthGoalFile=lookup(MONTH_GOAL_SOURCE);
   const mealFile=lookup("Demo/Meta/每日三餐灵感.md");
-  const optional=file=>file?app.vault.read(file):null;
+  const optional=file=>file?app.vault.read(file).catch(e=>{if(planInputs)throw e;return null;}):null;
   const cn=Object.fromEntries(new Intl.DateTimeFormat("en-US",{timeZone:"Asia/Shanghai",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",hourCycle:"h23"}).formatToParts(new Date()).filter(p=>p.type!=="literal").map(p=>[p.type,p.value]));
   const nowDate=[cn.year,cn.month,cn.day].join("-"),dateUTC=Date.parse(nowDate+"T00:00:00Z");
   const mealKind=Number(cn.hour)<10?"早餐":Number(cn.hour)<16?"午餐":"晚餐";
@@ -3495,7 +3495,8 @@ const renderReunion = async (container, forceNew = false, direction = -1, startX
     reunionCurrent=null;reunionSignature=null;
     return false;
   }
-  let pick,cur=reunionCurrent;
+  const prior=reunionCurrent;
+  let pick,cur=prior;
   if(!cur){try { cur=reunionView.localStorage.getItem(REUNION_KEY); } catch (_) {}}
   if(!forceNew&&cur)pick=arr.find(p=>p.file.path===cur);
   if(!pick){
@@ -3505,8 +3506,7 @@ const renderReunion = async (container, forceNew = false, direction = -1, startX
   if(forceNew&&pick.file.path===reunionCurrent)return false;
   // 先读取新摘录，再原位替换，避免刷新闪屏。
   const raw=await readReunionNote(pick.file.path);
-  const signature=JSON.stringify([pick.file.path,pick.file.name,pick.file.folder,reunionCreated(pick),raw]);
-  if(onlyChanged&&signature===reunionSignature)return false;
+  if(onlyChanged&&(reunionBusy||reunionDrag||reunionCurrent!==prior||reunionDisposed))return false;
   const body = (raw || "")
     .replace(/^---[\s\S]*?---\s*/, "")
     .replace(/^#{1,6}\s+.*$/gm, "")
@@ -3516,7 +3516,9 @@ const renderReunion = async (container, forceNew = false, direction = -1, startX
     .trim();
   const para=body.split(/\n\s*\n/).map(s=>s.replace(/\s+/g," ").trim()).find(Boolean)||"";
   const snippet=para; // 由实际可用宽度与四行 CSS 限制摘录，不提前按字符截断。
-  if(reunionDisposed)return false;
+  const days=reunionCreated(pick);
+  const signature=JSON.stringify([pick.file.path,pick.file.name,pick.file.folder,days,snippet]);
+  if(reunionDisposed||(onlyChanged&&signature===reunionSignature))return false;
   const animateSwap=forceNew&&!reunionReduced()&&typeof container.animate==="function"&&Boolean(container.querySelector(".wb-reunion-note-main"));
   let outgoing=null,oldHeight=0,oldWrapHeight=0;
   if(animateSwap){
@@ -3561,7 +3563,6 @@ const renderReunion = async (container, forceNew = false, direction = -1, startX
     event.preventDefault();event.stopPropagation();
     if(!reunionBusy)open(pick.file.path);
   };
-  const days=reunionCreated(pick);
   if(days!==null&&days>0){
     stamp.createEl("span",{cls:"wb-reunion-note-date",text:String(days)});
     stamp.createEl("span",{text:" 天前 · 重逢"});
@@ -3739,14 +3740,14 @@ queueEditorial();
         reunionSection.parentNode!==container||!container.closest(".markdown-preview-view.workbench"))return original.apply(this,args);
       void refreshFeedShape().catch(e=>console.warn("Home news source shape unavailable",e));
       queueEditorial();
-      if(checking||reunionBusy||initialReunionLoading)return;
+      if(checking||reunionBusy||reunionDrag||initialReunionLoading)return;
       if(!initialReunionReady){ensureInitialReunion();return;}
-      checking=true;reunionBusy=true;
+      checking=true;
       try{
         await renderReunion(reunionEl,false,-1,0,true);
         if(!reunionDisposed)syncFocusDirectory();
       }catch(e){console.warn("Home 重逢刷新失败，保留当前内容",e);}
-      finally{checking=false;reunionBusy=false;}
+      finally{checking=false;}
     };
     if(Reflect.set(component,"render",refresh))component.register(()=>{
       if(component.render!==refresh)return;
