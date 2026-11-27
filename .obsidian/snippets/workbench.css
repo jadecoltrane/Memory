@@ -6324,9 +6324,17 @@ body:not(.is-mobile) .workbench:not(.wb-editorial-mobile) .markdown-preview-size
 :is(body:not(.is-mobile) .workbench:not(.wb-editorial-mobile),body.is-mobile .workbench,.workbench.wb-editorial-mobile,.workbench) .markdown-preview-sizer.wb-magazine-spread.wb-spread-compact .wb-spread-reunion:not(.wb-focus-off) {
   padding-bottom:calc(8px + var(--wb-spread-tail)) !important;
 }
-/* 手机 Home：固定纵向文档流，不覆盖宿主虚拟滚动的高度、内距或尾部补偿。 */
+/* 手机 Home：固定纵向文档流；未确认完整渲染时保留宿主全部虚拟滚动补偿。 */
 :is(body.is-mobile .markdown-preview-view.workbench,.markdown-preview-view.workbench.wb-editorial-mobile) .markdown-preview-sizer {
   display:flow-root !important;
+}
+/* 仅完整阅读范围生效且全部原始内容挂载后，页尾由实际内容和植物签名决定。 */
+:is(body.is-mobile .markdown-preview-view.workbench,.markdown-preview-view.workbench.wb-editorial-mobile).wb-full-range-ready {
+  padding-bottom:max(12px, env(safe-area-inset-bottom, 0px)) !important;
+}
+:is(body.is-mobile .markdown-preview-view.workbench,.markdown-preview-view.workbench.wb-editorial-mobile).wb-full-range-ready > .markdown-preview-sizer {
+  min-height:0 !important;
+  padding-bottom:0 !important;
 }
 :is(body.is-mobile .markdown-preview-view.workbench,.markdown-preview-view.workbench.wb-editorial-mobile) .markdown-preview-sizer > .markdown-preview-pusher {
   display:block !important;
