@@ -269,17 +269,14 @@ body.is-mobile .workspace-leaf-content[data-type="markdown"]:has(.markdown-previ
 body.is-mobile .workspace-leaf-content[data-type="markdown"]:has(.markdown-source-view.workbench) > .view-content {
   padding-top: 0 !important;
 }
-/* 给 iPhone 悬浮操作按钮留出净空：比旧版整体下移约 56px，
-   但不恢复最初多余的 200px+ 顶部留白。阅读与实时预览一致。 */
-body.is-mobile .markdown-preview-view.workbench {
-  padding-top: 64px !important;
+/* 手机 Home 顶部净空：阅读与实时预览一致，整页自然下移。 */
+body.is-mobile .markdown-preview-view.workbench,
+body.is-mobile .markdown-source-view.workbench .cm-editor > .cm-scroller {
+  padding-top: 80px !important;
 }
 body.is-mobile .markdown-preview-view.workbench .markdown-preview-sizer {
   padding-top: 0;
   margin-top: 0;
-}
-body.is-mobile .markdown-source-view.workbench .cm-editor > .cm-scroller {
-  padding-top: 64px !important;
 }
 
 
