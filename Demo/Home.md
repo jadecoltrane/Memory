@@ -77,15 +77,14 @@ painting-guide: "背景:戈雅约1800—1807年绘制这幅横幅油画，当时
     if(--guard.refs===0)guard.dispose();
   });
 })();
-// 手机 Home 完整阅读范围：仅当前视图，兼容检查与离开恢复；诊断浮层验证后移除。
+// 手机 Home 完整阅读范围：仅当前视图，兼容检查与离开恢复。
 (() => {
   const doc=dv.container.ownerDocument,win=doc.defaultView,path=dv.current()?.file?.path;
-  if(!win||!["Home.md","Demo/Home.md"].includes(path)||
+  if(!win?.MutationObserver||!["Home.md","Demo/Home.md"].includes(path)||
     !(app.isMobile===true||doc.body.classList.contains("is-mobile"))||!dv.component?.register)return;
-  const key=Symbol.for("jade.home.scroll.probe.v2");
-  let source=dv.container,root=null,leaf=null,box=null,previous=null,frame=0,disposed=false,misses=0;
-  let lastLayout="—",lastScroll="—",lastMount="—";
-  let range=null,rangeStatus="pending";
+  const key=Symbol.for("jade.home.reading.fullRange");
+  let source=dv.container,root=null,leaf=null,observedView=null,sizer,pusher,stopWaiting;
+  let frame=0,disposed=false,range=null;
   const failed=new WeakSet();
   const releaseRange=()=>{
     root?.classList.remove("wb-full-range-ready");
@@ -102,12 +101,12 @@ painting-guide: "背景:戈雅约1800—1807年绘制这幅横幅油画，当时
   const syncRange=(sizer,pusher,active)=>{
     const renderer=leaf?.view?.previewMode?.renderer;
     if(range&&(range.renderer!==renderer||!active||renderer.renderExtraMinPx!==Infinity))releaseRange();
-    if(!active){rangeStatus="inactive";return;}
+    if(!active)return;
     if(!sizer||!pusher||renderer?.previewEl!==root||renderer.sizerEl!==sizer||renderer.pusherEl!==pusher||
       !Array.isArray(renderer.sections)||!Number.isFinite(renderer.renderExtra)||
       typeof renderer.renderExtraMinPx!=="number"||Number.isNaN(renderer.renderExtraMinPx)||
       typeof renderer.updateVirtualDisplay!=="function"||typeof renderer.queueRender!=="function"||failed.has(renderer)){
-      releaseRange();rangeStatus="unsupported";return;
+      releaseRange();return;
     }
     if(!range){
       const descriptor=Object.getOwnPropertyDescriptor(renderer,"renderExtraMinPx");
@@ -120,7 +119,7 @@ painting-guide: "背景:戈雅约1800—1807年绘制这幅横幅油画，当时
       }catch(e){
         failed.add(renderer);
         releaseRange();
-        rangeStatus="failed";return;
+        return;
       }
     }
     // 按宿主段落判定，Dataview 清空并重建块内 DOM 时不切换页尾补偿。
@@ -128,80 +127,63 @@ painting-guide: "背景:戈雅约1800—1807年绘制这幅横幅油画，当时
     const complete=shown.length>0&&shown.every(section=>section.shown===true&&section.rendered&&
       section.computed&&section.el?.parentElement===sizer)&&parseFloat(pusher.style.marginBottom)===0;
     root.classList.toggle("wb-full-range-ready",complete);
-    rangeStatus=(complete?"full / ready":"full / mounting")+" "+shown.filter(section=>section.el?.parentElement===sizer).length+"/"+shown.length;
   };
-  const round=n=>Math.round(n||0);
-  const fmt=ns=>ns.map(n=>n>0?"+"+n:String(n)).join("/");
-  const sample=()=>{
+  const selector=".markdown-preview-view.workbench";
+  const update=()=>{
     frame=0;
     if(disposed)return;
-    if(!root){
-      const current=source?.closest(".markdown-preview-view.workbench");
+    let current;
+    if(!leaf){
+      current=source?.closest(selector);
       if(!current?.isConnected)return;
-      const existing=current[key];
-      if(existing){dispose();return;}
-      root=current;root[key]=controller;source=null;
-      leaf=app.workspace.getLeavesOfType("markdown").find(l=>l.view?.containerEl?.contains(root));
+      leaf=app.workspace.getLeavesOfType("markdown").find(l=>l.view?.containerEl?.contains(current));
+      if(!leaf){dispose();return;}
+      stopWaiting?.();stopWaiting=null;source=null;
     }
-    if(leaf&&(leaf.view?.file?.path!==path||leaf.view.getMode?.()!=="preview"||!leaf.view.containerEl?.isConnected)){dispose();return;}
-    if(!root.isConnected){
-      const replacement=leaf?.view?.containerEl?.querySelector(".markdown-preview-view.workbench");
-      if(replacement?.isConnected){
-        releaseRange();
-        if(root[key]===controller)delete root[key];
-        if(replacement[key]&&replacement[key]!==controller){dispose();return;}
-        root=replacement;root[key]=controller;lastMount="root replaced";misses=0;
-      }else{if(++misses>20)dispose();return;}
+    if(!validView()){dispose();return;}
+    current??=leaf.view.containerEl.querySelector(selector);
+    if(current!==root){
+      releaseRange();
+      if(root?.[key]===dispose)delete root[key];
+      root=current;
+      if(root?.[key]){root=null;dispose();return;}
+      if(root)root[key]=dispose;
     }
-    if(!box){
-      box=doc.createElement("div");box.setAttribute("aria-hidden","true");
-      box.style.cssText="position:fixed;left:8px;right:8px;bottom:calc(env(safe-area-inset-bottom,0px) + 12px);z-index:9999;pointer-events:none;background:rgba(20,20,20,.85);color:#fff;font:11px/1.35 monospace;padding:5px 8px;border-radius:6px;white-space:pre-wrap;overflow-wrap:anywhere;";
-      doc.body.appendChild(box);
+    const nextSizer=root?.querySelector(":scope > .markdown-preview-sizer");
+    const nextPusher=nextSizer?.querySelector(":scope > .markdown-preview-pusher");
+    if(observedView!==leaf.view.containerEl||sizer!==nextSizer||pusher!==nextPusher){
+      observedView=leaf.view.containerEl;sizer=nextSizer;pusher=nextPusher;
+      observer.disconnect();
+      observer.observe(observedView,{childList:true,subtree:true});
+      if(sizer)observer.observe(sizer,{childList:true,attributes:true,attributeFilter:["style"]});
+      if(pusher)observer.observe(pusher,{attributes:true,attributeFilter:["style"]});
     }
-    const sizer=root.querySelector(".markdown-preview-sizer"),pusher=sizer?.querySelector(":scope > .markdown-preview-pusher");
     const active=app.workspace.activeLeaf;
-    syncRange(sizer,pusher,Boolean(leaf&&(!active||leaf===active)));
-    const vv=win.visualViewport,rect=root.getBoundingClientRect(),max=Math.max(0,root.scrollHeight-root.clientHeight);
-    box.hidden=rect.width<=0||rect.height<=0||doc.hidden||Boolean(leaf&&active&&leaf!==active);
-    const pusherMargin=round(pusher&&parseFloat(win.getComputedStyle(pusher).marginBottom));
-    const estimates=[sizer?.style.minHeight||"—",sizer?.style.paddingBottom||"—"];
-    const v=[round(root.scrollTop),round(max),round(root.scrollHeight),round(root.clientHeight),round(vv?.height||win.innerHeight),round(vv?.offsetTop),round(sizer?.getBoundingClientRect().height),round(pusher?.getBoundingClientRect().height),sizer?.childElementCount||0,Number(Boolean(sizer?.querySelector(".wb-quicknav")))];
-    if(previous){
-      const delta=v.map((n,i)=>n-previous[i]);
-      if(delta.slice(1,8).some(n=>Math.abs(n)>=4))lastLayout=fmt(delta.slice(0,8));
-      if(Math.abs(delta[0])>=80)lastScroll=fmt(delta.slice(0,4));
-      if(delta[8]||delta[9])lastMount="nodes "+previous[8]+"→"+v[8]+" header "+previous[9]+"→"+v[9];
-    }
-    const value="scroll/max/total/view "+v.slice(0,4).join("/")+"\nvisual/offset/sizer/pusher "+v.slice(4,8).join("/")+"\nnodes/header "+v.slice(8).join("/")+"  over "+round(v[0]-v[1])+"\nlayout Δ "+lastLayout+"\nscroll Δ "+lastScroll+"\n"+lastMount+"\nrange "+rangeStatus+"  push margin "+pusherMargin+"  min/tail "+estimates.join("/");
-    if(box.textContent!==value)box.textContent=value;
-    previous=v;
+    syncRange(sizer,pusher,Boolean(root?.isConnected&&(!active||leaf===active)));
   };
-  const queue=()=>{if(!disposed&&!frame)frame=win.requestAnimationFrame(sample);};
+  const queue=()=>{if(!disposed&&!frame)frame=win.requestAnimationFrame(update);};
+  const observer=new win.MutationObserver(records=>{
+    // 仅协调宿主段落、顶部占位和 sizer 估高，忽略 Dataview 段内重绘。
+    if(!root?.isConnected||!sizer?.isConnected||!pusher?.isConnected||records.some(({target})=>
+      target===root||target===sizer||target===pusher))queue();
+  });
+  const validView=()=>leaf.view?.file?.path===path&&leaf.view.getMode?.()==="preview"&&leaf.view.containerEl?.isConnected;
   const dispose=()=>{
     if(disposed)return;
-    disposed=true;win.clearInterval(timer);
-    releaseRange();
+    disposed=true;
+    releaseRange();observer.disconnect();stopWaiting?.();
     for(const event of events)app.workspace.offref(event);
     if(frame)win.cancelAnimationFrame(frame);
-    doc.removeEventListener("scroll",queue,true);
-    win.removeEventListener("resize",queue);
-    win.visualViewport?.removeEventListener("resize",queue);
-    win.visualViewport?.removeEventListener("scroll",queue);
-    if(root?.[key]===controller)delete root[key];
-    box?.remove();
+    if(root?.[key]===dispose)delete root[key];
   };
-  const controller={dispose};
   const onViewChange=()=>{
-    if(leaf&&(leaf.view?.file?.path!==path||leaf.view.getMode?.()!=="preview")){dispose();return;}
+    if(leaf&&!validView()){dispose();return;}
     if(app.workspace.activeLeaf&&app.workspace.activeLeaf!==leaf)releaseRange();
     queue();
   };
   const events=["active-leaf-change","file-open","layout-change"].map(event=>app.workspace.on(event,onViewChange));
-  const timer=win.setInterval(queue,100);
-  doc.addEventListener("scroll",queue,true);win.addEventListener("resize",queue);
-  win.visualViewport?.addEventListener("resize",queue);win.visualViewport?.addEventListener("scroll",queue);
-  const original=source;
-  dv.component.register(()=>{if(source===original)source=null;if(!root)dispose();});
+  if(!source.isConnected)stopWaiting=source.onNodeInserted?.(queue);
+  dv.component.register(()=>{if(!leaf)dispose();else queue();});
   queue();
 })();
 // 顶部索引诊断：独立保留原告警；健康时不占页眉空间。
