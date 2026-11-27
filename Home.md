@@ -93,8 +93,8 @@ painting-guide: "背景:老彼得·布吕赫尔（也常译勃鲁盖尔）在156
       const current=source?.closest(".markdown-preview-view.workbench");
       if(!current?.isConnected)return;
       const existing=current[key];
-      if(existing){existing.attach(source);dispose();return;}
-      root=current;root[key]=controller;
+      if(existing){dispose();return;}
+      root=current;root[key]=controller;source=null;
       leaf=app.workspace.getLeavesOfType("markdown").find(l=>l.view?.containerEl?.contains(root));
     }
     if(leaf&&(leaf.view?.file?.path!==path||!leaf.view.containerEl?.isConnected)){dispose();return;}
@@ -138,7 +138,7 @@ painting-guide: "背景:老彼得·布吕赫尔（也常译勃鲁盖尔）在156
     if(root?.[key]===controller)delete root[key];
     box?.remove();
   };
-  const controller={attach:el=>{source=el;},dispose};
+  const controller={dispose};
   const timer=win.setInterval(queue,100);
   doc.addEventListener("scroll",queue,true);win.addEventListener("resize",queue);
   win.visualViewport?.addEventListener("resize",queue);win.visualViewport?.addEventListener("scroll",queue);
