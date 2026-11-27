@@ -744,11 +744,14 @@ const beijingDate = new Intl.DateTimeFormat("zh-CN", {
 const beijingTime = new Intl.DateTimeFormat("en-GB", {
   timeZone: "Asia/Shanghai", hour: "2-digit", minute: "2-digit", hourCycle: "h23",
 });
-const recentPanel = (host) => {
+const getEditedToday = () => {
   const today = beijingDate.format(Date.now());
-  const editedToday = [...all, ...works.array()]
+  return [...all, ...works.array()]
     .filter(pg => mtimeOf(pg) > 0 && beijingDate.format(mtimeOf(pg)) === today)
     .sort((a, b) => mtimeOf(b) - mtimeOf(a));
+};
+const recentPanel = (host) => {
+  const editedToday = getEditedToday();
   if (!editedToday.length) {
     host.createEl("div", { cls: "wb-panel-empty", text: "今天还没动过任何一条" });
     return;
@@ -860,7 +863,7 @@ const addTab = (icon, num, lbl, render) => {
 
 addTab("🌱", null, "最新笔记", latestPanel);
 addTab("👀", null, "最近浏览", viewedPanel);
-addTab("📝", editedToday.length, "今日编辑", recentPanel);
+addTab("📝", null, "今日编辑", recentPanel);
 })();
 
 function list(text,section){
