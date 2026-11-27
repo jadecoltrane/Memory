@@ -378,7 +378,7 @@ body.is-mobile .markdown-preview-view.workbench .markdown-preview-sizer {
 }
 .workbench .wb-daily-painting-img {
   display: block;
-  width: 100%;
+  width: auto;
   max-width: 100%;
   height: auto;
   max-height: min(64vh, 620px);
@@ -386,7 +386,7 @@ body.is-mobile .markdown-preview-view.workbench .markdown-preview-sizer {
   object-position: center;
   box-sizing: border-box;
   padding: 0;
-  background: color-mix(in srgb,var(--wb-gallery-wall) 92%,var(--wb-hairline));
+  background: transparent;
   border: 0;
   border-radius: 3px;
   outline:1px solid color-mix(in srgb,var(--wb-mark-ink,var(--text-muted)) 42%,var(--wb-card-border));
@@ -2042,7 +2042,7 @@ body:not(.is-mobile) .workbench:not(.wb-editorial-mobile) .wb-explore-native {
     padding: 4px;
   }
   .workbench .wb-daily-painting-img {
-    width: 100%;
+    width: auto;
     max-width: 100%;
     max-height: min(70vh, 620px);
   }
@@ -2067,7 +2067,7 @@ body:not(.is-mobile) .workbench:not(.wb-editorial-mobile) .wb-explore-native {
     padding: 2px;
   }
   .workbench .wb-daily-painting-img {
-    width: 100%;
+    width: auto;
     max-width: 100%;
     max-height: min(68vh, 460px);
     object-fit: contain;
@@ -2101,7 +2101,7 @@ body.is-mobile .workbench .wb-daily-painting-desc {
   max-width:none;
 }
 body.is-mobile .workbench .wb-daily-painting-img {
-  width: 100%;
+  width: auto;
   max-width: 100%;
   max-height: min(68vh, 460px);
   object-fit: contain;
@@ -4489,14 +4489,17 @@ body.is-mobile .workbench .wb-life-core.wb-life-mockup-layout {
     grid-row:1;
   }
   body:not(.is-mobile) .workbench:not(.wb-editorial-mobile) .wb-feed-carousel-mode .wb-feed-track {
+    display:grid;
+    grid-template-columns:repeat(4,minmax(0,1fr));
     gap:16px;
     align-items:stretch;
     padding-inline:0;
+    overflow:visible;
+    scroll-snap-type:none;
     scroll-padding-inline:0;
   }
   body:not(.is-mobile) .workbench:not(.wb-editorial-mobile) .wb-feed-carousel-mode .wb-feed-item {
-    flex:0 0 calc((100% - 48px) / 4);
-    width:calc((100% - 48px) / 4);
+    width:auto;
     min-width:0;
     scroll-snap-align:none;
   }

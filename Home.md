@@ -2895,30 +2895,25 @@ const enhanceFeed=()=>{
     const pagination=document.createElement("div");pagination.className="wb-feed-pagination";
     pagination.setAttribute("role","group");pagination.setAttribute("aria-label","新闻分页");
     const items=[],dots=[];
-    // CSS 正文容器查询直接控制卡宽；JS 读取实际吸附布局而不是另行判断设备/宽度。
-    const sizer=feed.closest(".markdown-preview-sizer");
+    // CSS 决定静态网格或紧凑横轨；桌面完全不参与轮播状态更新。
     const view=feed.ownerDocument.defaultView||window;
-    const pageSize=()=>track.clientWidth&&track.scrollWidth-track.clientWidth<=2?Math.max(1,items.length):1;
-    let active=initialIndex,frame=0,lastWidth=0,lastSize=0;
+    const isGrid=()=>view.getComputedStyle(track).display==="grid";
+    let active=initialIndex,frame=0,lastWidth=0,lastGrid=null;
     const setFeedAttr=(node,name,value)=>{if(value===null){if(node.hasAttribute(name))node.removeAttribute(name);}else if(node.getAttribute(name)!==value)node.setAttribute(name,value);};
     const setFeedStyle=(node,name,value)=>{if(node.style.getPropertyValue(name)!==value)node.style.setProperty(name,value);};
     const offset=item=>item.getBoundingClientRect().left-track.getBoundingClientRect().left+track.scrollLeft-(parseFloat(getComputedStyle(track).paddingLeft)||0);
     const updatePage=()=>{
       frame=0;
-      if(!track.isConnected||!track.clientWidth)return;
-      const size=pageSize();
-      const paged=items.length>size;
-      if(track.tabIndex!==(paged?0:-1))track.tabIndex=paged?0:-1;
-      if(pagination.hidden===paged)pagination.hidden=!paged;
+      if(!track.isConnected||!track.clientWidth||isGrid())return;
       let nearest=0,best=Infinity;
-      for(let i=0;i<items.length;i+=size){
+      for(let i=0;i<items.length;i++){
         const distance=Math.abs(offset(items[i])-track.scrollLeft);
         if(distance<best){best=distance;nearest=i;}
       }
       active=nearest;
       // 分页外观按相邻吸附点间的真实滚动距离连续插值；语义仍为最近页。
       const maxScroll=Math.max(0,track.scrollWidth-track.clientWidth);
-      const anchors=items.flatMap((item,i)=>i%size===0?[{i,x:Math.max(0,Math.min(maxScroll,offset(item)))}]:[]);
+      const anchors=items.map((item,i)=>({i,x:Math.max(0,Math.min(maxScroll,offset(item)))}));
       const position=Math.max(0,Math.min(maxScroll,track.scrollLeft));
       let left=anchors[0],right=anchors[0],fraction=0;
       for(let a=1;a<anchors.length;a++){
@@ -2931,15 +2926,13 @@ const enhanceFeed=()=>{
         }
       }
       // 相同分页位置不重复改写 DOM；保留原连续插值及无障碍语义。
-      const currentText=String(Math.floor(active/size)+1),totalText=" / "+Math.ceil(items.length/size);
+      const currentText=String(active+1),totalText=" / "+items.length;
       if(current.textContent!==currentText)current.textContent=currentText;
       if(total.textContent!==totalText)total.textContent=totalText;
       dots.forEach((dot,i)=>{
-        const visible=paged&&i%size===0;
-        if(dot.hidden)dot.hidden=false; // 可见性只由 CSS 容器查询控制
-        if(dot.tabIndex!==(visible?0:-1))dot.tabIndex=visible?0:-1;
-        setFeedAttr(dot,"aria-hidden",visible?null:"true");
-        if(visible)setFeedAttr(dot,"aria-label","第 "+(i+1)+" 条新闻");
+        if(dot.hidden)dot.hidden=false;
+        if(dot.tabIndex!==0)dot.tabIndex=0;
+        setFeedAttr(dot,"aria-hidden",null);
         if(dot.classList.contains("is-active")!==(i===active))dot.classList.toggle("is-active",i===active);
         const weight=left?.i===right?.i?(i===active?1:0):i===left?.i?1-fraction:i===right?.i?fraction:0;
         setFeedStyle(dot,"--wb-dot-width",(4+10*weight).toFixed(2)+"px");
@@ -2948,8 +2941,8 @@ const enhanceFeed=()=>{
       });
     };
     const go=(index,instant=false)=>{
-      const size=pageSize(),start=Math.floor(Math.max(0,Math.min(items.length-1,index))/size)*size;
-      const item=items[start];
+      if(isGrid())return;
+      const item=items[Math.max(0,Math.min(items.length-1,index))];
       if(item){
         const target=Math.max(0,Math.min(track.scrollWidth-track.clientWidth,offset(item)));
         if(instant&&Math.abs(track.scrollLeft-target)<0.5)return;
@@ -3003,19 +2996,19 @@ const enhanceFeed=()=>{
     feedTracks.add(track);
     const syncLayout=()=>{
       if(!track.isConnected)return;
-      const width=track.clientWidth,size=pageSize();
-      if(!width)return;
-      if(width!==lastWidth||size!==lastSize){
-        lastWidth=width;lastSize=size;
-        active=Math.floor(active/size)*size;
-        go(active,true);
-        updatePage();
-      }
+      const width=track.clientWidth,grid=isGrid();
+      if(!width||(width===lastWidth&&grid===lastGrid))return;
+      lastWidth=width;lastGrid=grid;
+      track.tabIndex=grid?-1:0;
+      pagination.hidden=grid;
+      if(grid)return;
+      go(active,true);
+      updatePage();
     };
-    track.addEventListener("scroll",()=>{if(!frame)frame=requestAnimationFrame(updatePage);},{passive:true});
+    track.addEventListener("scroll",()=>{if(!isGrid()&&!frame)frame=requestAnimationFrame(updatePage);},{passive:true});
     track.addEventListener("keydown",event=>{
-      if(pageSize()>=items.length)return;
-      if(event.key==="ArrowLeft"||event.key==="ArrowRight"){event.preventDefault();go(active+(event.key==="ArrowRight"?pageSize():-pageSize()));}
+      if(isGrid()||event.target!==track)return;
+      if(event.key==="ArrowLeft"||event.key==="ArrowRight"){event.preventDefault();go(active+(event.key==="ArrowRight"?1:-1));}
       else if(event.key==="Home"||event.key==="End"){event.preventDefault();go(event.key==="Home"?0:items.length-1);}
     });
     // 监听器仅绑定本卡轨道/节点，无全局滚动监听；节点移除后不继续工作。
@@ -3025,7 +3018,6 @@ const enhanceFeed=()=>{
         syncLayout();
       });
       resize.observe(track);
-      if(sizer)resize.observe(sizer);
       dv.component?.register?.(()=>{resize.disconnect();if(frame)cancelAnimationFrame(frame);});
     }else{
       window.addEventListener("resize",syncLayout);
