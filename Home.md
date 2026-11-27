@@ -572,18 +572,20 @@ linksCard.addEventListener("keydown", e => {if (e.key === "Enter" || e.key === "
     };
     const refresh=function(...args){
       if(!component.settings?.enableDataviewJs||component.script!==script||quickNav.parentNode!==container||
-        !container.closest(".markdown-preview-view.workbench"))return original.apply(this,args);
+        !container.closest(".markdown-preview-view.workbench")){restore();return original.apply(this,args);}
       try{
         refreshHeaderData();tickDate();
         updateCount(notesCard,notes.length+works.length,"笔记");
         updateCount(conceptsCard,concepts.length,"概念");
         updateCount(linksCard,edges,"双链");
       }catch(e){console.warn("Home 刊头刷新失败，保留当前内容",e);}
+      return Promise.resolve();
     };
-    if(Reflect.set(component,"render",refresh))component.register(()=>{
+    const restore=()=>{
       if(component.render!==refresh)return;
       if(own)Object.defineProperty(component,"render",own);else delete component.render;
-    });
+    };
+    if(Reflect.set(component,"render",refresh))component.register(restore);
   }
 }
 ```
@@ -3514,7 +3516,7 @@ const renderReunion = async (container, forceNew = false, direction = -1, startX
   const snippet=para; // 由实际可用宽度与四行 CSS 限制摘录，不提前按字符截断。
   const days=reunionCreated(pick);
   const signature=JSON.stringify([pick.file.path,pick.file.name,pick.file.folder,days,snippet]);
-  if(reunionDisposed||(onlyChanged&&signature===reunionSignature))return false;
+  if(reunionDisposed||reunionSection.parentNode!==dv.container||(onlyChanged&&signature===reunionSignature))return false;
   const animateSwap=forceNew&&!reunionReduced()&&typeof container.animate==="function"&&Boolean(container.querySelector(".wb-reunion-note-main"));
   let outgoing=null,oldHeight=0,oldWrapHeight=0;
   if(animateSwap){
@@ -3733,7 +3735,7 @@ queueEditorial();
     let checking=false;
     const refresh=async function(...args){
       if(!component.settings?.enableDataviewJs||component.script!==script||reunionDisposed||editorialDisposed||
-        reunionSection.parentNode!==container||!container.closest(".markdown-preview-view.workbench"))return original.apply(this,args);
+        reunionSection.parentNode!==container||!container.closest(".markdown-preview-view.workbench")){restore();return original.apply(this,args);}
       void refreshFeedShape().catch(e=>console.warn("Home news source shape unavailable",e));
       queueEditorial();
       if(checking||reunionBusy||reunionDrag||initialReunionLoading)return;
@@ -3745,10 +3747,11 @@ queueEditorial();
       }catch(e){console.warn("Home 重逢刷新失败，保留当前内容",e);}
       finally{checking=false;}
     };
-    if(Reflect.set(component,"render",refresh))component.register(()=>{
+    const restore=()=>{
       if(component.render!==refresh)return;
       if(own)Object.defineProperty(component,"render",own);else delete component.render;
-    });
+    };
+    if(Reflect.set(component,"render",refresh))component.register(restore);
   }
 }
 ```
