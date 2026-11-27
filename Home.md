@@ -11,9 +11,11 @@ painting-guide: "背景:老彼得·布吕赫尔（也常译勃鲁盖尔）在156
 ```dataviewjs
 // Home 阅读模式统一防双击误入编辑；窗口级捕获、精确限定 Home 阅读 DOM，引用计数清理。
 (() => {
-  const view=dv.container.ownerDocument.defaultView;
-  if(!view||!dv.component?.register||dv.current()?.file?.path!=="Home.md")return;
+  const view=dv.container.ownerDocument.defaultView,component=dv.component;
+  if(!view||!component?.register||!["Home.md","Demo/Home.md"].includes(dv.current()?.file?.path))return;
   const key=Symbol.for("jade.home.reading.doubletap.guard.v2");
+  const registered=component[key]??(component[key]=new Set());
+  if(registered.has(view))return;
   let guard=view[key];
   if(!guard){
     const rootFor=event=>{
@@ -72,8 +74,11 @@ painting-guide: "背景:老彼得·布吕赫尔（也常译勃鲁盖尔）在156
     }};
     view[key]=guard;
   }
+  registered.add(view);
   guard.refs++;
-  dv.component.register(()=>{
+  component.register(()=>{
+    registered.delete(view);
+    if(!registered.size)delete component[key];
     if(--guard.refs===0)guard.dispose();
   });
 })();
@@ -215,9 +220,11 @@ diagnostic.hidden = !diagnostic.childElementCount;
 ```dataviewjs
 // Home 阅读模式统一防双击误入编辑；窗口级捕获、精确限定 Home 阅读 DOM，引用计数清理。
 (() => {
-  const view=dv.container.ownerDocument.defaultView;
-  if(!view||!dv.component?.register||dv.current()?.file?.path!=="Home.md")return;
+  const view=dv.container.ownerDocument.defaultView,component=dv.component;
+  if(!view||!component?.register||!["Home.md","Demo/Home.md"].includes(dv.current()?.file?.path))return;
   const key=Symbol.for("jade.home.reading.doubletap.guard.v2");
+  const registered=component[key]??(component[key]=new Set());
+  if(registered.has(view))return;
   let guard=view[key];
   if(!guard){
     const rootFor=event=>{
@@ -276,8 +283,11 @@ diagnostic.hidden = !diagnostic.childElementCount;
     }};
     view[key]=guard;
   }
+  registered.add(view);
   guard.refs++;
-  dv.component.register(()=>{
+  component.register(()=>{
+    registered.delete(view);
+    if(!registered.size)delete component[key];
     if(--guard.refs===0)guard.dispose();
   });
 })();
@@ -296,16 +306,14 @@ const works = pagesIn("Works").where((p) => p.file.name.replace(/\.md$/i, "").to
 
 const all = [...notes.array(), ...concepts.array()];
 const edges = all.reduce((n, pg) => n + pg.file.outlinks.length, 0);
-// 只认 frontmatter 的 created,不退回 file.ctime:文件系统时间戳是 git 写文件那一刻,
-// 一次 clone 或 checkout 会把它整批刷成"刚才",拿它兜底等于把没写 created 的老笔记
-// 全算成新增(2026-09-02 就是这么虚报的)。没写 created 就不算新增——宁可少算,
-// 不能把"我不知道它什么时候建的"读成"它是今天建的"
 const mtimeOf = (pg) => pg.file.mtime?.ts ?? 0;
-const fmt = (ms) => {
-  if (!ms) return "";
-  const d = new Date(ms);
-  return `${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-};
+const beijingClock = new Intl.DateTimeFormat("zh-CN", {
+  timeZone: "Asia/Shanghai", year: "numeric", month: "numeric", day: "numeric",
+  weekday: "short", hour: "numeric", hourCycle: "h23",
+});
+const beijingParts = (time) => Object.fromEntries(beijingClock.formatToParts(time).map(({ type, value }) => [type, value]));
+const shortDate = new Intl.DateTimeFormat("en-US", { timeZone: "Asia/Shanghai", month: "2-digit", day: "2-digit" });
+const fmt = (ms) => ms ? shortDate.format(ms).replace("/", "-") : "";
 
 // 默认只画前 limit 条,超出的用"展开全部(N)"收着;数组本身已 <= limit 时这个按钮不会出现
 const renderRows = (host, arr, rightOf, limit = 8) => {
@@ -403,7 +411,8 @@ const conceptsPanel = (host) => {
   const showAll = conceptArr.length <= CONCEPT_PICK_N;
   let pick = conceptArr;
   if (!showAll) {
-    let seed = Math.floor(Date.now() / 86400000);
+    const { year, month, day } = beijingParts(Date.now());
+    let seed = Date.UTC(Number(year), Number(month) - 1, Number(day)) / 86400000;
     const rand = () => {
       seed = (seed + 0x6D2B79F5) | 0;
       let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
@@ -440,14 +449,24 @@ const masthead = quickNav.createEl("div", { cls: "wb-infobar" });
 const left = masthead.createEl("div", { cls: "wb-info-left" });
 const greetEl = left.createEl("div", { cls: "wb-greet" });
 const dateEl = left.createEl("div", { cls: "wb-date" });
-const wd = ["周日", "周一", "周二", "周三", "周四", "周五", "周六"];
 const tickDate = () => {
-  const d = new Date(), h = d.getHours();
-  greetEl.setText(h < 5 ? "夜深了，Jade" : h < 11 ? "早安，Jade" : h < 13 ? "午安，Jade" : h < 18 ? "下午好，Jade" : "晚上好，Jade");
-  dateEl.setText(`${d.getFullYear()} 年 ${d.getMonth() + 1} 月 ${d.getDate()} 日 · ${wd[d.getDay()]}`);
+  const { year, month, day, weekday, hour } = beijingParts(Date.now());
+  const h = Number(hour);
+  const greeting = h < 5 ? "夜深了" : h < 11 ? "早安" : h < 13 ? "午安" : h < 18 ? "下午好" : "晚上好";
+  const greetText = greeting + "，Jade";
+  const dateText = `${year} 年 ${month} 月 ${day} 日 · ${weekday}`;
+  if (greetEl.textContent !== greetText) greetEl.setText(greetText);
+  if (dateEl.textContent !== dateText) dateEl.setText(dateText);
 };
+const clockKey = Symbol.for("jade.home.masthead.clock");
+let clock = dv.component[clockKey];
+if (!clock) {
+  clock = dv.component[clockKey] = { tickDate };
+  dv.component.registerInterval(setInterval(() => clock.tickDate(), 15000));
+  dv.component.register(() => { delete dv.component[clockKey]; });
+}
+clock.tickDate = tickDate;
 tickDate();
-dv.component.registerInterval(setInterval(tickDate, 15000));
 const headerTools = quickNav.createEl("div", { cls: "wb-header-tools" });
 const bar = headerTools.createEl("div", { cls: "wb-cards" });
 const headerPanel = dv.container.createEl("div", { cls: "wb-panel" });
@@ -531,10 +550,6 @@ linksCard.setAttribute("role", "button");linksCard.tabIndex = 0;
 setQuickIcon(linksCard, "link", "双链", edges);
 linksCard.onclick = openGraph;
 linksCard.addEventListener("keydown", e => {if (e.key === "Enter" || e.key === " ") {e.preventDefault();openGraph();}});
-
-
-
-
 ```
 
 ```dataviewjs
@@ -562,9 +577,11 @@ const wbRenderScope=(()=>{
 })();
 // Home 阅读模式统一防双击误入编辑；窗口级捕获、精确限定 Home 阅读 DOM，引用计数清理。
 (() => {
-  const view=dv.container.ownerDocument.defaultView;
-  if(!view||!dv.component?.register||dv.current()?.file?.path!=="Home.md")return;
+  const view=dv.container.ownerDocument.defaultView,component=dv.component;
+  if(!view||!component?.register||!["Home.md","Demo/Home.md"].includes(dv.current()?.file?.path))return;
   const key=Symbol.for("jade.home.reading.doubletap.guard.v2");
+  const registered=component[key]??(component[key]=new Set());
+  if(registered.has(view))return;
   let guard=view[key];
   if(!guard){
     const rootFor=event=>{
@@ -623,8 +640,11 @@ const wbRenderScope=(()=>{
     }};
     view[key]=guard;
   }
+  registered.add(view);
   guard.refs++;
-  wbRenderScope.register(()=>{
+  component.register(()=>{
+    registered.delete(view);
+    if(!registered.size)delete component[key];
     if(--guard.refs===0)guard.dispose();
   });
 })();
@@ -637,7 +657,7 @@ const MONTH_GOAL_SOURCE="Profile/2027年度生活地图.md";
 const file=app.vault.getAbstractFileByPath(RHYTHM),weekFile=app.vault.getAbstractFileByPath(WEEK_PLAN),fitnessFile=app.vault.getAbstractFileByPath(FITNESS_NOTE),monthGoalFile=app.vault.getAbstractFileByPath(MONTH_GOAL_SOURCE);
 // 每个可见/编辑视图各自管理生活卡，避免共用 workspace-leaf 的隐藏视图抢走根节点。
 // Obsidian 可能先执行 DataviewJS、随后才把容器接入 DOM，不能用 isConnected 阻止首次渲染。
-// 恢复 v2.64 直接创建生活卡；当前容器独立，不搬运旧 DOM。
+// 在当前容器创建生活卡，避免复用其他视图的 DOM。
 const rhythmHost=dv.container.closest(".markdown-preview-view.workbench, .markdown-source-view.workbench")||
   dv.container.closest(".workspace-leaf")||dv.container;
 const rhythmRegistry=window.__jadeWorkbenchRhythmRoots||
@@ -681,10 +701,7 @@ const works = pagesIn("Works").where((p) => p.file.name.replace(/\.md$/i, "").to
 
 const all = [...notes.array(), ...concepts.array()];
 
-// 只认 frontmatter 的 created,不退回 file.ctime:文件系统时间戳是 git 写文件那一刻,
-// 一次 clone 或 checkout 会把它整批刷成"刚才",拿它兜底等于把没写 created 的老笔记
-// 全算成新增(2026-09-02 就是这么虚报的)。没写 created 就不算新增——宁可少算,
-// 不能把"我不知道它什么时候建的"读成"它是今天建的"
+// 创建日期取自 frontmatter，避免文件同步时间改变「最新笔记」的排序。
 const ctimeOf = (pg) => pg.created?.ts ?? (pg.created ? new Date(String(pg.created)).getTime() : 0);
 const mtimeOf = (pg) => pg.file.mtime?.ts ?? 0;
 // 「最新笔记」按 created 倒序取最新的 8 篇,不设时间窗口:按窗口算的话,
@@ -714,24 +731,23 @@ const renderRows = (host, arr, rightOf) => {
 };
 
 const latestPanel = (host) => renderRows(host, latestPages, (pg) => fmt(ctimeOf(pg)));
-// 今日编辑仍按当天筛选、编辑时间倒序；页签仅展示前8条，完整数量留在提示中。
-const startOfToday = (() => { const d = new Date(); d.setHours(0, 0, 0, 0); return d.getTime(); })();
-const hhmm = (ms) => {
-  if (!ms) return "";
-  const d = new Date(ms);
-  return `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
-};
-const editedToday = [...all, ...works.array()]
-  .filter((pg) => mtimeOf(pg) >= startOfToday)
-  .sort((a, b) => mtimeOf(b) - mtimeOf(a));
+// 打开页签时比较北京时间日期，跨午夜沿用正确的编辑记录。
+const beijingDate = new Intl.DateTimeFormat("zh-CN", {
+  timeZone: "Asia/Shanghai", year: "numeric", month: "2-digit", day: "2-digit",
+});
+const beijingTime = new Intl.DateTimeFormat("en-GB", {
+  timeZone: "Asia/Shanghai", hour: "2-digit", minute: "2-digit", hourCycle: "h23",
+});
 const recentPanel = (host) => {
-  // 空态要说清是"今天没动过"而不是"库里没内容",否则看起来像 Dataview 又漏索引了
+  const today = beijingDate.format(Date.now());
+  const editedToday = [...all, ...works.array()]
+    .filter(pg => mtimeOf(pg) > 0 && beijingDate.format(mtimeOf(pg)) === today)
+    .sort((a, b) => mtimeOf(b) - mtimeOf(a));
   if (!editedToday.length) {
     host.createEl("div", { cls: "wb-panel-empty", text: "今天还没动过任何一条" });
     return;
   }
-  renderRows(host, editedToday, (pg) => hhmm(mtimeOf(pg)));
-
+  renderRows(host, editedToday, pg => beijingTime.format(mtimeOf(pg)));
 };
 
 // 最近浏览读 Obsidian 自己的最近打开列表(每台设备各记各的),不另存任何文件。
@@ -1896,9 +1912,11 @@ const wbRenderScope=(()=>{
 })();
 // Home 阅读模式统一防双击误入编辑；窗口级捕获、精确限定 Home 阅读 DOM，引用计数清理。
 (() => {
-  const view=dv.container.ownerDocument.defaultView;
-  if(!view||!dv.component?.register||dv.current()?.file?.path!=="Home.md")return;
+  const view=dv.container.ownerDocument.defaultView,component=dv.component;
+  if(!view||!component?.register||!["Home.md","Demo/Home.md"].includes(dv.current()?.file?.path))return;
   const key=Symbol.for("jade.home.reading.doubletap.guard.v2");
+  const registered=component[key]??(component[key]=new Set());
+  if(registered.has(view))return;
   let guard=view[key];
   if(!guard){
     const rootFor=event=>{
@@ -1957,8 +1975,11 @@ const wbRenderScope=(()=>{
     }};
     view[key]=guard;
   }
+  registered.add(view);
   guard.refs++;
-  wbRenderScope.register(()=>{
+  component.register(()=>{
+    registered.delete(view);
+    if(!registered.size)delete component[key];
     if(--guard.refs===0)guard.dispose();
   });
 })();
@@ -2476,10 +2497,6 @@ if(guide && openGuideViewer){
   renderGuideRows(det);
 }
 
-// 2026-08-16 删掉「按当天画作取主色调写进 --wb-accent」那段(canvas 采样 + 色相分桶投票)。
-// 用户要求胶囊固定用浅紫:强调色每天跟着画走,意味着整页配色每天赌一次运气,今天是土黄
-// 明天可能是墨绿,跟页面底色撞不撞全看画。--wb-accent 现在在 CSS 里直接指向 --wb-tint。
-
 const gen = p.generated;
 const genMs = gen?.toMillis ? gen.toMillis() : (gen ? new Date(String(gen)).getTime() : NaN);
 const ageH = isNaN(genMs) ? Infinity : (Date.now() - genMs) / 36e5;
@@ -2531,9 +2548,11 @@ if (ageH > 48) dv.container.createEl("div", {
 ```dataviewjs
 // Home 阅读模式统一防双击误入编辑；窗口级捕获、精确限定 Home 阅读 DOM，引用计数清理。
 (() => {
-  const view=dv.container.ownerDocument.defaultView;
-  if(!view||!dv.component?.register||dv.current()?.file?.path!=="Home.md")return;
+  const view=dv.container.ownerDocument.defaultView,component=dv.component;
+  if(!view||!component?.register||!["Home.md","Demo/Home.md"].includes(dv.current()?.file?.path))return;
   const key=Symbol.for("jade.home.reading.doubletap.guard.v2");
+  const registered=component[key]??(component[key]=new Set());
+  if(registered.has(view))return;
   let guard=view[key];
   if(!guard){
     const rootFor=event=>{
@@ -2592,8 +2611,11 @@ if (ageH > 48) dv.container.createEl("div", {
     }};
     view[key]=guard;
   }
+  registered.add(view);
   guard.refs++;
-  dv.component.register(()=>{
+  component.register(()=>{
+    registered.delete(view);
+    if(!registered.size)delete component[key];
     if(--guard.refs===0)guard.dispose();
   });
 })();
