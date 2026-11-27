@@ -77,6 +77,58 @@ painting-guide: "背景:戈雅约1800—1807年绘制这幅横幅油画，当时
     if(--guard.refs===0)guard.dispose();
   });
 })();
+// 临时真机滚动诊断：只读测量，固定浮层不参与正文布局；测试后整体删除。
+(() => {
+  const doc=dv.container.ownerDocument,win=doc.defaultView;
+  if(!win||!(app.isMobile===true||doc.body.classList.contains("is-mobile"))||!dv.component?.register)return;
+  let root=null,box=null,previous=null,last="—",frame=0,disposed=false;
+  const round=n=>Math.round(n||0);
+  const sample=()=>{
+    frame=0;
+    if(disposed)return;
+    const current=dv.container.closest(".markdown-preview-view.workbench");
+    if(!current?.isConnected){if(box)box.hidden=true;previous=null;return;}
+    if(root!==current){root=current;previous=null;last="—";}
+    if(!box){
+      box=doc.createElement("div");
+      box.setAttribute("aria-hidden","true");
+      box.style.cssText="position:fixed;left:8px;right:8px;bottom:calc(env(safe-area-inset-bottom,0px) + 12px);z-index:9999;pointer-events:none;background:rgba(20,20,20,.85);color:#fff;font:11px/1.35 monospace;padding:5px 8px;border-radius:6px;white-space:pre-wrap;overflow-wrap:anywhere;";
+      doc.body.appendChild(box);
+    }
+    const sizer=root.querySelector(".markdown-preview-sizer");
+    const pusher=sizer?.querySelector(":scope > .markdown-preview-pusher");
+    const vv=win.visualViewport;
+    const max=Math.max(0,root.scrollHeight-root.clientHeight);
+    const v=[round(root.scrollTop),round(max),round(root.scrollHeight),round(root.clientHeight),round(vv?.height||win.innerHeight),round(vv?.offsetTop),round(sizer?.getBoundingClientRect().height),round(pusher?.getBoundingClientRect().height)];
+    const active=root.getBoundingClientRect();
+    box.hidden=active.width<=0||active.height<=0||doc.hidden;
+    if(previous){
+      const delta=v.map((n,i)=>n-previous[i]);
+      if(delta.slice(1).some(n=>Math.abs(n)>=4)||Math.abs(delta[0])>=100){
+        last="Δ "+delta.map(n=>n>0?"+"+n:String(n)).join(" / ");
+      }
+    }
+    const value="scroll / max / total / view\n"+v.slice(0,4).join(" / ")+"\nvisual / offset / sizer / pusher\n"+v.slice(4).join(" / ")+"\n"+last;
+    if(box.textContent!==value)box.textContent=value;
+    previous=v;
+  };
+  const queue=()=>{if(!disposed&&!frame)frame=win.requestAnimationFrame(sample);};
+  const timer=win.setInterval(queue,100);
+  doc.addEventListener("scroll",queue,true);
+  win.addEventListener("resize",queue);
+  win.visualViewport?.addEventListener("resize",queue);
+  win.visualViewport?.addEventListener("scroll",queue);
+  queue();
+  dv.component.register(()=>{
+    disposed=true;win.clearInterval(timer);
+    if(frame)win.cancelAnimationFrame(frame);
+    doc.removeEventListener("scroll",queue,true);
+    win.removeEventListener("resize",queue);
+    win.visualViewport?.removeEventListener("resize",queue);
+    win.visualViewport?.removeEventListener("scroll",queue);
+    box?.remove();
+  });
+})();
 // 顶部索引诊断：独立保留原告警；健康时不占页眉空间。
 const diagnostic = dv.container.createEl("div", { cls: "wb-header-diagnostics" });
 diagnostic.hidden = true;
