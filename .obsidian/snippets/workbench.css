@@ -6262,7 +6262,7 @@ body:not(.is-mobile) .markdown-preview-view.workbench .markdown-preview-sizer > 
   line-height:1.4 !important;
 }
 
-/* NEWS 报刊剪报：细框、16px 内距，右上角纸面小折角不参与布局。 */
+/* NEWS 报刊剪报：细框、16px 内距，右上角半透明和纸胶带不参与布局。 */
 .workbench .wb-feed-carousel-mode .wb-feed-item {
   position:relative;
   border:1px solid color-mix(in srgb,var(--wb-card-border) 72%,transparent) !important;
@@ -6272,12 +6272,18 @@ body:not(.is-mobile) .markdown-preview-view.workbench .markdown-preview-sizer > 
 .workbench .wb-feed-carousel-mode .wb-feed-item::before {
   content:"";
   position:absolute;
-  top:3px;
-  right:3px;
-  width:10px;
-  height:10px;
-  background:color-mix(in srgb,var(--wb-feed-paper) 78%,var(--wb-mark-ink,var(--text-muted)));
-  clip-path:polygon(0 0,0 100%,100% 100%);
+  top:7px;
+  right:12px;
+  width:26px;
+  height:9px;
+  box-sizing:border-box;
+  border-radius:2px;
+  transform:rotate(-6deg);
+  opacity:.82;
+  background:linear-gradient(to bottom,
+    color-mix(in srgb,var(--wb-feed-paper) 76%,var(--wb-apricot)),
+    color-mix(in srgb,var(--wb-feed-paper) 84%,var(--wb-apricot)));
+  border:1px solid color-mix(in srgb,var(--wb-card-border) 76%,var(--wb-apricot));
   pointer-events:none;
 }
 .workbench .wb-feed-carousel-mode .wb-feed-headline,
