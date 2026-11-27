@@ -5495,9 +5495,9 @@ body:not(.is-mobile) .workbench .wb-life-primary-card .wb-today-meta > .wb-meta-
   margin:0 !important;
 }
 .workbench .callout[data-callout="draw"].wb-ticket .wb-ticket-fallback { white-space:pre-wrap; }
-/* 今日探索：只有桌面改变宿主网格；手机文档流不随探索标记切换。 */
+/* 桌面从首次挂载即使用稳定网格，探索就绪仅改变下方布局；手机保留文档流。 */
 .workbench .markdown-preview-sizer { --wb-spread-tail:16px; }
-body:not(.is-mobile) .workbench:not(.wb-editorial-mobile) .markdown-preview-sizer.wb-magazine-spread {
+body:not(.is-mobile) .workbench:not(.wb-editorial-mobile) .markdown-preview-sizer {
   display:grid !important;
   grid-template-columns:minmax(0,1fr);
   column-gap:16px; row-gap:20px; align-items:start; align-content:start;
@@ -5506,7 +5506,7 @@ body:not(.is-mobile) .workbench:not(.wb-editorial-mobile) .markdown-preview-size
   grid-template-columns:minmax(0,1fr) auto;
   align-items:start; --wb-spread-tail:20px;
 }
-body:not(.is-mobile) .workbench:not(.wb-editorial-mobile) .markdown-preview-sizer.wb-magazine-spread > * { grid-column:1 / -1; min-width:0; }
+body:not(.is-mobile) .workbench:not(.wb-editorial-mobile) .markdown-preview-sizer > * { grid-column:1 / -1; min-width:0; }
 body:not(.is-mobile) .workbench:not(.wb-editorial-mobile) .markdown-preview-sizer.wb-magazine-spread .wb-spread-pass { display:contents !important; }
 body:not(.is-mobile) .workbench:not(.wb-editorial-mobile) .markdown-preview-sizer.wb-magazine-spread .wb-spread-heading { grid-column:1 / -1; order:1; margin:0 0 -8px !important; min-width:0; }
 :is(body:not(.is-mobile) .workbench:not(.wb-editorial-mobile),body.is-mobile .workbench,.workbench.wb-editorial-mobile,.workbench) .markdown-preview-sizer.wb-magazine-spread .wb-spread-reunion { display:flex !important; flex-direction:column;
@@ -6235,7 +6235,10 @@ body:not(.is-mobile) .workspace-leaf-content[data-type="markdown"] > .view-conte
 body:not(.is-mobile) .markdown-preview-view.workbench {
   padding-top:8px !important;
 }
-body:not(.is-mobile) .markdown-preview-view.workbench .markdown-preview-sizer,
+body:not(.is-mobile) .markdown-preview-view.workbench .markdown-preview-sizer {
+  padding-top:0;
+  margin-top:0;
+}
 body:not(.is-mobile) .markdown-source-view.workbench .cm-sizer {
   padding-top:0 !important;
   margin-top:0 !important;
@@ -6405,18 +6408,18 @@ body:not(.is-mobile) .workbench:not(.wb-editorial-mobile) .markdown-preview-size
 :is(body.is-mobile .markdown-preview-view.workbench,.markdown-preview-view.workbench.wb-editorial-mobile) .markdown-preview-sizer {
   display:flow-root !important;
 }
-/* 首次进入或跨页返回：上方生活区仍在首次读取时，后续栏目保留布局盒，
-   不提前露出临时位置。真实内容或可读错误提交后立即显示；后台原位刷新不触发。 */
-:is(body.is-mobile .markdown-preview-view.workbench,.markdown-preview-view.workbench.wb-editorial-mobile) .markdown-preview-sizer > :has(.wb-habits .wb-rhythm-loading) ~ :has(.wb-daily-painting,.wb-reunion-section,.callout:is([data-callout="feed"],[data-callout="draw"],[data-callout="seed"],[data-callout="read"])) {
-  opacity:0;
+/* 双端首次进入或跨页返回：上方生活区尚未提交时，下方真实布局盒暂不显示。
+   直接匹配实际栏目，桌面 display:contents 包装也适用；错误提示或正文提交后立即释放。 */
+.markdown-preview-view.workbench .markdown-preview-sizer:has(.wb-quicknav,.wb-habits,.wb-daily-painting):is(:has(.wb-habits .wb-rhythm-loading),:not(:has(.wb-habits,.dataview-error))) :is(.wb-art-editorial-heading,.wb-daily-painting,.wb-explore-only-heading,.wb-focus-switcher,.wb-reunion-section,.callout:is([data-callout="feed"],[data-callout="draw"],[data-callout="seed"],[data-callout="read"])),
+.markdown-preview-view.workbench .markdown-preview-sizer:has(.wb-quicknav,.wb-habits,.wb-daily-painting):is(:has(.wb-habits .wb-rhythm-loading),:not(:has(.wb-habits,.dataview-error)))::after {
   visibility:hidden;
   pointer-events:none;
 }
 /* 仅完整阅读范围生效且全部原始内容挂载后，页尾由实际内容和植物签名决定。 */
-:is(body.is-mobile .markdown-preview-view.workbench,.markdown-preview-view.workbench.wb-editorial-mobile).wb-full-range-ready {
+.markdown-preview-view.workbench.wb-full-range-ready {
   padding-bottom:max(12px, env(safe-area-inset-bottom, 0px)) !important;
 }
-:is(body.is-mobile .markdown-preview-view.workbench,.markdown-preview-view.workbench.wb-editorial-mobile).wb-full-range-ready > .markdown-preview-sizer {
+.markdown-preview-view.workbench.wb-full-range-ready > .markdown-preview-sizer {
   min-height:0 !important;
   padding-bottom:0 !important;
 }
