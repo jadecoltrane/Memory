@@ -3013,8 +3013,6 @@ const activateExplore=(key,animate=false)=>{
   }
 };
 const syncSpreadLayout=()=>{
-  // 手机单变量验证：保留原始四卡文档流，不挂载切换栏或隐藏宿主渲染块。
-  if(editorialMobile()){detachSpread();return;}
   const sizer=dv.container.closest(".markdown-preview-sizer");
   if(!sizer||!sizer.closest(".markdown-preview-view.workbench")||!sizer.isConnected){detachSpread();return;}
   if(spreadSizer!==sizer){
