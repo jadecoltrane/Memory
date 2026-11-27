@@ -6262,29 +6262,36 @@ body:not(.is-mobile) .markdown-preview-view.workbench .markdown-preview-sizer > 
   line-height:1.4 !important;
 }
 
-/* NEWS 报刊剪报：细框、16px 内距，右上角半透明和纸胶带不参与布局。 */
+/* NEWS 报刊剪报：卡片自身的右上角向内翻折，保留原尺寸与内容内边界。 */
 .workbench .wb-feed-carousel-mode .wb-feed-item {
+  --wb-news-fold-edge:color-mix(in srgb,var(--wb-card-border) 72%,transparent);
   position:relative;
-  border:1px solid color-mix(in srgb,var(--wb-card-border) 72%,transparent) !important;
+  border:1px solid var(--wb-news-fold-edge) !important;
   border-radius:9px !important;
   padding:16px;
 }
-.workbench .wb-feed-carousel-mode .wb-feed-item::before {
-  content:"";
-  position:absolute;
-  top:7px;
-  right:12px;
-  width:26px;
-  height:9px;
-  box-sizing:border-box;
-  border-radius:2px;
-  transform:rotate(-6deg);
-  opacity:.82;
-  background:linear-gradient(to bottom,
-    color-mix(in srgb,var(--wb-feed-paper) 76%,var(--wb-apricot)),
-    color-mix(in srgb,var(--wb-feed-paper) 84%,var(--wb-apricot)));
-  border:1px solid color-mix(in srgb,var(--wb-card-border) 76%,var(--wb-apricot));
-  pointer-events:none;
+@supports (clip-path:polygon(0 0,100% 0,100% 100%,0 100%)) {
+  .workbench .wb-feed-carousel-mode .wb-feed-item {
+    --wb-news-fold-size:12px;
+    --wb-news-fold-paper:color-mix(in srgb,var(--wb-card-surface) 90%,var(--text-muted));
+    border-top-right-radius:0 !important;
+    clip-path:polygon(0 0,calc(100% - var(--wb-news-fold-size)) 0,100% var(--wb-news-fold-size),100% 100%,0 100%);
+  }
+  .workbench .wb-feed-carousel-mode .wb-feed-item::before {
+    content:"";
+    position:absolute;
+    top:-1px;
+    right:-1px;
+    width:var(--wb-news-fold-size);
+    height:var(--wb-news-fold-size);
+    box-sizing:border-box;
+    background:linear-gradient(45deg,var(--wb-news-fold-paper) 0 calc(50% - .7px),var(--wb-news-fold-edge) calc(50% - .7px) 50%,transparent 50%);
+    background-origin:border-box;
+    border-left:1px solid var(--wb-news-fold-edge);
+    border-bottom:1px solid var(--wb-news-fold-edge);
+    clip-path:polygon(0 0,100% 100%,0 100%);
+    pointer-events:none;
+  }
 }
 .workbench .wb-feed-carousel-mode .wb-feed-headline,
 .workbench .wb-feed-carousel-mode .wb-feed-headline :where(span,strong,b,em,i,a) {
