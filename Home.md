@@ -77,57 +77,74 @@ painting-guide: "背景:老彼得·布吕赫尔（也常译勃鲁盖尔）在156
     if(--guard.refs===0)guard.dispose();
   });
 })();
-// 临时真机滚动诊断：只读测量，固定浮层不参与正文布局；测试后整体删除。
+// 临时真机滚动诊断：只读浮层跟随阅读视图，而非可被虚拟化卸载的 Dataview 块；验证后整体删除。
 (() => {
-  const doc=dv.container.ownerDocument,win=doc.defaultView;
+  const doc=dv.container.ownerDocument,win=doc.defaultView,path=dv.current()?.file?.path;
   if(!win||!(app.isMobile===true||doc.body.classList.contains("is-mobile"))||!dv.component?.register)return;
-  let root=null,box=null,previous=null,last="—",frame=0,disposed=false;
+  const key=Symbol.for("jade.home.scroll.probe.v2");
+  let source=dv.container,root=null,leaf=null,box=null,previous=null,frame=0,disposed=false,misses=0;
+  let lastLayout="—",lastScroll="—",lastMount="—";
   const round=n=>Math.round(n||0);
+  const fmt=ns=>ns.map(n=>n>0?"+"+n:String(n)).join("/");
   const sample=()=>{
     frame=0;
     if(disposed)return;
-    const current=dv.container.closest(".markdown-preview-view.workbench");
-    if(!current?.isConnected){if(box)box.hidden=true;previous=null;return;}
-    if(root!==current){root=current;previous=null;last="—";}
+    if(!root){
+      const current=source?.closest(".markdown-preview-view.workbench");
+      if(!current?.isConnected)return;
+      const existing=current[key];
+      if(existing){existing.attach(source);dispose();return;}
+      root=current;root[key]=controller;
+      leaf=app.workspace.getLeavesOfType("markdown").find(l=>l.view?.containerEl?.contains(root));
+    }
+    if(leaf&&(leaf.view?.file?.path!==path||!leaf.view.containerEl?.isConnected)){dispose();return;}
+    if(!root.isConnected){
+      const replacement=leaf?.view?.containerEl?.querySelector(".markdown-preview-view.workbench");
+      if(replacement?.isConnected){
+        if(root[key]===controller)delete root[key];
+        if(replacement[key]&&replacement[key]!==controller){dispose();return;}
+        root=replacement;root[key]=controller;lastMount="root replaced";misses=0;
+      }else{if(++misses>20)dispose();return;}
+    }
     if(!box){
-      box=doc.createElement("div");
-      box.setAttribute("aria-hidden","true");
+      box=doc.createElement("div");box.setAttribute("aria-hidden","true");
       box.style.cssText="position:fixed;left:8px;right:8px;bottom:calc(env(safe-area-inset-bottom,0px) + 12px);z-index:9999;pointer-events:none;background:rgba(20,20,20,.85);color:#fff;font:11px/1.35 monospace;padding:5px 8px;border-radius:6px;white-space:pre-wrap;overflow-wrap:anywhere;";
       doc.body.appendChild(box);
     }
-    const sizer=root.querySelector(".markdown-preview-sizer");
-    const pusher=sizer?.querySelector(":scope > .markdown-preview-pusher");
-    const vv=win.visualViewport;
-    const max=Math.max(0,root.scrollHeight-root.clientHeight);
-    const v=[round(root.scrollTop),round(max),round(root.scrollHeight),round(root.clientHeight),round(vv?.height||win.innerHeight),round(vv?.offsetTop),round(sizer?.getBoundingClientRect().height),round(pusher?.getBoundingClientRect().height)];
-    const active=root.getBoundingClientRect();
-    box.hidden=active.width<=0||active.height<=0||doc.hidden;
+    const sizer=root.querySelector(".markdown-preview-sizer"),pusher=sizer?.querySelector(":scope > .markdown-preview-pusher");
+    const vv=win.visualViewport,rect=root.getBoundingClientRect(),max=Math.max(0,root.scrollHeight-root.clientHeight);
+    const active=app.workspace.activeLeaf;
+    box.hidden=rect.width<=0||rect.height<=0||doc.hidden||Boolean(leaf&&active&&leaf!==active);
+    const v=[round(root.scrollTop),round(max),round(root.scrollHeight),round(root.clientHeight),round(vv?.height||win.innerHeight),round(vv?.offsetTop),round(sizer?.getBoundingClientRect().height),round(pusher?.getBoundingClientRect().height),sizer?.childElementCount||0,Number(Boolean(sizer?.querySelector(".wb-quicknav")))];
     if(previous){
       const delta=v.map((n,i)=>n-previous[i]);
-      if(delta.slice(1).some(n=>Math.abs(n)>=4)||Math.abs(delta[0])>=100){
-        last="Δ "+delta.map(n=>n>0?"+"+n:String(n)).join(" / ");
-      }
+      if(delta.slice(1,8).some(n=>Math.abs(n)>=4))lastLayout=fmt(delta.slice(0,8));
+      if(Math.abs(delta[0])>=80)lastScroll=fmt(delta.slice(0,4));
+      if(delta[8]||delta[9])lastMount="nodes "+previous[8]+"→"+v[8]+" header "+previous[9]+"→"+v[9];
     }
-    const value="scroll / max / total / view\n"+v.slice(0,4).join(" / ")+"\nvisual / offset / sizer / pusher\n"+v.slice(4).join(" / ")+"\n"+last;
+    const value="scroll/max/total/view "+v.slice(0,4).join("/")+"\nvisual/offset/sizer/pusher "+v.slice(4,8).join("/")+"\nnodes/header "+v.slice(8).join("/")+"  over "+round(v[0]-v[1])+"\nlayout Δ "+lastLayout+"\nscroll Δ "+lastScroll+"\n"+lastMount;
     if(box.textContent!==value)box.textContent=value;
     previous=v;
   };
   const queue=()=>{if(!disposed&&!frame)frame=win.requestAnimationFrame(sample);};
-  const timer=win.setInterval(queue,100);
-  doc.addEventListener("scroll",queue,true);
-  win.addEventListener("resize",queue);
-  win.visualViewport?.addEventListener("resize",queue);
-  win.visualViewport?.addEventListener("scroll",queue);
-  queue();
-  dv.component.register(()=>{
+  const dispose=()=>{
+    if(disposed)return;
     disposed=true;win.clearInterval(timer);
     if(frame)win.cancelAnimationFrame(frame);
     doc.removeEventListener("scroll",queue,true);
     win.removeEventListener("resize",queue);
     win.visualViewport?.removeEventListener("resize",queue);
     win.visualViewport?.removeEventListener("scroll",queue);
+    if(root?.[key]===controller)delete root[key];
     box?.remove();
-  });
+  };
+  const controller={attach:el=>{source=el;},dispose};
+  const timer=win.setInterval(queue,100);
+  doc.addEventListener("scroll",queue,true);win.addEventListener("resize",queue);
+  win.visualViewport?.addEventListener("resize",queue);win.visualViewport?.addEventListener("scroll",queue);
+  const original=source;
+  dv.component.register(()=>{if(source===original)source=null;if(!root)dispose();});
+  queue();
 })();
 // 顶部索引诊断：独立保留原告警；健康时不占页眉空间。
 const diagnostic = dv.container.createEl("div", { cls: "wb-header-diagnostics" });
