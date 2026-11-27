@@ -1243,7 +1243,7 @@ body.is-mobile .markdown-preview-view.workbench .markdown-preview-sizer {
   font-family:var(--wb-editorial-ui);
 }
 /* EVERYDAY 共享表单字段：同类输入统一下划线，日记仅保留多行尺寸。 */
-.workbench :is(.wb-month-inline-edit,.wb-diary-editor) :is(input.wb-month-goal-input,textarea) {
+.workbench :is(input.wb-month-goal-input,.wb-diary-editor textarea) {
   width:100%;
   max-width:100%;
   min-width:0;
@@ -1259,7 +1259,7 @@ body.is-mobile .markdown-preview-view.workbench .markdown-preview-sizer {
   font-family:var(--wb-editorial-copy);
   font-weight:var(--wb-editorial-body-weight);
 }
-.workbench :is(.wb-month-inline-edit,.wb-diary-editor) :is(input.wb-month-goal-input,textarea):focus {
+.workbench :is(input.wb-month-goal-input,.wb-diary-editor textarea):focus {
   border-bottom-color:color-mix(in srgb,var(--interactive-accent) 68%,var(--wb-hairline)) !important;
   box-shadow:none !important;
   outline:none;
@@ -3164,13 +3164,11 @@ body.is-mobile .workbench .wb-life-primary-card .wb-today-meta > .wb-meta-group 
   align-items:center;
   min-width:0;
 }
-.workbench .wb-week-edit-row > :is(input,select) {
+.workbench .wb-week-edit-row > select {
   width:100%;
   min-width:0;
   max-width:100%;
-  box-sizing:border-box;
   margin:0;
-  font-family:var(--wb-editorial-copy);
 }
 .workbench .wb-week-edit-row > .wb-week-edit-note { grid-column:2 / 4; }
 /* 周事项移除按钮沿用共享 .wb-month-inline-remove。 */
