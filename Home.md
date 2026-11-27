@@ -77,13 +77,51 @@ painting-guide: "背景:老彼得·布吕赫尔（也常译勃鲁盖尔）在156
     if(--guard.refs===0)guard.dispose();
   });
 })();
-// 临时真机滚动诊断：只读浮层跟随阅读视图，而非可被虚拟化卸载的 Dataview 块；验证后整体删除。
+// 手机 Home 完整阅读范围：仅当前视图，兼容检查与离开恢复；诊断浮层验证后移除。
 (() => {
   const doc=dv.container.ownerDocument,win=doc.defaultView,path=dv.current()?.file?.path;
   if(!win||!(app.isMobile===true||doc.body.classList.contains("is-mobile"))||!dv.component?.register)return;
   const key=Symbol.for("jade.home.scroll.probe.v2");
   let source=dv.container,root=null,leaf=null,box=null,previous=null,frame=0,disposed=false,misses=0;
   let lastLayout="—",lastScroll="—",lastMount="—";
+  let range=null,rangeStatus="pending";
+  const failed=new WeakSet();
+  const releaseRange=()=>{
+    root?.classList.remove("wb-full-range-ready");
+    if(!range)return;
+    const {renderer,value,owned}=range;
+    range=null;
+    try{
+      if(renderer.renderExtraMinPx===Infinity){
+        if(owned)renderer.renderExtraMinPx=value;
+        else delete renderer.renderExtraMinPx;
+        if(renderer.previewEl?.isConnected)renderer.updateVirtualDisplay();
+      }
+    }catch(e){console.warn("Home reading range restoration failed",e);}
+  };
+  const syncRange=(sizer,active)=>{
+    const renderer=leaf?.view?.previewMode?.renderer;
+    if(range&&(range.renderer!==renderer||!active||renderer.renderExtraMinPx!==Infinity))releaseRange();
+    if(!active){rangeStatus="inactive";return;}
+    if(!renderer||renderer.previewEl!==root||typeof renderer.renderExtra!=="number"||
+      typeof renderer.renderExtraMinPx!=="number"||Number.isNaN(renderer.renderExtraMinPx)||
+      typeof renderer.updateVirtualDisplay!=="function"||typeof renderer.queueRender!=="function"||failed.has(renderer)){
+      rangeStatus="unsupported";return;
+    }
+    if(!range){
+      range={renderer,value:renderer.renderExtraMinPx,owned:Object.prototype.hasOwnProperty.call(renderer,"renderExtraMinPx")};
+      try{
+        renderer.renderExtraMinPx=Infinity;
+        if(renderer.renderExtraMinPx!==Infinity)throw Error("range not writable");
+        renderer.updateVirtualDisplay();renderer.queueRender();
+      }catch(e){failed.add(renderer);releaseRange();rangeStatus="failed";return;}
+    }
+    // 仅在完整范围已生效且原五块和四个 Callout 实际存在时，去掉虚拟尾高。
+    const complete=Boolean(sizer&&[".wb-header-diagnostics",".wb-quicknav",".wb-habits",".wb-daily-painting",".wb-reunion-section",
+      '.callout[data-callout="feed"]','.callout[data-callout="draw"]','.callout[data-callout="seed"]','.callout[data-callout="read"]'].every(sel=>sizer.querySelector(sel)));
+    root.classList.toggle("wb-full-range-ready",complete);
+    rangeStatus=complete?"full / ready":"full / mounting";
+  };
   const round=n=>Math.round(n||0);
   const fmt=ns=>ns.map(n=>n>0?"+"+n:String(n)).join("/");
   const sample=()=>{
@@ -97,10 +135,11 @@ painting-guide: "背景:老彼得·布吕赫尔（也常译勃鲁盖尔）在156
       root=current;root[key]=controller;source=null;
       leaf=app.workspace.getLeavesOfType("markdown").find(l=>l.view?.containerEl?.contains(root));
     }
-    if(leaf&&(leaf.view?.file?.path!==path||!leaf.view.containerEl?.isConnected)){dispose();return;}
+    if(leaf&&(leaf.view?.file?.path!==path||leaf.view.getMode?.()!=="preview"||!leaf.view.containerEl?.isConnected)){dispose();return;}
     if(!root.isConnected){
       const replacement=leaf?.view?.containerEl?.querySelector(".markdown-preview-view.workbench");
       if(replacement?.isConnected){
+        releaseRange();
         if(root[key]===controller)delete root[key];
         if(replacement[key]&&replacement[key]!==controller){dispose();return;}
         root=replacement;root[key]=controller;lastMount="root replaced";misses=0;
@@ -112,8 +151,9 @@ painting-guide: "背景:老彼得·布吕赫尔（也常译勃鲁盖尔）在156
       doc.body.appendChild(box);
     }
     const sizer=root.querySelector(".markdown-preview-sizer"),pusher=sizer?.querySelector(":scope > .markdown-preview-pusher");
-    const vv=win.visualViewport,rect=root.getBoundingClientRect(),max=Math.max(0,root.scrollHeight-root.clientHeight);
     const active=app.workspace.activeLeaf;
+    syncRange(sizer,Boolean(leaf&&(!active||leaf===active)));
+    const vv=win.visualViewport,rect=root.getBoundingClientRect(),max=Math.max(0,root.scrollHeight-root.clientHeight);
     box.hidden=rect.width<=0||rect.height<=0||doc.hidden||Boolean(leaf&&active&&leaf!==active);
     const v=[round(root.scrollTop),round(max),round(root.scrollHeight),round(root.clientHeight),round(vv?.height||win.innerHeight),round(vv?.offsetTop),round(sizer?.getBoundingClientRect().height),round(pusher?.getBoundingClientRect().height),sizer?.childElementCount||0,Number(Boolean(sizer?.querySelector(".wb-quicknav")))];
     if(previous){
@@ -122,14 +162,14 @@ painting-guide: "背景:老彼得·布吕赫尔（也常译勃鲁盖尔）在156
       if(Math.abs(delta[0])>=80)lastScroll=fmt(delta.slice(0,4));
       if(delta[8]||delta[9])lastMount="nodes "+previous[8]+"→"+v[8]+" header "+previous[9]+"→"+v[9];
     }
-    const value="scroll/max/total/view "+v.slice(0,4).join("/")+"\nvisual/offset/sizer/pusher "+v.slice(4,8).join("/")+"\nnodes/header "+v.slice(8).join("/")+"  over "+round(v[0]-v[1])+"\nlayout Δ "+lastLayout+"\nscroll Δ "+lastScroll+"\n"+lastMount;
+    const value="scroll/max/total/view "+v.slice(0,4).join("/")+"\nvisual/offset/sizer/pusher "+v.slice(4,8).join("/")+"\nnodes/header "+v.slice(8).join("/")+"  over "+round(v[0]-v[1])+"\nlayout Δ "+lastLayout+"\nscroll Δ "+lastScroll+"\n"+lastMount+"\nrange "+rangeStatus;
     if(box.textContent!==value)box.textContent=value;
     previous=v;
   };
   const queue=()=>{if(!disposed&&!frame)frame=win.requestAnimationFrame(sample);};
   const dispose=()=>{
     if(disposed)return;
-    disposed=true;win.clearInterval(timer);
+    disposed=true;win.clearInterval(timer);releaseRange();
     if(frame)win.cancelAnimationFrame(frame);
     doc.removeEventListener("scroll",queue,true);
     win.removeEventListener("resize",queue);
