@@ -305,13 +305,14 @@ const pagesIn = (top) => {
   const prefix = "demo/" + top.toLowerCase() + "/";
   return dv.pages().where((p) => p.file.path.toLowerCase().startsWith(prefix));
 };
-const notes = pagesIn("Notes"), concepts = pagesIn("Concepts");
-// Works/ 的稿子算进笔记数、笔记面板、最新笔记和今日编辑;不进双链数和随机重逢(那两处只算想通的东西)。
-// README 是目录说明,不是稿子
-const works = pagesIn("Works").where((p) => p.file.name.replace(/\.md$/i, "").toLowerCase() !== "readme");
-
-const all = [...notes.array(), ...concepts.array()];
-const edges = all.reduce((n, pg) => n + Array.from(pg.file.outlinks||[]).filter(l=>String(l.path).startsWith("Demo/")).length, 0);
+let notes,concepts,works,edges;
+const refreshHeaderData=()=>{
+  notes=pagesIn("Notes");concepts=pagesIn("Concepts");
+  works=pagesIn("Works").where(p=>p.file.name.replace(/\.md$/i,"").toLowerCase()!=="readme");
+  const all=[...notes.array(),...concepts.array()];
+  edges=all.reduce((n, pg) => n + Array.from(pg.file.outlinks||[]).filter(l=>String(l.path).startsWith("Demo/")).length, 0);
+};
+refreshHeaderData();
 const mtimeOf = (pg) => pg.file.mtime?.ts ?? 0;
 const beijingClock = new Intl.DateTimeFormat("zh-CN", {
   timeZone: "Asia/Shanghai", year: "numeric", month: "numeric", day: "numeric",
@@ -546,9 +547,10 @@ const addTab = (icon, num, lbl, render) => {
   };
   card.addEventListener("click",toggle);
   card.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();toggle();}});
+  return card;
 };
-addTab("book", notes.length + works.length, "笔记", notesPanel);
-addTab("bulb", concepts.length, "概念", conceptsPanel);
+const notesCard=addTab("book", notes.length + works.length, "笔记", notesPanel);
+const conceptsCard=addTab("bulb", concepts.length, "概念", conceptsPanel);
 
 // 双链不展开页内面板,直接跳转 Obsidian 原生图谱——图谱是独立可视化,塞进小面板意义不大
 const linksCard = bar.createEl("div", { cls: "wb-card" });
@@ -556,6 +558,34 @@ linksCard.setAttribute("role", "button");linksCard.tabIndex = 0;
 setQuickIcon(linksCard, "link", "双链", edges);
 linksCard.onclick = openGraph;
 linksCard.addEventListener("keydown", e => {if (e.key === "Enter" || e.key === " ") {e.preventDefault();openGraph();}});
+ // 手机阅读索引刷新只更新真实计数，保留已打开的面板和输入；下一次打开读取最新索引。
+{
+  const component=dv.component,container=dv.container;
+  if((app.isMobile===true||container.ownerDocument.body.classList.contains("is-mobile"))&&
+    component?.container===container&&typeof component.script==="string"&&typeof component.render==="function"){
+    const original=component.render,script=component.script,own=Object.getOwnPropertyDescriptor(component,"render");
+    const updateCount=(card,n,label)=>{
+      const value=String(n),name=label+" "+value,number=card.querySelector(".wb-num");
+      if(number&&number.textContent!==value)number.setText(value);
+      if(card.getAttribute("aria-label")!==name)card.setAttribute("aria-label",name);
+      if(card.title!==name)card.title=name;
+    };
+    const refresh=function(...args){
+      if(!component.settings?.enableDataviewJs||component.script!==script||quickNav.parentNode!==container||
+        !container.closest(".markdown-preview-view.workbench"))return original.apply(this,args);
+      try{
+        refreshHeaderData();tickDate();
+        updateCount(notesCard,notes.length+works.length,"笔记");
+        updateCount(conceptsCard,concepts.length,"概念");
+        updateCount(linksCard,edges,"双链");
+      }catch(e){console.warn("Home 刊头刷新失败，保留当前内容",e);}
+    };
+    if(Reflect.set(component,"render",refresh))component.register(()=>{
+      if(component.render!==refresh)return;
+      if(own)Object.defineProperty(component,"render",own);else delete component.render;
+    });
+  }
+}
 ```
 
 ```dataviewjs
@@ -833,9 +863,10 @@ const addTab = (icon, num, lbl, render) => {
     label.createEl("span", { cls: "wb-recent-label-short", text: ({"最新笔记":"最新","最近浏览":"最新","今日编辑":"今日"})[lbl] ?? lbl, attr: {"aria-hidden":"true"} });
   }
   const drawPanel=()=>{
-    panel.replaceChildren();
-    render(panel);
-    panel.createEl("div",{cls:"wb-meta-title wb-recent-footer",text:icon+" "+lbl});
+    const next=panel.ownerDocument.createElement("div");
+    render(next);
+    next.createEl("div",{cls:"wb-meta-title wb-recent-footer",text:icon+" "+lbl});
+    if(panel.innerHTML!==next.innerHTML)panel.replaceChildren(...next.children);
   };
   const toggle = () => {
     if (activeCard === card) {showMonth();return;}
@@ -944,7 +975,7 @@ async function render(indexRefresh=false){
   const lookup=path=>app.vault.getAbstractFileByPath(path);
   const weekFile=lookup(WEEK_PLAN),fitnessFile=lookup(FITNESS_NOTE),monthGoalFile=lookup(MONTH_GOAL_SOURCE);
   const mealFile=lookup("Demo/Meta/每日三餐灵感.md");
-  const optional=file=>file?app.vault.read(file).catch(()=>null):null;
+  const optional=file=>file?app.vault.read(file):null;
   const cn=Object.fromEntries(new Intl.DateTimeFormat("en-US",{timeZone:"Asia/Shanghai",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",hourCycle:"h23"}).formatToParts(new Date()).filter(p=>p.type!=="literal").map(p=>[p.type,p.value]));
   const nowDate=[cn.year,cn.month,cn.day].join("-"),dateUTC=Date.parse(nowDate+"T00:00:00Z");
   const mealKind=Number(cn.hour)<10?"早餐":Number(cn.hour)<16?"午餐":"晚餐";
@@ -963,9 +994,10 @@ async function render(indexRefresh=false){
     weekTasks=list(weekly,"周重点");dayTasks=list(weekly,"确定日期");
   }catch(e){
     if(thisRender===renderSerial&&rhythmActive()){
-      planInputs=null;refreshDiary=null;
-      resetLifeBody();
-      label(lifeCore,weekFile?"生活节奏暂时无法读取，请确认「每周计划」已同步。":"请先同步每周计划文件。");
+      if(!planInputs){
+        resetLifeBody();
+        label(lifeCore,weekFile?"生活节奏暂时无法读取，请确认「每周计划」已同步。":"请先同步每周计划文件。");
+      }else if(!indexRefresh)new Notice("生活计划暂时无法刷新，请检查同步后重试。",2200);
     }
     console.warn("Home 生活节奏读取失败",e);
     return;
@@ -1519,7 +1551,7 @@ async function render(indexRefresh=false){
     const {path}=diaryPathFor(date),file=app.vault.getAbstractFileByPath(path);
     if(!file)return new Set();
     if(!reads.has(path))reads.set(path,app.vault.read(file));
-    let raw;try{raw=await reads.get(path);}catch(e){return new Set();}
+    const raw=await reads.get(path); // 读取失败不等于没有记录；保留上一份已验证快照。
     const heading=new RegExp("^## "+date+"[ \\t]*$","m").exec(raw);
     if(!heading)return new Set();
     const dates=/^## (\d{4}-\d{2}-\d{2})[ \t]*$/gm;
@@ -2016,8 +2048,25 @@ const banner = dv.container.createEl("div", { cls: "wb-daily-painting" });
 // 美术馆式陈列：左侧原作装裱在展墙上，右侧以作品墙签呈现信息；布局由 CSS 响应式控制。
 const imgWrap = banner.createEl("div", { cls: "wb-daily-painting-imgwrap" });
 const bimg = imgWrap.createEl("img", { cls: "wb-daily-painting-img" });
-if (p["painting-url"]) bimg.src = p["painting-url"];
 bimg.alt = String(p["painting-title"] ?? "每日画作");
+const artMobile=app.isMobile===true||banner.ownerDocument.body.classList.contains("is-mobile");
+const artUrl=String(p["painting-url"]??"");
+if(artUrl){
+  const view=banner.ownerDocument.defaultView,key=Symbol.for("jade.home.art.intrinsicSizes");
+  const sizes=view[key]??(view[key]=new Map());
+  const known=sizes.get(artUrl);
+  if(known){bimg.width=known[0];bimg.height=known[1];}
+  const loaded=()=>{
+    if(bimg.naturalWidth&&bimg.naturalHeight){
+      bimg.width=bimg.naturalWidth;bimg.height=bimg.naturalHeight;
+      sizes.set(artUrl,[bimg.naturalWidth,bimg.naturalHeight]);
+      if(sizes.size>16)sizes.delete(sizes.keys().next().value);
+    }
+  };
+  bimg.addEventListener("load",loaded,{once:true});
+  bimg.src=artUrl;
+  if(bimg.complete)loaded();
+}
 // 主动赏画：非 IMG 点击层打开导览；仅全屏赏画接管局部缩放手势。
 const artDoc=banner.ownerDocument;
 const guide = String(p["painting-guide"] ?? "").trim();
@@ -2070,11 +2119,12 @@ const renderGuideRows=host=>{
 };
 
 const canViewArt=Boolean(p["painting-url"]&&typeof artDoc.createElement("dialog").showModal==="function");
-let openGuideViewer=null;
+let openGuideViewer=null,isArtOpen=()=>false,flushArtRefresh=()=>{};
 if(canViewArt){
   // 单页数字美术馆：画布、可调讲解栏、唯一关闭入口。缩放交给本地固定版本 Panzoom。
   const win=artDoc.defaultView;
   const viewer=banner.createEl("dialog",{cls:"wb-art-viewer",attr:{"aria-label":"赏画",autofocus:""}});
+  isArtOpen=()=>viewer.open;
   const surface=viewer.createEl("div",{cls:"wb-art-viewer-surface"});
   const header=surface.createEl("div",{cls:"wb-art-viewer-toolbar"});
   const name=String(bimg.alt||"每日画作");
@@ -2342,32 +2392,6 @@ if(canViewArt){
     const exit=artDoc.exitFullscreen||artDoc.webkitExitFullscreen;
     if(typeof exit==="function")try{Promise.resolve(exit.call(artDoc)).catch(()=>{});}catch(_){}
   };
-  // 仅在本赏画窗口打开时延后当前 Dataview renderer 的重绘，关闭后补一次。
-  let artRefreshHold=null;
-  const beginArtRefreshHold=()=>{
-    const component=dv.component;
-    if(artRefreshHold||component?.container!==dv.container||typeof component.render!=="function")return;
-    const original=component.render,own=Object.getOwnPropertyDescriptor(component,"render");
-    const hold={component,original,own,pending:null,wrapper:null};
-    hold.wrapper=function(...args){
-      if(!disposed&&viewer.open){hold.pending=args;return Promise.resolve();}
-      return original.apply(this,args);
-    };
-    try{component.render=hold.wrapper;if(component.render===hold.wrapper)artRefreshHold=hold;}catch(_){}
-  };
-  const endArtRefreshHold=flush=>{
-    const hold=artRefreshHold;
-    if(!hold)return;
-    artRefreshHold=null;
-    const {component,original,own,pending,wrapper}=hold;
-    if(component.render!==wrapper)return;
-    try{
-      if(own)Object.defineProperty(component,"render",own);else delete component.render;
-      if(flush&&pending&&!disposed&&dv.container.isConnected)Promise.resolve().then(()=>{
-        if(!disposed&&!viewer.open&&dv.container.isConnected&&component.render===original)return original.apply(component,pending);
-      }).catch(e=>console.warn("Home 赏画退出后刷新失败",e));
-    }catch(e){console.warn("Home 赏画刷新恢复失败",e);}
-  };
   const closeArt=()=>{leaveNative();if(viewer.open)viewer.close();};
   const onNativeChange=()=>{
     const was=nativeActive;nativeActive=ownFullscreen();
@@ -2391,9 +2415,9 @@ if(canViewArt){
     full.src=bimg.currentSrc||bimg.src;announce("正在准备画作…");
     if(section){section.hidden=false;reading.scrollTop=0;}
     try{
-      viewer.showModal();beginArtRefreshHold();applyPanel();viewer.focus({preventScroll:true});
+      viewer.showModal();applyPanel();viewer.focus({preventScroll:true});
       requestNative();void mountEngine(opening);resizeFrame();
-    }catch(error){endArtRefreshHold(false);announce("赏画页面暂时无法打开");console.warn(error);}
+    }catch(error){announce("赏画页面暂时无法打开");console.warn(error);}
   };
   openGuideViewer=e=>{consume(e);openArt(e.detail===0,e.currentTarget);};
   imgWrap.classList.add("wb-art-interactive");imgWrap.setAttribute("role","button");imgWrap.tabIndex=0;
@@ -2459,10 +2483,10 @@ if(canViewArt){
     opening++;leaveNative();unmountEngine();drag=null;tap=null;touchTap=null;
     if(raf){win.cancelAnimationFrame(raf);raf=0;}
     if(!disposed&&trigger?.isConnected&&keyboard)trigger.focus({preventScroll:true});
-    endArtRefreshHold(true);
+    flushArtRefresh();
   });
   wbRenderScope.register(()=>{
-    disposed=true;endArtRefreshHold(false);opening++;leaveNative();unmountEngine();
+    disposed=true;opening++;leaveNative();unmountEngine();
     if(raf)win.cancelAnimationFrame(raf);
     observer?.disconnect();win.removeEventListener("resize",resizeFrame);
     artDoc.removeEventListener("fullscreenchange",onNativeChange);artDoc.removeEventListener("webkitfullscreenchange",onNativeChange);
@@ -2514,13 +2538,53 @@ if(guide && openGuideViewer){
   renderGuideRows(det);
 }
 
-const gen = p.generated;
-const genMs = gen?.toMillis ? gen.toMillis() : (gen ? new Date(String(gen)).getTime() : NaN);
-const ageH = isNaN(genMs) ? Infinity : (Date.now() - genMs) / 36e5;
-if (ageH > 48) dv.container.createEl("div", {
-  cls: "wb-heartbeat",
-  text: `⚠️ 工作台已 ${isFinite(ageH) ? Math.floor(ageH / 24) + " 天" : "很久"}没更新,每日任务可能没在跑`,
-});
+const artFields=["painting-url","painting-title","painting-intro","painting-guide","painting-focus"];
+const artSignature=page=>JSON.stringify(artFields.map(key=>String(page?.[key]??"")));
+const currentArtSignature=artSignature(p);
+const freshnessMessage=page=>{
+  const gen=page?.generated,ms=gen?.toMillis?gen.toMillis():(gen?new Date(String(gen)).getTime():NaN);
+  const age=isNaN(ms)?Infinity:(Date.now()-ms)/36e5;
+  return age>48?`⚠️ 工作台已 ${isFinite(age)?Math.floor(age/24)+" 天":"很久"}没更新,每日任务可能没在跑`:"";
+};
+let heartbeat=null;
+const syncFreshness=page=>{
+  const message=freshnessMessage(page);
+  if(!message){heartbeat?.remove();heartbeat=null;return;}
+  if(!heartbeat)heartbeat=dv.container.createEl("div",{cls:"wb-heartbeat",text:message});
+  else if(heartbeat.textContent!==message)heartbeat.setText(message);
+};
+syncFreshness(p);
+// 同一图片与导览的索引刷新不销毁图像；赏画打开时仍延后实际变化，关闭后合并一次。
+{
+  const component=dv.component,container=dv.container;
+  if((artMobile||canViewArt)&&component?.container===container&&typeof component.script==="string"&&typeof component.render==="function"){
+    const original=component.render,script=component.script,own=Object.getOwnPropertyDescriptor(component,"render");
+    let pending=null;
+    const refresh=function(...args){
+      if(!component.settings?.enableDataviewJs||component.script!==script||!wbRenderScope.active||
+        banner.parentNode!==container)return original.apply(this,args);
+      if(isArtOpen()){pending=args;return Promise.resolve();}
+      if(artMobile&&container.closest(".markdown-preview-view.workbench")){
+        const next=dv.current();
+        if(!next||artSignature(next)===currentArtSignature){if(next)syncFreshness(next);return Promise.resolve();}
+      }
+      return original.apply(this,args);
+    };
+    if(Reflect.set(component,"render",refresh)){
+      flushArtRefresh=()=>{
+        const args=pending;pending=null;
+        if(args)Promise.resolve().then(()=>{
+          if(wbRenderScope.active&&container.isConnected&&component.render===refresh&&!isArtOpen())return refresh.apply(component,args);
+        }).catch(e=>console.warn("Home 赏画退出后刷新失败",e));
+      };
+      wbRenderScope.register(()=>{
+        pending=null;flushArtRefresh=()=>{};
+        if(component.render!==refresh)return;
+        if(own)Object.defineProperty(component,"render",own);else delete component.render;
+      });
+    }
+  }
+}
 ```
 
 > [!feed] 简讯
@@ -3343,17 +3407,20 @@ const mountEditorialOnce=()=>{
 const editorialTimers=[450,1200,4000].map(delay=>window.setTimeout(mountEditorialOnce,delay));
 dv.component?.register?.(disposeEditorial);
 // 从当前源文件识别合法的少于四条新闻，不依赖 RSS、网络或任何统计卡。
-Promise.resolve().then(async()=>{
+let sourceReadSerial=0;
+const refreshFeedShape=async()=>{
+  const serial=++sourceReadSerial;
   const file=app.vault.getAbstractFileByPath(dv.current().file.path);
   if(!file)return;
   const raw=await app.vault.cachedRead(file);
-  if(editorialDisposed)return;
+  if(editorialDisposed||serial!==sourceReadSerial)return;
   const count=feedSourceShape(raw);
   if(count>=0&&count<=4&&count!==expectedFeedCount){
     expectedFeedCount=count;
     queueEditorial();
   }
-}).catch(e=>console.warn("Home news source shape unavailable",e));
+};
+void refreshFeedShape().catch(e=>console.warn("Home news source shape unavailable",e));
 
 const REUNION_KEY = "demo-wb-reunion-pick";
 const open = (path) => {if(typeof path==="string"&&path.startsWith("Demo/"))app.workspace.openLinkText(path, "Demo/Home.md", false);};
@@ -3403,7 +3470,7 @@ const readReunionNote=async path=>{
   return raw;
 };
 const reunionReduced = () => Boolean(reunionView.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches);
-let reunionBusy=false,reunionCurrent=null,reunionDrag=null,reunionSuppressUntil=0;
+let reunionBusy=false,reunionCurrent=null,reunionDrag=null,reunionSuppressUntil=0,reunionSignature=null;
 const reunionAnimations=new Set();
 const reunionAnimate = async (el,frames,duration,easing="cubic-bezier(.22,.7,.25,1)") => {
   if(reunionReduced()||reunionDisposed||typeof el.animate!=="function")return;
@@ -3421,12 +3488,11 @@ const reunionResetDrag = () => {
   reunionEl.style.removeProperty("transform");
   reunionWrap.classList.remove("wb-reunion-motion");
 };
-const renderReunion = async (container, forceNew = false, direction = -1, startX = 0) => {
+const renderReunion = async (container, forceNew = false, direction = -1, startX = 0, onlyChanged = false) => {
   const arr=pagesIn("Notes").array();
   if(!arr.length){
-    container.replaceChildren();
-    showReunionStatus("暂无可重逢的笔记","empty");
-    reunionCurrent=null;
+    if(container.dataset.reunionState!=="empty")showReunionStatus("暂无可重逢的笔记","empty");
+    reunionCurrent=null;reunionSignature=null;
     return false;
   }
   let pick,cur=reunionCurrent;
@@ -3439,6 +3505,8 @@ const renderReunion = async (container, forceNew = false, direction = -1, startX
   if(forceNew&&pick.file.path===reunionCurrent)return false;
   // 先读取新摘录，再原位替换，避免刷新闪屏。
   const raw=await readReunionNote(pick.file.path);
+  const signature=JSON.stringify([pick.file.path,pick.file.name,pick.file.folder,reunionCreated(pick),raw]);
+  if(onlyChanged&&signature===reunionSignature)return false;
   const body = (raw || "")
     .replace(/^---[\s\S]*?---\s*/, "")
     .replace(/^#{1,6}\s+.*$/gm, "")
@@ -3469,7 +3537,8 @@ const renderReunion = async (container, forceNew = false, direction = -1, startX
     reunionWrap.classList.add("wb-reunion-motion");
     reunionWrap.appendChild(outgoing);
   }
-  reunionCurrent=pick.file.path;
+  reunionCurrent=pick.file.path;reunionSignature=signature;
+  container.dataset.reunionState="ready";
   try { reunionView.localStorage.setItem(REUNION_KEY,pick.file.path); } catch (_) {}
   container.classList.remove("wb-reunion-dragging");
   container.style.removeProperty("transform");
@@ -3659,6 +3728,32 @@ const ensureInitialReunion=()=>{
 ensureInitialReunion();
 mountEditorialOnce();
 queueEditorial();
+// 手机阅读的索引刷新保留 NEWS 分页、探索选择和重逢卡；真实内容变化才更新。
+{
+  const component=dv.component,container=dv.container;
+  if(editorialMobile()&&component?.container===container&&typeof component.script==="string"&&typeof component.render==="function"){
+    const original=component.render,script=component.script,own=Object.getOwnPropertyDescriptor(component,"render");
+    let checking=false;
+    const refresh=async function(...args){
+      if(!component.settings?.enableDataviewJs||component.script!==script||reunionDisposed||editorialDisposed||
+        reunionSection.parentNode!==container||!container.closest(".markdown-preview-view.workbench"))return original.apply(this,args);
+      void refreshFeedShape().catch(e=>console.warn("Home news source shape unavailable",e));
+      queueEditorial();
+      if(checking||reunionBusy||initialReunionLoading)return;
+      if(!initialReunionReady){ensureInitialReunion();return;}
+      checking=true;reunionBusy=true;
+      try{
+        await renderReunion(reunionEl,false,-1,0,true);
+        if(!reunionDisposed)syncFocusDirectory();
+      }catch(e){console.warn("Home 重逢刷新失败，保留当前内容",e);}
+      finally{checking=false;reunionBusy=false;}
+    };
+    if(Reflect.set(component,"render",refresh))component.register(()=>{
+      if(component.render!==refresh)return;
+      if(own)Object.defineProperty(component,"render",own);else delete component.render;
+    });
+  }
+}
 ```
 
 > [!draw] 🎴 今日抽卡
