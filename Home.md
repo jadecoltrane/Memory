@@ -2845,7 +2845,7 @@ const enhanceFeed=()=>{
     const oldTrack=content.querySelector(":scope > .wb-feed-track");
     const rawHeadings=[...content.children].some(node=>node.tagName==="P"&&node.firstElementChild?.tagName==="STRONG");
     if(oldTrack&&feedTracks.has(oldTrack)&&!rawHeadings)continue;
-    // 旧版横轨也必须迁移，否则只更新 CSS 后会出现双卡 + 四个分页点。
+    // 旧版横轨也必须迁移，以保留原内容及当前浏览位置。
     // 迁移原详情与原文链接（来源已分离时单独保留），不重新生成新闻。
     const oldItems=[...(oldTrack||content).querySelectorAll(":scope > .wb-feed-item")];
     let groups=[],nodes=[],initialIndex=0;
@@ -2898,13 +2898,7 @@ const enhanceFeed=()=>{
     // CSS 正文容器查询直接控制卡宽；JS 读取实际吸附布局而不是另行判断设备/宽度。
     const sizer=feed.closest(".markdown-preview-sizer");
     const view=feed.ownerDocument.defaultView||window;
-    const pageSize=()=>{
-      if(items.length<2||!track.clientWidth)return 1;
-      const second=items[1],style=view.getComputedStyle(second);
-      const gap=parseFloat(view.getComputedStyle(track).columnGap)||0;
-      const twoFit=items[0].offsetWidth+second.offsetWidth+gap<=track.clientWidth+2;
-      return style.scrollSnapAlign==="none"&&twoFit?2:1;
-    };
+    const pageSize=()=>track.clientWidth&&track.scrollWidth-track.clientWidth<=2?Math.max(1,items.length):1;
     let active=initialIndex,frame=0,lastWidth=0,lastSize=0;
     const setFeedAttr=(node,name,value)=>{if(value===null){if(node.hasAttribute(name))node.removeAttribute(name);}else if(node.getAttribute(name)!==value)node.setAttribute(name,value);};
     const setFeedStyle=(node,name,value)=>{if(node.style.getPropertyValue(name)!==value)node.style.setProperty(name,value);};
@@ -2913,6 +2907,9 @@ const enhanceFeed=()=>{
       frame=0;
       if(!track.isConnected||!track.clientWidth)return;
       const size=pageSize();
+      const paged=items.length>size;
+      if(track.tabIndex!==(paged?0:-1))track.tabIndex=paged?0:-1;
+      if(pagination.hidden===paged)pagination.hidden=!paged;
       let nearest=0,best=Infinity;
       for(let i=0;i<items.length;i+=size){
         const distance=Math.abs(offset(items[i])-track.scrollLeft);
@@ -2938,11 +2935,11 @@ const enhanceFeed=()=>{
       if(current.textContent!==currentText)current.textContent=currentText;
       if(total.textContent!==totalText)total.textContent=totalText;
       dots.forEach((dot,i)=>{
-        const visible=i%size===0;
+        const visible=paged&&i%size===0;
         if(dot.hidden)dot.hidden=false; // 可见性只由 CSS 容器查询控制
         if(dot.tabIndex!==(visible?0:-1))dot.tabIndex=visible?0:-1;
         setFeedAttr(dot,"aria-hidden",visible?null:"true");
-        if(visible)setFeedAttr(dot,"aria-label",size===2?"第 "+(i/size+1)+" 页新闻":"第 "+(i+1)+" 条新闻");
+        if(visible)setFeedAttr(dot,"aria-label","第 "+(i+1)+" 条新闻");
         if(dot.classList.contains("is-active")!==(i===active))dot.classList.toggle("is-active",i===active);
         const weight=left?.i===right?.i?(i===active?1:0):i===left?.i?1-fraction:i===right?.i?fraction:0;
         setFeedStyle(dot,"--wb-dot-width",(4+10*weight).toFixed(2)+"px");
@@ -2996,7 +2993,7 @@ const enhanceFeed=()=>{
       if(index===0)dot.setAttribute("aria-current","true");
       dot.addEventListener("click",()=>go(index));dots.push(dot);
     });
-    // 仅手机末尾补足可滚动空间；桌面两卡一页无需占位。
+    // 紧凑布局末尾补足可滚动空间；宽屏四卡无需占位。
     track.createEl("span",{cls:"wb-feed-end-spacer",attr:{"aria-hidden":"true"}});
     content.replaceChildren(track,pagination);
     title.querySelector(":scope > .wb-feed-counter")?.remove();
@@ -3017,6 +3014,7 @@ const enhanceFeed=()=>{
     };
     track.addEventListener("scroll",()=>{if(!frame)frame=requestAnimationFrame(updatePage);},{passive:true});
     track.addEventListener("keydown",event=>{
+      if(pageSize()>=items.length)return;
       if(event.key==="ArrowLeft"||event.key==="ArrowRight"){event.preventDefault();go(active+(event.key==="ArrowRight"?pageSize():-pageSize()));}
       else if(event.key==="Home"||event.key==="End"){event.preventDefault();go(event.key==="Home"?0:items.length-1);}
     });

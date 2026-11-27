@@ -4043,6 +4043,7 @@ body.is-mobile .workbench .wb-action-pill:not(:disabled):active,
   min-width:0;
   padding:0;
 }
+.workbench .wb-feed-carousel-mode .wb-feed-pagination[hidden] { display:none !important; }
 .workbench .wb-feed-carousel-mode .wb-feed-page-dot {
   appearance:none;
   -webkit-appearance:none;
@@ -4464,7 +4465,7 @@ body.is-mobile .workbench .wb-life-core.wb-life-mockup-layout {
 }
 /* NEWS：正文容器是卡宽和分页可见性的唯一断点；不等待脚本设置 class。 */
 @container wb-home-content (min-width:768px) {
-  /* 标题与双卡横轨共享完整内容宽度。 */
+  /* 标题与四卡横轨共享完整内容宽度。 */
   body:not(.is-mobile) .workbench:not(.wb-editorial-mobile) .callout[data-callout="feed"].wb-feed-carousel-mode > .callout-title {
     display:grid !important;
     grid-template-columns:max-content 48px minmax(0,1fr);
@@ -4494,14 +4495,10 @@ body.is-mobile .workbench .wb-life-core.wb-life-mockup-layout {
     scroll-padding-inline:0;
   }
   body:not(.is-mobile) .workbench:not(.wb-editorial-mobile) .wb-feed-carousel-mode .wb-feed-item {
-    flex:0 0 calc((100% - 16px) / 2);
-    width:calc((100% - 16px) / 2);
+    flex:0 0 calc((100% - 48px) / 4);
+    width:calc((100% - 48px) / 4);
     min-width:0;
     scroll-snap-align:none;
-  }
-  body:not(.is-mobile) .workbench:not(.wb-editorial-mobile) .wb-feed-carousel-mode .wb-feed-item:nth-child(odd) {
-    scroll-snap-align:start;
-    scroll-snap-stop:always;
   }
   body:not(.is-mobile) .workbench:not(.wb-editorial-mobile) .wb-feed-carousel-mode .wb-feed-end-spacer { display:none; }
   /* 旧缓存 NEWS 收起态的尺寸兜底；现行全文卡为 is-open / wb-feed-full，自然等高。 */
@@ -4526,14 +4523,7 @@ body.is-mobile .workbench .wb-life-core.wb-life-mockup-layout {
   body:not(.is-mobile) .workbench:not(.wb-editorial-mobile) .wb-feed-carousel-mode .wb-feed-detail-body {
     padding-top:var(--wb-editorial-title-body-gap);
   }
-  /* 不受左右箭头是否已渲染影响，只计算新闻 dot 本身的序号。 */
-  body:not(.is-mobile) .workbench:not(.wb-editorial-mobile) .wb-feed-carousel-mode .wb-feed-page-dot:nth-child(2n of .wb-feed-page-dot) { display:none !important; }
-  /* 兼容旧渲染：第2张或第4张被标记 active 时，将高亮归到所属双卡页。 */
-  body:not(.is-mobile) .workbench:not(.wb-editorial-mobile) .wb-feed-carousel-mode:has(.wb-feed-page-dot:nth-child(2 of .wb-feed-page-dot).is-active) .wb-feed-page-dot:nth-child(1 of .wb-feed-page-dot)::before,
-  body:not(.is-mobile) .workbench:not(.wb-editorial-mobile) .wb-feed-carousel-mode:has(.wb-feed-page-dot:nth-child(4 of .wb-feed-page-dot).is-active) .wb-feed-page-dot:nth-child(3 of .wb-feed-page-dot)::before {
-    width:14px;
-    background:var(--wb-feed-dot-active);
-  }
+  body:not(.is-mobile) .workbench:not(.wb-editorial-mobile) .wb-feed-carousel-mode .wb-feed-pagination { display:none !important; }
   
   
 }
