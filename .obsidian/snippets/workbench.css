@@ -396,7 +396,10 @@ body.is-mobile .markdown-source-view.workbench .cm-editor > .cm-scroller {
   outline-offset:-1px;
   box-shadow: none;
 }
+/* 各宽度共用同一短铭牌线；仅位置随展签内距变化。 */
 .workbench .wb-daily-painting-side {
+  --wb-label-line-top:4px;
+  --wb-label-line-left:clamp(18px, 2.2vw, 30px);
   position:relative;
   min-width: 0;
   display: flex;
@@ -404,6 +407,17 @@ body.is-mobile .markdown-source-view.workbench .cm-editor > .cm-scroller {
   justify-content: center;
   padding: 18px 0 18px clamp(24px, 3vw, 42px);
   border-left: 1px solid color-mix(in srgb, var(--wb-hairline) 78%, transparent);
+}
+.workbench .wb-daily-painting-side::before {
+  content:"";
+  position:absolute;
+  top:var(--wb-label-line-top);
+  left:var(--wb-label-line-left);
+  width:28px;
+  height:1px;
+  background:var(--wb-mark-ink,var(--text-muted));
+  opacity:.48;
+  pointer-events:none;
 }
 .workbench .wb-daily-painting-name {
   margin: 0 0 8px;
@@ -2036,6 +2050,8 @@ body:not(.is-mobile) .workbench:not(.wb-editorial-mobile) .wb-explore-native {
     max-height: min(70vh, 620px);
   }
   .workbench .wb-daily-painting-side {
+    --wb-label-line-top:-5px;
+    --wb-label-line-left:2px;
     padding:4px 4px 2px;
     border-left:0;
   }
@@ -2079,21 +2095,10 @@ body.is-mobile .workbench .wb-daily-painting-imgwrap {
   padding:2px;
 }
 body.is-mobile .workbench .wb-daily-painting-side {
+  --wb-label-line-top:-5px;
+  --wb-label-line-left:2px;
   padding-inline:2px;
   border-left:0;
-}
-/* 紧凑展签的短铭牌线使用图文间既有留白，不增加布局高度。 */
-@container wb-home-content (width < 720px) {
-  .workbench .wb-daily-painting-side::before {
-    content:""; position:absolute; top:-5px; left:2px;
-    width:28px; height:1px; background:var(--wb-mark-ink,var(--text-muted));
-    opacity:.48; pointer-events:none;
-  }
-}
-body.is-mobile .workbench .wb-daily-painting-side::before {
-  content:""; position:absolute; top:-5px; left:2px;
-  width:28px; height:1px; background:var(--wb-mark-ink,var(--text-muted));
-  opacity:.48; pointer-events:none;
 }
 body.is-mobile .workbench .wb-daily-painting-desc {
   max-width:none;
