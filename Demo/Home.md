@@ -655,12 +655,9 @@ const wbRenderScope=(()=>{
   });
 })();
 // 🌿 生活节奏：今日事项与真实记录分层；成长区自动呈现已有笔记，不推断进步结论。
-const RHYTHM="Demo/Profile/成长轨迹.md";
 const WEEK_PLAN="Demo/Profile/每周计划.md";
 const FITNESS_NOTE="Demo/Notes/生活/一周轻运动计划.md";
 const MONTH_GOAL_SOURCE="Demo/Profile/2027年度生活地图.md";
-// 所有日期使用 Asia/Shanghai 北京时间；未指定日期的周事项与当天安排一起显示在「今日计划」中。
-const file=app.vault.getAbstractFileByPath(RHYTHM),weekFile=app.vault.getAbstractFileByPath(WEEK_PLAN),fitnessFile=app.vault.getAbstractFileByPath(FITNESS_NOTE),monthGoalFile=app.vault.getAbstractFileByPath(MONTH_GOAL_SOURCE);
 // 每个可见/编辑视图各自管理生活卡，避免共用 workspace-leaf 的隐藏视图抢走根节点。
 // Obsidian 可能先执行 DataviewJS、随后才把容器接入 DOM，不能用 isConnected 阻止首次渲染。
 // 在当前容器创建生活卡，避免复用其他视图的 DOM。
@@ -700,12 +697,7 @@ const pagesIn = (top) => {
   const prefix = "demo/" + top.toLowerCase() + "/";
   return dv.pages().where((p) => p.file.path.toLowerCase().startsWith(prefix));
 };
-const notes = pagesIn("Notes"), concepts = pagesIn("Concepts");
-// Works/ 的稿子算进笔记数、笔记面板、最新笔记和今日编辑;不进双链数和随机重逢(那两处只算想通的东西)。
-// README 是目录说明,不是稿子
-const works = pagesIn("Works").where((p) => p.file.name.replace(/\.md$/i, "").toLowerCase() !== "readme");
-
-const all = [...notes.array(), ...concepts.array()];
+const worksPages=()=>pagesIn("Works").where(p=>p.file.name.replace(/\.md$/i,"").toLowerCase()!=="readme").array();
 
 // 创建日期取自 frontmatter，避免文件同步时间改变「最新笔记」的排序。
 const ctimeOf = (pg) => pg.created?.ts ?? (pg.created ? new Date(String(pg.created)).getTime() : 0);
@@ -714,7 +706,7 @@ const mtimeOf = (pg) => pg.file.mtime?.ts ?? 0;
 // 安静的一周数字是 0、面板是空的;按条数截,点开总能看到最近写了什么。
 // 只要 8 篇、不要「展开全部」——取够 8 篇正好等于 renderRows 的默认上限,按钮就不会出现
 const LATEST_LIMIT = 8;
-const latestPages = [...notes.array(), ...works.array()]
+const latestPages = () => [...pagesIn("Notes").array(), ...worksPages()]
   .filter(pg => ctimeOf(pg) > 0)
   .sort((a, b) => ctimeOf(b) - ctimeOf(a))
   .slice(0, LATEST_LIMIT);
@@ -736,7 +728,7 @@ const renderRows = (host, arr, rightOf) => {
   }
 };
 
-const latestPanel = (host) => renderRows(host, latestPages, (pg) => fmt(ctimeOf(pg)));
+const latestPanel = (host) => renderRows(host, latestPages(), (pg) => fmt(ctimeOf(pg)));
 // 打开页签时比较北京时间日期，跨午夜沿用正确的编辑记录。
 const beijingDate = new Intl.DateTimeFormat("zh-CN", {
   timeZone: "Asia/Shanghai", year: "numeric", month: "2-digit", day: "2-digit",
@@ -746,7 +738,7 @@ const beijingTime = new Intl.DateTimeFormat("en-GB", {
 });
 const getEditedToday = () => {
   const today = beijingDate.format(Date.now());
-  return [...all, ...works.array()]
+  return [...pagesIn("Notes").array(), ...pagesIn("Concepts").array(), ...worksPages()]
     .filter(pg => mtimeOf(pg) > 0 && beijingDate.format(mtimeOf(pg)) === today)
     .sort((a, b) => mtimeOf(b) - mtimeOf(a));
 };
@@ -808,7 +800,7 @@ const syncMonthTab=()=>{
 };
 const showMonth=()=>{
   if(activeCard){activeCard.classList.remove("is-active");activeCard.setAttribute("aria-expanded","false");}
-  activeCard=null;
+  activeCard=null;rhythmInstance.refreshRecent=null;
   panel.hidden=true;panel.inert=true;panel.innerHTML="";
   syncMonthTab();
 };
@@ -840,6 +832,11 @@ const addTab = (icon, num, lbl, render) => {
     label.createEl("span", { cls: "wb-recent-label-full", text: lbl });
     label.createEl("span", { cls: "wb-recent-label-short", text: ({"最新笔记":"最新","最近浏览":"最新","今日编辑":"今日"})[lbl] ?? lbl, attr: {"aria-hidden":"true"} });
   }
+  const drawPanel=()=>{
+    panel.replaceChildren();
+    render(panel);
+    panel.createEl("div",{cls:"wb-meta-title wb-recent-footer",text:icon+" "+lbl});
+  };
   const toggle = () => {
     if (activeCard === card) {showMonth();return;}
     if (activeCard) {activeCard.classList.remove("is-active");activeCard.setAttribute("aria-expanded", "false");}
@@ -847,12 +844,8 @@ const addTab = (icon, num, lbl, render) => {
     activeCard = card;
     syncMonthTab();
     card.classList.add("is-active");card.setAttribute("aria-expanded", "true");
-    panel.innerHTML="";
-    panel.hidden = false;
-    panel.inert=false;
-    render(panel);
-    // 与训练、餐食灵感共用辅助标题样式；每次切换仅创建当前栏目标题。
-    panel.createEl("div",{cls:"wb-meta-title wb-recent-footer",text:icon+" "+lbl});
+    panel.hidden=false;panel.inert=false;
+    rhythmInstance.refreshRecent=drawPanel;drawPanel();
   };
   card.addEventListener("click", toggle);
   card.addEventListener("keydown", e => {
@@ -895,7 +888,7 @@ function personalFitness(rows){
   const words=/(运动|健身|锻炼|训练|力量[ABＡＢ]?|爬坡|快走|慢跑|跑步|游泳|骑行|瑜伽|普拉提|拉伸|有氧|体能|跳操|跳舞|舞蹈|攀岩|深蹲|俯卧撑|划船)/;
   return rows.some(r=>r[1]==="运动"||words.test(r.slice(1).join("｜")));
 }
-let lastRenderedDate=null,renderSerial=0;
+let lastRenderedDate=null,renderSerial=0,planInputs=null,refreshDiary=null;
 function rowFor(parts){
   if(parts.some(x=>String(x).includes("|")))throw Error("Unescaped field separator");
   return "- "+parts.join(" | ");
@@ -945,29 +938,38 @@ function rewriteMonthGoals(text,key,main){
  const inserted=[rowFor([key,"方向",main])];
  return lines.slice(0,start+1).concat(kept,["",...inserted,""],lines.slice(end)).join("\n");
 }
-async function render(){
+async function render(indexRefresh=false){
   const thisRender=++renderSerial;
   if(!rhythmActive())return;
-  // 「相关页面」在 Home 底部默认收起，不继承上次展开状态。
-  // 异步读取时保留现有内容或加载提示，只有成功拿到最新数据才清屏重画。
-  if(!weekFile){resetLifeBody();label(lifeCore,"请先同步每周计划文件。");return;}
-  let weekTasks,dayTasks,fitnessText="";
+  const lookup=path=>app.vault.getAbstractFileByPath(path);
+  const weekFile=lookup(WEEK_PLAN),fitnessFile=lookup(FITNESS_NOTE),monthGoalFile=lookup(MONTH_GOAL_SOURCE);
+  const mealFile=lookup("Demo/Meta/每日三餐灵感.md");
+  const optional=file=>file?app.vault.read(file).catch(()=>null):null;
+  const cn=Object.fromEntries(new Intl.DateTimeFormat("en-US",{timeZone:"Asia/Shanghai",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",hourCycle:"h23"}).formatToParts(new Date()).filter(p=>p.type!=="literal").map(p=>[p.type,p.value]));
+  const nowDate=[cn.year,cn.month,cn.day].join("-"),dateUTC=Date.parse(nowDate+"T00:00:00Z");
+  const mealKind=Number(cn.hour)<10?"早餐":Number(cn.hour)<16?"午餐":"晚餐";
+  let weekly,fitnessText,monthText,mealText,weekTasks,dayTasks,nextInputs;
   try{
     if(!weekFile)throw Error("Missing weekly file");
-    const weekly=await app.vault.read(weekFile);
+    [weekly,fitnessText,monthText,mealText]=await Promise.all([
+      app.vault.read(weekFile),optional(fitnessFile),optional(monthGoalFile),optional(mealFile)
+    ]);
+    if(thisRender!==renderSerial||!rhythmActive())return;
+    nextInputs=[weekFile,weekly,fitnessFile,fitnessText,monthGoalFile,monthText,mealText,nowDate,mealKind];
+    if(indexRefresh&&planInputs&&nextInputs.every((value,i)=>value===planInputs[i])){
+      await refreshDiary(true);
+      return;
+    }
     weekTasks=list(weekly,"周重点");dayTasks=list(weekly,"确定日期");
-    if(fitnessFile)try{fitnessText=await app.vault.read(fitnessFile);}catch(e){}
   }catch(e){
     if(thisRender===renderSerial&&rhythmActive()){
+      planInputs=null;refreshDiary=null;
       resetLifeBody();
-      label(lifeCore,"生活节奏暂时无法读取，请确认「每周计划」已同步。");
-      
+      label(lifeCore,weekFile?"生活节奏暂时无法读取，请确认「每周计划」已同步。":"请先同步每周计划文件。");
     }
     console.warn("Home 生活节奏读取失败",e);
     return;
   }
-  // 旧一轮异步读取较晚完成时，不能再把「近期安排」叠加到新一轮界面。
-  if(thisRender!==renderSerial||!rhythmActive())return;
   // 在离屏容器构建完整计划，旧卡及近期页签一直保留到全部初始读取完成。
   const draft=lifeCore.ownerDocument.createElement("div");
   // 短动效只由真实用户操作触发；重新渲染和初始同步不播放。
@@ -984,8 +986,6 @@ async function render(){
       if(lifeMotions.get(el)===anim)lifeMotions.delete(el);
     }catch(_){}
   };
-  const cn=Object.fromEntries(new Intl.DateTimeFormat("en-US",{timeZone:"Asia/Shanghai",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",hourCycle:"h23"}).formatToParts(new Date()).filter(p=>p.type!=="literal").map(p=>[p.type,p.value]));
-  const nowDate=[cn.year,cn.month,cn.day].join("-"),dateUTC=Date.parse(nowDate+"T00:00:00Z");
   const day=new Date(dateUTC).getUTCDay();
   const weekMonday=new Date(dateUTC-((day+6)%7)*86400000).toISOString().slice(0,10);
   // EVERYDAY 使用「今日主视觉卡 + 月度辅助信息面板」；数据来源和交互逻辑保持不变。
@@ -1513,29 +1513,13 @@ async function render(){
     }
     return await removeDiaryEntry(date,entry);
   };
-  const syncTodayCompletionChecks=async()=>{
-    if(!todayCheckItems.length)return;
-    const date=beijingDay(),{path}=diaryPathFor(date),file=app.vault.getAbstractFileByPath(path);
-    if(!file)return;
-    let raw="";try{raw=await app.vault.read(file);}catch(e){return;}
-    const heading=new RegExp("^## "+date+"[ \\t]*$","m").exec(raw);
-    if(!heading)return;
-    const dates=/^## (\d{4}-\d{2}-\d{2})[ \t]*$/gm;
-    const start=heading.index+heading[0].length;dates.lastIndex=start;
-    const next=dates.exec(raw),end=next?next.index:raw.length;
-    const lines=new Set(raw.slice(start,end).split(/\r?\n/).map(x=>x.trim()));
-    for(const item of todayCheckItems){
-      const checked=lines.has(completionEntry(item.text));
-      item.check.checked=checked;
-      item.line.classList.toggle("is-completed",checked);
-    }
-  };
   const progressEntry=text=>"- 实际推进："+String(text||"").trim().replace(/[\r\n]+/g," ").slice(0,160);
   const weekDoneEntry=text=>"- 周事项完成："+String(text||"").trim().replace(/[\r\n]+/g," ").slice(0,160);
-  const readDiaryDayLines=async date=>{
+  const readDiaryDayLines=async (date,reads=new Map())=>{
     const {path}=diaryPathFor(date),file=app.vault.getAbstractFileByPath(path);
     if(!file)return new Set();
-    let raw="";try{raw=await app.vault.read(file);}catch(e){return new Set();}
+    if(!reads.has(path))reads.set(path,app.vault.read(file));
+    let raw;try{raw=await reads.get(path);}catch(e){return new Set();}
     const heading=new RegExp("^## "+date+"[ \\t]*$","m").exec(raw);
     if(!heading)return new Set();
     const dates=/^## (\d{4}-\d{2}-\d{2})[ \t]*$/gm;
@@ -1665,19 +1649,28 @@ async function render(){
       });
     });
   };
-  let activitySyncSerial=0;
-  const syncActivityViews=async()=>{
+  let activitySyncSerial=0,shownDays=null;
+  const syncActivityViews=async(onlyChanges=false)=>{
     const serial=++activitySyncSerial;
     const today=beijingDay();
-    const lineSets=await Promise.all(weekDates.map(readDiaryDayLines));
+    const reads=new Map();
+    const lineSets=await Promise.all(weekDates.map(date=>readDiaryDayLines(date,reads)));
     const todayIndex=weekDates.indexOf(today);
-    const todayLines=todayIndex>=0?lineSets[todayIndex]:await readDiaryDayLines(today);
-    if(serial!==activitySyncSerial||thisRender!==renderSerial||!rhythmActive())return;
+    const todayLines=todayIndex>=0?lineSets[todayIndex]:await readDiaryDayLines(today,reads);
+    if(serial!==activitySyncSerial||!rhythmActive()||(!lifeCore.contains(todayPlan)&&thisRender!==renderSerial))return;
+    const days=todayIndex>=0?lineSets:[...lineSets,todayLines];
+    if(onlyChanges&&shownDays?.length===days.length&&days.every((lines,i)=>
+      lines.size===shownDays[i].size&&[...lines].every(line=>shownDays[i].has(line))))return;
+    shownDays=days;
+    for(const {text,check,line} of todayCheckItems){
+      if(check.disabled)continue;
+      check.checked=todayLines.has(completionEntry(text));
+      line.classList.toggle("is-completed",check.checked);
+    }
     applyWeeklyActivity(lineSets,today,todayLines);
     applyTodayProgressSummary(todayLines);
   };
-  // 首次日记回显与月度、餐食读取并行；提交前等待完成，避免可见卡片分段增高。
-  const initialDiarySync=Promise.allSettled([syncTodayCompletionChecks(),syncActivityViews()]);
+
   diarySave.addEventListener("click",async()=>{
     const entry=diaryInput.value;
     if(diaryState.saving||!entry.trim())return;
@@ -1699,10 +1692,9 @@ async function render(){
   // 月度层只保留一个方向。
   const monthKey=nowDate.slice(0,7);
   let goals={main:""},readable=false;
-  if(monthGoalFile){
+  if(monthText!==null){
     try{
-      const source=await app.vault.read(monthGoalFile);
-      goals=parseMonthlyGoal(list(source,"月度目标"),monthKey);
+      goals=parseMonthlyGoal(list(monthText,"月度目标"),monthKey);
       readable=true;
     }catch(e){}
   }
@@ -1792,14 +1784,11 @@ async function render(){
     });
   }
   // 今日完整菜单就绪前，延续最近一次已生成的晚餐；不把旧菜单冒称为今日早餐。
-  const hour=Number(cn.hour);
-  let kind=hour<10?"早餐":hour<16?"午餐":"晚餐";
+  let kind=mealKind;
   let currentChoices=[];
   try{
-    const mealFile=app.vault.getAbstractFileByPath("Demo/Meta/每日三餐灵感.md");
-    if(!mealFile)throw Error("菜单数据尚未同步");
-    const raw=await app.vault.read(mealFile);
-    const records=raw.split(/\r?\n/).map(line=>{
+    if(mealText===null)throw Error("菜单数据尚未同步");
+    const records=mealText.split(/\r?\n/).map(line=>{
       const m=line.match(/^- (\d{4}-\d{2}-\d{2}) \| (早餐|午餐|晚餐) \| ([^|]{1,80}) \| ([^|]{1,24})$/);
       return m?{date:m[1],kind:m[2],name:m[3].trim(),method:m[4].trim()}:null;
     }).filter(Boolean);
@@ -1866,8 +1855,7 @@ async function render(){
     }
   });
 
-  const diaryResults=await initialDiarySync;
-  for(const result of diaryResults)if(result.status==="rejected")console.warn("Home 日记初始回显失败",result.reason);
+  await syncActivityViews();
   if(thisRender!==renderSerial||!rhythmActive())return;
   // 同一同步提交内保留稳定页签、替换两个已完整构建的栏目；不主动写 scrollTop。
   syncDiaryUI();
@@ -1875,6 +1863,8 @@ async function render(){
   lifeCore.append(...draft.children);
   diaryState.owner=rhythmInstance;diaryState.sync=syncDiaryUI;
   
+  planInputs=nextInputs;
+  refreshDiary=syncActivityViews;
   lastRenderedDate=nowDate;
   rhythmInstance.refreshMonthLabel?.();
 }
@@ -1884,16 +1874,34 @@ wbRenderScope.registerInterval(setInterval(()=>{
   const parts=Object.fromEntries(new Intl.DateTimeFormat("en-US",{
     timeZone:"Asia/Shanghai",year:"numeric",month:"2-digit",day:"2-digit"
   }).formatToParts(new Date()).filter(p=>p.type!=="literal").map(p=>[p.type,p.value]));
-  if([parts.year,parts.month,parts.day].join("-")!==lastRenderedDate)void render();
+  if([parts.year,parts.month,parts.day].join("-")!==lastRenderedDate)void render().catch(reportRenderError);
 },60000));
-void render().catch(e=>{
-  if(rhythmActive()){
+function reportRenderError(error){
+  if(rhythmActive()&&!planInputs){
     resetLifeBody();
     label(lifeCore,"今日概览暂时无法显示，请重新打开首页。");
-    
   }
-  console.warn("Home 生活节奏渲染失败",e);
-});
+  console.warn("Home 生活节奏渲染失败",error);
+}
+void render().catch(reportRenderError);
+// DataviewJS 的默认刷新会先清空输出。手机阅读中的这个实例直接更新已挂载的生活卡。
+const component=dv.component,sourcePath=dv.current()?.file?.path;
+if((app.isMobile===true||lifeContainer.ownerDocument.body.classList.contains("is-mobile"))&&
+  sourcePath==="Demo/Home.md"&&component?.container===lifeContainer&&typeof component.script==="string"&&typeof component.render==="function"){
+  const original=component.render,script=component.script,own=Object.getOwnPropertyDescriptor(component,"render");
+  const refresh=function(...args){
+    if(!component.settings?.enableDataviewJs||component.script!==script||!rhythmActive()||
+      root.parentNode!==lifeContainer||!lifeContainer.closest(".markdown-preview-view.workbench"))return original.apply(this,args);
+    rhythmInstance.refreshRecent?.();
+    return render(true).catch(reportRenderError);
+  };
+  if(Reflect.set(component,"render",refresh)){
+    wbRenderScope.register(()=>{
+      if(component.render!==refresh)return;
+      if(own)Object.defineProperty(component,"render",own);else delete component.render;
+    });
+  }
+}
 ```
 
 ```dataviewjs
