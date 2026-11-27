@@ -352,7 +352,7 @@ body.is-mobile .markdown-source-view.workbench .cm-editor > .cm-scroller {
   flex: 1 1 max(280px, 40%);
 }
 
-/* 现代白色展墙，作品原图无画框、衬纸或投影，右侧保持轻量作品墙签。 */
+/* 私人美术馆展墙：原图完整展示，细线画框与克制的作品墙签。 */
 .workbench .wb-daily-painting {
   display: grid;
   grid-template-columns: minmax(0, 1.18fr) minmax(300px, 0.82fr);
@@ -389,11 +389,15 @@ body.is-mobile .markdown-source-view.workbench .cm-editor > .cm-scroller {
   object-position: center;
   box-sizing: border-box;
   padding: 0;
-  background: transparent;
+  background: color-mix(in srgb,var(--wb-gallery-wall) 92%,var(--wb-hairline));
   border: 0;
+  border-radius: 3px;
+  outline:1px solid color-mix(in srgb,var(--wb-mark-ink,var(--text-muted)) 42%,var(--wb-card-border));
+  outline-offset:-1px;
   box-shadow: none;
 }
 .workbench .wb-daily-painting-side {
+  position:relative;
   min-width: 0;
   display: flex;
   flex-direction: column;
@@ -2078,6 +2082,19 @@ body.is-mobile .workbench .wb-daily-painting-side {
   padding-inline:2px;
   border-left:0;
 }
+/* 紧凑展签的短铭牌线使用图文间既有留白，不增加布局高度。 */
+@container wb-home-content (width < 720px) {
+  .workbench .wb-daily-painting-side::before {
+    content:""; position:absolute; top:-5px; left:2px;
+    width:28px; height:1px; background:var(--wb-mark-ink,var(--text-muted));
+    opacity:.48; pointer-events:none;
+  }
+}
+body.is-mobile .workbench .wb-daily-painting-side::before {
+  content:""; position:absolute; top:-5px; left:2px;
+  width:28px; height:1px; background:var(--wb-mark-ink,var(--text-muted));
+  opacity:.48; pointer-events:none;
+}
 body.is-mobile .workbench .wb-daily-painting-desc {
   max-width:none;
 }
@@ -3576,12 +3593,6 @@ body.is-mobile .workbench .wb-infobar .wb-greet,
 :is(body.is-mobile .workbench, .workbench.wb-editorial-mobile) .wb-explore-native > summary,
 :is(body.is-mobile .workbench, .workbench.wb-editorial-mobile) .callout:is([data-callout="seed"],[data-callout="read"]):not(.wb-explore-entry) > .callout-title::after {
   color:var(--wb-muted-text);
-}
-
-/* 2026-11-24 奶油手账视觉规范 */
-/* 用户保留原有近期入口与完成状态；这里只留下画作的微圆角。 */
-.workbench .wb-daily-painting-img {
-  border-radius: 8px;
 }
 
 /* ===== TODAY'S EXPLORATION FINAL · 2026-11-24 =====
