@@ -5349,7 +5349,7 @@ body:not(.is-mobile) .workbench .wb-life-primary-card .wb-today-meta > .wb-meta-
 /* 三页全部内容之后，独立整行居中；随内容滚动，不固定在窗口上。 */
 .workbench .markdown-preview-sizer::after,
 .workbench.markdown-source-view.is-live-preview .cm-sizer::after,
-:is(.wb-yearmap,.wb-monthboard)::after {
+:is(.wb-yearmap,.wb-monthboard)[data-board-ready="true"]::after {
   content:"";
   display:block;
   flex:0 0 100%;
