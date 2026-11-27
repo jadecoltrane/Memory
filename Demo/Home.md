@@ -84,11 +84,10 @@ painting-guide: "背景:戈雅约1800—1807年绘制这幅横幅油画，当时
     if(--guard.refs===0)guard.dispose();
   });
 })();
-// 手机 Home 完整阅读范围：仅当前视图，兼容检查与离开恢复。
+// Home 双端完整阅读范围：仅当前视图，兼容检查与离开恢复。
 (() => {
   const doc=dv.container.ownerDocument,win=doc.defaultView,path=dv.current()?.file?.path;
-  if(!win?.MutationObserver||!["Home.md","Demo/Home.md"].includes(path)||
-    !(app.isMobile===true||doc.body.classList.contains("is-mobile"))||!dv.component?.register)return;
+  if(!win?.MutationObserver||!["Home.md","Demo/Home.md"].includes(path)||!dv.component?.register)return;
   const key=Symbol.for("jade.home.reading.fullRange");
   let source=dv.container,root=null,leaf=null,observedView=null,sizer,pusher,stopWaiting;
   let frame=0,disposed=false,range=null;
@@ -202,6 +201,8 @@ painting-guide: "背景:戈雅约1800—1807年绘制这幅横幅油画，当时
 // 顶部索引诊断：独立保留原告警；健康时不占页眉空间。
 const diagnostic = dv.container.createEl("div", { cls: "wb-header-diagnostics" });
 diagnostic.hidden = true;
+const syncDiagnostic=()=>{
+const draft=diagnostic.ownerDocument.createElement("div");
 const pagesIn = top => dv.pages().where(p => p.file.path.toLowerCase().startsWith("demo/" + top.toLowerCase() + "/"));
 const notes = pagesIn("Notes");
 const works = pagesIn("Works").where(p => p.file.name.replace(/\.md$/i, "").toLowerCase() !== "readme");
@@ -211,18 +212,39 @@ const ctimeOf = pg => pg.created?.ts ?? (pg.created ? new Date(String(pg.created
 // 文件列表对一下,对不上就把话说明白,别让页面默默空着让人以为是没笔记
 const vaultNotes = app.vault.getMarkdownFiles().filter((f) => f.path.toLowerCase().startsWith("demo/notes/")).length;
 if (vaultNotes > notes.length) {
-  diagnostic.createEl("div", {
+  draft.createEl("div", {
     cls: "wb-heartbeat",
     text: `⚠️ Dataview 索引里少了 ${vaultNotes - notes.length} 篇笔记(库里 ${vaultNotes} 篇,索引里只有 ${notes.length} 篇)——按 Cmd+R 重启 Obsidian 重建索引`,
   });
 }
 // Works/ 默认不带 frontmatter,漏写 created 的稿子会从「最新笔记」里静默消失,所以当场点名
 const worksNoCreated = works.array().filter((pg) => ctimeOf(pg) === 0);
-if (worksNoCreated.length) diagnostic.createEl("div", {
+if (worksNoCreated.length) draft.createEl("div", {
   cls: "wb-heartbeat",
   text: `⚠️ Works/ 里 ${worksNoCreated.length} 篇没写 created,不会出现在最新笔记:${worksNoCreated.map((pg) => pg.file.name).join("、")}`,
 });
-diagnostic.hidden = !diagnostic.childElementCount;
+if(diagnostic.innerHTML!==draft.innerHTML)diagnostic.replaceChildren(...draft.children);
+diagnostic.hidden=!diagnostic.childElementCount;
+};
+syncDiagnostic();
+// 索引刷新不清空诊断块，避免隐藏外壳暂时变成网格空行。
+{
+  const component=dv.component,container=dv.container;
+  if(component?.container===container&&typeof component.script==="string"&&typeof component.render==="function"){
+    const original=component.render,script=component.script,own=Object.getOwnPropertyDescriptor(component,"render");
+    const restore=()=>{
+      if(component.render!==refresh)return;
+      if(own)Object.defineProperty(component,"render",own);else delete component.render;
+    };
+    const refresh=function(...args){
+      if(!component.settings?.enableDataviewJs||component.script!==script||diagnostic.parentNode!==container||
+        !container.closest(".markdown-preview-view.workbench")){restore();return original.apply(this,args);}
+      try{syncDiagnostic();}catch(e){console.warn("Home 索引诊断刷新失败",e);}
+      return Promise.resolve();
+    };
+    if(Reflect.set(component,"render",refresh))component.register(restore);
+  }
+}
 ```
 
 ```dataviewjs
