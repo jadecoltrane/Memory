@@ -3350,11 +3350,12 @@ const syncSpreadLayout=()=>{
     if(cards.length!==1)return null;
     let wrapper=cards[0];
     while(wrapper&&wrapper.parentElement!==sizer)wrapper=wrapper.parentElement;
-    return wrapper&&wrapper!==top?{kind,wrapper,card:cards[0]}:null;
+    return {kind,wrapper,card:cards[0]};
   });
   if(rows.some(row=>!row)){clearSpread();return;}
-  // 有些宿主渲染批次把三张 Callout 包进同一个容器；此时用真实卡片做单卡切换兜底。
-  const distinctWrappers=new Set(rows.map(row=>row.wrapper)).size===3;
+  // Callout 可能共用顶层包装，甚至与重逢同属一个包装；这时直接切换真实卡片。
+  const distinctWrappers=rows.every(row=>row.wrapper&&row.wrapper!==top)&&
+    new Set(rows.map(row=>row.wrapper)).size===3;
   spreadWide=preferWide&&distinctWrappers;
   const focusRows=rows.map(({kind,wrapper,card})=>({kind,wrapper:distinctWrappers?wrapper:card}));
   const next=[[sizer,"wb-magazine-spread"],[sizer,spreadWide?"wb-spread-wide":"wb-spread-compact"],...chain.map(node=>[node,"wb-spread-pass"]),[heading,"wb-spread-heading"],[reunion,"wb-spread-reunion"],...focusRows.flatMap(({kind,wrapper})=>[[wrapper,"wb-spread-row"],[wrapper,"wb-spread-"+kind]])];
