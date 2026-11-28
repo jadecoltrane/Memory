@@ -3215,7 +3215,9 @@ const renderReunion = async (container, forceNew = false, direction = -1, startX
   container.replaceChildren();
   const head=container.createEl("div",{cls:"wb-reunion-note-head"});
   head.createEl("span",{cls:"wb-reunion-note-kicker",text:"🎲 随机重逢"});
-  const refresh=head.createEl("button",{cls:"wb-reunion-note-refresh",text:"↻",attr:{type:"button","aria-label":"换一篇随机重逢",title:"换一篇"}});
+  const refresh=head.createEl("button",{cls:"wb-reunion-note-refresh",attr:{type:"button","aria-label":"再遇一篇，换一篇随机重逢",title:"再遇一篇"}});
+  refresh.createEl("span",{cls:"wb-reunion-refresh-icon",attr:{"aria-hidden":"true"}});
+  refresh.createEl("span",{text:"再遇一篇"});
   refresh.onclick=event=>{
     event.preventDefault();event.stopPropagation();
     if(reunionBusy)return;
