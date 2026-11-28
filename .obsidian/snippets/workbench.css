@@ -6365,6 +6365,11 @@ body:not(.is-mobile) .markdown-preview-view.workbench .markdown-preview-sizer > 
   font:400 var(--home-fs-meta) / 1.4 var(--wb-editorial-text);
   cursor:pointer;
 }
+/* NEWS：保留可见的独立键盘按钮，同时将操作对齐到卡片右侧。 */
+.workbench .wb-feed-carousel-mode .wb-reading-controls > .wb-reading-toggle:not([hidden]) {
+  display:block;
+  margin:4px 0 0 auto;
+}
 .workbench .wb-reading-toggle:focus-visible { outline-offset:-2px; }
 .workbench .wb-reading-toggle[hidden] { display:none !important; }
 

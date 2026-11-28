@@ -2981,6 +2981,20 @@ const enhanceFeed=()=>{
         }else body.appendChild(node);
       }
       bindReadingFold(body,[...body.children]);
+      // 新闻卡正文与空白区域都可以切换全文；独立链接/按钮及横滑保持原生交互。
+      const foldToggle=body.querySelector(":scope > .wb-reading-controls > .wb-reading-toggle");
+      let pointerStart=null;
+      item.addEventListener("pointerdown",event=>{
+        pointerStart=event.isPrimary?{x:event.clientX,y:event.clientY}:null;
+      },{passive:true});
+      item.addEventListener("click",event=>{
+        if(!foldToggle||foldToggle.hidden||event.defaultPrevented)return;
+        const target=event.target;
+        if(!(target instanceof Element)||target.closest("a,button,summary,input,textarea,select,[role='button'],[contenteditable='true']"))return;
+        if(pointerStart&&Math.hypot(event.clientX-pointerStart.x,event.clientY-pointerStart.y)>10)return;
+        if(window.getSelection?.()?.toString())return;
+        foldToggle.click();
+      });
       items.push(item);
       const dot=pagination.createEl("button",{cls:"wb-feed-page-dot"+(index===0?" is-active":""),attr:{type:"button","aria-label":"第 "+(index+1)+" 条新闻"}});
       if(index===0)dot.setAttribute("aria-current","true");
