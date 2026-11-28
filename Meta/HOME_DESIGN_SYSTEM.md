@@ -1,6 +1,6 @@
 # Home 设计规范
 
-版本 2.135 · 2026-11-28
+版本 2.136 · 2026-11-28
 
 适用于 Obsidian 正式 Home、Demo 和下文注明的共享组件。以阅读模式验收视觉，实时预览保留编辑能力。设计、功能与历史分别维护于本文、[工作台规范](WORKBENCH.md)和[变更日志](HOME_CHANGELOG.md)。
 
@@ -20,6 +20,7 @@
 | 文件 | 维护内容 |
 |---|---|
 | `Home.md`、`Demo/Home.md` | 五个独立 DataviewJS、Markdown 内容与交互。两页同步维护，Demo 使用独立示例数据、链接和本地状态 |
+| `Meta/dataview/home-doubletap.js` | 两页共用的窗口级防双击逻辑；五块 DataviewJS 都使用 `dv.view` 接入，组件卸载时按引用计数清理监听 |
 | `.obsidian/snippets/workbench.css` | Home 组件、响应式布局、共享控件和关联看板样式。Home 规则限定在 `.workbench` |
 | `.obsidian/snippets/border-reading.css` | 全库共享字族、画布、链接等阅读样式 |
 | `.obsidian/snippets/home-demo.css` | 手机录屏时使用的原生工具栏隐藏片段 |
@@ -90,7 +91,7 @@
 
 ### 阅读入口与手机录屏
 
-全库新开的 Markdown 视图默认阅读模式（`app.json` 的 `defaultViewMode: preview`），既有标签可保留原状态。Home 双击防误触采用窗口级捕获，同一 Home 阅读视图内 550ms、30px 范围的第二次短触不会传递给 Obsidian 的双击编辑处理；延伸／一读的正文第二次点击由阅读按钮接续执行收起，不被宿主截走。超过 12px 移动、长按、多指、文本输入、赏画和实时预览不参与，真实按钮可连续点击。原生编辑入口、文本选择、横纵滑动及捏合缩放保留。桌面双击选字时不由第二次 `click` 触发阅读正文折叠，手机连续短触仍允许展开／收起。
+全库新开的 Markdown 视图默认阅读模式（`app.json` 的 `defaultViewMode: preview`），既有标签可保留原状态。Home 双击防误触通过 `Meta/dataview/home-doubletap.js` 统一维护，五块 DataviewJS 按需加载，使用窗口级捕获，同一 Home 阅读视图内 550ms、30px 范围的第二次短触不会传递给 Obsidian 的双击编辑处理；延伸／一读的正文第二次点击由阅读按钮接续执行收起，不被宿主截走。超过 12px 移动、长按、多指、文本输入、赏画和实时预览不参与，真实按钮可连续点击。原生编辑入口、文本选择、横纵滑动及捏合缩放保留。桌面双击选字时不由第二次 `click` 触发阅读正文折叠，手机连续短触仍允许展开／收起。
 
 录屏片段 `home-demo` 仅隐藏手机活动主区 Home 阅读视图的顶部原生动作栏及底部导航。保持原布局占位和安全区。关闭片段即可恢复两栏。系统状态栏由系统管理。
 
