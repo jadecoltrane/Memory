@@ -2788,7 +2788,13 @@ const enhanceDraw=(card,title,content)=>{
   drawBindings.set(stub,{title,content,attachAnswer});
   setOpen(wasOpen);
 };
-// 今日探索仍沿用自身原生 details；按真实 DOM 重新同步，避免迟到的正文漏掉。
+// 宿主可能复用旧版本增强过的 Callout；只迁移本卡的已知旧阅读控件，保留正文、来源及滚动框。
+const migrateExploreReading=(card,content)=>{
+  for(const node of card.querySelectorAll(".wb-reading-controls,.wb-reading-toggle,.wb-explore-native"))node.remove();
+  for(const meta of content.querySelectorAll(".wb-reading-source-meta"))meta.replaceWith(...meta.childNodes);
+  content.classList.remove("wb-reading-preview-card","wb-reading-collapsed");
+};
+// 抽卡保留独立开合；延伸、一读直接阅读全文。
 const enhanceExplore=()=>{
   for(const kind of ["draw","seed","read"]){
     for(const card of editorialRoot().querySelectorAll('.callout[data-callout="'+kind+'"]')){
@@ -2808,6 +2814,7 @@ const enhanceExplore=()=>{
         enhanceDraw(card,title,content);
         continue;
       }
+      migrateExploreReading(card,content);
       // 把 Markdown 中的核查标记转为轻量可见的行内标签；重复增强不叠加标签。
       for(const badge of card.querySelectorAll(".wb-claim-status"))badge.remove();
       for(const meta of card.querySelectorAll(".wb-claim-meta")){
@@ -2848,7 +2855,6 @@ const enhanceExplore=()=>{
         }
       }
       // 与 NEWS 共用固定正文滚动框；保留原始 DOM、链接与滚动位置。
-      title.querySelector(".wb-explore-native")?.remove();
       if(title.getAttribute("role")==="button")title.removeAttribute("role");
       title.removeAttribute("tabindex");
       title.removeAttribute("aria-expanded");
@@ -3010,7 +3016,8 @@ const syncSpreadLayout=()=>{
 const editorialOwner=Symbol.for("demo.home.editorial.controller");
 const isEditorialMutation=record=>{
   const target=record.target.nodeType===1?record.target:record.target.parentElement;
-  // 分页数字、折叠控件和生成的内容的正常交互不触发重新初始化。
+  // 旧阅读控件迟到时重新迁移；正常来源链接和分页变化不触发重新初始化。
+  if(target?.closest('.callout:is([data-callout="seed"],[data-callout="read"])')&&[...record.addedNodes].some(node=>node.nodeType===1&&(node.matches(".wb-reading-controls,.wb-reading-toggle,.wb-explore-native")||node.querySelector(".wb-reading-controls,.wb-reading-toggle,.wb-explore-native"))))return true;
   if(target?.closest(".wb-feed-track,.wb-feed-pagination,.wb-feed-counter,.wb-explore-native,.wb-draw-answer-toggle,.wb-ticket-stub,.wb-seed-sources,.wb-draw-answer-panel"))return false;
   if(spreadWide&&target?.closest(".wb-reunion-note:not(.wb-reunion-outgoing)"))return true;
   if(target?.closest(editorialSelector))return true;

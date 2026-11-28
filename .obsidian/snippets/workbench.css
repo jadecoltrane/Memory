@@ -4985,7 +4985,7 @@ body:not(.is-mobile) .workbench .wb-life-primary-card .wb-today-meta > .wb-meta-
 /* 开合操作不显示箭头；旧 DOM 及脚本增强前的伪元素也不占位。 */
 .workbench .wb-feed-toggle,
 .workbench .callout[data-callout="draw"] > .callout-title .wb-draw-answer-toggle.wb-action-pill,
-.workbench .callout:is([data-callout="seed"],[data-callout="read"]) > .callout-title .wb-explore-native,
+.workbench .callout:is([data-callout="seed"],[data-callout="read"]) :is(.wb-explore-native,.wb-reading-controls,.wb-reading-toggle),
 .workbench .callout:is([data-callout="draw"],[data-callout="seed"],[data-callout="read"]) > .callout-title .callout-fold {
   display:none !important;
 }
