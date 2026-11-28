@@ -2808,7 +2808,8 @@ const migrateExploreReading=(card,content)=>{
   for(const meta of content.querySelectorAll(".wb-reading-source-meta"))meta.replaceWith(...meta.childNodes);
   content.classList.remove("wb-reading-preview-card","wb-reading-collapsed");
 };
-// 抽卡保留独立开合；延伸、一读直接阅读全文。
+// 抽卡保留独立开合；延伸、一读使用四行原文预览和原位开合。
+const exploreReadingOpen=new Map();
 // 仅把明确标注的原始来源段落移至底栏；不复制正文链接，不猜测链接类型。
 const syncExploreSources=(content,readingScroll,kind)=>{
   let sources=content.querySelector(":scope > .wb-seed-sources");
@@ -2876,6 +2877,8 @@ const enhanceExplore=()=>{
       title.removeAttribute("tabindex");
       title.removeAttribute("aria-expanded");
       const sources=content.querySelector(":scope > .wb-seed-sources");
+      const readingPreview=content.querySelector(":scope > .wb-reading-preview");
+      const readingActions=content.querySelector(":scope > .wb-reading-actions");
       for(const node of content.children)if(node!==sources&&node.hidden)node.hidden=false;
       let readingScroll=content.querySelector(":scope > .wb-reading-scroll");
       if(!readingScroll){
@@ -2883,14 +2886,37 @@ const enhanceExplore=()=>{
         content.insertBefore(readingScroll,sources||null);
       }
       for(const node of [...content.children]){
-        if(node!==heading&&node!==sources&&node!==readingScroll)readingScroll.appendChild(node);
+        if(node!==heading&&node!==sources&&node!==readingScroll&&node!==readingPreview&&node!==readingActions)readingScroll.appendChild(node);
       }
       syncExploreSources(content,readingScroll,kind);
-      if(readingScroll.tabIndex!==0)readingScroll.tabIndex=0;
-      if(readingScroll.getAttribute("role")!=="region")readingScroll.setAttribute("role","region");
-      const label=heading.textContent.trim()||"正文阅读";
-      if(readingScroll.getAttribute("aria-label")!==label)readingScroll.setAttribute("aria-label",label);
-      card.classList.add("wb-explore-entry","wb-explore-"+kind,"wb-icons-ready","wb-explore-expanded","wb-reading-full");
+      // 预览只呈现原文摘录；全文 Markdown、链接与来源保留原始节点。
+      const preview=readingPreview||content.createEl("p",{cls:"wb-reading-preview"});
+      const excerpt=(readingScroll.textContent||"").replace(/\s+/g," ").trim();
+      if(preview.textContent!==excerpt)preview.textContent=excerpt;
+      readingScroll.before(preview);
+      readingScroll.removeAttribute("tabindex");
+      readingScroll.removeAttribute("role");
+      readingScroll.removeAttribute("aria-label");
+      const actions=readingActions||content.createEl("div",{cls:"wb-reading-actions"});
+      const toggle=actions.querySelector(":scope > .wb-reading-expand")||
+        actions.createEl("button",{cls:"wb-reading-expand",attr:{type:"button"}});
+      content.appendChild(actions);
+      // 旧 expanded 类维持来源与 Markdown 回退；实际开合由 wb-reading-open 控制。
+      card.classList.add("wb-explore-entry","wb-explore-"+kind,"wb-icons-ready","wb-explore-expanded","wb-reading-full","wb-reading-foldable");
+      const renderReading=open=>{
+        card.classList.toggle("wb-reading-open",open);
+        toggle.textContent=open?"收起":"展开全文";
+        toggle.setAttribute("aria-expanded",String(open));
+      };
+      const isOpen=exploreReadingOpen.has(kind)?exploreReadingOpen.get(kind):card.classList.contains("wb-reading-open");
+      renderReading(Boolean(isOpen));
+      toggle.onclick=event=>{
+        event.preventDefault();event.stopPropagation();
+        const next=!card.classList.contains("wb-reading-open");
+        exploreReadingOpen.set(kind,next);
+        renderReading(next);
+        if(!next&&card.getBoundingClientRect().top<0)card.scrollIntoView({block:"start",behavior:"auto"});
+      };
       }catch(e){console.warn("Home "+kind+" native details enhancement failed",e);}
     }
   }
@@ -3049,7 +3075,7 @@ const handleExploreTitleClick=event=>{
     if(!card.querySelector(".wb-feed-track"))mountEditorialOnce();
     return;
   }
-  // 延伸、一读只阅读；抽卡副券继续独立处理开合。
+  // 延伸、一读通过底部全文按钮开合；抽卡副券继续独立处理开合。
   if(kind==="draw"&&!card.querySelector(".wb-ticket-stub"))mountEditorialOnce();
 };
 const queueEditorial=()=>{
