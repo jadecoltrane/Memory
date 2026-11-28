@@ -22,7 +22,7 @@ painting-guide: "背景:戈雅约1800—1807年绘制这幅横幅油画，当时
       const target=event.target?.nodeType===1?event.target:event.target?.parentElement;
       if(!target||target.closest(".wb-art-viewer,input,textarea,select,option,[contenteditable]:not([contenteditable=false]),.cm-editor"))return null;
       // 控件连续点击是正常交互；仍在 dblclick 阶段阻止宿主误入编辑。
-      if(skipControls&&target.closest("button,summary,[role=button],[role=tab],.wb-feed-carousel-mode .wb-feed-item"))return null;
+      if(skipControls&&target.closest("button,summary,[role=button],[role=tab],.wb-feed-carousel-mode .wb-feed-item,.callout.wb-reading-full[data-callout='seed'],.callout.wb-reading-full[data-callout='read']"))return null;
       return target.closest(".markdown-preview-view.workbench");
     };
     let touch=null,last=null;
@@ -261,7 +261,7 @@ syncDiagnostic();
       const target=event.target?.nodeType===1?event.target:event.target?.parentElement;
       if(!target||target.closest(".wb-art-viewer,input,textarea,select,option,[contenteditable]:not([contenteditable=false]),.cm-editor"))return null;
       // 控件连续点击是正常交互；仍在 dblclick 阶段阻止宿主误入编辑。
-      if(skipControls&&target.closest("button,summary,[role=button],[role=tab],.wb-feed-carousel-mode .wb-feed-item"))return null;
+      if(skipControls&&target.closest("button,summary,[role=button],[role=tab],.wb-feed-carousel-mode .wb-feed-item,.callout.wb-reading-full[data-callout='seed'],.callout.wb-reading-full[data-callout='read']"))return null;
       return target.closest(".markdown-preview-view.workbench");
     };
     let touch=null,last=null;
@@ -651,7 +651,7 @@ const wbRenderScope=(()=>{
       const target=event.target?.nodeType===1?event.target:event.target?.parentElement;
       if(!target||target.closest(".wb-art-viewer,input,textarea,select,option,[contenteditable]:not([contenteditable=false]),.cm-editor"))return null;
       // 控件连续点击是正常交互；仍在 dblclick 阶段阻止宿主误入编辑。
-      if(skipControls&&target.closest("button,summary,[role=button],[role=tab],.wb-feed-carousel-mode .wb-feed-item"))return null;
+      if(skipControls&&target.closest("button,summary,[role=button],[role=tab],.wb-feed-carousel-mode .wb-feed-item,.callout.wb-reading-full[data-callout='seed'],.callout.wb-reading-full[data-callout='read']"))return null;
       return target.closest(".markdown-preview-view.workbench");
     };
     let touch=null,last=null;
@@ -2006,7 +2006,7 @@ const wbRenderScope=(()=>{
       const target=event.target?.nodeType===1?event.target:event.target?.parentElement;
       if(!target||target.closest(".wb-art-viewer,input,textarea,select,option,[contenteditable]:not([contenteditable=false]),.cm-editor"))return null;
       // 控件连续点击是正常交互；仍在 dblclick 阶段阻止宿主误入编辑。
-      if(skipControls&&target.closest("button,summary,[role=button],[role=tab],.wb-feed-carousel-mode .wb-feed-item"))return null;
+      if(skipControls&&target.closest("button,summary,[role=button],[role=tab],.wb-feed-carousel-mode .wb-feed-item,.callout.wb-reading-full[data-callout='seed'],.callout.wb-reading-full[data-callout='read']"))return null;
       return target.closest(".markdown-preview-view.workbench");
     };
     let touch=null,last=null;
@@ -2681,7 +2681,7 @@ syncFreshness(p);
       const target=event.target?.nodeType===1?event.target:event.target?.parentElement;
       if(!target||target.closest(".wb-art-viewer,input,textarea,select,option,[contenteditable]:not([contenteditable=false]),.cm-editor"))return null;
       // 控件连续点击是正常交互；仍在 dblclick 阶段阻止宿主误入编辑。
-      if(skipControls&&target.closest("button,summary,[role=button],[role=tab],.wb-feed-carousel-mode .wb-feed-item"))return null;
+      if(skipControls&&target.closest("button,summary,[role=button],[role=tab],.wb-feed-carousel-mode .wb-feed-item,.callout.wb-reading-full[data-callout='seed'],.callout.wb-reading-full[data-callout='read']"))return null;
       return target.closest(".markdown-preview-view.workbench");
     };
     let touch=null,last=null;
@@ -2843,6 +2843,26 @@ const refreshReadingFolds=()=>{
     else{readingResize?.unobserve(preview);readingFolds.delete(preview);}
   }
 };
+// 与 NEWS 共用轻触切换：独立按钮和来源链接正常操作；滑动/选字不误触发。
+const cardReadingBindings=new WeakSet();
+const bindCardReadingClick=card=>{
+  if(cardReadingBindings.has(card))return;
+  cardReadingBindings.add(card);
+  let pointerStart=null;
+  card.addEventListener("pointerdown",event=>{
+    pointerStart=event.isPrimary?{x:event.clientX,y:event.clientY}:null;
+  },{passive:true});
+  card.addEventListener("click",event=>{
+    const button=card.querySelector(".wb-reading-toggle");
+    if(!button||button.hidden||event.defaultPrevented)return;
+    const target=event.target;
+    if(!(target instanceof Element)||
+      target.closest("a,button,summary,input,textarea,select,[role='button'],[contenteditable='true'],.wb-seed-sources"))return;
+    if(pointerStart&&Math.hypot(event.clientX-pointerStart.x,event.clientY-pointerStart.y)>10)return;
+    if(card.ownerDocument.getSelection?.()?.toString())return;
+    button.click();
+  });
+};
 const feedTracks=new WeakSet();
 const enhanceFeed=()=>{
   for(const feed of editorialRoot().querySelectorAll('.callout[data-callout="feed"]')){
@@ -2976,20 +2996,7 @@ const enhanceFeed=()=>{
       }
       // 新闻来源在左，正文折叠按钮移入同一来源行的右侧。
       bindReadingFold(body,[...body.children],null,sourceRow);
-      // 新闻卡正文及空白区域切换全文；链接、选字及横滑保持原生交互。
-      const foldToggle=sourceRow.querySelector(":scope > .wb-reading-toggle");
-      let pointerStart=null;
-      item.addEventListener("pointerdown",event=>{
-        pointerStart=event.isPrimary?{x:event.clientX,y:event.clientY}:null;
-      },{passive:true});
-      item.addEventListener("click",event=>{
-        if(!foldToggle||foldToggle.hidden||event.defaultPrevented)return;
-        const target=event.target;
-        if(!(target instanceof Element)||target.closest("a,button,summary,input,textarea,select,[role='button'],[contenteditable='true']"))return;
-        if(pointerStart&&Math.hypot(event.clientX-pointerStart.x,event.clientY-pointerStart.y)>10)return;
-        if(window.getSelection?.()?.toString())return;
-        foldToggle.click();
-      });
+      bindCardReadingClick(item);
       items.push(item);
       const dot=pagination.createEl("button",{cls:"wb-feed-page-dot"+(index===0?" is-active":""),attr:{type:"button","aria-label":"第 "+(index+1)+" 条新闻"}});
       if(index===0)dot.setAttribute("aria-current","true");
@@ -3244,6 +3251,7 @@ const enhanceExplore=()=>{
       bindReadingFold(content,[...content.children].filter(node=>
         node!==heading&&node!==sources&&!node.classList.contains("wb-reading-controls")),sources);
       card.classList.add("wb-explore-entry","wb-explore-"+kind,"wb-icons-ready","wb-explore-expanded","wb-reading-full");
+      bindCardReadingClick(card);
       }catch(e){console.warn("Home "+kind+" native details enhancement failed",e);}
     }
   }

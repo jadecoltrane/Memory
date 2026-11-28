@@ -6383,6 +6383,11 @@ body:not(.is-mobile) .markdown-preview-view.workbench .markdown-preview-sizer > 
   font:400 var(--home-fs-meta) / 1.4 var(--wb-editorial-text);
   cursor:pointer;
 }
+.workbench .callout:is([data-callout="seed"],[data-callout="read"]).wb-reading-full .wb-reading-controls > .wb-reading-toggle:not([hidden]) {
+  display:block;
+  margin-inline-start:auto;
+  text-align:right;
+}
 .workbench .wb-reading-toggle:focus-visible { outline-offset:-2px; }
 .workbench .wb-reading-toggle[hidden] { display:none !important; }
 
