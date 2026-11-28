@@ -3562,19 +3562,6 @@ body.is-mobile .workbench .wb-infobar .wb-greet,
 
 
 
-/* Source Markdown retains the evidence labels; rendered articles show light inline chips. */
-.workbench .callout:is([data-callout="seed"],[data-callout="read"]) .wb-claim-badge {
-  align-items:center;
-  box-sizing:border-box;
-  margin-right:3px;
-  padding:1px 6px;
-  border-radius:6px;
-  border:1px solid color-mix(in srgb,var(--wb-hairline) 55%,transparent);
-  background:var(--wb-surface);
-  
-  white-space:nowrap;
-  vertical-align:baseline;
-}
 .workbench .callout[data-callout="read"] > .callout-content > p:first-of-type > a:first-child {
   margin-right:3px;
 }
@@ -3693,20 +3680,26 @@ body.is-mobile .workbench .wb-explore-native > summary:focus-visible,
   font-weight:var(--wb-editorial-body-weight) !important;
   font-family:var(--wb-editorial-ui);
 }
-/* 兼容旧渲染节点，核查状态不再作为 Home 可见标签。 */
+/* 清理旧渲染元信息，新的事实／推论标签在正文内显示。 */
 .workbench .wb-claim-status,
 .workbench .wb-claim-meta:not(:has(a)) {
   display:none !important;
 }
 .workbench .callout:is([data-callout="seed"],[data-callout="read"]) .wb-claim-badge {
   display:inline;
-  margin:0;
+  margin:0 5px 0 0;
   padding:0;
   border:0;
   background:transparent;
   color:var(--wb-muted-text);
-  font-weight:var(--wb-editorial-body-weight);
+  font-size:var(--home-fs-meta);
+  font-weight:600;
   font-family:var(--wb-editorial-ui);
+  white-space:nowrap;
+}
+.workbench .callout:is([data-callout="seed"],[data-callout="read"]) .wb-claim-badge[data-claim-kind="inference"] {
+  font-weight:400;
+  opacity:.8;
 }
 
 /* 探索各卡使用统一 16px 内距；不再使用目录式跨卡分隔线。 */
@@ -3993,7 +3986,7 @@ body.is-mobile .workbench .wb-action-pill:not(:disabled):active,
   max-height:260px;
   overflow-x:hidden;
   overflow-y:auto;
-  overscroll-behavior-y:contain;
+  overscroll-behavior-y:auto;
   -webkit-overflow-scrolling:touch;
 }
 .workbench .wb-feed-carousel-mode .wb-feed-detail-body > p {
@@ -6359,7 +6352,7 @@ body:not(.is-mobile) .markdown-preview-view.workbench .markdown-preview-sizer > 
     max-height:min(36svh,260px) !important;
     overflow-x:hidden !important;
     overflow-y:auto !important;
-    overscroll-behavior-y:contain;
+    overscroll-behavior-y:auto;
     -webkit-overflow-scrolling:touch;
   }
   .workbench .wb-feed-carousel-mode .wb-feed-full .wb-feed-detail-body,
@@ -6376,7 +6369,7 @@ body.is-mobile .workbench .callout:is([data-callout="seed"],[data-callout="read"
   max-height:min(36svh,260px) !important;
   overflow-x:hidden !important;
   overflow-y:auto !important;
-  overscroll-behavior-y:contain;
+  overscroll-behavior-y:auto;
   -webkit-overflow-scrolling:touch;
 }
 body.is-mobile .workbench .wb-feed-carousel-mode .wb-feed-full .wb-feed-detail-body,
