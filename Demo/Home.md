@@ -95,7 +95,7 @@ try {
     const signature=px(sig.height)+px(sig.marginTop)+px(sig.marginBottom);
     const tail=root.scrollHeight-(last-rr.top+root.scrollTop)-signature;
     const outside=Math.max(0,(win.visualViewport?.height||win.innerHeight)+(win.visualViewport?.offsetTop||0)-rr.bottom);
-    if(tail+outside<70){clearTailProbe();return;}
+    // 到底即显示只读尺寸：异常空白可能在 sizer 外部，不能用单一 tail 阈值过滤。
     const sections=leaf?.view?.previewMode?.renderer?.sections||[];
     const mounted=sections.filter(section=>section.el?.parentElement===sizer).length;
     if(!probeBox){
