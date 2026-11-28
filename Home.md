@@ -63,12 +63,15 @@ try {
     // 若反复开关 wb-full-range-ready，文档高度会振荡，手机滚动条随之抽搐。
     // Dataview 清空并重建块内 DOM 时也不撤补偿，离开视图或完整范围失效时再释放。
     if(root.classList.contains("wb-full-range-ready"))return;
-    const shown=renderer.sections.filter(section=>section.shown!==false);
-    const complete=shown.length>0&&shown.every(section=>section.shown===true&&section.rendered&&
-      section.computed&&section.el?.parentElement===sizer)&&(
-      parseFloat(pusher.style.marginBottom)===0||
-      renderer.sections.every(section=>section.rendered&&section.computed&&section.el?.parentElement===sizer));
-    // 所有段落确已挂载时，残留 pusher 行内估高不再阻止收紧页尾。
+    // 全部段落已真实挂载时，无需等待宿主对隐藏探索卡的 computed 标记或残余估高。
+    // 若仍有未挂载段落，则保留旧的严格就绪条件与宿主虚拟补偿。
+    const sections=renderer.sections;
+    const mounted=section=>section.rendered&&section.el?.parentElement===sizer;
+    const shown=sections.filter(section=>section.shown!==false);
+    const complete=sections.length>0&&(
+      sections.every(mounted)||
+      (shown.length>0&&shown.every(section=>section.shown===true&&section.computed&&mounted(section))&&
+       parseFloat(pusher.style.marginBottom)===0));
     if(complete)root.classList.add("wb-full-range-ready");
   };
   const selector=".markdown-preview-view.workbench";
@@ -101,6 +104,8 @@ try {
     const nextSizer=root?.querySelector(":scope > .markdown-preview-sizer");
     const nextPusher=nextSizer?.querySelector(":scope > .markdown-preview-pusher");
     if(observedView!==leaf.view.containerEl||sizer!==nextSizer||pusher!==nextPusher){
+      // 宿主替换测量节点后，旧节点的就绪状态不能沿用到新节点。
+      root?.classList.remove("wb-full-range-ready");
       observedView=leaf.view.containerEl;sizer=nextSizer;pusher=nextPusher;
       observer.disconnect();
       observer.observe(observedView,{childList:true,subtree:true});
@@ -3223,7 +3228,6 @@ const renderReunion = async (container, forceNew = false, direction = -1, startX
   const head=container.createEl("div",{cls:"wb-reunion-note-head"});
   head.createEl("span",{cls:"wb-reunion-note-kicker",text:"🎲 随机重逢"});
   const refresh=head.createEl("button",{cls:"wb-reunion-note-refresh",attr:{type:"button","aria-label":"再遇一篇，换一篇随机重逢",title:"再遇一篇"}});
-  refresh.createEl("span",{cls:"wb-reunion-refresh-icon",attr:{"aria-hidden":"true"}});
   refresh.createEl("span",{text:"再遇一篇"});
   refresh.onclick=event=>{
     event.preventDefault();event.stopPropagation();
@@ -3244,11 +3248,10 @@ const renderReunion = async (container, forceNew = false, direction = -1, startX
   };
   if(days!==null&&days>0){
     stamp.createEl("span",{cls:"wb-reunion-note-date",text:String(days)});
-    stamp.createEl("span",{text:" 天前 · 重逢"});
+    stamp.createEl("span",{text:" 天 · 去重逢"});
   } else {
-    stamp.createEl("span",{text:days===0?"今天 · 重逢":"重逢"});
+    stamp.createEl("span",{text:days===0?"今天 · 去重逢":"去重逢"});
   }
-  stamp.createEl("span",{cls:"wb-reunion-open-arrow",text:"↗",attr:{"aria-hidden":"true"}});
   container.onclick=event=>{
     if(reunionBusy||Date.now()<reunionSuppressUntil||event.target.closest?.("button,a,input")||String(reunionView.getSelection?.()||""))return;
     void changeReunion(-1,0,container.ownerDocument.activeElement===main?"main":null);
