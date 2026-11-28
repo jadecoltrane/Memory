@@ -2820,6 +2820,9 @@ const bindReadingFold=(body,nodes,before=null,footer=null)=>{
     controls.createEl("div",{cls:"wb-reading-preview"});
     controls.createEl("button",{cls:"wb-reading-toggle",attr:{type:"button","aria-expanded":"false",hidden:""}});
     body.insertBefore(controls,before);
+  }else if(before&&controls.nextElementSibling!==before){
+    // 来源栏与阅读框分离后，预览始终在正文框前面。
+    body.insertBefore(controls,before);
   }
   const preview=controls.firstElementChild;
   const button=controls.querySelector(":scope > .wb-reading-toggle")||
@@ -3226,7 +3229,8 @@ const enhanceExplore=()=>{
         if(m)node.textContent=(node.textContent||"").slice(m[0].length);
       }
       const heading=content.querySelector(":scope > h4");
-      if(!heading||!content.querySelector(":scope > p"))continue;
+      // 允许重复增强：原始段落已经进入独立滚动框时继续复用。
+      if(!heading||!content.querySelector(":scope > p,:scope > .wb-reading-scroll > p"))continue;
       if((kind==="seed"||kind==="read")&&!content.querySelector(".wb-seed-sources")){
         const links=[...content.querySelectorAll("a[href]")].slice(0,2);
         if(links.length){
@@ -3257,8 +3261,16 @@ const enhanceExplore=()=>{
         }
         sources.prepend(meta);
       }
-      bindReadingFold(content,[...content.children].filter(node=>
-        node!==heading&&node!==sources&&!node.classList.contains("wb-reading-controls")),sources);
+      // 仅正文内滚：分类标题、四行预览和底部来源／收起操作不滚动。
+      let readingScroll=content.querySelector(":scope > .wb-reading-scroll");
+      if(!readingScroll){
+        readingScroll=content.createEl("div",{cls:"wb-reading-scroll"});
+        content.insertBefore(readingScroll,sources||content.querySelector(":scope > .wb-reading-controls"));
+      }
+      for(const node of [...content.children]){
+        if(node!==heading&&node!==sources&&node!==readingScroll&&!node.classList.contains("wb-reading-controls"))readingScroll.appendChild(node);
+      }
+      bindReadingFold(content,[...readingScroll.children],readingScroll,sources);
       card.classList.add("wb-explore-entry","wb-explore-"+kind,"wb-icons-ready","wb-explore-expanded","wb-reading-full");
       bindCardReadingClick(card);
       }catch(e){console.warn("Home "+kind+" native details enhancement failed",e);}
