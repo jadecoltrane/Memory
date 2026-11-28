@@ -3974,40 +3974,27 @@ body.is-mobile .workbench .wb-action-pill:not(:disabled):active,
   max-height:calc(2 * 1.6 * 1em);
   -webkit-line-clamp:2;
 }
-/* 预留高度移到整段折叠内容末端，而不是短标题与摘要之间。 */
-.workbench .wb-feed-carousel-mode .wb-feed-item:not(.is-open) .wb-feed-head {
-  min-height:calc(var(--wb-feed-meta-row-height) + var(--wb-feed-meta-title-gap) + 2 * 1.45 * var(--home-fs-title) + var(--wb-editorial-title-body-gap) + 2 * 1.6 * var(--home-fs-body)) !important;
-}
-.workbench .wb-feed-carousel-mode .wb-feed-item.is-open .wb-feed-headline {
-  display:block;
-  min-height:0;
-}
-.workbench .wb-feed-carousel-mode .wb-feed-item.is-open .wb-feed-preview { display:none !important; }
-.workbench .wb-feed-carousel-mode .wb-feed-detail {
-  display:grid;
-  grid-template-rows:0fr;
-  opacity:0;
-  visibility:hidden;
-  pointer-events:none;
-  transition:grid-template-rows 250ms ease,opacity 250ms ease,visibility 0s linear 250ms;
-}
-.workbench .wb-feed-carousel-mode .wb-feed-item.is-open > .wb-feed-detail {
-  grid-template-rows:1fr;
-  opacity:1;
-  visibility:visible;
-  pointer-events:auto;
-  transition:grid-template-rows 250ms ease,opacity 250ms ease,visibility 0s linear;
-}
+/* NEWS 不再开合，正文始终显示；不为旧折叠摘要预留高度。 */
+.workbench .wb-feed-carousel-mode .wb-feed-detail { display:block; }
 .workbench .wb-feed-carousel-mode .wb-feed-detail-inner {
-  min-height:0;
   min-width:0;
-  overflow:hidden;
+  overflow:visible;
   padding:0 !important;
   margin:0 !important;
 }
 .workbench .wb-feed-carousel-mode .wb-feed-detail-body {
   padding-top:var(--wb-editorial-title-body-gap);
   overflow-wrap:anywhere;
+}
+/* 全宽四列和紧凑横滑共用固定阅读区，长文只在正文内滚动。 */
+.workbench .wb-feed-carousel-mode .wb-feed-full .wb-feed-detail-body {
+  box-sizing:border-box;
+  height:260px;
+  max-height:260px;
+  overflow-x:hidden;
+  overflow-y:auto;
+  overscroll-behavior-y:contain;
+  -webkit-overflow-scrolling:touch;
 }
 .workbench .wb-feed-carousel-mode .wb-feed-detail-body > p {
   margin:0 0 8px;
@@ -4519,15 +4506,10 @@ body.is-mobile .workbench .wb-life-core.wb-life-mockup-layout {
     scroll-snap-align:none;
   }
   body:not(.is-mobile) .workbench:not(.wb-editorial-mobile) .wb-feed-carousel-mode .wb-feed-end-spacer { display:none; }
-  /* 旧缓存 NEWS 收起态的尺寸兜底；现行全文卡为 is-open / wb-feed-full，自然等高。 */
-  body:not(.is-mobile) .workbench:not(.wb-editorial-mobile) .wb-feed-carousel-mode .wb-feed-item:not(.is-open) .wb-feed-head {
-    height:calc(var(--wb-feed-meta-row-height) + var(--wb-feed-meta-title-gap) + 2 * 1.45 * var(--home-fs-title) + var(--wb-editorial-title-body-gap) + 2 * 1.6 * var(--home-fs-body)) !important;
-  }
   body:not(.is-mobile) .workbench:not(.wb-editorial-mobile) .wb-feed-carousel-mode .wb-feed-card-meta {
     flex:0 0 auto;
   }
-  body:not(.is-mobile) .workbench:not(.wb-editorial-mobile) .wb-feed-carousel-mode .wb-feed-headline,
-  body:not(.is-mobile) .workbench:not(.wb-editorial-mobile) .wb-feed-carousel-mode .wb-feed-item.is-open .wb-feed-headline {
+  body:not(.is-mobile) .workbench:not(.wb-editorial-mobile) .wb-feed-carousel-mode .wb-feed-headline {
     flex:0 0 auto;
     min-height:0;
   }
@@ -6331,10 +6313,6 @@ body:not(.is-mobile) .markdown-preview-view.workbench .markdown-preview-sizer > 
 .workbench .wb-feed-carousel-mode .wb-feed-full .wb-feed-headline {
   display:block !important; -webkit-line-clamp:unset !important; max-height:none !important; overflow:visible !important;
 }
-.workbench .wb-feed-carousel-mode .wb-feed-full > .wb-feed-detail {
-  display:block; opacity:1; visibility:visible; pointer-events:auto; transition:none;
-}
-.workbench .wb-feed-carousel-mode .wb-feed-full .wb-feed-detail-inner { overflow:visible; }
 :is(.workbench,body.is-mobile .workbench,.workbench.wb-editorial-mobile,body:not(.is-mobile) .workbench:not(.wb-editorial-mobile)) .callout[data-callout="feed"]:not(.wb-feed-frontpage-mode) > .callout-content > p { display:block !important; }
 :is(.workbench,body.is-mobile .workbench,.workbench.wb-editorial-mobile,body:not(.is-mobile) .workbench:not(.wb-editorial-mobile)) .callout:is([data-callout="seed"],[data-callout="read"]).wb-reading-full,
 :is(.workbench,body.is-mobile .workbench,.workbench.wb-editorial-mobile,body:not(.is-mobile) .workbench:not(.wb-editorial-mobile)) .callout:is([data-callout="seed"],[data-callout="read"]).wb-reading-full > .callout-title {
@@ -6374,6 +6352,7 @@ body:not(.is-mobile) .markdown-preview-view.workbench .markdown-preview-sizer > 
   overflow-wrap:anywhere;
 }
 @container wb-home-content (width < 768px) {
+  .workbench .wb-feed-carousel-mode .wb-feed-full .wb-feed-detail-body { height:min(36svh,260px) !important; }
   .workbench .wb-feed-carousel-mode .wb-feed-full .wb-feed-detail-body:not(.wb-reading-collapsed),
   .workbench .callout:is([data-callout="seed"],[data-callout="read"]).wb-reading-full > .callout-content:not(.wb-reading-collapsed) > .wb-reading-scroll {
     max-height:min(36svh,260px) !important;
@@ -6388,6 +6367,7 @@ body:not(.is-mobile) .markdown-preview-view.workbench .markdown-preview-sizer > 
   .workbench .callout:is([data-callout="seed"],[data-callout="read"]).wb-reading-full .wb-reading-scroll::-webkit-scrollbar { display:none; }
 }
 /* Obsidian 移动端平板宽度超出紧凑断点时，仍只给正文限高。 */
+body.is-mobile .workbench .wb-feed-carousel-mode .wb-feed-full .wb-feed-detail-body { height:min(36svh,260px) !important; }
 body.is-mobile .workbench .wb-feed-carousel-mode .wb-feed-full .wb-feed-detail-body:not(.wb-reading-collapsed),
 body.is-mobile .workbench .callout:is([data-callout="seed"],[data-callout="read"]).wb-reading-full > .callout-content:not(.wb-reading-collapsed) > .wb-reading-scroll {
   max-height:min(36svh,260px) !important;
