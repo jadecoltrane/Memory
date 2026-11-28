@@ -4084,11 +4084,12 @@ body.is-mobile .workbench .wb-action-pill:not(:disabled):active,
   height:4px;
   border-radius:999px;
   background:var(--wb-feed-dot-inactive);
-  transition:width 150ms ease,background-color 150ms ease;
+  transform:scaleX(1);
+  transition:transform 150ms ease,background-color 150ms ease;
 }
 .workbench .wb-feed-carousel-mode .wb-feed-page-dot::after { content:none !important; display:none !important; }
 .workbench .wb-feed-carousel-mode .wb-feed-page-dot.is-active::before {
-  width:14px;
+  transform:scaleX(3.5);
   background:var(--wb-feed-dot-active);
 }
 .workbench .wb-feed-carousel-mode :is(.wb-feed-head,.wb-feed-page-dot,.wb-feed-track):focus-visible {
@@ -6603,10 +6604,6 @@ body.is-mobile .workbench dialog.wb-art-viewer {
 .workbench .wb-art-viewer-guide > p.wb-painting-guide-source { margin:18px 0 0; }
 .workbench .wb-art-viewer :is(button,.wb-art-viewer-viewport,.wb-art-viewer-guide):focus-visible { outline:2px solid var(--interactive-accent); outline-offset:-2px; }
 @media (prefers-reduced-motion:no-preference) {
-  .workbench .wb-feed-carousel-mode .wb-feed-page-dot[style*="--wb-dot-width"]::before {
-    width:var(--wb-dot-width); background:color-mix(in srgb,var(--wb-feed-dot-active) var(--wb-dot-ink),var(--wb-feed-dot-inactive));
-    transition:none;
-  }
   .workbench :is(button.wb-action-pill,button.wb-month-save) { scale:1; transition:scale 150ms var(--wb-ease),background-color 150ms ease,color 150ms ease; }
   .workbench :is(button.wb-action-pill,button.wb-month-save):not(:disabled):active { scale:.98; }
   .workbench .wb-ticket.wb-explore-entry .wb-draw-answer-body { translate:0 -3px; transition:translate 250ms var(--wb-ease); }

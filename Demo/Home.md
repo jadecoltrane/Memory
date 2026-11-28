@@ -2907,9 +2907,8 @@ const enhanceFeed=()=>{
     // CSS 决定静态网格或紧凑横轨；桌面完全不参与轮播状态更新。
     const view=feed.ownerDocument.defaultView||window;
     const isGrid=()=>view.getComputedStyle(track).display==="grid";
-    let active=initialIndex,frame=0,lastWidth=0,lastGrid=null;
+    let active=initialIndex,renderedPage=-1,frame=0,lastWidth=0,lastGrid=null;
     const setFeedAttr=(node,name,value)=>{if(value===null){if(node.hasAttribute(name))node.removeAttribute(name);}else if(node.getAttribute(name)!==value)node.setAttribute(name,value);};
-    const setFeedStyle=(node,name,value)=>{if(node.style.getPropertyValue(name)!==value)node.style.setProperty(name,value);};
     const offset=item=>item.getBoundingClientRect().left-track.getBoundingClientRect().left+track.scrollLeft-(parseFloat(getComputedStyle(track).paddingLeft)||0);
     const updatePage=()=>{
       frame=0;
@@ -2920,33 +2919,19 @@ const enhanceFeed=()=>{
         if(distance<best){best=distance;nearest=i;}
       }
       active=nearest;
-      // 分页外观按相邻吸附点间的真实滚动距离连续插值；语义仍为最近页。
-      const maxScroll=Math.max(0,track.scrollWidth-track.clientWidth);
-      const anchors=items.map((item,i)=>({i,x:Math.max(0,Math.min(maxScroll,offset(item)))}));
-      const position=Math.max(0,Math.min(maxScroll,track.scrollLeft));
-      let left=anchors[0],right=anchors[0],fraction=0;
-      for(let a=1;a<anchors.length;a++){
-        right=anchors[a];
-        if(position<=right.x||a===anchors.length-1){
-          left=anchors[a-1];
-          const distance=right.x-left.x;
-          fraction=distance>0?Math.max(0,Math.min(1,(position-left.x)/distance)):0;
-          break;
-        }
-      }
-      // 相同分页位置不重复改写 DOM；保留原连续插值及无障碍语义。
+      // 滑动时只在最近新闻发生变化时更新分页，避免每帧写样式触发滚动条重绘。
+      if(renderedPage===nearest)return;
+      renderedPage=nearest;
       const currentText=String(active+1),totalText=" / "+items.length;
       if(current.textContent!==currentText)current.textContent=currentText;
       if(total.textContent!==totalText)total.textContent=totalText;
       dots.forEach((dot,i)=>{
+        const selected=i===active;
         if(dot.hidden)dot.hidden=false;
         if(dot.tabIndex!==0)dot.tabIndex=0;
         setFeedAttr(dot,"aria-hidden",null);
-        if(dot.classList.contains("is-active")!==(i===active))dot.classList.toggle("is-active",i===active);
-        const weight=left?.i===right?.i?(i===active?1:0):i===left?.i?1-fraction:i===right?.i?fraction:0;
-        setFeedStyle(dot,"--wb-dot-width",(4+10*weight).toFixed(2)+"px");
-        setFeedStyle(dot,"--wb-dot-ink",(100*weight).toFixed(1)+"%");
-        setFeedAttr(dot,"aria-current",i===active?"true":null);
+        if(dot.classList.contains("is-active")!==selected)dot.classList.toggle("is-active",selected);
+        setFeedAttr(dot,"aria-current",selected?"true":null);
       });
     };
     const go=(index,instant=false)=>{
