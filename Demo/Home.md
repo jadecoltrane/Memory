@@ -2798,6 +2798,7 @@ const readingFolds=new Map();
 const syncReadingFold=preview=>{
   const controls=preview.parentElement,body=controls.parentElement;
   const button=controls.querySelector(":scope > .wb-reading-toggle")||
+    body.querySelector(":scope > .wb-seed-sources > .wb-reading-toggle")||
     body.parentElement?.querySelector(":scope > .wb-feed-source > .wb-reading-toggle");
   if(!button||!preview.clientWidth)return;
   const long=preview.scrollHeight-preview.clientHeight>1;
@@ -3248,6 +3249,14 @@ const enhanceExplore=()=>{
       title.removeAttribute("aria-expanded");
       for(const node of content.children)if(!node.classList.contains("wb-reading-controls"))node.hidden=false;
       const sources=content.querySelector(":scope > .wb-seed-sources");
+      if(sources&&!sources.querySelector(":scope > .wb-reading-source-meta")){
+        // 来源与展开按钮共用底栏，单行不足时仅截短来源，不挤走操作。
+        const meta=sources.createEl("span",{cls:"wb-reading-source-meta"});
+        for(const node of [...sources.childNodes]){
+          if(node!==meta&&!(node.nodeType===1&&node.classList.contains("wb-reading-toggle")))meta.appendChild(node);
+        }
+        sources.prepend(meta);
+      }
       bindReadingFold(content,[...content.children].filter(node=>
         node!==heading&&node!==sources&&!node.classList.contains("wb-reading-controls")),sources);
       card.classList.add("wb-explore-entry","wb-explore-"+kind,"wb-icons-ready","wb-explore-expanded","wb-reading-full");
@@ -3616,6 +3625,8 @@ const renderReunion = async (container, forceNew = false, direction = -1, startX
   main.createEl("div",{cls:"wb-reunion-note-title",text:pick.file.name});
   main.createEl("div",{cls:"wb-reunion-note-excerpt",text:snippet||"暂无可用摘录"});
   const foot=container.createEl("div",{cls:"wb-reunion-note-foot"});
+  const folder=String(pick.file.folder||"").split("/").filter(Boolean).pop();
+  foot.createEl("span",{cls:"wb-reunion-note-mark",text:folder&&folder.toLowerCase()!=="notes"?folder:"笔记库"});
   const stamp=foot.createEl("button",{cls:"wb-reunion-note-stamp",attr:{type:"button","aria-label":"打开原笔记："+pick.file.name,title:"打开原笔记"}});
   stamp.onclick=event=>{
     event.preventDefault();event.stopPropagation();
@@ -3627,8 +3638,7 @@ const renderReunion = async (container, forceNew = false, direction = -1, startX
   } else {
     stamp.createEl("span",{text:days===0?"今天 · 重逢":"重逢"});
   }
-  const folder=String(pick.file.folder||"").split("/").filter(Boolean).pop();
-  foot.createEl("span",{cls:"wb-reunion-note-mark",text:folder&&folder.toLowerCase()!=="notes"?folder:"笔记库"});
+  stamp.createEl("span",{cls:"wb-reunion-open-arrow",text:"↗",attr:{"aria-hidden":"true"}});
   container.onclick=event=>{
     if(reunionBusy||Date.now()<reunionSuppressUntil||event.target.closest?.("button,a,input")||String(reunionView.getSelection?.()||""))return;
     void changeReunion(-1,0,container.ownerDocument.activeElement===main?"main":null);
