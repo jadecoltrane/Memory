@@ -6046,7 +6046,7 @@ body.is-mobile .workbench .wb-life-core.wb-life-tabbed > .wb-life-support-panel 
   line-height:1.6 !important; color:var(--wb-editorial-reading-color) !important; overflow-wrap:anywhere;
 }
 :is(body:not(.is-mobile) .workbench:not(.wb-editorial-mobile),body.is-mobile .workbench,.workbench.wb-editorial-mobile,.workbench) .markdown-preview-sizer.wb-magazine-spread > .wb-spread-row .callout:is([data-callout="seed"],[data-callout="read"]) > .callout-content > .wb-seed-sources:not([hidden]) {
-  display:flex !important; align-items:center; justify-content:space-between; gap:8px; min-width:0; margin-top:8px !important; padding-top:0;
+  display:block !important; min-width:0; margin-top:8px !important; padding-top:0; text-align:left;
   font-family:var(--wb-editorial-ui) !important; font-size:var(--home-fs-meta) !important;
   line-height:1.4 !important; white-space:normal !important; overflow-wrap:anywhere; color:var(--text-muted);
 }
@@ -6073,8 +6073,8 @@ body.is-mobile .workbench .wb-life-core.wb-life-tabbed > .wb-life-support-panel 
   color:color-mix(in srgb,var(--interactive-accent,var(--color-accent)) 15%,transparent);
   pointer-events:none;
 }
-/* 重逢专属文字按钮：换篇与打开原笔记共享同一纸色、实线边框和规格。 */
-.workbench .wb-reunion-section button:is(.wb-reunion-note-refresh,.wb-reunion-note-stamp) {
+/* 重逢专属文字按钮：打开原笔记，保留纸色、实线细框。 */
+.workbench .wb-reunion-section button.wb-reunion-note-stamp {
   appearance:none; -webkit-appearance:none;
   display:inline-flex !important; flex:0 0 auto; align-items:center; justify-content:center;
   gap:4px; width:auto !important; min-width:0 !important;
@@ -6089,10 +6089,10 @@ body.is-mobile .workbench .wb-life-core.wb-life-tabbed > .wb-life-support-panel 
 }
 .workbench .wb-reunion-section button.wb-reunion-note-stamp { margin-inline-start:auto !important; }
 .workbench .wb-reunion-section button.wb-reunion-note-stamp span { font-family:inherit !important; line-height:inherit !important; }
-.workbench .wb-reunion-section button:is(.wb-reunion-note-refresh,.wb-reunion-note-stamp):focus-visible { outline:2px solid var(--interactive-accent); outline-offset:2px; }
-.workbench .wb-reunion-note[aria-busy="true"] button:is(.wb-reunion-note-refresh,.wb-reunion-note-stamp) { opacity:.6; cursor:wait; }
+.workbench .wb-reunion-section button.wb-reunion-note-stamp:focus-visible { outline:2px solid var(--interactive-accent); outline-offset:2px; }
+.workbench .wb-reunion-note[aria-busy="true"] button.wb-reunion-note-stamp { opacity:.6; cursor:wait; }
 @media (hover:hover) and (pointer:fine) {
-  .workbench .wb-reunion-section button:is(.wb-reunion-note-refresh,.wb-reunion-note-stamp):hover { background:color-mix(in srgb,var(--wb-card-surface) 86%,var(--wb-text-accent-ink)) !important; }
+  .workbench .wb-reunion-section button.wb-reunion-note-stamp:hover { background:color-mix(in srgb,var(--wb-card-surface) 86%,var(--wb-text-accent-ink)) !important; }
 }
 
 /* 桌面探索无框目录：仅宽屏阅读模式生效；手机及窄窗原规则不变。 */
@@ -6270,8 +6270,13 @@ body:not(.is-mobile) .markdown-preview-view.workbench .markdown-preview-sizer > 
   display:block !important; -webkit-line-clamp:unset !important; max-height:none !important; overflow:visible !important;
 }
 :is(.workbench,body.is-mobile .workbench,.workbench.wb-editorial-mobile,body:not(.is-mobile) .workbench:not(.wb-editorial-mobile)) .callout:is([data-callout="seed"],[data-callout="read"]).wb-reading-full > .callout-content > .wb-seed-sources:not([hidden]) {
-  display:flex !important; align-items:center; justify-content:flex-start; flex-wrap:wrap; gap:4px; min-width:0; white-space:normal !important;
+  display:block !important; min-width:0; white-space:normal !important; text-align:left;
 }
+.workbench .wb-seed-sources > .wb-reading-source-line {
+  margin:0 !important; padding:0 !important; line-height:1.4 !important;
+  white-space:normal !important; overflow-wrap:anywhere; text-align:left;
+}
+.workbench .wb-seed-sources > .wb-reading-source-line + .wb-reading-source-line { margin-top:4px !important; }
 .workbench .callout:is([data-callout="seed"],[data-callout="read"]).wb-reading-full > .callout-content > .wb-reading-scroll {
   display:block;
   width:100%;
@@ -6335,10 +6340,11 @@ body:not(.is-mobile) .workbench:not(.wb-editorial-mobile) .markdown-preview-size
   display:flow-root !important;
 }
 /* 各栏目就绪后独立可见；生活区异步加载或被宿主暂时卸载时，不隐去其他栏目及页尾。 */
-/* 仅完整阅读范围生效且全部原始内容挂载后，页尾由实际内容和植物签名决定。 */
-.markdown-preview-view.workbench.wb-full-range-ready {
+/* 普通阅读安全区与宿主虚拟补偿分开；仅当前 Home 阅读控制器接管的页面生效。 */
+.markdown-preview-view.workbench.wb-home-reading {
   padding-bottom:max(12px, env(safe-area-inset-bottom, 0px)) !important;
 }
+/* 仅完整阅读范围生效且原始内容挂载后，清理宿主 sizer/pusher 估高。 */
 .markdown-preview-view.workbench.wb-full-range-ready > .markdown-preview-sizer {
   height:auto !important;
   min-height:0 !important;

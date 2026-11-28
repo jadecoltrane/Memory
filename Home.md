@@ -74,6 +74,47 @@ try {
        parseFloat(pusher.style.marginBottom)===0));
     if(complete)root.classList.add("wb-full-range-ready");
   };
+  // 临时只读页尾诊断：仅手机、活动 Home、滚动到底且异常留白时显示；不参与布局或写滚动位置。
+  let probeBox=null,probeTimer=0;
+  const clearTailProbe=()=>{
+    if(probeTimer)win.clearTimeout(probeTimer);
+    probeTimer=0;probeBox?.remove();probeBox=null;
+  };
+  const measureTail=()=>{
+    probeTimer=0;
+    const active=app.workspace.activeLeaf;
+    if(disposed||!root?.isConnected||!sizer?.isConnected||!(app.isMobile===true||doc.body.classList.contains("is-mobile"))||
+      (active&&leaf!==active)){clearTailProbe();return;}
+    const max=Math.max(0,root.scrollHeight-root.clientHeight);
+    if(max<16||root.scrollTop<max-12){clearTailProbe();return;}
+    const rr=root.getBoundingClientRect(),sr=sizer.getBoundingClientRect();
+    const last=Math.max(rr.top,...[...sizer.children].filter(node=>node!==pusher)
+      .map(node=>node.getBoundingClientRect()).filter(rect=>rect.height>0&&rect.width>0).map(rect=>rect.bottom));
+    const rs=win.getComputedStyle(root),ss=win.getComputedStyle(sizer),sig=win.getComputedStyle(sizer,"::after");
+    const px=value=>parseFloat(value)||0,round=value=>Math.round(value||0);
+    const signature=px(sig.height)+px(sig.marginTop)+px(sig.marginBottom);
+    const tail=root.scrollHeight-(last-rr.top+root.scrollTop)-signature;
+    const outside=Math.max(0,(win.visualViewport?.height||win.innerHeight)+(win.visualViewport?.offsetTop||0)-rr.bottom);
+    if(tail+outside<70){clearTailProbe();return;}
+    const sections=leaf?.view?.previewMode?.renderer?.sections||[];
+    const mounted=sections.filter(section=>section.el?.parentElement===sizer).length;
+    if(!probeBox){
+      probeBox=doc.createElement("div");
+      probeBox.setAttribute("aria-hidden","true");
+      Object.assign(probeBox.style,{position:"fixed",bottom:"max(8px, env(safe-area-inset-bottom, 0px))",left:"8px",right:"8px",zIndex:"1000",pointerEvents:"none",padding:"8px",borderRadius:"8px",background:"var(--background-primary)",color:"var(--text-normal)",border:"1px solid var(--background-modifier-border)",font:"11px/1.4 monospace",whiteSpace:"pre-wrap",overflowWrap:"anywhere"});
+      doc.body.appendChild(probeBox);
+    }
+    probeBox.textContent="Home 页尾诊断（仅异常时显示）\n"+
+      "scroll "+round(root.scrollTop)+"/"+round(max)+" · tail "+round(tail)+" · outside "+round(outside)+"\n"+
+      "ready "+Number(root.classList.contains("wb-full-range-ready"))+" · range "+Number(Boolean(range))+" · sections "+mounted+"/"+sections.length+"\n"+
+      "root "+root.clientHeight+"/"+root.scrollHeight+" · pad "+rs.paddingBottom+" · sizer "+round(sr.height)+" · min "+ss.minHeight+" · pad "+ss.paddingBottom+"\n"+
+      "pusher "+round(pusher?.getBoundingClientRect().height)+" · margin "+(pusher?win.getComputedStyle(pusher).marginBottom:"—")+" · signature "+round(signature);
+  };
+  const queueTailProbe=()=>{
+    if(!(app.isMobile===true||doc.body.classList.contains("is-mobile")))return;
+    if(probeTimer)win.clearTimeout(probeTimer);
+    probeTimer=win.setTimeout(measureTail,180);
+  };
   const selector=".markdown-preview-view.workbench";
   const update=()=>{
     frame=0;
@@ -90,7 +131,12 @@ try {
     current??=leaf.view.containerEl.querySelector(selector);
     if(current!==root){
       releaseRange();
-      if(root?.[key]===dispose)delete root[key];
+      if(root?.[key]===dispose){
+        root.removeEventListener("scroll",queueTailProbe);
+        root.classList.remove("wb-home-reading");
+        delete root[key];
+      }
+      clearTailProbe();
       root=current;
       // 按接管的逆序归还范围，清除热更新后遗留的滚动诊断。
       const probe=root?.[Symbol.for("jade.home.scroll.probe.v2")];
@@ -99,7 +145,11 @@ try {
         probe.dispose();
       }
       if(root?.[key]){root=null;dispose();return;}
-      if(root)root[key]=dispose;
+      if(root){
+        root[key]=dispose;
+        root.classList.add("wb-home-reading");
+        root.addEventListener("scroll",queueTailProbe,{passive:true});
+      }
     }
     const nextSizer=root?.querySelector(":scope > .markdown-preview-sizer");
     const nextPusher=nextSizer?.querySelector(":scope > .markdown-preview-pusher");
@@ -114,6 +164,7 @@ try {
     }
     const active=app.workspace.activeLeaf;
     syncRange(sizer,pusher,Boolean(root?.isConnected&&(!active||leaf===active)));
+    queueTailProbe();
   };
   const queue=()=>{if(!disposed&&!frame)frame=win.requestAnimationFrame(update);};
   const observer=new win.MutationObserver(records=>{
@@ -133,11 +184,16 @@ try {
     releaseRange();observer.disconnect();stopWaiting?.();
     for(const event of events)app.workspace.offref(event);
     if(frame)win.cancelAnimationFrame(frame);
-    if(root?.[key]===dispose)delete root[key];
+    if(root?.[key]===dispose){
+      root.removeEventListener("scroll",queueTailProbe);
+      root.classList.remove("wb-home-reading");
+      delete root[key];
+    }
+    clearTailProbe();
   };
   const onViewChange=()=>{
     if(leaf&&!validView()){dispose();return;}
-    if(app.workspace.activeLeaf&&app.workspace.activeLeaf!==leaf)releaseRange();
+    if(app.workspace.activeLeaf&&app.workspace.activeLeaf!==leaf){releaseRange();clearTailProbe();}
     queue();
   };
   const events=["active-leaf-change","file-open","layout-change"].map(event=>app.workspace.on(event,onViewChange));
@@ -2796,6 +2852,25 @@ const migrateExploreReading=(card,content)=>{
   content.classList.remove("wb-reading-preview-card","wb-reading-collapsed");
 };
 // 抽卡保留独立开合；延伸、一读直接阅读全文。
+// 仅把明确标注的原始来源段落移至底栏；不复制正文链接，不猜测链接类型。
+const syncExploreSources=(content,readingScroll,kind)=>{
+  let sources=content.querySelector(":scope > .wb-seed-sources");
+  const rows=[...readingScroll.children].filter(node=>node.tagName==="P"&&
+    /^(?:参考研究|参考资料|参考来源|参考文献|资料来源|阅读来源|引文出处|来源|原文|原笔记|出处)[：:]\s*/.test(node.textContent.trim())&&
+    node.querySelector("a[href],a[data-href]"));
+  if(rows.length){
+    if(!sources)sources=content.createEl("div",{cls:"wb-seed-sources"+(kind==="read"?" wb-read-sources":"")});
+    // 移动真实 Markdown 节点，保留 Obsidian 链接行为；不再显示旧克隆来源。
+    for(const row of rows)row.classList.add("wb-reading-source-line");
+    sources.replaceChildren(...rows);
+  }else if(sources&&!sources.querySelector(":scope > .wb-reading-source-line")){
+    sources.remove();sources=null;
+  }
+  if(sources){
+    if(sources.hidden)sources.hidden=false;
+    if(sources.previousElementSibling!==readingScroll)readingScroll.after(sources);
+  }
+};
 const enhanceExplore=()=>{
   for(const kind of ["draw","seed","read"]){
     for(const card of editorialRoot().querySelectorAll('.callout[data-callout="'+kind+'"]')){
@@ -2839,29 +2914,12 @@ const enhanceExplore=()=>{
       const heading=content.querySelector(":scope > h4");
       // 允许重复增强：原始段落已经进入独立滚动框时继续复用。
       if(!heading||!content.querySelector(":scope > p,:scope > .wb-reading-scroll > p"))continue;
-      if((kind==="seed"||kind==="read")&&!content.querySelector(":scope > .wb-seed-sources")){
-        // 来源快捷链接留在正文滚动框之外；无来源时隐藏空底栏。
-        const sources=content.createEl("div",{cls:"wb-seed-sources"+(kind==="read"?" wb-read-sources":"")});
-        const links=[...content.querySelectorAll("a[href]")].slice(0,2);
-        if(links.length){
-          sources.createEl("span",{text:"来源 · "});
-          links.forEach((a,i)=>{
-            if(i)sources.appendChild(document.createTextNode(" · "));
-            // 来源快捷入口只保留短标签，原始完整链接仍在正文内。
-            const link=a.cloneNode(true),original=(a.textContent||"").trim();
-            link.textContent=i===0?(original.length<=12?original:"原笔记"):
-              (original.length<=18?original:"参考资料");
-            sources.appendChild(link);
-          });
-        }
-      }
       // 与 NEWS 共用固定正文滚动框；保留原始 DOM、链接与滚动位置。
       if(title.getAttribute("role")==="button")title.removeAttribute("role");
       title.removeAttribute("tabindex");
       title.removeAttribute("aria-expanded");
       const sources=content.querySelector(":scope > .wb-seed-sources");
       for(const node of content.children)if(node!==sources&&node.hidden)node.hidden=false;
-      if(sources){const hidden=!sources.querySelector("a[href]");if(sources.hidden!==hidden)sources.hidden=hidden;}
       let readingScroll=content.querySelector(":scope > .wb-reading-scroll");
       if(!readingScroll){
         readingScroll=content.createEl("div",{cls:"wb-reading-scroll"});
@@ -2870,6 +2928,7 @@ const enhanceExplore=()=>{
       for(const node of [...content.children]){
         if(node!==heading&&node!==sources&&node!==readingScroll)readingScroll.appendChild(node);
       }
+      syncExploreSources(content,readingScroll,kind);
       if(readingScroll.tabIndex!==0)readingScroll.tabIndex=0;
       if(readingScroll.getAttribute("role")!=="region")readingScroll.setAttribute("role","region");
       const label=heading.textContent.trim()||"正文阅读";
@@ -3227,14 +3286,6 @@ const renderReunion = async (container, forceNew = false, direction = -1, startX
   container.replaceChildren();
   const head=container.createEl("div",{cls:"wb-reunion-note-head"});
   head.createEl("span",{cls:"wb-reunion-note-kicker",text:"🎲 随机重逢"});
-  const refresh=head.createEl("button",{cls:"wb-reunion-note-refresh",attr:{type:"button","aria-label":"再遇一篇，换一篇随机重逢",title:"再遇一篇"}});
-  refresh.createEl("span",{text:"再遇一篇"});
-  refresh.onclick=event=>{
-    event.preventDefault();event.stopPropagation();
-    if(reunionBusy)return;
-    const focus=container.ownerDocument.activeElement===refresh||event.detail===0?"refresh":null;
-    void changeReunion(-1,0,focus);
-  };
   const main=container.createEl("div",{cls:"wb-reunion-note-main",attr:{role:"button",tabindex:"0","aria-label":"换一篇随机重逢，当前："+pick.file.name}});
   main.createEl("div",{cls:"wb-reunion-note-title",text:pick.file.name});
   main.createEl("div",{cls:"wb-reunion-note-excerpt",text:snippet||"暂无可用摘录"});
@@ -3303,7 +3354,7 @@ const changeReunion = async (direction=-1,startX=0,focusTarget=null) => {
       await reunionAnimate(reunionEl,[{transform:reunionPose(startX)},{transform:reunionPose(0)}],180);
     }
     if(!reunionDisposed&&focusTarget){
-      reunionEl.querySelector(focusTarget==="refresh"?".wb-reunion-note-refresh":".wb-reunion-note-main")?.focus({preventScroll:true});
+      reunionEl.querySelector(".wb-reunion-note-main")?.focus({preventScroll:true});
     }
   } catch (error) {
     console.warn("Home reunion swipe failed",error);
