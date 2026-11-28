@@ -22,7 +22,7 @@ painting-guide: "背景:戈雅约1800—1807年绘制这幅横幅油画，当时
       const target=event.target?.nodeType===1?event.target:event.target?.parentElement;
       if(!target||target.closest(".wb-art-viewer,input,textarea,select,option,[contenteditable]:not([contenteditable=false]),.cm-editor"))return null;
       // 控件连续点击是正常交互；仍在 dblclick 阶段阻止宿主误入编辑。
-      if(skipControls&&target.closest("button,summary,[role=button],[role=tab]"))return null;
+      if(skipControls&&target.closest("button,summary,[role=button],[role=tab],.wb-feed-carousel-mode .wb-feed-item"))return null;
       return target.closest(".markdown-preview-view.workbench");
     };
     let touch=null,last=null;
@@ -261,7 +261,7 @@ syncDiagnostic();
       const target=event.target?.nodeType===1?event.target:event.target?.parentElement;
       if(!target||target.closest(".wb-art-viewer,input,textarea,select,option,[contenteditable]:not([contenteditable=false]),.cm-editor"))return null;
       // 控件连续点击是正常交互；仍在 dblclick 阶段阻止宿主误入编辑。
-      if(skipControls&&target.closest("button,summary,[role=button],[role=tab]"))return null;
+      if(skipControls&&target.closest("button,summary,[role=button],[role=tab],.wb-feed-carousel-mode .wb-feed-item"))return null;
       return target.closest(".markdown-preview-view.workbench");
     };
     let touch=null,last=null;
@@ -651,7 +651,7 @@ const wbRenderScope=(()=>{
       const target=event.target?.nodeType===1?event.target:event.target?.parentElement;
       if(!target||target.closest(".wb-art-viewer,input,textarea,select,option,[contenteditable]:not([contenteditable=false]),.cm-editor"))return null;
       // 控件连续点击是正常交互；仍在 dblclick 阶段阻止宿主误入编辑。
-      if(skipControls&&target.closest("button,summary,[role=button],[role=tab]"))return null;
+      if(skipControls&&target.closest("button,summary,[role=button],[role=tab],.wb-feed-carousel-mode .wb-feed-item"))return null;
       return target.closest(".markdown-preview-view.workbench");
     };
     let touch=null,last=null;
@@ -2006,7 +2006,7 @@ const wbRenderScope=(()=>{
       const target=event.target?.nodeType===1?event.target:event.target?.parentElement;
       if(!target||target.closest(".wb-art-viewer,input,textarea,select,option,[contenteditable]:not([contenteditable=false]),.cm-editor"))return null;
       // 控件连续点击是正常交互；仍在 dblclick 阶段阻止宿主误入编辑。
-      if(skipControls&&target.closest("button,summary,[role=button],[role=tab]"))return null;
+      if(skipControls&&target.closest("button,summary,[role=button],[role=tab],.wb-feed-carousel-mode .wb-feed-item"))return null;
       return target.closest(".markdown-preview-view.workbench");
     };
     let touch=null,last=null;
@@ -2681,7 +2681,7 @@ syncFreshness(p);
       const target=event.target?.nodeType===1?event.target:event.target?.parentElement;
       if(!target||target.closest(".wb-art-viewer,input,textarea,select,option,[contenteditable]:not([contenteditable=false]),.cm-editor"))return null;
       // 控件连续点击是正常交互；仍在 dblclick 阶段阻止宿主误入编辑。
-      if(skipControls&&target.closest("button,summary,[role=button],[role=tab]"))return null;
+      if(skipControls&&target.closest("button,summary,[role=button],[role=tab],.wb-feed-carousel-mode .wb-feed-item"))return null;
       return target.closest(".markdown-preview-view.workbench");
     };
     let touch=null,last=null;
@@ -2796,8 +2796,10 @@ const feedReducedMotion=()=>window.matchMedia?.("(prefers-reduced-motion: reduce
 // 收起时用四行纯文本预览，原始 Markdown 及其中的链接在展开后按原样显示。
 const readingFolds=new Map();
 const syncReadingFold=preview=>{
-  const controls=preview.parentElement,body=controls.parentElement,button=controls.lastElementChild;
-  if(!preview.clientWidth)return;
+  const controls=preview.parentElement,body=controls.parentElement;
+  const button=controls.querySelector(":scope > .wb-reading-toggle")||
+    body.parentElement?.querySelector(":scope > .wb-feed-source > .wb-reading-toggle");
+  if(!button||!preview.clientWidth)return;
   const long=preview.scrollHeight-preview.clientHeight>1;
   const expanded=long&&button.getAttribute("aria-expanded")==="true";
   body.classList.toggle("wb-reading-collapsed",long&&!expanded);
@@ -2809,7 +2811,7 @@ const syncReadingFold=preview=>{
 const readingResize=typeof ResizeObserver==="function"?new ResizeObserver(records=>{
   for(const {target} of records)if(readingFolds.has(target))syncReadingFold(target);
 }):null;
-const bindReadingFold=(body,nodes,before=null)=>{
+const bindReadingFold=(body,nodes,before=null,footer=null)=>{
   let controls=body.querySelector(":scope > .wb-reading-controls");
   if(!controls){
     controls=body.ownerDocument.createElement("div");
@@ -2818,7 +2820,10 @@ const bindReadingFold=(body,nodes,before=null)=>{
     controls.createEl("button",{cls:"wb-reading-toggle",attr:{type:"button","aria-expanded":"false",hidden:""}});
     body.insertBefore(controls,before);
   }
-  const preview=controls.firstElementChild,button=controls.lastElementChild;
+  const preview=controls.firstElementChild;
+  const button=controls.querySelector(":scope > .wb-reading-toggle")||
+    footer?.querySelector(":scope > .wb-reading-toggle");
+  if(footer&&button.parentElement!==footer)footer.appendChild(button);
   for(const node of nodes)node.classList.add("wb-reading-part");
   const text=nodes.map(node=>node.textContent.trim()).filter(Boolean).join("\n");
   if(preview.textContent!==text)preview.textContent=text;
@@ -2984,9 +2989,10 @@ const enhanceFeed=()=>{
           renderFeedArticleSource(node,sourceRow);sourceRow.appendChild(node);
         }else body.appendChild(node);
       }
-      bindReadingFold(body,[...body.children]);
-      // 新闻卡正文与空白区域都可以切换全文；独立链接/按钮及横滑保持原生交互。
-      const foldToggle=body.querySelector(":scope > .wb-reading-controls > .wb-reading-toggle");
+      // 新闻来源在左，正文折叠按钮移入同一来源行的右侧。
+      bindReadingFold(body,[...body.children],null,sourceRow);
+      // 新闻卡正文及空白区域切换全文；链接、选字及横滑保持原生交互。
+      const foldToggle=sourceRow.querySelector(":scope > .wb-reading-toggle");
       let pointerStart=null;
       item.addEventListener("pointerdown",event=>{
         pointerStart=event.isPrimary?{x:event.clientX,y:event.clientY}:null;
@@ -3335,7 +3341,7 @@ const syncSpreadLayout=()=>{
       spreadObserver.observe(sizer);
     }
   }
-  spreadWide=spreadIsWide(sizer);
+  const preferWide=spreadIsWide(sizer);
   const reunion=dv.container.querySelector(":scope > .wb-reunion-section");
   const heading=dv.container.querySelector(":scope > .wb-explore-only-heading");
   if(!reunion||!heading){clearSpread();return;}
@@ -3348,10 +3354,14 @@ const syncSpreadLayout=()=>{
     if(cards.length!==1)return null;
     let wrapper=cards[0];
     while(wrapper&&wrapper.parentElement!==sizer)wrapper=wrapper.parentElement;
-    return wrapper&&wrapper!==top?{kind,wrapper}:null;
+    return wrapper&&wrapper!==top?{kind,wrapper,card:cards[0]}:null;
   });
-  if(rows.some(row=>!row)||new Set(rows.map(row=>row.wrapper)).size!==3){clearSpread();return;}
-  const next=[[sizer,"wb-magazine-spread"],[sizer,spreadWide?"wb-spread-wide":"wb-spread-compact"],...chain.map(node=>[node,"wb-spread-pass"]),[heading,"wb-spread-heading"],[reunion,"wb-spread-reunion"],...rows.flatMap(({kind,wrapper})=>[[wrapper,"wb-spread-row"],[wrapper,"wb-spread-"+kind]])];
+  if(rows.some(row=>!row)){clearSpread();return;}
+  // 有些宿主渲染批次把三张 Callout 包进同一个容器；此时用真实卡片做单卡切换兜底。
+  const distinctWrappers=new Set(rows.map(row=>row.wrapper)).size===3;
+  spreadWide=preferWide&&distinctWrappers;
+  const focusRows=rows.map(({kind,wrapper,card})=>({kind,wrapper:distinctWrappers?wrapper:card}));
+  const next=[[sizer,"wb-magazine-spread"],[sizer,spreadWide?"wb-spread-wide":"wb-spread-compact"],...chain.map(node=>[node,"wb-spread-pass"]),[heading,"wb-spread-heading"],[reunion,"wb-spread-reunion"],...focusRows.flatMap(({kind,wrapper})=>[[wrapper,"wb-spread-row"],[wrapper,"wb-spread-"+kind]])];
   if(focusSwitch?.isConnected&&next.length===spreadMarks.length&&next.every(([node,cls],i)=>node===spreadMarks[i][0]&&cls===spreadMarks[i][1]&&node.classList.contains(cls))){
     syncFocusDirectory();
     return;
@@ -3360,7 +3370,7 @@ const syncSpreadLayout=()=>{
   clearSpread();
   spreadMarks=next;
   for(const [node,cls] of spreadMarks)node.classList.add(cls);
-  focusPanels=[{key:"reunion",node:reunion},...rows.map(({kind,wrapper})=>({key:kind,node:wrapper}))];
+  focusPanels=[{key:"reunion",node:reunion},...focusRows.map(({kind,wrapper})=>({key:kind,node:wrapper}))];
   focusSwitch=dv.container.createEl("nav",{cls:"wb-focus-switcher",attr:{"aria-label":"今日探索切换"}});
   // 紧凑文档流直接使用正确 DOM 顺序，不依赖宿主包装节点的 flex/order。
   dv.container.insertBefore(focusSwitch,reunion);

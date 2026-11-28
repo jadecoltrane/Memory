@@ -4015,11 +4015,25 @@ body.is-mobile .workbench .wb-action-pill:not(:disabled):active,
 }
 .workbench .wb-feed-carousel-mode .wb-feed-detail-body > p:last-of-type { margin-bottom:0; }
 .workbench .wb-feed-carousel-mode .wb-feed-source {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  min-width:0;
   margin-top:10px;
   color:var(--wb-feed-source-color) !important;
   font-family:var(--wb-editorial-ui);
   font-weight:var(--wb-editorial-body-weight) !important;
   overflow-wrap:anywhere;
+}
+.workbench .wb-feed-carousel-mode .wb-feed-source > :is(.wb-feed-source-link,.wb-feed-attribution) {
+  flex:1 1 auto;
+  min-width:0;
+}
+.workbench .wb-feed-carousel-mode .wb-feed-source > .wb-reading-toggle:not([hidden]) {
+  flex:0 0 auto;
+  margin:0 0 0 auto;
+  text-align:right;
 }
 .workbench .wb-feed-carousel-mode .wb-feed-source-link { display:inline; margin:0 !important; color:inherit; }
 .workbench .wb-feed-carousel-mode .wb-feed-source a.external-link[href],
@@ -5534,6 +5548,8 @@ body:not(.is-mobile) .workbench:not(.wb-editorial-mobile) .markdown-preview-size
 :is(body:not(.is-mobile) .workbench:not(.wb-editorial-mobile),body.is-mobile .workbench,.workbench.wb-editorial-mobile,.workbench) .markdown-preview-sizer.wb-magazine-spread.wb-spread-wide > .wb-spread-row { grid-column:1; order:2; }
 :is(body:not(.is-mobile) .workbench:not(.wb-editorial-mobile),body.is-mobile .workbench,.workbench.wb-editorial-mobile,.workbench) .markdown-preview-sizer.wb-magazine-spread .wb-spread-reunion.wb-focus-off,
 :is(body:not(.is-mobile) .workbench:not(.wb-editorial-mobile),body.is-mobile .workbench,.workbench.wb-editorial-mobile,.workbench) .markdown-preview-sizer.wb-magazine-spread > .wb-spread-row.wb-focus-off { display:none !important; }
+/* 包装层不独立时，允许直接对原始 Callout 施加单卡聚焦，不依赖宿主的段落包装。 */
+.workbench .markdown-preview-sizer.wb-magazine-spread .callout.wb-spread-row.wb-focus-off { display:none !important; }
 :is(body:not(.is-mobile) .workbench:not(.wb-editorial-mobile),body.is-mobile .workbench,.workbench.wb-editorial-mobile,.workbench) .markdown-preview-sizer.wb-magazine-spread .wb-spread-draw .callout[data-callout="draw"] { flex:1 1 auto; height:100%; min-width:0; }
 :is(body:not(.is-mobile) .workbench:not(.wb-editorial-mobile),body.is-mobile .workbench,.workbench.wb-editorial-mobile,.workbench) .markdown-preview-sizer.wb-magazine-spread.wb-spread-compact .wb-spread-draw .callout[data-callout="draw"].wb-ticket.wb-explore-entry > .callout-title { padding:12px 12px 0 !important; }
 :is(body:not(.is-mobile) .workbench:not(.wb-editorial-mobile),body.is-mobile .workbench,.workbench.wb-editorial-mobile,.workbench) .markdown-preview-sizer.wb-magazine-spread.wb-spread-compact .wb-spread-draw .callout[data-callout="draw"].wb-ticket.wb-explore-entry > .callout-content > ol { padding-inline:12px !important; }
@@ -6364,11 +6380,6 @@ body:not(.is-mobile) .markdown-preview-view.workbench .markdown-preview-sizer > 
   color:var(--wb-text-accent-ink);
   font:400 var(--home-fs-meta) / 1.4 var(--wb-editorial-text);
   cursor:pointer;
-}
-/* NEWS：保留可见的独立键盘按钮，同时将操作对齐到卡片右侧。 */
-.workbench .wb-feed-carousel-mode .wb-reading-controls > .wb-reading-toggle:not([hidden]) {
-  display:block;
-  margin:4px 0 0 auto;
 }
 .workbench .wb-reading-toggle:focus-visible { outline-offset:-2px; }
 .workbench .wb-reading-toggle[hidden] { display:none !important; }
