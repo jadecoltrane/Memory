@@ -14,6 +14,15 @@
       if(skipControls&&target.closest("button,summary,[role=button],[role=tab]"))return null;
       return target.closest(".markdown-preview-view.workbench");
     };
+    // 连续短触仍转给同一探索卡的按钮，链接、控件和选字不参与。
+    const readingButtonFor=event=>{
+      const target=event.target?.nodeType===1?event.target:event.target?.parentElement;
+      if(!target?.closest(".wb-reading-excerpt,.wb-reading-body")||
+        target.closest("a,button,summary,input,textarea,select,[role=button],[contenteditable]")||
+        view.getSelection?.()?.toString())return null;
+      const button=target.closest(".callout.wb-reading-ready")?.querySelector(".wb-reading-button");
+      return button?.isConnected&&!button.hidden?button:null;
+    };
     let touch=null,last=null,secondTap=null;
     const stop=event=>{event.stopImmediatePropagation();if(event.cancelable)event.preventDefault();};
     const click=event=>{
@@ -22,7 +31,12 @@
       const pending=secondTap;
       secondTap=null;
       if(pending&&pending.root===root&&view.performance.now()-pending.at<700){
+        const button=readingButtonFor(event);
         stop(event);
+        if(button&&button===pending.button)button.click();
+      }else if(event.detail>1&&view.document.body.classList.contains("is-mobile")){
+        const button=readingButtonFor(event);
+        if(button){stop(event);button.click();}
       }
     };
     const dblclick=event=>{
@@ -56,10 +70,10 @@
       const prior=last;
       last={root,x:p.clientX,y:p.clientY,at:now};
       // 阻断第二次 touchend 交给宿主的编辑动作，但不取消浏览器 click；
-      // click 捕获阶段吞掉重复触发，不再转发给全文入口。
+      // click 捕获阶段仅转发同一探索卡的第二次短触。
       if(prior&&prior.root===root&&now-prior.at<=550&&Math.hypot(p.clientX-prior.x,p.clientY-prior.y)<=30){
         last=null;
-        secondTap={root,at:now};
+        secondTap={root,at:now,button:readingButtonFor(event)};
         event.stopImmediatePropagation();
       }
     };

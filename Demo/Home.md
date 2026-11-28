@@ -2802,32 +2802,115 @@ const enhanceDraw=(card,title,content)=>{
   drawBindings.set(stub,{title,content,attachAnswer});
   setOpen(wasOpen);
 };
-// 宿主可能复用旧版本增强过的 Callout；只迁移本卡的已知旧阅读控件，保留正文、来源及滚动框。
-const migrateExploreReading=(card,content)=>{
-  for(const node of card.querySelectorAll(".wb-reading-controls,.wb-reading-toggle,.wb-explore-native"))node.remove();
-  for(const meta of content.querySelectorAll(".wb-reading-source-meta"))meta.replaceWith(...meta.childNodes);
-  content.classList.remove("wb-reading-preview-card","wb-reading-collapsed");
-};
-// 抽卡保留独立开合；延伸、一读使用四行原文预览和原位开合。
+// 恢复 v2.136 的正文轻触识别；开合只由按钮状态和两块互斥区域控制。
 const exploreReadingOpen=new Map();
-// 仅把明确标注的原始来源段落移至底栏；不复制正文链接，不猜测链接类型。
-const syncExploreSources=(content,readingScroll,kind)=>{
+const cardReadingBindings=new Map();
+const bindCardReadingClick=card=>{
+  if(cardReadingBindings.has(card))return;
+  let gesture=null;
+  const start=event=>{
+    gesture=event.isPrimary?{id:event.pointerId,x:event.clientX,y:event.clientY,at:card.ownerDocument.defaultView.performance.now(),moved:false}:null;
+  };
+  const track=event=>{
+    if(gesture&&event.pointerId===gesture.id&&Math.hypot(event.clientX-gesture.x,event.clientY-gesture.y)>10)gesture.moved=true;
+  };
+  const cancel=()=>{if(gesture)gesture.moved=true;};
+  const click=event=>{
+    const moved=gesture?.moved||(gesture&&card.ownerDocument.defaultView.performance.now()-gesture.at>500);
+    gesture=null;
+    const button=card.querySelector(".wb-reading-button");
+    if(moved||!button||button.hidden||event.defaultPrevented)return;
+    // 桌面双击选字不应让阅读卡在第二次 click 时折叠。
+    if(event.detail>1&&!card.ownerDocument.body.classList.contains("is-mobile"))return;
+    const target=event.target;
+    if(!target?.closest?.(".wb-reading-excerpt,.wb-reading-body")||
+      target.closest("a,button,summary,input,textarea,select,[role='button'],[contenteditable='true'],.wb-seed-sources"))return;
+    if(card.ownerDocument.getSelection?.()?.toString())return;
+    // 捕获正文轻触，避免 Obsidian 或残留的冒泡监听把一次点击重复折叠。
+    event.preventDefault();event.stopPropagation();
+    button.click();
+  };
+  card.addEventListener("pointerdown",start,{passive:true});
+  card.addEventListener("pointermove",track,{passive:true});
+  card.addEventListener("pointerup",track,{passive:true});
+  card.addEventListener("pointercancel",cancel,{passive:true});
+  card.addEventListener("click",click,true);
+  cardReadingBindings.set(card,()=>{
+    card.removeEventListener("pointerdown",start);
+    card.removeEventListener("pointermove",track);
+    card.removeEventListener("pointerup",track);
+    card.removeEventListener("pointercancel",cancel);
+    card.removeEventListener("click",click,true);
+  });
+};
+const clearCardReadingBindings=host=>{
+  for(const [card,unbind] of cardReadingBindings){
+    if(!host||!card.isConnected||!host.contains(card)){unbind();cardReadingBindings.delete(card);}
+  }
+};
+const prepareExploreReading=(card,content,heading)=>{
+  let body=content.querySelector(":scope > .wb-reading-body");
+  // 旧预览是生成内容，不得再次进入真实正文。保留原始链接和嵌套引用。
+  const obsolete=".wb-reading-preview,.wb-reading-controls,.wb-reading-toggle,.wb-reading-actions,.wb-reading-expand,.wb-explore-native";
+  for(const node of [...content.querySelectorAll(obsolete),...card.querySelectorAll(":scope > .callout-title > .wb-explore-native")])node.remove();
+  for(const meta of content.querySelectorAll(".wb-reading-source-meta"))meta.replaceWith(...meta.childNodes);
+  for(const prior of content.querySelectorAll(":scope > .wb-reading-scroll")){
+    for(const node of [...prior.children])content.insertBefore(node,prior);
+    prior.remove();
+  }
+  if(!body){body=content.createEl("div",{cls:"wb-reading-body"});heading.after(body);}
+  for(const node of [...content.children]){
+    if(node===heading||node===body||node.matches(".wb-seed-sources,.wb-reading-excerpt,.wb-reading-footer"))continue;
+    node.hidden=false;body.appendChild(node);
+  }
+  card.classList.remove("wb-explore-expanded","wb-reading-full","wb-reading-foldable","wb-reading-open");
+  content.classList.remove("wb-reading-preview-card","wb-reading-collapsed");
+  return body;
+};
+const syncExploreSources=(content,body,kind)=>{
   let sources=content.querySelector(":scope > .wb-seed-sources");
-  const rows=[...readingScroll.children].filter(node=>node.tagName==="P"&&
+  const rows=[...body.children].filter(node=>node.tagName==="P"&&
     /^(?:参考研究|参考资料|参考来源|参考文献|资料来源|阅读来源|引文出处|来源|原文|原笔记|出处)[：:]\s*/.test(node.textContent.trim())&&
     node.querySelector("a[href],a[data-href]"));
-  if(rows.length){
-    if(!sources)sources=content.createEl("div",{cls:"wb-seed-sources"+(kind==="read"?" wb-read-sources":"")});
-    // 移动真实 Markdown 节点，保留 Obsidian 链接行为；不再显示旧克隆来源。
-    for(const row of rows)row.classList.add("wb-reading-source-line");
-    sources.replaceChildren(...rows);
-  }else if(sources&&!sources.querySelector(":scope > .wb-reading-source-line")){
-    sources.remove();sources=null;
-  }
+  if(rows.length&&!sources)sources=content.createEl("div",{cls:"wb-seed-sources"+(kind==="read"?" wb-read-sources":"")});
   if(sources){
-    if(sources.hidden)sources.hidden=false;
-    if(sources.previousElementSibling!==readingScroll)readingScroll.after(sources);
+    for(const row of rows){row.classList.add("wb-reading-source-line");sources.appendChild(row);}
+    if(!sources.querySelector(":scope > .wb-reading-source-line")){sources.remove();return;}
+    sources.hidden=false;
+    if(sources.previousElementSibling!==body)body.after(sources);
   }
+};
+const bindExploreReading=(card,content,body,kind)=>{
+  // div 不受宿主强制显示首段 p 的规则影响。
+  const preview=content.querySelector(":scope > .wb-reading-excerpt")||
+    content.createEl("div",{cls:"wb-reading-excerpt"});
+  const excerpt=[...body.children].map(node=>node.textContent.trim()).filter(Boolean).join(" ").replace(/\s+/g," ");
+  if(preview.textContent!==excerpt)preview.textContent=excerpt;
+  if(preview.nextElementSibling!==body)body.before(preview);
+  const footer=content.querySelector(":scope > .wb-reading-footer")||
+    content.createEl("div",{cls:"wb-reading-footer"});
+  const button=footer.querySelector(":scope > .wb-reading-button")||
+    footer.createEl("button",{cls:"wb-reading-button",attr:{type:"button"}});
+  if(footer!==content.lastElementChild)content.appendChild(footer);
+  const renderReading=open=>{
+    preview.hidden=open;
+    body.hidden=!open;
+    const label=open?"收起":"展开全文";
+    if(button.textContent!==label)button.textContent=label;
+    if(button.getAttribute("aria-expanded")!==String(open))button.setAttribute("aria-expanded",String(open));
+  };
+  const open=exploreReadingOpen.has(kind)?exploreReadingOpen.get(kind):button.getAttribute("aria-expanded")==="true";
+  renderReading(open);
+  card.classList.add("wb-explore-entry","wb-explore-"+kind,"wb-icons-ready","wb-reading-ready");
+  button.onclick=event=>{
+    event.preventDefault();event.stopPropagation();
+    const next=button.getAttribute("aria-expanded")!=="true";
+    const above=card.getBoundingClientRect().top<0;
+    exploreReadingOpen.set(kind,next);
+    renderReading(next);
+    if(!next&&above)card.scrollIntoView({block:"start",behavior:"auto"});
+  };
+  bindCardReadingClick(card);
 };
 const enhanceExplore=()=>{
   for(const kind of ["draw","seed","read"]){
@@ -2848,7 +2931,6 @@ const enhanceExplore=()=>{
         enhanceDraw(card,title,content);
         continue;
       }
-      migrateExploreReading(card,content);
       // 把 Markdown 中的核查标记转为轻量可见的行内标签；重复增强不叠加标签。
       for(const badge of card.querySelectorAll(".wb-claim-status"))badge.remove();
       for(const meta of card.querySelectorAll(".wb-claim-meta")){
@@ -2870,53 +2952,13 @@ const enhanceExplore=()=>{
         node.textContent=(node.textContent||"").slice(m[0].length);
       }
       const heading=content.querySelector(":scope > h4");
-      // 允许重复增强：原始段落已经进入独立滚动框时继续复用。
-      if(!heading||!content.querySelector(":scope > p,:scope > .wb-reading-scroll > p"))continue;
-      // 与 NEWS 共用固定正文滚动框；保留原始 DOM、链接与滚动位置。
+      if(!heading||!content.querySelector(":scope > p:not(.wb-reading-preview),:scope > .wb-reading-scroll > p,:scope > .wb-reading-body > p"))continue;
       if(title.getAttribute("role")==="button")title.removeAttribute("role");
       title.removeAttribute("tabindex");
       title.removeAttribute("aria-expanded");
-      const sources=content.querySelector(":scope > .wb-seed-sources");
-      const readingPreview=content.querySelector(":scope > .wb-reading-preview");
-      const readingActions=content.querySelector(":scope > .wb-reading-actions");
-      for(const node of content.children)if(node!==sources&&node.hidden)node.hidden=false;
-      let readingScroll=content.querySelector(":scope > .wb-reading-scroll");
-      if(!readingScroll){
-        readingScroll=content.createEl("div",{cls:"wb-reading-scroll"});
-        content.insertBefore(readingScroll,sources||null);
-      }
-      for(const node of [...content.children]){
-        if(node!==heading&&node!==sources&&node!==readingScroll&&node!==readingPreview&&node!==readingActions)readingScroll.appendChild(node);
-      }
-      syncExploreSources(content,readingScroll,kind);
-      // 预览只呈现原文摘录；全文 Markdown、链接与来源保留原始节点。
-      const preview=readingPreview||content.createEl("p",{cls:"wb-reading-preview"});
-      const excerpt=(readingScroll.textContent||"").replace(/\s+/g," ").trim();
-      if(preview.textContent!==excerpt)preview.textContent=excerpt;
-      readingScroll.before(preview);
-      readingScroll.removeAttribute("tabindex");
-      readingScroll.removeAttribute("role");
-      readingScroll.removeAttribute("aria-label");
-      const actions=readingActions||content.createEl("div",{cls:"wb-reading-actions"});
-      const toggle=actions.querySelector(":scope > .wb-reading-expand")||
-        actions.createEl("button",{cls:"wb-reading-expand",attr:{type:"button"}});
-      content.appendChild(actions);
-      // 旧 expanded 类维持来源与 Markdown 回退；实际开合由 wb-reading-open 控制。
-      card.classList.add("wb-explore-entry","wb-explore-"+kind,"wb-icons-ready","wb-explore-expanded","wb-reading-full","wb-reading-foldable");
-      const renderReading=open=>{
-        card.classList.toggle("wb-reading-open",open);
-        toggle.textContent=open?"收起":"展开全文";
-        toggle.setAttribute("aria-expanded",String(open));
-      };
-      const isOpen=exploreReadingOpen.has(kind)?exploreReadingOpen.get(kind):card.classList.contains("wb-reading-open");
-      renderReading(Boolean(isOpen));
-      toggle.onclick=event=>{
-        event.preventDefault();event.stopPropagation();
-        const next=!card.classList.contains("wb-reading-open");
-        exploreReadingOpen.set(kind,next);
-        renderReading(next);
-        if(!next&&card.getBoundingClientRect().top<0)card.scrollIntoView({block:"start",behavior:"auto"});
-      };
+      const body=prepareExploreReading(card,content,heading);
+      syncExploreSources(content,body,kind);
+      bindExploreReading(card,content,body,kind);
       }catch(e){console.warn("Home "+kind+" native details enhancement failed",e);}
     }
   }
@@ -3061,7 +3103,7 @@ const isEditorialMutation=record=>{
   const target=record.target.nodeType===1?record.target:record.target.parentElement;
   // 旧阅读控件迟到时重新迁移；正常来源链接和分页变化不触发重新初始化。
   if(target?.closest('.callout:is([data-callout="seed"],[data-callout="read"])')&&[...record.addedNodes].some(node=>node.nodeType===1&&(node.matches(".wb-reading-controls,.wb-reading-toggle,.wb-explore-native")||node.querySelector(".wb-reading-controls,.wb-reading-toggle,.wb-explore-native"))))return true;
-  if(target?.closest(".wb-feed-track,.wb-feed-pagination,.wb-feed-counter,.wb-explore-native,.wb-draw-answer-toggle,.wb-ticket-stub,.wb-seed-sources,.wb-draw-answer-panel"))return false;
+  if(target?.closest(".wb-feed-track,.wb-feed-pagination,.wb-feed-counter,.wb-explore-native,.wb-draw-answer-toggle,.wb-ticket-stub,.wb-seed-sources,.wb-draw-answer-panel,.wb-reading-excerpt,.wb-reading-footer"))return false;
   if(spreadWide&&target?.closest(".wb-reunion-note:not(.wb-reunion-outgoing)"))return true;
   if(target?.closest(editorialSelector))return true;
   return [...record.addedNodes,...record.removedNodes].some(node=>node.nodeType===1&&
@@ -3075,7 +3117,7 @@ const handleExploreTitleClick=event=>{
     if(!card.querySelector(".wb-feed-track"))mountEditorialOnce();
     return;
   }
-  // 延伸、一读通过底部全文按钮开合；抽卡副券继续独立处理开合。
+  // 延伸、一读正文与按钮共用开合；抽卡副券继续独立处理开合。
   if(kind==="draw"&&!card.querySelector(".wb-ticket-stub"))mountEditorialOnce();
 };
 const queueEditorial=()=>{
@@ -3083,6 +3125,7 @@ const queueEditorial=()=>{
   editorialFrame=window.requestAnimationFrame(()=>{editorialFrame=0;mountEditorialOnce();});
 };
 const detachEditorialHost=()=>{
+  clearCardReadingBindings(null);
   detachSpread();
   editorialObserver?.disconnect();editorialObserver=null;
   if(editorialHost){
@@ -3118,7 +3161,7 @@ const mountEditorialOnce=()=>{
   try{
     try{setEditorialPlatform();}catch(e){console.warn("Home 平台样式初始化失败",e);}
     try{enhanceFeed();}catch(e){console.warn("Home feed 初始化失败",e);}
-    try{enhanceExplore();}catch(e){console.warn("Home explore 初始化失败",e);}
+    try{clearCardReadingBindings(host);enhanceExplore();}catch(e){console.warn("Home explore 初始化失败",e);}
     try{syncSpreadLayout();}catch(e){clearSpread();console.warn("Home magazine layout failed",e);}
     try{ensureInitialReunion();}catch(e){console.warn("Home reunion initialization failed",e);}
   }finally{
