@@ -6239,7 +6239,7 @@ body.is-mobile .workbench .wb-feed-carousel-mode .wb-feed-full .wb-feed-detail-b
 
 /* NEWS：在标题与可滚动正文之间以淡细线标记阅读起点。 */
 .workbench .wb-feed-carousel-mode .wb-feed-full .wb-feed-detail-body {
-  border-top:1px solid color-mix(in srgb,var(--interactive-accent,var(--color-accent)) 18%,transparent);
+  border-top:1px dashed color-mix(in srgb,var(--interactive-accent,var(--color-accent)) 18%,transparent);
   margin-top:9px;
   padding-top:10px !important;
 }
