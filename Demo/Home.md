@@ -44,10 +44,10 @@ painting-guide: "背景:戈雅约1800—1807年绘制这幅横幅油画，当时
       if(pending&&pending.root===root&&view.performance.now()-pending.at<700){
         stop(event);
         (pending.button||readingToggleFor(event))?.click();
-      }else if(event.detail>1){
+      }else if(event.detail>1&&view.document.body.classList.contains("is-mobile")){
+        // 桌面双击选字由原生选择流程处理；只有手机短触需要转交折叠按钮。
         const button=readingToggleFor(event);
-        stop(event);
-        button?.click();
+        if(button){stop(event);button.click();}
       }
     };
     const dblclick=event=>{
@@ -314,10 +314,10 @@ syncDiagnostic();
       if(pending&&pending.root===root&&view.performance.now()-pending.at<700){
         stop(event);
         (pending.button||readingToggleFor(event))?.click();
-      }else if(event.detail>1){
+      }else if(event.detail>1&&view.document.body.classList.contains("is-mobile")){
+        // 桌面双击选字由原生选择流程处理；只有手机短触需要转交折叠按钮。
         const button=readingToggleFor(event);
-        stop(event);
-        button?.click();
+        if(button){stop(event);button.click();}
       }
     };
     const dblclick=event=>{
@@ -727,10 +727,10 @@ const wbRenderScope=(()=>{
       if(pending&&pending.root===root&&view.performance.now()-pending.at<700){
         stop(event);
         (pending.button||readingToggleFor(event))?.click();
-      }else if(event.detail>1){
+      }else if(event.detail>1&&view.document.body.classList.contains("is-mobile")){
+        // 桌面双击选字由原生选择流程处理；只有手机短触需要转交折叠按钮。
         const button=readingToggleFor(event);
-        stop(event);
-        button?.click();
+        if(button){stop(event);button.click();}
       }
     };
     const dblclick=event=>{
@@ -2105,10 +2105,10 @@ const wbRenderScope=(()=>{
       if(pending&&pending.root===root&&view.performance.now()-pending.at<700){
         stop(event);
         (pending.button||readingToggleFor(event))?.click();
-      }else if(event.detail>1){
+      }else if(event.detail>1&&view.document.body.classList.contains("is-mobile")){
+        // 桌面双击选字由原生选择流程处理；只有手机短触需要转交折叠按钮。
         const button=readingToggleFor(event);
-        stop(event);
-        button?.click();
+        if(button){stop(event);button.click();}
       }
     };
     const dblclick=event=>{
@@ -2803,10 +2803,10 @@ syncFreshness(p);
       if(pending&&pending.root===root&&view.performance.now()-pending.at<700){
         stop(event);
         (pending.button||readingToggleFor(event))?.click();
-      }else if(event.detail>1){
+      }else if(event.detail>1&&view.document.body.classList.contains("is-mobile")){
+        // 桌面双击选字由原生选择流程处理；只有手机短触需要转交折叠按钮。
         const button=readingToggleFor(event);
-        stop(event);
-        button?.click();
+        if(button){stop(event);button.click();}
       }
     };
     const dblclick=event=>{
@@ -3024,6 +3024,8 @@ const bindCardReadingClick=card=>{
     gesture=null;
     const button=card.querySelector(".wb-reading-toggle");
     if(moved||!button||button.hidden||event.defaultPrevented)return;
+    // 桌面双击选字不应让阅读卡在第二次 click 时折叠。
+    if(event.detail>1&&!card.ownerDocument.body.classList.contains("is-mobile"))return;
     const target=event.target;
     if(!(target instanceof Element)||!target.closest(".wb-reading-preview,.wb-reading-scroll")||
       target.closest("a,button,summary,input,textarea,select,[role='button'],[contenteditable='true'],.wb-seed-sources"))return;
@@ -3394,7 +3396,7 @@ const enhanceExplore=()=>{
         enhanceDraw(card,title,content);
         continue;
       }
-      // 每次正文到达都去掉可见核查标签；不依赖旧 wb-icons-ready 标记。
+      // 把 Markdown 中的核查标记转为轻量可见的行内标签；重复增强不叠加标签。
       for(const badge of card.querySelectorAll(".wb-claim-status"))badge.remove();
       for(const meta of card.querySelectorAll(".wb-claim-meta")){
         if(!meta.textContent.trim()&&!meta.querySelector("a"))meta.remove();
@@ -3404,8 +3406,15 @@ const enhanceExplore=()=>{
         let node;
         while((node=walker.nextNode())&&!(node.textContent||"").trim()){}
         if(!node)continue;
-        const m=/^\s*\[(?:事实(?:[，,]\s*已联网核查)?|推论)\]\s*/.exec(node.textContent||"");
-        if(m)node.textContent=(node.textContent||"").slice(m[0].length);
+        const m=/^\s*\[(事实(?:[，,]\s*已联网核查)?|推论|观点)\]\s*/.exec(node.textContent||"");
+        if(!m)continue;
+        const kind=m[1].replace(/\s+/g,"");
+        const label=p.ownerDocument.createElement("span");
+        label.className="wb-claim-badge";
+        label.dataset.claimKind=kind.startsWith("事实")?"fact":"inference";
+        label.textContent=kind.startsWith("事实")?(kind.includes("已联网核查")?"已核查事实":"事实"):kind;
+        node.parentNode.insertBefore(label,node);
+        node.textContent=(node.textContent||"").slice(m[0].length);
       }
       const heading=content.querySelector(":scope > h4");
       // 允许重复增强：原始段落已经进入独立滚动框时继续复用。
