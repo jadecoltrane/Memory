@@ -3113,7 +3113,7 @@ const enhanceDraw=(card,title,content)=>{
   title.removeAttribute("role");title.removeAttribute("tabindex");title.removeAttribute("aria-expanded");
   // 即使正文尚未渲染完成，也生成可见、可点击的副券。
   const stub=content.createEl("div",{cls:"wb-ticket-stub"});
-  const button=stub.createEl("button",{cls:"wb-ticket-toggle",text:"点击翻看参考答案",attr:{type:"button","aria-expanded":"false"}});
+  const button=stub.createEl("button",{cls:"wb-ticket-toggle",text:"翻看参考答案 ↓",attr:{type:"button","aria-expanded":"false"}});
   const panel=stub.createEl("div",{cls:"wb-draw-answer-panel",attr:{"aria-hidden":"true"}});
   const inner=panel.createEl("div",{cls:"wb-draw-answer-inner",attr:{inert:""}});
   const body=inner.createEl("div",{cls:"wb-draw-answer-body"});
@@ -3149,7 +3149,7 @@ const enhanceDraw=(card,title,content)=>{
   };
   const setOpen=open=>{
     card.classList.toggle("wb-draw-answer-open",open);
-    button.textContent=open?"收起参考答案":"点击翻看参考答案";
+    button.textContent=open?"收起参考答案 ↑":"翻看参考答案 ↓";
     button.setAttribute("aria-expanded",String(open));
     panel.setAttribute("aria-hidden",String(!open));
     inner.toggleAttribute("inert",!open);
@@ -3231,10 +3231,11 @@ const enhanceExplore=()=>{
       const heading=content.querySelector(":scope > h4");
       // 允许重复增强：原始段落已经进入独立滚动框时继续复用。
       if(!heading||!content.querySelector(":scope > p,:scope > .wb-reading-scroll > p"))continue;
-      if((kind==="seed"||kind==="read")&&!content.querySelector(".wb-seed-sources")){
+      if((kind==="seed"||kind==="read")&&!content.querySelector(":scope > .wb-seed-sources")){
+        // 即使没有来源链接也保留底部操作栏，避免按钮滞留在正文预览上方。
+        const sources=content.createEl("div",{cls:"wb-seed-sources"+(kind==="read"?" wb-read-sources":"")});
         const links=[...content.querySelectorAll("a[href]")].slice(0,2);
         if(links.length){
-          const sources=content.createEl("div",{cls:"wb-seed-sources"+(kind==="read"?" wb-read-sources":"")});
           sources.createEl("span",{text:"来源 · "});
           links.forEach((a,i)=>{
             if(i)sources.appendChild(document.createTextNode(" · "));
@@ -3253,7 +3254,7 @@ const enhanceExplore=()=>{
       title.removeAttribute("aria-expanded");
       for(const node of content.children)if(!node.classList.contains("wb-reading-controls"))node.hidden=false;
       const sources=content.querySelector(":scope > .wb-seed-sources");
-      if(sources&&!sources.querySelector(":scope > .wb-reading-source-meta")){
+      if(sources&&sources.childNodes.length&&!sources.querySelector(":scope > .wb-reading-source-meta")){
         // 来源与展开按钮共用底栏，单行不足时仅截短来源，不挤走操作。
         const meta=sources.createEl("span",{cls:"wb-reading-source-meta"});
         for(const node of [...sources.childNodes]){
