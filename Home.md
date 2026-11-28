@@ -707,7 +707,7 @@ const addTab = (icon, num, lbl, render) => {
     card.createEl("span", { cls: "wb-num", text: icon, attr: { "aria-hidden": "true" } });
     const label = card.createEl("span", { cls: "wb-lbl" });
     label.createEl("span", { cls: "wb-recent-label-full", text: lbl });
-    label.createEl("span", { cls: "wb-recent-label-short", text: ({"最新笔记":"最新","最近浏览":"最近浏览","今日编辑":"今日"})[lbl] ?? lbl, attr: {"aria-hidden":"true"} });
+    label.createEl("span", { cls: "wb-recent-label-short", text: ({"最新笔记":"最新","今日编辑":"今日"})[lbl] ?? lbl, attr: {"aria-hidden":"true"} });
   }
   const drawPanel=()=>{
     const next=panel.ownerDocument.createElement("div");
@@ -733,7 +733,7 @@ const addTab = (icon, num, lbl, render) => {
 
 
 addTab("🌱", null, "最新笔记", latestPanel);
-addTab("👀", null, "最近浏览", viewedPanel);
+addTab("👀", null, "最近", viewedPanel);
 addTab("📝", null, "今日编辑", recentPanel);
 })();
 
