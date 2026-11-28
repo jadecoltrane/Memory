@@ -128,11 +128,14 @@ painting-guide: "背景:戈雅约1800—1807年绘制这幅横幅油画，当时
         return;
       }
     }
-    // 按宿主段落判定，Dataview 清空并重建块内 DOM 时不切换页尾补偿。
+    // 页尾收紧只加不撤。宿主清掉估高后仍可能回写 sizer/pusher 样式；
+    // 若反复开关 wb-full-range-ready，文档高度会振荡，手机滚动条随之抽搐。
+    // Dataview 清空并重建块内 DOM 时也不撤补偿，离开视图或完整范围失效时再释放。
+    if(root.classList.contains("wb-full-range-ready"))return;
     const shown=renderer.sections.filter(section=>section.shown!==false);
     const complete=shown.length>0&&shown.every(section=>section.shown===true&&section.rendered&&
       section.computed&&section.el?.parentElement===sizer)&&parseFloat(pusher.style.marginBottom)===0;
-    root.classList.toggle("wb-full-range-ready",complete);
+    if(complete)root.classList.add("wb-full-range-ready");
   };
   const selector=".markdown-preview-view.workbench";
   const update=()=>{
@@ -176,8 +179,13 @@ painting-guide: "背景:戈雅约1800—1807年绘制这幅横幅油画，当时
   const queue=()=>{if(!disposed&&!frame)frame=win.requestAnimationFrame(update);};
   const observer=new win.MutationObserver(records=>{
     // 仅协调宿主段落、顶部占位和 sizer 估高，忽略 Dataview 段内重绘。
+    // 完整范围就绪后，忽略单纯的估高样式回写，避免无意义的重入。
     if(!root?.isConnected||!sizer?.isConnected||!pusher?.isConnected||records.some(({target})=>
-      target===root||target===sizer||target===pusher))queue();
+      target===root||target===sizer||target===pusher)){
+      if(root?.classList.contains("wb-full-range-ready")&&records.every(record=>
+        record.type==="attributes"&&(record.target===sizer||record.target===pusher)))return;
+      queue();
+    }
   });
   const validView=()=>leaf.view?.file?.path===path&&leaf.view.getMode?.()==="preview"&&leaf.view.containerEl?.isConnected;
   const dispose=()=>{
@@ -2795,13 +2803,47 @@ const renderFeedArticleSource=(node,sourceRow)=>{
 const feedReducedMotion=()=>window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
 // 收起时用四行纯文本预览，原始 Markdown 及其中的链接在展开后按原样显示。
 const readingFolds=new Map();
+const readingLineCap=node=>{
+  const style=getComputedStyle(node);
+  const fontSize=parseFloat(style.fontSize)||14;
+  const lineHeight=style.lineHeight==="normal"?fontSize*1.6:parseFloat(style.lineHeight);
+  return (Number.isFinite(lineHeight)&&lineHeight>0?lineHeight:fontSize*1.6)*4;
+};
+const readingOverflow=preview=>{
+  if(!preview.clientWidth)return false;
+  const root=preview.closest(".workbench")||preview.ownerDocument.body;
+  let host=root.querySelector(":scope > .wb-reading-probe-host");
+  if(!host){
+    host=preview.ownerDocument.createElement("div");
+    host.className="wb-reading-probe-host";
+    host.setAttribute("aria-hidden","true");
+    root.appendChild(host);
+  }
+  const style=getComputedStyle(preview);
+  const probe=host.firstElementChild||host.appendChild(preview.ownerDocument.createElement("div"));
+  probe.className="wb-reading-probe";
+  probe.style.width=preview.clientWidth+"px";
+  probe.style.fontSize=style.fontSize;
+  probe.style.fontFamily=style.fontFamily;
+  probe.style.fontWeight=style.fontWeight;
+  probe.style.fontStyle=style.fontStyle;
+  probe.style.lineHeight=style.lineHeight;
+  probe.style.letterSpacing=style.letterSpacing;
+  probe.style.whiteSpace="pre-line";
+  probe.style.overflowWrap=style.overflowWrap;
+  probe.style.wordBreak=style.wordBreak;
+  if(probe.textContent!==preview.textContent)probe.textContent=preview.textContent;
+  return probe.scrollHeight-readingLineCap(probe)>1;
+};
 const syncReadingFold=preview=>{
   const controls=preview.parentElement,body=controls.parentElement;
   const button=controls.querySelector(":scope > .wb-reading-toggle")||
     body.querySelector(":scope > .wb-seed-sources > .wb-reading-toggle")||
     body.parentElement?.querySelector(":scope > .wb-feed-source > .wb-reading-toggle");
   if(!button||!preview.clientWidth)return;
-  const long=preview.scrollHeight-preview.clientHeight>1;
+  // 用脱离文档流的探针判断是否超过四行，避免可见预览在绝对定位与文档流之间
+  // 切换时 scrollHeight/clientHeight 结论相反，折叠类来回开关并带动页面高度。
+  const long=readingOverflow(preview);
   const expanded=long&&button.getAttribute("aria-expanded")==="true";
   body.classList.toggle("wb-reading-collapsed",long&&!expanded);
   button.hidden=!long;
@@ -3442,6 +3484,7 @@ const queueEditorial=()=>{
 const detachEditorialHost=()=>{
   detachSpread();
   readingResize?.disconnect();readingFolds.clear();
+  editorialHost?.querySelector(":scope > .wb-reading-probe-host")?.remove();
   editorialObserver?.disconnect();editorialObserver=null;
   if(editorialHost){
     editorialHost.removeEventListener("click",handleExploreTitleClick);

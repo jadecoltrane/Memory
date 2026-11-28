@@ -6361,9 +6361,11 @@ body:not(.is-mobile) .markdown-preview-view.workbench .markdown-preview-sizer > 
     overscroll-behavior-y:contain;
     -webkit-overflow-scrolling:touch;
   }
+  .workbench .wb-feed-carousel-mode .wb-feed-full .wb-feed-detail-body,
   .workbench .callout:is([data-callout="seed"],[data-callout="read"]).wb-reading-full .wb-reading-scroll {
     scrollbar-width:none;
   }
+  .workbench .wb-feed-carousel-mode .wb-feed-full .wb-feed-detail-body::-webkit-scrollbar,
   .workbench .callout:is([data-callout="seed"],[data-callout="read"]).wb-reading-full .wb-reading-scroll::-webkit-scrollbar { display:none; }
 }
 /* Obsidian 移动端平板宽度超出紧凑断点时，仍只给正文限高。 */
@@ -6376,9 +6378,29 @@ body.is-mobile .workbench .callout:is([data-callout="seed"],[data-callout="read"
   overscroll-behavior-y:contain;
   -webkit-overflow-scrolling:touch;
 }
+body.is-mobile .workbench .wb-feed-carousel-mode .wb-feed-full .wb-feed-detail-body,
 body.is-mobile .workbench .callout:is([data-callout="seed"],[data-callout="read"]).wb-reading-full .wb-reading-scroll { scrollbar-width:none; }
+body.is-mobile .workbench .wb-feed-carousel-mode .wb-feed-full .wb-feed-detail-body::-webkit-scrollbar,
 body.is-mobile .workbench .callout:is([data-callout="seed"],[data-callout="read"]).wb-reading-full .wb-reading-scroll::-webkit-scrollbar { display:none; }
 
+/* 四行判断用固定零尺寸探针，不参与正文布局，也不使用可见预览自身量高。 */
+.workbench > .wb-reading-probe-host {
+  position:fixed;
+  inset:0 auto auto 0;
+  width:0;
+  height:0;
+  overflow:hidden;
+  visibility:hidden;
+  pointer-events:none;
+}
+.workbench .wb-reading-probe {
+  position:absolute;
+  left:0;
+  top:0;
+  height:auto;
+  max-height:none;
+  display:block;
+}
 .workbench .wb-reading-controls {
   position:relative;
   overflow:clip;
