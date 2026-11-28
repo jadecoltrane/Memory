@@ -2847,7 +2847,7 @@ const refreshReadingFolds=()=>{
     else{readingResize?.unobserve(preview);readingFolds.delete(preview);}
   }
 };
-// 与 NEWS 共用轻触切换：独立按钮和来源链接正常操作；滑动/选字不误触发。
+// 探索正文轻触切换：独立按钮和来源链接正常操作；滑动/选字不误触发。
 const cardReadingBindings=new WeakSet();
 const bindCardReadingClick=card=>{
   if(cardReadingBindings.has(card))return;
@@ -2968,7 +2968,7 @@ const enhanceFeed=()=>{
       }
     };
     groups.forEach((group,index)=>{
-      const item=track.createEl("section",{cls:"wb-feed-item is-open wb-feed-full"});
+      const item=track.createEl("section",{cls:"wb-feed-item wb-feed-full"});
       const head=item.createEl("div",{cls:"wb-feed-head"});
       const meta=head.createEl("span",{cls:"wb-feed-card-meta"});
       const left=meta.createEl("span",{cls:"wb-feed-card-meta-left"});
@@ -2998,9 +2998,10 @@ const enhanceFeed=()=>{
           renderFeedArticleSource(node,sourceRow);sourceRow.appendChild(node);
         }else body.appendChild(node);
       }
-      // 新闻来源在左，正文折叠按钮移入同一来源行的右侧。
-      bindReadingFold(body,[...body.children],null,sourceRow);
-      bindCardReadingClick(item);
+      // NEWS 默认完整阅读；正文独立滚动，来源固定在框外。
+      body.setAttribute("role","region");
+      body.setAttribute("aria-label","第 "+(index+1)+" 条新闻正文");
+      body.tabIndex=0;
       items.push(item);
       const dot=pagination.createEl("button",{cls:"wb-feed-page-dot"+(index===0?" is-active":""),attr:{type:"button","aria-label":"第 "+(index+1)+" 条新闻"}});
       if(index===0)dot.setAttribute("aria-current","true");
