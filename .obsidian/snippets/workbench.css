@@ -6301,7 +6301,7 @@ body:not(.is-mobile) .workbench:not(.wb-editorial-mobile) .markdown-preview-size
 }
 :is(body.is-mobile .markdown-preview-view.workbench,.markdown-preview-view.workbench.wb-editorial-mobile) .markdown-preview-sizer::after {
   height:30px;
-  margin-block:8px 0;
+  margin-block:24px 0;
 }
 
 .workbench .wb-reunion-section .wb-reunion-retry {

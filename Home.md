@@ -91,6 +91,7 @@ try {
     if(current!==root){
       releaseRange();
       if(root?.[key]===dispose){
+        root.removeEventListener("wb-reading-layout",onReadingLayout);
         root.classList.remove("wb-home-reading");
         delete root[key];
       }
@@ -105,6 +106,7 @@ try {
       if(root){
         root[key]=dispose;
         root.classList.add("wb-home-reading");
+        root.addEventListener("wb-reading-layout",onReadingLayout);
       }
     }
     const nextSizer=root?.querySelector(":scope > .markdown-preview-sizer");
@@ -122,6 +124,14 @@ try {
     syncRange(sizer,pusher,Boolean(root?.isConnected&&(!active||leaf===active)));
   };
   const queue=()=>{if(!disposed&&!frame)frame=win.requestAnimationFrame(update);};
+  // 仅用户真实切换高度时请求宿主重新计算；不撤销完整范围标记，不监听滚动或逐帧写高度。
+  const onReadingLayout=()=>{
+    if(disposed||!root?.isConnected||(app.workspace.activeLeaf&&leaf!==app.workspace.activeLeaf))return;
+    if(range&&range.renderer===leaf?.view?.previewMode?.renderer){
+      try{range.renderer.queueRender();}catch(e){console.warn("Home reading layout update failed",e);}
+    }
+    queue();
+  };
   const observer=new win.MutationObserver(records=>{
     // 仅协调宿主段落、顶部占位和 sizer 估高，忽略 Dataview 段内重绘。
     // 完整范围就绪后，忽略单纯的估高样式回写，避免无意义的重入。
@@ -140,6 +150,7 @@ try {
     for(const event of events)app.workspace.offref(event);
     if(frame)win.cancelAnimationFrame(frame);
     if(root?.[key]===dispose){
+      root.removeEventListener("wb-reading-layout",onReadingLayout);
       root.classList.remove("wb-home-reading");
       delete root[key];
     }
@@ -2877,12 +2888,37 @@ const syncExploreSources=(content,body,kind)=>{
     if(sources.previousElementSibling!==body)body.after(sources);
   }
 };
+// 预览保留原文核查标签的语义与共享样式，不复制正文链接、控件或 ID。
+const buildReadingExcerpt=(body,preview)=>{
+  const doc=body.ownerDocument,draft=doc.createElement("div");
+  const walk=node=>{
+    if(node.nodeType===3){draft.appendChild(doc.createTextNode((node.textContent||"").replace(/\s+/g," ")));return;}
+    if(node.nodeType!==1)return;
+    if(node.classList.contains("wb-claim-badge")){
+      const badge=doc.createElement("span");
+      badge.className="wb-claim-badge";
+      badge.dataset.claimKind=node.dataset.claimKind;
+      badge.textContent=node.textContent;
+      draft.appendChild(badge);
+      return;
+    }
+    if(node.matches("script,style,button,input,textarea,select"))return;
+    if(node.matches("br,p,li,blockquote,h1,h2,h3,h4,h5,h6"))draft.appendChild(doc.createTextNode(" "));
+    for(const child of node.childNodes)walk(child);
+    if(node.matches("p,li,blockquote,h1,h2,h3,h4,h5,h6"))draft.appendChild(doc.createTextNode(" "));
+  };
+  for(const node of body.children)walk(node);
+  if(preview.innerHTML!==draft.innerHTML)preview.replaceChildren(...draft.childNodes);
+};
+const notifyReadingLayout=node=>{
+  const root=node?.closest(".markdown-preview-view.workbench");
+  if(root)root.dispatchEvent(new root.ownerDocument.defaultView.Event("wb-reading-layout"));
+};
 const bindExploreReading=(card,content,body,kind)=>{
   // div 不受宿主强制显示首段 p 的规则影响。
   const preview=content.querySelector(":scope > .wb-reading-excerpt")||
     content.createEl("div",{cls:"wb-reading-excerpt"});
-  const excerpt=[...body.children].map(node=>node.textContent.trim()).filter(Boolean).join(" ").replace(/\s+/g," ");
-  if(preview.textContent!==excerpt)preview.textContent=excerpt;
+  buildReadingExcerpt(body,preview);
   if(preview.nextElementSibling!==body)body.before(preview);
   const footer=content.querySelector(":scope > .wb-reading-footer")||
     content.createEl("div",{cls:"wb-reading-footer"});
@@ -2905,7 +2941,19 @@ const bindExploreReading=(card,content,body,kind)=>{
     const above=card.getBoundingClientRect().top<0;
     exploreReadingOpen.set(kind,next);
     renderReading(next);
-    if(!next&&above)card.scrollIntoView({block:"start",behavior:"auto"});
+    notifyReadingLayout(card);
+    // 不让 scrollIntoView 同时移动宿主外层；仅在收起时将当前阅读容器限制到实际可滚范围。
+    if(!next&&above){
+      const root=card.closest(".markdown-preview-view.workbench");
+      if(root){
+        const view=root.ownerDocument.defaultView;
+        view.requestAnimationFrame(()=>{
+          if(!card.isConnected||body.hidden!==true)return;
+          const target=root.scrollTop+card.getBoundingClientRect().top-root.getBoundingClientRect().top;
+          root.scrollTop=Math.max(0,Math.min(target,root.scrollHeight-root.clientHeight));
+        });
+      }
+    }
   };
   bindCardReadingClick(card);
 };
@@ -3024,6 +3072,7 @@ const activateExplore=(key,animate=false)=>{
     btn.setAttribute("aria-pressed",String(selected));
   }
   const panel=focusPanels.find(item=>item.key===key)?.node;
+  if(changed&&panel)notifyReadingLayout(panel);
   if(changed&&animate&&panel?.animate&&!panel.ownerDocument.defaultView?.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches){
     try{
       const animation=panel.animate([{opacity:0.55},{opacity:1}],{duration:180,easing:"ease-out"});
