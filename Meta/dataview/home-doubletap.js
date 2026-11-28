@@ -9,19 +9,10 @@
   if(!guard){
     const rootFor=(event,skipControls=false)=>{
       const target=event.target?.nodeType===1?event.target:event.target?.parentElement;
-      if(!target||target.closest(".wb-art-viewer,input,textarea,select,option,[contenteditable]:not([contenteditable=false]),.cm-editor"))return null;
+      if(!target||target.closest(".wb-art-viewer,.wb-reading-dialog,input,textarea,select,option,[contenteditable]:not([contenteditable=false]),.cm-editor"))return null;
       // 原生控件的连续点击继续生效；正文和新闻卡不能绕过宿主双击防护。
       if(skipControls&&target.closest("button,summary,[role=button],[role=tab]"))return null;
       return target.closest(".markdown-preview-view.workbench");
-    };
-    // 连点正文也要完成第二次收起：拦截宿主 click 后转交给阅读按钮。
-    const readingToggleFor=event=>{
-      const target=event.target?.nodeType===1?event.target:event.target?.parentElement;
-      if(!target?.closest(".wb-reading-preview,.wb-reading-scroll")||
-        target.closest("a,button,summary,input,textarea,select,[role=button],[contenteditable]"))return null;
-      const card=target.closest(".callout.wb-reading-full[data-callout='seed'],.callout.wb-reading-full[data-callout='read']");
-      const button=card?.querySelector(".wb-reading-toggle");
-      return button&&!button.hidden?button:null;
     };
     let touch=null,last=null,secondTap=null;
     const stop=event=>{event.stopImmediatePropagation();if(event.cancelable)event.preventDefault();};
@@ -32,11 +23,6 @@
       secondTap=null;
       if(pending&&pending.root===root&&view.performance.now()-pending.at<700){
         stop(event);
-        (pending.button||readingToggleFor(event))?.click();
-      }else if(event.detail>1&&view.document.body.classList.contains("is-mobile")){
-        // 桌面双击选字由原生选择流程处理；只有手机短触需要转交折叠按钮。
-        const button=readingToggleFor(event);
-        if(button){stop(event);button.click();}
       }
     };
     const dblclick=event=>{
@@ -70,10 +56,10 @@
       const prior=last;
       last={root,x:p.clientX,y:p.clientY,at:now};
       // 阻断第二次 touchend 交给宿主的编辑动作，但不取消浏览器 click；
-      // click 捕获阶段再把阅读正文的第二次轻触转成一次明确的收起操作。
+      // click 捕获阶段吞掉重复触发，不再转发给全文入口。
       if(prior&&prior.root===root&&now-prior.at<=550&&Math.hypot(p.clientX-prior.x,p.clientY-prior.y)<=30){
         last=null;
-        secondTap={root,at:now,button:readingToggleFor(event)};
+        secondTap={root,at:now};
         event.stopImmediatePropagation();
       }
     };
