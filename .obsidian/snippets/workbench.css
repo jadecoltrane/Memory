@@ -6338,6 +6338,7 @@ body:not(.is-mobile) .markdown-preview-view.workbench .markdown-preview-sizer > 
   width:100%;
   min-width:0;
   min-height:0;
+  cursor:pointer;
 }
 .workbench .callout:is([data-callout="seed"],[data-callout="read"]).wb-reading-full > .callout-content.wb-reading-collapsed > .wb-reading-scroll {
   display:none !important;
@@ -6414,6 +6415,7 @@ body.is-mobile .workbench .callout:is([data-callout="seed"],[data-callout="read"
   -webkit-box-orient:vertical;
   -webkit-line-clamp:4;
   overflow:hidden;
+  cursor:pointer;
   white-space:pre-line;
   overflow-wrap:anywhere;
   color:var(--wb-editorial-reading-color);

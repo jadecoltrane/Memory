@@ -2880,29 +2880,50 @@ const bindReadingFold=(body,nodes,before=null,footer=null)=>{
   }
 };
 const refreshReadingFolds=()=>{
+  for(const [card,unbind] of cardReadingBindings){
+    if(!card.isConnected||!editorialHost?.contains(card)){unbind();cardReadingBindings.delete(card);}
+  }
   for(const [preview,body] of readingFolds){
     if(body.isConnected&&editorialHost?.contains(body))syncReadingFold(preview);
     else{readingResize?.unobserve(preview);readingFolds.delete(preview);}
   }
 };
 // 探索正文轻触切换：独立按钮和来源链接正常操作；滑动/选字不误触发。
-const cardReadingBindings=new WeakSet();
+const cardReadingBindings=new Map();
 const bindCardReadingClick=card=>{
   if(cardReadingBindings.has(card))return;
-  cardReadingBindings.add(card);
-  let pointerStart=null;
-  card.addEventListener("pointerdown",event=>{
-    pointerStart=event.isPrimary?{x:event.clientX,y:event.clientY}:null;
-  },{passive:true});
-  card.addEventListener("click",event=>{
+  let gesture=null;
+  const start=event=>{
+    gesture=event.isPrimary?{id:event.pointerId,x:event.clientX,y:event.clientY,moved:false}:null;
+  };
+  const track=event=>{
+    if(gesture&&event.pointerId===gesture.id&&Math.hypot(event.clientX-gesture.x,event.clientY-gesture.y)>10)gesture.moved=true;
+  };
+  const cancel=()=>{if(gesture)gesture.moved=true;};
+  const click=event=>{
+    const moved=gesture?.moved;
+    gesture=null;
     const button=card.querySelector(".wb-reading-toggle");
-    if(!button||button.hidden||event.defaultPrevented)return;
+    if(moved||!button||button.hidden||event.defaultPrevented)return;
     const target=event.target;
-    if(!(target instanceof Element)||
+    if(!(target instanceof Element)||!target.closest(".wb-reading-preview,.wb-reading-scroll")||
       target.closest("a,button,summary,input,textarea,select,[role='button'],[contenteditable='true'],.wb-seed-sources"))return;
-    if(pointerStart&&Math.hypot(event.clientX-pointerStart.x,event.clientY-pointerStart.y)>10)return;
     if(card.ownerDocument.getSelection?.()?.toString())return;
+    // 捕获正文轻触，避免 Obsidian 或残留的冒泡监听把一次点击重复折叠。
+    event.stopPropagation();
     button.click();
+  };
+  card.addEventListener("pointerdown",start,{passive:true});
+  card.addEventListener("pointermove",track,{passive:true});
+  card.addEventListener("pointerup",track,{passive:true});
+  card.addEventListener("pointercancel",cancel,{passive:true});
+  card.addEventListener("click",click,true);
+  cardReadingBindings.set(card,()=>{
+    card.removeEventListener("pointerdown",start);
+    card.removeEventListener("pointermove",track);
+    card.removeEventListener("pointerup",track);
+    card.removeEventListener("pointercancel",cancel);
+    card.removeEventListener("click",click,true);
   });
 };
 const feedTracks=new WeakSet();
@@ -3152,7 +3173,7 @@ const enhanceDraw=(card,title,content)=>{
   title.removeAttribute("role");title.removeAttribute("tabindex");title.removeAttribute("aria-expanded");
   // 即使正文尚未渲染完成，也生成可见、可点击的副券。
   const stub=content.createEl("div",{cls:"wb-ticket-stub"});
-  const button=stub.createEl("button",{cls:"wb-ticket-toggle",text:"翻看参考答案 ↓",attr:{type:"button","aria-expanded":"false"}});
+  const button=stub.createEl("button",{cls:"wb-ticket-toggle",text:"翻看参考答案",attr:{type:"button","aria-expanded":"false"}});
   const panel=stub.createEl("div",{cls:"wb-draw-answer-panel",attr:{"aria-hidden":"true"}});
   const inner=panel.createEl("div",{cls:"wb-draw-answer-inner",attr:{inert:""}});
   const body=inner.createEl("div",{cls:"wb-draw-answer-body"});
@@ -3188,7 +3209,7 @@ const enhanceDraw=(card,title,content)=>{
   };
   const setOpen=open=>{
     card.classList.toggle("wb-draw-answer-open",open);
-    button.textContent=open?"收起参考答案 ↑":"翻看参考答案 ↓";
+    button.textContent=open?"收起参考答案":"翻看参考答案";
     button.setAttribute("aria-expanded",String(open));
     panel.setAttribute("aria-hidden",String(!open));
     inner.toggleAttribute("inert",!open);
@@ -3479,6 +3500,8 @@ const queueEditorial=()=>{
 };
 const detachEditorialHost=()=>{
   detachSpread();
+  for(const unbind of cardReadingBindings.values())unbind();
+  cardReadingBindings.clear();
   readingResize?.disconnect();readingFolds.clear();
   editorialHost?.querySelector(":scope > .wb-reading-probe-host")?.remove();
   editorialObserver?.disconnect();editorialObserver=null;
