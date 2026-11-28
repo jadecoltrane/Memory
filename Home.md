@@ -74,47 +74,6 @@ try {
        parseFloat(pusher.style.marginBottom)===0));
     if(complete)root.classList.add("wb-full-range-ready");
   };
-  // 临时只读页尾诊断：仅手机、活动 Home、滚动到底且异常留白时显示；不参与布局或写滚动位置。
-  let probeBox=null,probeTimer=0;
-  const clearTailProbe=()=>{
-    if(probeTimer)win.clearTimeout(probeTimer);
-    probeTimer=0;probeBox?.remove();probeBox=null;
-  };
-  const measureTail=()=>{
-    probeTimer=0;
-    const active=app.workspace.activeLeaf;
-    if(disposed||!root?.isConnected||!sizer?.isConnected||!(app.isMobile===true||doc.body.classList.contains("is-mobile"))||
-      (active&&leaf!==active)){clearTailProbe();return;}
-    const max=Math.max(0,root.scrollHeight-root.clientHeight);
-    if(max<16||root.scrollTop<max-12){clearTailProbe();return;}
-    const rr=root.getBoundingClientRect(),sr=sizer.getBoundingClientRect();
-    const last=Math.max(rr.top,...[...sizer.children].filter(node=>node!==pusher)
-      .map(node=>node.getBoundingClientRect()).filter(rect=>rect.height>0&&rect.width>0).map(rect=>rect.bottom));
-    const rs=win.getComputedStyle(root),ss=win.getComputedStyle(sizer),sig=win.getComputedStyle(sizer,"::after");
-    const px=value=>parseFloat(value)||0,round=value=>Math.round(value||0);
-    const signature=px(sig.height)+px(sig.marginTop)+px(sig.marginBottom);
-    const tail=root.scrollHeight-(last-rr.top+root.scrollTop)-signature;
-    const outside=Math.max(0,(win.visualViewport?.height||win.innerHeight)+(win.visualViewport?.offsetTop||0)-rr.bottom);
-    // 到底即显示只读尺寸：异常空白可能在 sizer 外部，不能用单一 tail 阈值过滤。
-    const sections=leaf?.view?.previewMode?.renderer?.sections||[];
-    const mounted=sections.filter(section=>section.el?.parentElement===sizer).length;
-    if(!probeBox){
-      probeBox=doc.createElement("div");
-      probeBox.setAttribute("aria-hidden","true");
-      Object.assign(probeBox.style,{position:"fixed",bottom:"max(8px, env(safe-area-inset-bottom, 0px))",left:"8px",right:"8px",zIndex:"1000",pointerEvents:"none",padding:"8px",borderRadius:"8px",background:"var(--background-primary)",color:"var(--text-normal)",border:"1px solid var(--background-modifier-border)",font:"11px/1.4 monospace",whiteSpace:"pre-wrap",overflowWrap:"anywhere"});
-      doc.body.appendChild(probeBox);
-    }
-    probeBox.textContent="Home 页尾诊断（仅异常时显示）\n"+
-      "scroll "+round(root.scrollTop)+"/"+round(max)+" · tail "+round(tail)+" · outside "+round(outside)+"\n"+
-      "ready "+Number(root.classList.contains("wb-full-range-ready"))+" · range "+Number(Boolean(range))+" · sections "+mounted+"/"+sections.length+"\n"+
-      "root "+root.clientHeight+"/"+root.scrollHeight+" · pad "+rs.paddingBottom+" · sizer "+round(sr.height)+" · min "+ss.minHeight+" · pad "+ss.paddingBottom+"\n"+
-      "pusher "+round(pusher?.getBoundingClientRect().height)+" · margin "+(pusher?win.getComputedStyle(pusher).marginBottom:"—")+" · signature "+round(signature);
-  };
-  const queueTailProbe=()=>{
-    if(!(app.isMobile===true||doc.body.classList.contains("is-mobile")))return;
-    if(probeTimer)win.clearTimeout(probeTimer);
-    probeTimer=win.setTimeout(measureTail,180);
-  };
   const selector=".markdown-preview-view.workbench";
   const update=()=>{
     frame=0;
@@ -132,11 +91,9 @@ try {
     if(current!==root){
       releaseRange();
       if(root?.[key]===dispose){
-        root.removeEventListener("scroll",queueTailProbe);
         root.classList.remove("wb-home-reading");
         delete root[key];
       }
-      clearTailProbe();
       root=current;
       // 按接管的逆序归还范围，清除热更新后遗留的滚动诊断。
       const probe=root?.[Symbol.for("jade.home.scroll.probe.v2")];
@@ -148,7 +105,6 @@ try {
       if(root){
         root[key]=dispose;
         root.classList.add("wb-home-reading");
-        root.addEventListener("scroll",queueTailProbe,{passive:true});
       }
     }
     const nextSizer=root?.querySelector(":scope > .markdown-preview-sizer");
@@ -164,7 +120,6 @@ try {
     }
     const active=app.workspace.activeLeaf;
     syncRange(sizer,pusher,Boolean(root?.isConnected&&(!active||leaf===active)));
-    queueTailProbe();
   };
   const queue=()=>{if(!disposed&&!frame)frame=win.requestAnimationFrame(update);};
   const observer=new win.MutationObserver(records=>{
@@ -185,15 +140,13 @@ try {
     for(const event of events)app.workspace.offref(event);
     if(frame)win.cancelAnimationFrame(frame);
     if(root?.[key]===dispose){
-      root.removeEventListener("scroll",queueTailProbe);
       root.classList.remove("wb-home-reading");
       delete root[key];
     }
-    clearTailProbe();
   };
   const onViewChange=()=>{
     if(leaf&&!validView()){dispose();return;}
-    if(app.workspace.activeLeaf&&app.workspace.activeLeaf!==leaf){releaseRange();clearTailProbe();}
+    if(app.workspace.activeLeaf&&app.workspace.activeLeaf!==leaf)releaseRange();
     queue();
   };
   const events=["active-leaf-change","file-open","layout-change"].map(event=>app.workspace.on(event,onViewChange));
@@ -754,7 +707,7 @@ const addTab = (icon, num, lbl, render) => {
     card.createEl("span", { cls: "wb-num", text: icon, attr: { "aria-hidden": "true" } });
     const label = card.createEl("span", { cls: "wb-lbl" });
     label.createEl("span", { cls: "wb-recent-label-full", text: lbl });
-    label.createEl("span", { cls: "wb-recent-label-short", text: ({"最新笔记":"最新","最近浏览":"最新","今日编辑":"今日"})[lbl] ?? lbl, attr: {"aria-hidden":"true"} });
+    label.createEl("span", { cls: "wb-recent-label-short", text: ({"最新笔记":"最新","最近浏览":"最近浏览","今日编辑":"今日"})[lbl] ?? lbl, attr: {"aria-hidden":"true"} });
   }
   const drawPanel=()=>{
     const next=panel.ownerDocument.createElement("div");

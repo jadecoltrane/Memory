@@ -6363,7 +6363,8 @@ body:not(.is-mobile) .workbench:not(.wb-editorial-mobile) .markdown-preview-size
   margin-block-end:20px !important;
 }
 :is(body.is-mobile .markdown-preview-view.workbench,.markdown-preview-view.workbench.wb-editorial-mobile) .markdown-preview-sizer::after {
-  margin-block-start:24px;
+  height:30px;
+  margin-block:8px 0;
 }
 
 .workbench .wb-reunion-section .wb-reunion-retry {
