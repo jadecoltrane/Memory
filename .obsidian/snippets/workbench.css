@@ -5433,7 +5433,7 @@ body:not(.is-mobile) .workbench .wb-life-primary-card .wb-today-meta > .wb-meta-
   font-weight:var(--wb-editorial-body-weight) !important; line-height:1.4 !important;
 }
 .workbench .callout[data-callout="draw"].wb-ticket.wb-explore-entry > .callout-content {
-  display:flex !important; flex-direction:column; flex:1 1 auto;
+  display:flex !important; flex-direction:column; flex:0 0 auto;
   min-width:0; margin:0 !important; padding:0 !important; overflow:visible !important;
 }
 :is(.workbench,body.is-mobile .workbench,.workbench.wb-editorial-mobile,body:not(.is-mobile) .workbench:not(.wb-editorial-mobile)) .callout[data-callout="draw"].wb-ticket.wb-explore-entry > .callout-content > ol {
@@ -5464,7 +5464,7 @@ body:not(.is-mobile) .workbench .wb-life-primary-card .wb-today-meta > .wb-meta-
 /* 缺口填充取真实 Home 画布色，跨过卡片边框以遮住边缘；副券自身收圆角。 */
 .workbench .callout[data-callout="draw"].wb-ticket.wb-explore-entry .wb-ticket-stub {
   display:block !important; visibility:visible !important; opacity:1 !important;
-  position:relative; flex:0 0 auto; min-height:0; margin-top:auto; padding:12px 16px;
+  position:relative; flex:0 0 auto; min-height:0; margin-top:0; padding:12px 16px;
   border-top:1px dashed var(--wb-card-border);
   border-radius:0 0 15px 15px;
   background:color-mix(in srgb,var(--wb-accent) 5%,transparent);
@@ -5560,7 +5560,7 @@ body:not(.is-mobile) .workbench:not(.wb-editorial-mobile) .markdown-preview-size
 /* 原始探索卡的显隐不依赖 sizer 网格或宿主生成的包装层。 */
 :is(body.is-mobile .workbench,.workbench.wb-editorial-mobile,body:not(.is-mobile) .workbench:not(.wb-editorial-mobile))
   .callout.wb-explore-focus-card.wb-focus-off { display:none !important; }
-:is(body:not(.is-mobile) .workbench:not(.wb-editorial-mobile),body.is-mobile .workbench,.workbench.wb-editorial-mobile,.workbench) .markdown-preview-sizer.wb-magazine-spread .wb-spread-draw .callout[data-callout="draw"] { flex:1 1 auto; height:100%; min-width:0; }
+:is(body:not(.is-mobile) .workbench:not(.wb-editorial-mobile),body.is-mobile .workbench,.workbench.wb-editorial-mobile,.workbench) .markdown-preview-sizer.wb-magazine-spread .wb-spread-draw .callout[data-callout="draw"] { flex:0 0 auto; height:auto; min-width:0; }
 :is(body:not(.is-mobile) .workbench:not(.wb-editorial-mobile),body.is-mobile .workbench,.workbench.wb-editorial-mobile,.workbench) .markdown-preview-sizer.wb-magazine-spread.wb-spread-compact .wb-spread-draw .callout[data-callout="draw"].wb-ticket.wb-explore-entry > .callout-title { padding:12px 12px 0 !important; }
 :is(body:not(.is-mobile) .workbench:not(.wb-editorial-mobile),body.is-mobile .workbench,.workbench.wb-editorial-mobile,.workbench) .markdown-preview-sizer.wb-magazine-spread.wb-spread-compact .wb-spread-draw .callout[data-callout="draw"].wb-ticket.wb-explore-entry > .callout-content > ol { padding-inline:12px !important; }
 :is(body:not(.is-mobile) .workbench:not(.wb-editorial-mobile),body.is-mobile .workbench,.workbench.wb-editorial-mobile,.workbench) .markdown-preview-sizer.wb-magazine-spread.wb-spread-compact .wb-spread-draw .callout[data-callout="draw"].wb-ticket.wb-explore-entry:not(:has(> .callout-content > ol)) > .callout-content > h4 { padding-inline:12px !important; }
@@ -6068,7 +6068,7 @@ body.is-mobile .workbench .wb-life-core.wb-life-tabbed > .wb-life-support-panel 
 /* 延伸与一读的独立卡片造型：共享排版、始终全文、保留真实来源。 */
 :is(body:not(.is-mobile) .workbench:not(.wb-editorial-mobile),body.is-mobile .workbench,.workbench.wb-editorial-mobile,.workbench) .markdown-preview-sizer.wb-magazine-spread > .wb-spread-row .callout:is([data-callout="seed"],[data-callout="read"]) {
   position:relative; isolation:isolate; box-sizing:border-box;
-  display:flex !important; flex-direction:column; flex:1 1 auto;
+  display:flex !important; flex-direction:column; flex:0 0 auto;
   width:100%; max-width:none; min-width:0; height:auto !important; max-height:none !important;
   margin:0 !important; padding:16px !important;
   border:1px solid var(--background-modifier-border) !important;
@@ -6084,7 +6084,7 @@ body.is-mobile .workbench .wb-life-core.wb-life-tabbed > .wb-life-support-panel 
   font-weight:var(--wb-editorial-body-weight) !important; line-height:1.4 !important;
 }
 :is(body:not(.is-mobile) .workbench:not(.wb-editorial-mobile),body.is-mobile .workbench,.workbench.wb-editorial-mobile,.workbench) .markdown-preview-sizer.wb-magazine-spread > .wb-spread-row .callout:is([data-callout="seed"],[data-callout="read"]) > .callout-content {
-  position:relative; z-index:1; display:flex !important; flex-direction:column; flex:1 1 auto;
+  position:relative; z-index:1; display:flex !important; flex-direction:column; flex:0 0 auto;
   min-width:0; max-height:none !important; overflow:visible !important; margin:0 !important; padding:0 !important;
 }
 :is(body:not(.is-mobile) .workbench:not(.wb-editorial-mobile),body.is-mobile .workbench,.workbench.wb-editorial-mobile,.workbench) .markdown-preview-sizer.wb-magazine-spread > .wb-spread-row .callout:is([data-callout="seed"],[data-callout="read"]) > .callout-content > h4,
@@ -6101,7 +6101,7 @@ body.is-mobile .workbench .wb-life-core.wb-life-tabbed > .wb-life-support-panel 
   line-height:1.6 !important; color:var(--wb-editorial-reading-color) !important; overflow-wrap:anywhere;
 }
 :is(body:not(.is-mobile) .workbench:not(.wb-editorial-mobile),body.is-mobile .workbench,.workbench.wb-editorial-mobile,.workbench) .markdown-preview-sizer.wb-magazine-spread > .wb-spread-row .callout:is([data-callout="seed"],[data-callout="read"]) > .callout-content > .wb-seed-sources:not([hidden]) {
-  display:flex !important; align-items:center; justify-content:space-between; gap:8px; min-width:0; margin-top:auto !important; padding-top:12px;
+  display:flex !important; align-items:center; justify-content:space-between; gap:8px; min-width:0; margin-top:8px !important; padding-top:0;
   font-family:var(--wb-editorial-ui) !important; font-size:var(--home-fs-meta) !important;
   line-height:1.4 !important; white-space:normal !important; overflow-wrap:anywhere; color:var(--text-muted);
 }
