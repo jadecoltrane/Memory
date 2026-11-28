@@ -3979,21 +3979,27 @@ body.is-mobile .workbench .wb-action-pill:not(:disabled):active,
   padding-top:var(--wb-editorial-title-body-gap);
   overflow-wrap:anywhere;
 }
-/* 全宽四列和紧凑横滑共用固定阅读区，长文只在正文内滚动。 */
-.workbench .wb-feed-carousel-mode .wb-feed-full .wb-feed-detail-body {
+/* NEWS、延伸与一读共用固定阅读区，长文只在正文内滚动。 */
+.workbench .wb-feed-carousel-mode .wb-feed-full .wb-feed-detail-body,
+.workbench .callout:is([data-callout="seed"],[data-callout="read"]).wb-reading-full > .callout-content > .wb-reading-scroll {
   box-sizing:border-box;
   height:260px;
   max-height:260px;
+  min-height:0;
+  min-width:0;
+  flex:0 0 auto;
   overflow-x:hidden;
   overflow-y:auto;
   overscroll-behavior-y:auto;
   -webkit-overflow-scrolling:touch;
 }
-.workbench .wb-feed-carousel-mode .wb-feed-detail-body > p {
+.workbench .wb-feed-carousel-mode .wb-feed-detail-body > p,
+.workbench .callout:is([data-callout="seed"],[data-callout="read"]).wb-reading-full > .callout-content > .wb-reading-scroll > p {
   margin:0 0 8px;
   color:inherit;
 }
-.workbench .wb-feed-carousel-mode .wb-feed-detail-body > p:last-of-type { margin-bottom:0; }
+.workbench .wb-feed-carousel-mode .wb-feed-detail-body > p:last-of-type,
+.workbench .callout:is([data-callout="seed"],[data-callout="read"]).wb-reading-full > .callout-content > .wb-reading-scroll > p:last-child { margin-bottom:0; }
 .workbench .wb-feed-carousel-mode .wb-feed-source {
   display:flex;
   align-items:center;
@@ -4009,11 +4015,6 @@ body.is-mobile .workbench .wb-action-pill:not(:disabled):active,
 .workbench .wb-feed-carousel-mode .wb-feed-source > :is(.wb-feed-source-link,.wb-feed-attribution) {
   flex:1 1 auto;
   min-width:0;
-}
-.workbench .wb-feed-carousel-mode .wb-feed-source > .wb-reading-toggle:not([hidden]) {
-  flex:0 0 auto;
-  margin:0 0 0 auto;
-  text-align:right;
 }
 .workbench .wb-feed-carousel-mode .wb-feed-source-link { display:inline; margin:0 !important; color:inherit; }
 .workbench .wb-feed-carousel-mode .wb-feed-source a.external-link[href],
@@ -6278,7 +6279,7 @@ body:not(.is-mobile) .markdown-preview-view.workbench .markdown-preview-sizer > 
   line-height:1.45 !important;
 }
 
-/* NEWS 保持原样；探索阅读卡以固定摘要进入独立全文阅读层。 */
+/* NEWS、延伸、一读直接阅读，不为点击开合提供视觉反馈。 */
 .workbench .wb-feed-carousel-mode .wb-feed-item.wb-feed-full,
 .workbench .wb-feed-carousel-mode .wb-feed-item.wb-feed-full:active {
   cursor:default; background:var(--wb-feed-paper); transform:none;
@@ -6290,7 +6291,7 @@ body:not(.is-mobile) .markdown-preview-view.workbench .markdown-preview-sizer > 
 :is(.workbench,body.is-mobile .workbench,.workbench.wb-editorial-mobile,body:not(.is-mobile) .workbench:not(.wb-editorial-mobile)) .callout[data-callout="feed"]:not(.wb-feed-frontpage-mode) > .callout-content > p { display:block !important; }
 :is(.workbench,body.is-mobile .workbench,.workbench.wb-editorial-mobile,body:not(.is-mobile) .workbench:not(.wb-editorial-mobile)) .callout:is([data-callout="seed"],[data-callout="read"]).wb-reading-full,
 :is(.workbench,body.is-mobile .workbench,.workbench.wb-editorial-mobile,body:not(.is-mobile) .workbench:not(.wb-editorial-mobile)) .callout:is([data-callout="seed"],[data-callout="read"]).wb-reading-full > .callout-title {
-  cursor:pointer !important;
+  cursor:default !important;
 }
 .workbench .callout:is([data-callout="seed"],[data-callout="read"]).wb-reading-full:is(:hover,:active) {
   transform:none !important; transition:none !important;
@@ -6302,57 +6303,36 @@ body:not(.is-mobile) .markdown-preview-view.workbench .markdown-preview-sizer > 
   display:block !important; -webkit-line-clamp:unset !important; max-height:none !important; overflow:visible !important;
 }
 :is(.workbench,body.is-mobile .workbench,.workbench.wb-editorial-mobile,body:not(.is-mobile) .workbench:not(.wb-editorial-mobile)) .callout:is([data-callout="seed"],[data-callout="read"]).wb-reading-full > .callout-content > .wb-seed-sources:not([hidden]) {
-  display:flex !important; align-items:center; justify-content:space-between; gap:8px; min-width:0; white-space:nowrap !important;
+  display:flex !important; align-items:center; justify-content:flex-start; flex-wrap:wrap; gap:4px; min-width:0; white-space:normal !important;
 }
-
-/* NEWS 保留固定正文滚动；探索正文只在独立阅读层滚动。 */
-@container wb-home-content (width < 768px) {
-  .workbench .wb-feed-carousel-mode .wb-feed-full .wb-feed-detail-body {
-    height:min(36svh,260px) !important; max-height:min(36svh,260px) !important;
-    overflow-x:hidden !important; overflow-y:auto !important; overscroll-behavior-y:auto;
-    -webkit-overflow-scrolling:touch; scrollbar-width:none;
-  }
-  .workbench .wb-feed-carousel-mode .wb-feed-full .wb-feed-detail-body::-webkit-scrollbar { display:none; }
-}
-body.is-mobile .workbench .wb-feed-carousel-mode .wb-feed-full .wb-feed-detail-body {
-  height:min(36svh,260px) !important; max-height:min(36svh,260px) !important;
-  overflow-x:hidden !important; overflow-y:auto !important; overscroll-behavior-y:auto;
-  -webkit-overflow-scrolling:touch; scrollbar-width:none;
-}
-body.is-mobile .workbench .wb-feed-carousel-mode .wb-feed-full .wb-feed-detail-body::-webkit-scrollbar { display:none; }
-.workbench .callout .wb-reading-preview-card > .wb-reading-scroll { display:none !important; }
-.workbench .wb-reading-controls { flex:0 0 auto; min-width:0; }
-.workbench .wb-reading-preview {
-  display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:4;
-  overflow:hidden; cursor:pointer; white-space:pre-line; overflow-wrap:anywhere;
-  color:var(--wb-editorial-reading-color);
+.workbench .callout:is([data-callout="seed"],[data-callout="read"]).wb-reading-full > .callout-content > .wb-reading-scroll {
+  display:block;
+  width:100%;
+  padding:0;
+  color:var(--wb-editorial-reading-color) !important;
   font:var(--wb-editorial-body-weight) var(--home-fs-body) / 1.6 var(--wb-editorial-copy);
+  overflow-wrap:anywhere;
+  cursor:auto;
 }
-.workbench .wb-reading-toggle {
-  flex:0 0 auto; min-height:32px; margin:0 0 0 auto !important; padding:0;
-  border:0; background:none; box-shadow:none; color:var(--wb-text-accent-ink);
-  font:400 var(--home-fs-meta) / 1.4 var(--wb-editorial-text); cursor:pointer;
+.workbench .callout:is([data-callout="seed"],[data-callout="read"]).wb-reading-full > .callout-content > .wb-reading-scroll:focus-visible { outline:1px solid var(--interactive-accent); outline-offset:-1px; }
+
+/* 三类阅读卡在紧凑端使用同一高度和原生滚动链。 */
+@container wb-home-content (width < 768px) {
+  .workbench .wb-feed-carousel-mode .wb-feed-full .wb-feed-detail-body,
+  .workbench .callout:is([data-callout="seed"],[data-callout="read"]).wb-reading-full > .callout-content > .wb-reading-scroll {
+    height:min(36svh,260px) !important; max-height:min(36svh,260px) !important;
+    scrollbar-width:none;
+  }
+  .workbench .wb-feed-carousel-mode .wb-feed-full .wb-feed-detail-body::-webkit-scrollbar,
+  .workbench .callout:is([data-callout="seed"],[data-callout="read"]).wb-reading-full > .callout-content > .wb-reading-scroll::-webkit-scrollbar { display:none; }
 }
-.workbench .wb-reading-source-meta {
-  flex:1 1 auto; display:block; min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+body.is-mobile .workbench .wb-feed-carousel-mode .wb-feed-full .wb-feed-detail-body,
+body.is-mobile .workbench .callout:is([data-callout="seed"],[data-callout="read"]).wb-reading-full > .callout-content > .wb-reading-scroll {
+  height:min(36svh,260px) !important; max-height:min(36svh,260px) !important;
+  scrollbar-width:none;
 }
-.workbench .wb-reading-toggle:focus-visible { outline-offset:-2px; }
-/* 独立阅读层复用主题纸色与字体；不参与 sizer 高度及页面滚动链。 */
-.workbench dialog.wb-reading-dialog {
-  position:fixed; inset:0; box-sizing:border-box; width:min(100vw,720px); max-width:none;
-  height:100vh; height:100dvh; max-height:none; margin:auto; border:0; border-radius:0;
-  padding:max(16px,env(safe-area-inset-top,0px)) max(20px,env(safe-area-inset-right,0px)) max(16px,env(safe-area-inset-bottom,0px)) max(20px,env(safe-area-inset-left,0px));
-  background:var(--background-primary); color:var(--text-normal); overflow:hidden; z-index:1000;
-  font-family:var(--wb-editorial-text);
-}
-.workbench dialog.wb-reading-dialog:not([open]) { display:none; }
-.workbench dialog.wb-reading-dialog[open] { display:flex; flex-direction:column; }
-.workbench dialog.wb-reading-dialog::backdrop { background:var(--background-primary); }
-.workbench .wb-reading-dialog-toolbar { display:flex; flex:0 0 auto; align-items:center; justify-content:space-between; gap:12px; min-height:44px; color:var(--text-muted); }
-.workbench .wb-reading-dialog-toolbar button { cursor:pointer; min-height:44px; background:none; box-shadow:none; border:0; color:var(--text-normal); }
-.workbench .wb-reading-dialog-article { flex:1 1 0%; min-height:0; min-width:0; overflow:auto; overscroll-behavior:contain; overflow-wrap:anywhere; padding:8px 0 24px; font:var(--wb-editorial-body-weight) var(--home-fs-body) / 1.7 var(--wb-editorial-copy); }
-.workbench .wb-reading-dialog-article h4 { font-family:var(--wb-editorial-title); font-size:var(--home-fs-title); margin:0 0 16px; }
-.workbench .wb-reading-dialog-article p { margin:0 0 12px; }
+body.is-mobile .workbench .wb-feed-carousel-mode .wb-feed-full .wb-feed-detail-body::-webkit-scrollbar,
+body.is-mobile .workbench .callout:is([data-callout="seed"],[data-callout="read"]).wb-reading-full > .callout-content > .wb-reading-scroll::-webkit-scrollbar { display:none; }
 
 /* Home 阅读模式禁用浏览器双击缩放，保留横纵滚动及双指缩放；不触及编辑器。 */
 .markdown-preview-view.workbench { touch-action:manipulation; }

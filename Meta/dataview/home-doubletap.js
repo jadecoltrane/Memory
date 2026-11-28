@@ -9,7 +9,7 @@
   if(!guard){
     const rootFor=(event,skipControls=false)=>{
       const target=event.target?.nodeType===1?event.target:event.target?.parentElement;
-      if(!target||target.closest(".wb-art-viewer,.wb-reading-dialog,input,textarea,select,option,[contenteditable]:not([contenteditable=false]),.cm-editor"))return null;
+      if(!target||target.closest(".wb-art-viewer,input,textarea,select,option,[contenteditable]:not([contenteditable=false]),.cm-editor"))return null;
       // 原生控件的连续点击继续生效；正文和新闻卡不能绕过宿主双击防护。
       if(skipControls&&target.closest("button,summary,[role=button],[role=tab]"))return null;
       return target.closest(".markdown-preview-view.workbench");
