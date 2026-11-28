@@ -3259,11 +3259,13 @@ try{
   const saved=window.localStorage.getItem(focusKey);
   if(focusOptions.some(([key])=>key===saved))focusActive=saved;
 }catch(_){}
-let spreadSizer=null,spreadObserver=null,spreadWide=null,spreadMarks=[],focusPanels=[],focusSwitch=null,focusMotion=null;
+let spreadSizer=null,spreadObserver=null,spreadWide=null,spreadViewportWide=null,spreadMarks=[],focusPanels=[],focusCards=[],focusSwitch=null,focusMotion=null;
 const clearSpread=()=>{
   focusMotion?.cancel();focusMotion=null;
   for(const {node} of focusPanels)node.classList.remove("wb-focus-off");
   focusPanels=[];
+  for(const {node} of focusCards)node.classList.remove("wb-explore-focus-card","wb-focus-off");
+  focusCards=[];
   focusSwitch?.remove();focusSwitch=null;
   for(const [node,cls] of spreadMarks)node.classList.remove(cls);
   spreadMarks=[];
@@ -3271,7 +3273,7 @@ const clearSpread=()=>{
 const detachSpread=()=>{
   clearSpread();
   spreadObserver?.disconnect();spreadObserver=null;
-  spreadSizer=null;spreadWide=null;
+  spreadSizer=null;spreadWide=null;spreadViewportWide=null;
 };
 const spreadIsWide=sizer=>{
   if(!sizer||editorialMobile())return false;
@@ -3300,6 +3302,11 @@ const activateExplore=(key,animate=false)=>{
   try{window.localStorage.setItem(focusKey,key);}catch(_){}
   focusMotion?.cancel();focusMotion=null;
   for(const {key:id,node} of focusPanels)node.classList.toggle("wb-focus-off",id!==key);
+  // 单卡显隐直接作用于原始 Callout；不依赖 Obsidian 的动态包装结构。
+  for(const {key:id,node} of focusCards){
+    node.classList.add("wb-explore-focus-card");
+    node.classList.toggle("wb-focus-off",id!==key);
+  }
   for(const btn of focusSwitch?.querySelectorAll("button[data-focus-key]")||[]){
     const selected=btn.dataset.focusKey===key;
     btn.setAttribute("aria-pressed",String(selected));
@@ -3321,19 +3328,21 @@ const syncSpreadLayout=()=>{
     const RO=sizer.ownerDocument.defaultView.ResizeObserver;
     if(typeof RO==="function"){
       spreadObserver=new RO(()=>{
-        if(spreadSizer===sizer&&spreadIsWide(sizer)!==spreadWide)queueEditorial();
+        // 监听的是视口断点，而不是包装结构可能强制降级的最终展示模式。
+        if(spreadSizer===sizer&&spreadIsWide(sizer)!==spreadViewportWide)queueEditorial();
       });
       spreadObserver.observe(sizer);
     }
   }
   const preferWide=spreadIsWide(sizer);
+  spreadViewportWide=preferWide;
   const reunion=dv.container.querySelector(":scope > .wb-reunion-section");
   const heading=dv.container.querySelector(":scope > .wb-explore-only-heading");
-  if(!reunion||!heading){clearSpread();return;}
+  if(!reunion||!heading)return;
   const chain=[];
   for(let node=dv.container;node&&node!==sizer;node=node.parentElement)chain.push(node);
   const top=chain[chain.length-1];
-  if(!top||top.parentElement!==sizer){clearSpread();return;}
+  if(!top||top.parentElement!==sizer)return;
   const rows=["draw","seed","read"].map(kind=>{
     const cards=[...sizer.querySelectorAll('.callout[data-callout="'+kind+'"]')];
     if(cards.length!==1)return null;
@@ -3341,7 +3350,7 @@ const syncSpreadLayout=()=>{
     while(wrapper&&wrapper.parentElement!==sizer)wrapper=wrapper.parentElement;
     return {kind,wrapper,card:cards[0]};
   });
-  if(rows.some(row=>!row)){clearSpread();return;}
+  if(rows.some(row=>!row))return;
   // Callout 可能共用顶层包装，甚至与重逢同属一个包装；这时直接切换真实卡片。
   const distinctWrappers=rows.every(row=>row.wrapper&&row.wrapper!==top)&&
     new Set(rows.map(row=>row.wrapper)).size===3;
@@ -3349,6 +3358,7 @@ const syncSpreadLayout=()=>{
   const focusRows=rows.map(({kind,wrapper,card})=>({kind,wrapper:distinctWrappers?wrapper:card}));
   const next=[[sizer,"wb-magazine-spread"],[sizer,spreadWide?"wb-spread-wide":"wb-spread-compact"],...chain.map(node=>[node,"wb-spread-pass"]),[heading,"wb-spread-heading"],[reunion,"wb-spread-reunion"],...focusRows.flatMap(({kind,wrapper})=>[[wrapper,"wb-spread-row"],[wrapper,"wb-spread-"+kind]])];
   if(focusSwitch?.isConnected&&next.length===spreadMarks.length&&next.every(([node,cls],i)=>node===spreadMarks[i][0]&&cls===spreadMarks[i][1]&&node.classList.contains(cls))){
+    activateExplore(focusActive);
     syncFocusDirectory();
     return;
   }
@@ -3357,6 +3367,7 @@ const syncSpreadLayout=()=>{
   spreadMarks=next;
   for(const [node,cls] of spreadMarks)node.classList.add(cls);
   focusPanels=[{key:"reunion",node:reunion},...focusRows.map(({kind,wrapper})=>({key:kind,node:wrapper}))];
+  focusCards=rows.map(({kind,card})=>({key:kind,node:card}));
   focusSwitch=dv.container.createEl("nav",{cls:"wb-focus-switcher",attr:{"aria-label":"今日探索切换"}});
   // 紧凑文档流直接使用正确 DOM 顺序，不依赖宿主包装节点的 flex/order。
   dv.container.insertBefore(focusSwitch,reunion);

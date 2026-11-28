@@ -4082,14 +4082,14 @@ body.is-mobile .workbench .wb-action-pill:not(:disabled):active,
   display:block;
   width:4px;
   height:4px;
-  border-radius:999px;
+  border-radius:50%;
   background:var(--wb-feed-dot-inactive);
-  transform:scaleX(1);
-  transition:transform 150ms ease,background-color 150ms ease;
+  transition:width 150ms ease,border-radius 150ms ease,background-color 150ms ease;
 }
 .workbench .wb-feed-carousel-mode .wb-feed-page-dot::after { content:none !important; display:none !important; }
 .workbench .wb-feed-carousel-mode .wb-feed-page-dot.is-active::before {
-  transform:scaleX(3.5);
+  width:16px;
+  border-radius:1.5px;
   background:var(--wb-feed-dot-active);
 }
 .workbench .wb-feed-carousel-mode :is(.wb-feed-head,.wb-feed-page-dot,.wb-feed-track):focus-visible {
@@ -5549,8 +5549,9 @@ body:not(.is-mobile) .workbench:not(.wb-editorial-mobile) .markdown-preview-size
 :is(body:not(.is-mobile) .workbench:not(.wb-editorial-mobile),body.is-mobile .workbench,.workbench.wb-editorial-mobile,.workbench) .markdown-preview-sizer.wb-magazine-spread.wb-spread-wide > .wb-spread-row { grid-column:1; order:2; }
 :is(body:not(.is-mobile) .workbench:not(.wb-editorial-mobile),body.is-mobile .workbench,.workbench.wb-editorial-mobile,.workbench) .markdown-preview-sizer.wb-magazine-spread .wb-spread-reunion.wb-focus-off,
 :is(body:not(.is-mobile) .workbench:not(.wb-editorial-mobile),body.is-mobile .workbench,.workbench.wb-editorial-mobile,.workbench) .markdown-preview-sizer.wb-magazine-spread > .wb-spread-row.wb-focus-off { display:none !important; }
-/* 包装层不独立时，允许直接对原始 Callout 施加单卡聚焦，不依赖宿主的段落包装。 */
-.workbench .markdown-preview-sizer.wb-magazine-spread .callout.wb-spread-row.wb-focus-off { display:none !important; }
+/* 原始探索卡的显隐不依赖 sizer 网格或宿主生成的包装层。 */
+:is(body.is-mobile .workbench,.workbench.wb-editorial-mobile,body:not(.is-mobile) .workbench:not(.wb-editorial-mobile))
+  .callout.wb-explore-focus-card.wb-focus-off { display:none !important; }
 :is(body:not(.is-mobile) .workbench:not(.wb-editorial-mobile),body.is-mobile .workbench,.workbench.wb-editorial-mobile,.workbench) .markdown-preview-sizer.wb-magazine-spread .wb-spread-draw .callout[data-callout="draw"] { flex:1 1 auto; height:100%; min-width:0; }
 :is(body:not(.is-mobile) .workbench:not(.wb-editorial-mobile),body.is-mobile .workbench,.workbench.wb-editorial-mobile,.workbench) .markdown-preview-sizer.wb-magazine-spread.wb-spread-compact .wb-spread-draw .callout[data-callout="draw"].wb-ticket.wb-explore-entry > .callout-title { padding:12px 12px 0 !important; }
 :is(body:not(.is-mobile) .workbench:not(.wb-editorial-mobile),body.is-mobile .workbench,.workbench.wb-editorial-mobile,.workbench) .markdown-preview-sizer.wb-magazine-spread.wb-spread-compact .wb-spread-draw .callout[data-callout="draw"].wb-ticket.wb-explore-entry > .callout-content > ol { padding-inline:12px !important; }
