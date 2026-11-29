@@ -2707,6 +2707,33 @@ function readDrawAnswerSource(raw){
 const drawBindings=new WeakMap();
 const findRenderedDrawAnswer=content=>[...content.querySelectorAll("p")].find(node=>
   !node.closest(".wb-ticket-stub,.wb-draw-sources,.wb-draw-answer-preview")&&isDrawAnswerText(node.textContent));
+const bindDrawNoteLink=content=>{
+  const question=content.querySelector(":scope > ol > li:first-child")||content.querySelector(":scope > h4");
+  const source=content.querySelector(":scope > .wb-draw-sources a[data-href],:scope > .wb-draw-sources a[href]")||
+    [...content.children].find(node=>node.tagName==="P"&&!isDrawAnswerText(node.textContent)&&node.querySelector("a.internal-link[href],a[data-href]"))?.querySelector("a.internal-link[href],a[data-href]");
+  const target=source?.getAttribute("data-href")||source?.getAttribute("href");
+  if(!question||!target)return;
+  const text=question.querySelector(":scope > p")||question;
+  let anchor=text.querySelector(":scope > a.wb-draw-note-link");
+  if(!anchor){
+    // 不嵌套已有链接；原生题内链接及底部来源始终独立可用。
+    if(text.querySelector("a,button,input,textarea,select"))return;
+    anchor=content.ownerDocument.createElement("a");
+    anchor.className="internal-link wb-draw-note-link";
+    while(text.firstChild)anchor.appendChild(text.firstChild);
+    text.appendChild(anchor);
+  }
+  if(anchor.getAttribute("data-href")!==target){
+    anchor.setAttribute("data-href",target);
+    anchor.setAttribute("href",target);
+  }
+  anchor.onclick=event=>{
+    event.stopPropagation();
+    event.preventDefault();
+    if(content.ownerDocument.defaultView.getSelection?.()?.toString())return;
+    void app.workspace.openLinkText(target,dv.current().file.path,Boolean(event.metaKey||event.ctrlKey));
+  };
+};
 const enhanceDraw=(card,title,content)=>{
   const ol=content.querySelector(":scope > ol"),question=ol?.firstElementChild||content.querySelector(":scope > h4");
   const oldStub=content.querySelector(":scope > .wb-ticket-stub");
@@ -2714,6 +2741,7 @@ const enhanceDraw=(card,title,content)=>{
   if(binding?.title===title&&binding?.content===content){
     const late=findRenderedDrawAnswer(content);
     if(late)binding.attachAnswer(late);
+    bindDrawNoteLink(content);
     return;
   }
   // 在删除旧副券之前先取回真实答案，包括旧版本放在直接子面板中的答案。
@@ -2742,6 +2770,7 @@ const enhanceDraw=(card,title,content)=>{
   }
   if(row&&source)source.classList.add("wb-draw-original-source");
   if(row)content.appendChild(row);
+  bindDrawNoteLink(content);
   if(ol)Array.from(ol.children).slice(1).forEach(x=>{x.hidden=true;});
   card.classList.add("wb-explore-entry","wb-explore-draw","wb-ticket");
   title.removeAttribute("role");title.removeAttribute("tabindex");title.removeAttribute("aria-expanded");
@@ -2789,7 +2818,7 @@ const enhanceDraw=(card,title,content)=>{
     inner.toggleAttribute("inert",!open);
     if(open)void ensureAnswer();
   };
-  // 原生阅读/编辑手势与票根交互隔离。只在副券内拦截，不阻止滚动、选字或真实链接。
+  // 主券题目打开来源笔记；仅副券操作区开合，已展开正文保持阅读和选字。
   const isNativeControl=event=>Boolean(event.target.closest?.("a,input,textarea,select,[contenteditable=true],button:not(.wb-ticket-toggle)"));
   const hasSelection=()=>Boolean(String(card.ownerDocument.defaultView.getSelection?.()||""));
   const toggleAnswer=()=>setOpen(!card.classList.contains("wb-draw-answer-open"));
@@ -2822,7 +2851,7 @@ const enhanceDraw=(card,title,content)=>{
   };
   button.onclick=handleToggle;
   stub.onclick=event=>{
-    if(isNativeControl(event)||event.target.closest?.(".wb-ticket-toggle"))return;
+    if(!stub.contains(event.target)||isNativeControl(event)||event.target.closest?.(".wb-ticket-toggle,.wb-draw-answer-panel"))return;
     if(hasSelection()){event.stopPropagation();return;}
     handleToggle(event);
   };

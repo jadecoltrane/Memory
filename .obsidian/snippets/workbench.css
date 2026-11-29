@@ -4236,8 +4236,15 @@ body.is-mobile .workbench .wb-life-core.wb-life-mockup-layout {
   flex:0 0 auto;
   cursor:pointer;
 }
-.workbench .wb-draw-question-toggle { cursor:pointer; }
-.workbench .wb-draw-question-toggle:focus-visible { outline:2px solid var(--wb-accent-line); outline-offset:3px; }
+.workbench .wb-draw-note-link {
+  color:inherit !important; text-decoration:none !important;
+  cursor:pointer; touch-action:manipulation;
+  -webkit-tap-highlight-color:transparent;
+}
+@media (hover:hover) and (pointer:fine) {
+  .workbench .wb-draw-note-link:hover { text-decoration:underline !important; text-underline-offset:3px; }
+}
+.workbench .wb-draw-note-link:focus-visible { outline:2px solid var(--wb-accent-line); outline-offset:3px; }
 .workbench .wb-draw-answer-panel {
   display:grid;
   grid-template-rows:0fr;
@@ -4935,7 +4942,7 @@ body:not(.is-mobile) .workbench .wb-life-primary-card .wb-today-meta > .wb-meta-
   display:none !important;
 }
 
-.workbench .callout.wb-explore-entry { cursor:pointer; }
+.workbench .callout.wb-explore-entry:is([data-callout="seed"],[data-callout="read"]) { cursor:pointer; }
 .workbench .callout.wb-explore-entry > .callout-title[role="button"]:focus-visible {
   outline:2px solid var(--interactive-accent);
   outline-offset:2px;
@@ -5183,29 +5190,29 @@ body:not(.is-mobile) .workbench .wb-life-primary-card .wb-today-meta > .wb-meta-
   padding:var(--wb-editorial-title-body-gap) 0 0;
 }
 
-/* 今日探索：三个整卡入口统一轻量交互反馈，静止外观及开合控制器不变。 */
-.workbench .callout.wb-explore-entry:is([data-callout="draw"],[data-callout="seed"],[data-callout="read"]) {
+/* 今日探索：延伸与一读保留整卡反馈；抽卡主券链接与副券动作独立。 */
+.workbench .callout.wb-explore-entry:is([data-callout="seed"],[data-callout="read"]) {
   cursor:pointer;
   -webkit-tap-highlight-color:transparent;
   transition:background-color 180ms ease,border-color 180ms ease,transform 160ms var(--wb-ease);
 }
 @media (hover:hover) and (pointer:fine) {
-  .workbench .callout.wb-explore-entry:is([data-callout="draw"],[data-callout="seed"],[data-callout="read"]):hover {
+  .workbench .callout.wb-explore-entry:is([data-callout="seed"],[data-callout="read"]):hover {
     background-color:color-mix(in srgb,var(--wb-accent) 3%,var(--wb-card-surface)) !important;
     border-color:color-mix(in srgb,var(--wb-accent) 16%,var(--wb-card-border)) !important;
   }
 }
-.workbench .callout.wb-explore-entry:is([data-callout="draw"],[data-callout="seed"],[data-callout="read"]):active:not(:has(a:active,button:active,input:active,textarea:active,select:active)) {
+.workbench .callout.wb-explore-entry:is([data-callout="seed"],[data-callout="read"]):active:not(:has(a:active,button:active,input:active,textarea:active,select:active)) {
   background-color:color-mix(in srgb,var(--wb-accent) 7%,var(--wb-card-surface)) !important;
   border-color:color-mix(in srgb,var(--wb-accent) 24%,var(--wb-card-border)) !important;
   transform:scale(.985);
 }
-.workbench .callout.wb-explore-entry:is([data-callout="draw"],[data-callout="seed"],[data-callout="read"]):has(> .callout-title:focus-visible,.wb-draw-question-toggle:focus-visible) {
+.workbench .callout.wb-explore-entry:is([data-callout="seed"],[data-callout="read"]):has(> .callout-title:focus-visible) {
   outline:2px solid var(--interactive-accent);
   outline-offset:2px;
 }
 @media (prefers-reduced-motion:reduce) {
-  .workbench .callout.wb-explore-entry:is([data-callout="draw"],[data-callout="seed"],[data-callout="read"]) {
+  .workbench .callout.wb-explore-entry:is([data-callout="seed"],[data-callout="read"]) {
     transition:none !important;
     transform:none !important;
   }
@@ -5374,7 +5381,7 @@ body:not(.is-mobile) .workbench .wb-life-primary-card .wb-today-meta > .wb-meta-
 .workbench .callout[data-callout="draw"].wb-ticket.wb-explore-entry .wb-ticket-stub,
 .workbench .callout[data-callout="draw"].wb-ticket.wb-explore-entry button.wb-ticket-toggle { touch-action:manipulation; }
 
-.workbench .callout[data-callout="draw"].wb-ticket.wb-explore-entry .wb-draw-answer-body { padding:var(--wb-editorial-title-body-gap) 0 0 !important; }
+.workbench .callout[data-callout="draw"].wb-ticket.wb-explore-entry .wb-draw-answer-body { cursor:text; padding:var(--wb-editorial-title-body-gap) 0 0 !important; }
 .workbench .callout[data-callout="draw"].wb-ticket.wb-explore-entry .wb-draw-answer-body,
 .workbench .callout[data-callout="draw"].wb-ticket.wb-explore-entry .wb-draw-answer-body :is(p,li,span,a,strong,em) {
   font-family:var(--wb-editorial-copy) !important; font-weight:var(--wb-editorial-body-weight) !important;
