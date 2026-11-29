@@ -59,15 +59,46 @@ def due_notes() -> list:
         if not recs:
             out.append(p)
             continue
+
+        def is_partial_claim(body: str) -> bool:
+            """单条核查/反例补充不算整篇复核，不能冲掉此前写下的下次复核日期。"""
+            s = body.strip()
+            return s.startswith(("反例", "核查补充", "单条")) or s.startswith("修正正文") or "反例补充" in s[:40]
+
+        def scheduled(body: str):
+            m = NEXT.search(body)
+            if not m:
+                return None
+            return int(m.group(1)), int(m.group(2) or 1)
+
         last_date, last_body = recs[-1]
         try:
             last = datetime.date.fromisoformat(last_date)
         except ValueError:
             out.append(p)
             continue
-        m = NEXT.search(last_body)
-        if m:
-            y, mo = int(m.group(1)), int(m.group(2) or 1)
+        mdate = scheduled(last_body)
+        if mdate is None and is_partial_claim(last_body):
+            # 从更新的记录往回找最近一次整篇复核写下的「下次复核约 X」或「支持」
+            for prev_date, prev_body in reversed(recs[:-1]):
+                prev_sched = scheduled(prev_body)
+                if prev_sched:
+                    mdate = prev_sched
+                    last_body = prev_body
+                    try:
+                        last = datetime.date.fromisoformat(prev_date)
+                    except ValueError:
+                        pass
+                    break
+                if prev_body.strip().startswith("支持"):
+                    last_body = prev_body
+                    try:
+                        last = datetime.date.fromisoformat(prev_date)
+                    except ValueError:
+                        pass
+                    break
+        if mdate:
+            y, mo = mdate
             if (y, mo) > (TODAY.year, TODAY.month):
                 continue          # 上一轮排的下次复核时间还没到
             out.append(p)

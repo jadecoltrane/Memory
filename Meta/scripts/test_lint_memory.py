@@ -220,5 +220,14 @@ class ConceptBacklinkIndexTests(unittest.TestCase):
                 self.assertEqual(len(set(reads)), 4)
 
 
+class BareTermCountTests(unittest.TestCase):
+    def test_prior_not_matched_inside_verify_compounds(self):
+        sample = "先验证需求和准入，再后验证数据，最后后验收访客体验。先验本身只出现一次。"
+        self.assertEqual(lint.count_bare_term(sample, "先验"), 1)
+        self.assertEqual(lint.count_bare_term(sample, "后验"), 0)
+
+    def test_ascii_alias_uses_word_boundary(self):
+        self.assertEqual(lint.count_bare_term("priority and prior knowledge", "prior"), 1)
+
 if __name__ == "__main__":
     unittest.main()

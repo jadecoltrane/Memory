@@ -244,6 +244,31 @@ def strip_review_log(text: str) -> str:
     return text if i == -1 else text[:i]
 
 
+def count_bare_term(text: str, term: str) -> int:
+    """Count term mentions, skipping common overlap false positives.
+
+    「先验」不得计入「先验证」；「后验」不得计入「后验证」「后验收」。
+    ASCII aliases such as prior use word boundaries so priority does not match.
+    """
+    if not term:
+        return 0
+    if re.fullmatch(r"[A-Za-z][A-Za-z0-9_-]*", term):
+        return len(re.findall(r"(?<![A-Za-z0-9_])" + re.escape(term) + r"(?![A-Za-z0-9_])", text))
+    n = 0
+    start = 0
+    while True:
+        i = text.find(term, start)
+        if i < 0:
+            return n
+        after = text[i + len(term): i + len(term) + 1]
+        # 验 + 证/收 = 验证/验收, not the Bayesian concept 先验/后验
+        if term.endswith("验") and after in ("证", "收"):
+            start = i + len(term)
+            continue
+        n += 1
+        start = i + len(term)
+
+
 def check_naked_concepts(path: Path, concept_names: dict):
     """已有概念页的名字在正文里裸文本反复出现,却一次双链都没打 → 图谱连不上。"""
     rel = path.relative_to(ROOT).as_posix()
@@ -256,8 +281,9 @@ def check_naked_concepts(path: Path, concept_names: dict):
         if any(n in linked for n in names):
             continue
         for n in names:
-            if stripped.count(n) >= 2:
-                warnings.append(f"{rel}: 「{n}」出现 {stripped.count(n)} 次但没挂 [[{cpath}]]")
+            hits = count_bare_term(stripped, n)
+            if hits >= 2:
+                warnings.append(f"{rel}: 「{n}」出现 {hits} 次但没挂 [[{cpath}]]")
                 break
 
 
