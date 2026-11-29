@@ -1,8 +1,0 @@
-/* 临时手机 Home Demo。关闭此片段即可恢复原生工具栏。
-   仅活动主区 Home 阅读视图；保留原来的布局占位及安全区，
-   不影响侧栏、设置、编辑器、其他笔记或桌面。 */
-body.is-phone .mod-root .workspace-leaf.mod-active:has(.markdown-preview-view.workbench:not([style*="display: none"]):not([hidden])) .view-header,
-body.is-phone:has(.mod-root .workspace-leaf.mod-active .markdown-preview-view.workbench:not([style*="display: none"]):not([hidden])) .mobile-navbar {
-  visibility: hidden !important;
-  pointer-events: none !important;
-}
