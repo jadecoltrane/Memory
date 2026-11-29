@@ -2728,7 +2728,7 @@ const enhanceDraw=(card,title,content)=>{
   title.removeAttribute("role");title.removeAttribute("tabindex");title.removeAttribute("aria-expanded");
   // 即使正文尚未渲染完成，也生成可见、可点击的副券。
   const stub=content.createEl("div",{cls:"wb-ticket-stub"});
-  const button=stub.createEl("button",{cls:"wb-ticket-toggle",text:"翻看参考答案",attr:{type:"button","aria-expanded":"false"}});
+  const button=stub.createEl("button",{cls:"wb-ticket-toggle",text:"回看当时的想法",attr:{type:"button","aria-expanded":"false"}});
   const panel=stub.createEl("div",{cls:"wb-draw-answer-panel",attr:{"aria-hidden":"true"}});
   const inner=panel.createEl("div",{cls:"wb-draw-answer-inner",attr:{inert:""}});
   const body=inner.createEl("div",{cls:"wb-draw-answer-body"});
@@ -2744,7 +2744,7 @@ const enhanceDraw=(card,title,content)=>{
     const native=findRenderedDrawAnswer(content);
     if(native){attachAnswer(native);return;}
     loading=true;
-    body.textContent="正在读取参考答案…";
+    body.textContent="正在读取当时的想法…";
     try{
       const file=app.vault.getAbstractFileByPath(dv.current().file.path);
       const raw=file?await app.vault.cachedRead(file):"";
@@ -2756,15 +2756,15 @@ const enhanceDraw=(card,title,content)=>{
         const p=content.ownerDocument.createElement("p");
         p.className="wb-ticket-fallback";p.textContent=text;
         attachAnswer(p);
-      }else body.textContent="当前抽卡没有可读取的参考答案，请稍后再试或查看原笔记。";
+      }else body.textContent="暂未找到当时的记录，请稍后再试或查看原笔记。";
     }catch(error){
-      if(stub.isConnected&&!actual)body.textContent="参考答案读取失败，请收起后重试。";
+      if(stub.isConnected&&!actual)body.textContent="回顾内容读取失败，请收起后重试。";
       console.warn("Home draw answer fallback failed",error);
     }finally{loading=false;}
   };
   const setOpen=open=>{
     card.classList.toggle("wb-draw-answer-open",open);
-    button.textContent=open?"收起参考答案":"翻看参考答案";
+    button.textContent=open?"收起回顾":"回看当时的想法";
     button.setAttribute("aria-expanded",String(open));
     panel.setAttribute("aria-hidden",String(!open));
     inner.toggleAttribute("inert",!open);
