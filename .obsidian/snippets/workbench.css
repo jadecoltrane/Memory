@@ -5840,10 +5840,11 @@ body.is-mobile .workbench .wb-life-core.wb-life-tabbed > .wb-life-support-panel 
   --wb-control-border:color-mix(in srgb,var(--text-normal) 9%,transparent);
   --wb-control-shadow:0 1px 2px color-mix(in srgb,var(--background-primary) 18%,transparent);
 }
-/* 类名显式限定控件；Home 两个常驻动作与独立页面共用下列唯一外观。 */
+/* 类名显式限定控件；Home 常驻动作、探索阅读与独立页面共用下列唯一外观。 */
 :is(body .workbench .wb-life-primary-card .wb-today-diary > .wb-life-quick-trigger,
     body .workbench .wb-life-support-panel .wb-week-progress.wb-action-pill,
     .workbench .wb-reunion-retry.wb-action-pill,
+    .workbench .wb-reading-footer > button.wb-reading-button,
     .workbench .wb-week-edit-type,
     :is(.wb-yearmap,.wb-monthboard,.wb-library) .wb-control-pill,
     .wb-week-plan :is(.wb-week-plan-type,.wb-week-plan-add)) {
@@ -5887,6 +5888,7 @@ body.is-mobile .workbench .wb-life-core.wb-life-tabbed > .wb-life-support-panel 
 :is(body .workbench .wb-life-primary-card .wb-today-diary > .wb-life-quick-trigger,
     body .workbench .wb-life-support-panel .wb-week-progress.wb-action-pill,
     .workbench .wb-reunion-retry.wb-action-pill,
+    .workbench .wb-reading-footer > button.wb-reading-button,
     .workbench .wb-week-edit-type,
     :is(.wb-yearmap,.wb-monthboard,.wb-library) .wb-control-pill,
     .wb-week-plan :is(.wb-week-plan-type,.wb-week-plan-add)):not(:disabled):is(:active,:focus-visible) {
@@ -5898,6 +5900,7 @@ body.is-mobile .workbench .wb-life-core.wb-life-tabbed > .wb-life-support-panel 
   :is(body .workbench .wb-life-primary-card .wb-today-diary > .wb-life-quick-trigger,
       body .workbench .wb-life-support-panel .wb-week-progress.wb-action-pill,
       .workbench .wb-reunion-retry.wb-action-pill,
+      .workbench .wb-reading-footer > button.wb-reading-button,
       .workbench .wb-week-edit-type,
       :is(.wb-yearmap,.wb-monthboard,.wb-library) .wb-control-pill,
       .wb-week-plan :is(.wb-week-plan-type,.wb-week-plan-add)):not(:disabled):hover {
@@ -5910,6 +5913,7 @@ body.is-mobile .workbench .wb-life-core.wb-life-tabbed > .wb-life-support-panel 
 :is(body .workbench .wb-life-primary-card .wb-today-diary > .wb-life-quick-trigger,
     body .workbench .wb-life-support-panel .wb-week-progress.wb-action-pill,
     .workbench .wb-reunion-retry.wb-action-pill,
+    .workbench .wb-reading-footer > button.wb-reading-button,
     .workbench .wb-week-edit-type,
     :is(.wb-yearmap,.wb-monthboard,.wb-library) .wb-control-pill,
     .wb-week-plan :is(.wb-week-plan-type,.wb-week-plan-add)):is(:focus,:active) {
@@ -5920,6 +5924,7 @@ body.is-mobile .workbench .wb-life-core.wb-life-tabbed > .wb-life-support-panel 
 :is(body .workbench .wb-life-primary-card .wb-today-diary > .wb-life-quick-trigger,
     body .workbench .wb-life-support-panel .wb-week-progress.wb-action-pill,
     .workbench .wb-reunion-retry.wb-action-pill,
+    .workbench .wb-reading-footer > button.wb-reading-button,
     .workbench .wb-week-edit-type,
     :is(.wb-yearmap,.wb-monthboard,.wb-library) .wb-control-pill,
     .wb-week-plan :is(.wb-week-plan-type,.wb-week-plan-add)):not(:disabled):focus-visible {
@@ -5934,6 +5939,7 @@ body.is-mobile .workbench .wb-life-core.wb-life-tabbed > .wb-life-support-panel 
   :is(body .workbench .wb-life-primary-card .wb-today-diary > .wb-life-quick-trigger,
       body .workbench .wb-life-support-panel .wb-week-progress.wb-action-pill,
       .workbench .wb-reunion-retry.wb-action-pill,
+      .workbench .wb-reading-footer > button.wb-reading-button,
       .workbench .wb-week-edit-type,
       :is(.wb-yearmap,.wb-monthboard,.wb-library) .wb-control-pill,
       .wb-week-plan :is(.wb-week-plan-type,.wb-week-plan-add)) { transition:none !important; }
@@ -6214,14 +6220,12 @@ body:not(.is-mobile) .markdown-preview-view.workbench .markdown-preview-sizer > 
 }
 .workbench .wb-seed-sources > .wb-reading-source-line + .wb-reading-source-line { margin-top:4px !important; }
 .workbench .wb-reading-footer { display:flex; justify-content:flex-end; margin-top:8px; }
-.workbench .wb-reading-button {
-  border:0; background:transparent; box-shadow:none;
-  color:var(--wb-text-accent-ink);
-  font:400 var(--home-fs-meta) / 1.4 var(--wb-editorial-ui);
-  padding:5px 0; margin:0; cursor:pointer;
+.workbench .wb-reading-footer > button.wb-reading-button {
+  appearance:none; -webkit-appearance:none;
+  display:inline-flex; align-items:center; justify-content:center;
+  width:auto; min-width:0; margin:0;
+  text-decoration:none !important; touch-action:manipulation;
 }
-.workbench .wb-reading-button:hover { text-decoration:underline; text-underline-offset:3px; }
-.workbench .wb-reading-button:focus-visible { outline:1px solid var(--interactive-accent); outline-offset:3px; }
 
 /* 紧凑端仅 NEWS 使用固定阅读高度和原生滚动链。 */
 @container wb-home-content (width < 768px) {
