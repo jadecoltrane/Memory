@@ -6271,15 +6271,23 @@ body:not(.is-mobile) .workbench:not(.wb-editorial-mobile) .markdown-preview-size
   display:flow-root !important;
 }
 /* 各栏目就绪后独立可见；生活区异步加载或被宿主暂时卸载时，不隐去其他栏目及页尾。 */
-/* 普通阅读安全区与宿主虚拟补偿分开；仅当前 Home 阅读控制器接管的页面生效。 */
-.markdown-preview-view.workbench.wb-home-reading {
+/* 安全区只由阅读容器承担；末尾 READ 已挂载时不依赖内部渲染器就绪标记。 */
+.markdown-preview-view.workbench:is(.wb-home-reading,:has(> .markdown-preview-sizer .callout[data-callout="read"])) {
   padding-bottom:max(12px, env(safe-area-inset-bottom, 0px)) !important;
 }
-/* 仅完整阅读范围生效且原始内容挂载后，清理宿主 sizer/pusher 估高。 */
-.markdown-preview-view.workbench.wb-full-range-ready > .markdown-preview-sizer {
+/* 末尾原始 READ 段已挂载即可去掉宿主的额外尾部内外距。
+   尚未完整挂载时仍保留真实的虚拟高度补偿。 */
+.markdown-preview-view.workbench.wb-full-range-ready > .markdown-preview-sizer,
+.markdown-preview-view.workbench > .markdown-preview-sizer:has(.callout[data-callout="read"]) {
+  padding-bottom:0 !important;
+  margin-bottom:0 !important;
+}
+/* 完整范围就绪，或实际五大栏目及四个探索内容均已挂载，才解除 sizer 的旧估高。
+   DOM 回退不修改顶部 pusher；仅内部完整范围确认后才归零该占位。 */
+.markdown-preview-view.workbench.wb-full-range-ready > .markdown-preview-sizer,
+.markdown-preview-view.workbench > .markdown-preview-sizer:has(.wb-quicknav):has(.wb-habits):has(.wb-daily-painting):has(.callout[data-callout="feed"]):has(.wb-reunion-section):has(.callout[data-callout="draw"]):has(.callout[data-callout="seed"]):has(.callout[data-callout="read"]) {
   height:auto !important;
   min-height:0 !important;
-  padding-bottom:0 !important;
 }
 .markdown-preview-view.workbench.wb-full-range-ready > .markdown-preview-sizer > .markdown-preview-pusher {
   height:0 !important; min-height:0 !important; margin-bottom:0 !important;
