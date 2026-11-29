@@ -2936,8 +2936,8 @@ const syncExploreSources=(content,body,kind)=>{
     if(sources.previousElementSibling!==body)body.after(sources);
   }
 };
-// 预览保留原文核查标签的语义与共享样式，不复制正文链接、控件或 ID。
-const buildReadingExcerpt=(body,preview)=>{
+// 一读预览保留行内链接的可读性与跳转，延伸保持纯文本；仅复制必要属性，不复制控件、ID 或事件。
+const buildReadingExcerpt=(body,preview,kind)=>{
   const doc=body.ownerDocument,draft=doc.createElement("div");
   const walk=node=>{
     if(node.nodeType===3){draft.appendChild(doc.createTextNode((node.textContent||"").replace(/\s+/g," ")));return;}
@@ -2951,6 +2951,21 @@ const buildReadingExcerpt=(body,preview)=>{
       return;
     }
     if(node.matches("script,style,button,input,textarea,select"))return;
+    if(kind==="read"&&node.matches("a[href],a[data-href]")&&!node.querySelector("img")){
+      const href=node.getAttribute("href")||node.getAttribute("data-href")||"";
+      const internal=node.classList.contains("internal-link")||node.hasAttribute("data-href");
+      if(internal||/^https?:\/\//i.test(href)){
+        const link=doc.createElement("a");
+        link.className=internal?"internal-link":"external-link";
+        if(node.classList.contains("is-unresolved"))link.classList.add("is-unresolved");
+        link.setAttribute("href",href);
+        if(internal)link.setAttribute("data-href",node.getAttribute("data-href")||href);
+        else{link.setAttribute("target","_blank");link.setAttribute("rel","noopener noreferrer");}
+        link.textContent=node.textContent;
+        draft.appendChild(link);
+        return;
+      }
+    }
     if(node.matches("br,p,li,blockquote,h1,h2,h3,h4,h5,h6"))draft.appendChild(doc.createTextNode(" "));
     for(const child of node.childNodes)walk(child);
     if(node.matches("p,li,blockquote,h1,h2,h3,h4,h5,h6"))draft.appendChild(doc.createTextNode(" "));
@@ -2966,7 +2981,7 @@ const bindExploreReading=(card,content,body,kind)=>{
   // div 不受宿主强制显示首段 p 的规则影响。
   const preview=content.querySelector(":scope > .wb-reading-excerpt")||
     content.createEl("div",{cls:"wb-reading-excerpt"});
-  buildReadingExcerpt(body,preview);
+  buildReadingExcerpt(body,preview,kind);
   if(preview.nextElementSibling!==body)body.before(preview);
   const footer=content.querySelector(":scope > .wb-reading-footer")||
     content.createEl("div",{cls:"wb-reading-footer"});

@@ -3617,16 +3617,16 @@ body.is-mobile .workbench .wb-explore-native > summary:focus-visible,
   font-weight:var(--wb-editorial-body-weight) !important;
 }
 
-/* 探索区链接默认浅暖灰、无下划线；仅 hover 时出现极细下划线。 */
-.workbench .callout:is([data-callout="draw"],[data-callout="seed"],[data-callout="read"]) .callout-content a[href]:not(:has(img)),
-.workbench .wb-explore a[href]:not(:has(img)) {
+/* 探索区辅助链接默认浅暖灰；一读正文与预览链接保留 Home 正文链接规范。 */
+.workbench .callout:is([data-callout="draw"],[data-callout="seed"],[data-callout="read"]) .callout-content a[href]:not(:has(img)):not(:where(.callout[data-callout="read"] :is(.wb-reading-body,.wb-reading-excerpt) *)),
+.workbench .wb-explore a[href]:not(:has(img)):not(:where(.callout[data-callout="read"] :is(.wb-reading-body,.wb-reading-excerpt) *)) {
   color:var(--wb-muted-text) !important;
   font-weight:inherit !important;
   text-decoration:none !important;
 }
 @media (hover:hover) and (pointer:fine) {
-  .workbench .callout:is([data-callout="draw"],[data-callout="seed"],[data-callout="read"]) .callout-content a[href]:not(:has(img)):hover,
-  .workbench .wb-explore a[href]:not(:has(img)):hover {
+  .workbench .callout:is([data-callout="draw"],[data-callout="seed"],[data-callout="read"]) .callout-content a[href]:not(:has(img)):not(:where(.callout[data-callout="read"] :is(.wb-reading-body,.wb-reading-excerpt) *)):hover,
+  .workbench .wb-explore a[href]:not(:has(img)):not(:where(.callout[data-callout="read"] :is(.wb-reading-body,.wb-reading-excerpt) *)):hover {
     color:var(--text-normal) !important;
     text-decoration-line:underline !important;
     text-decoration-style:solid !important;
@@ -4194,15 +4194,15 @@ body.is-mobile .workbench .wb-life-core.wb-life-mockup-layout {
 .workbench .wb-explore .wb-reunion-title,
 .workbench .callout.wb-explore-entry > .callout-content > h4,
 .workbench .callout.wb-explore-draw > .callout-content > ol > li:first-child { text-wrap:pretty; }
-/* 更高优先级压住 Home 全局外链蓝色；不改来源链接跳转。 */
-.workbench .callout:is([data-callout="draw"],[data-callout="seed"],[data-callout="read"]) .callout-content a.external-link[href]:not(:has(img)),
-.workbench .callout:is([data-callout="draw"],[data-callout="seed"],[data-callout="read"]) .callout-content a.internal-link[href]:not(:has(img)) {
+/* 辅助链接使用统一次级墨色；一读正文与预览不参与此规则。 */
+.workbench .callout:is([data-callout="draw"],[data-callout="seed"],[data-callout="read"]) .callout-content a.external-link[href]:not(:has(img)):not(:where(.callout[data-callout="read"] :is(.wb-reading-body,.wb-reading-excerpt) *)),
+.workbench .callout:is([data-callout="draw"],[data-callout="seed"],[data-callout="read"]) .callout-content a.internal-link[href]:not(:has(img)):not(:where(.callout[data-callout="read"] :is(.wb-reading-body,.wb-reading-excerpt) *)) {
   color:var(--wb-muted-text) !important;
   text-decoration:none !important;
 }
 @media (hover:hover) and (pointer:fine) {
-  .workbench .callout:is([data-callout="draw"],[data-callout="seed"],[data-callout="read"]) .callout-content a.external-link[href]:not(:has(img)):hover,
-  .workbench .callout:is([data-callout="draw"],[data-callout="seed"],[data-callout="read"]) .callout-content a.internal-link[href]:not(:has(img)):hover {
+  .workbench .callout:is([data-callout="draw"],[data-callout="seed"],[data-callout="read"]) .callout-content a.external-link[href]:not(:has(img)):not(:where(.callout[data-callout="read"] :is(.wb-reading-body,.wb-reading-excerpt) *)):hover,
+  .workbench .callout:is([data-callout="draw"],[data-callout="seed"],[data-callout="read"]) .callout-content a.internal-link[href]:not(:has(img)):not(:where(.callout[data-callout="read"] :is(.wb-reading-body,.wb-reading-excerpt) *)):hover {
     color:var(--text-normal) !important;
     text-decoration:underline !important;
   }
