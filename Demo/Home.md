@@ -726,7 +726,7 @@ const addTab = (icon, num, lbl, render, footerLabel=lbl, extraCls="", footerActi
     render(next);
     const foot=next.createEl("div",{cls:"wb-meta-title wb-recent-footer"});
     if(footerAction){
-      const btn=foot.createEl("button",{cls:"wb-recent-footer-link",text:icon+" "+footerLabel+" ↗",attr:{type:"button","aria-label":"打开"+footerLabel+"原文"}});
+      const btn=foot.createEl("button",{cls:"wb-recent-footer-link wb-link-chevron",text:icon+" "+footerLabel,attr:{type:"button","aria-label":"打开"+footerLabel+"原文"}});
       btn.addEventListener("click",footerAction);
     }else{
       foot.setText(icon+" "+footerLabel);
@@ -1068,9 +1068,9 @@ async function render(indexRefresh=false){
     const fitnessHead=fitnessRow.createEl("div",{cls:"wb-meta-head"});
     fitnessHead.createEl("span",{cls:"wb-meta-title",text:"🩰 训练建议"});
     if(fitnessFile){
-      openNote(fitnessHead,"↗",FITNESS_NOTE);
+      openNote(fitnessHead,"",FITNESS_NOTE);
       const trainingAction=fitnessHead.querySelector(".wb-rhythm-link");
-      trainingAction?.classList.add("wb-meta-action","wb-meta-icon-action");
+      trainingAction?.classList.add("wb-meta-action","wb-meta-icon-action","wb-link-chevron");
       trainingAction?.setAttribute("aria-label","查看训练详情");
     }
     const fitnessValue=fitnessRow.createEl("div",{cls:"wb-meta-value wb-training-value"});
@@ -1321,7 +1321,7 @@ async function render(indexRefresh=false){
   const diarySave=diaryActions.createEl("button",{cls:"wb-month-save",text:"保存",attr:{type:"button"}});
   const diaryFeedback=diaryEditor.createEl("div",{cls:"wb-diary-feedback"});
   const diaryStatus=diaryFeedback.createEl("div",{cls:"wb-diary-status",attr:{"aria-live":"polite"}});
-  const diaryLink=diaryFeedback.createEl("a",{cls:"wb-rhythm-link wb-diary-open",text:"查看当日日记 ↗",attr:{href:"#"}});
+  const diaryLink=diaryFeedback.createEl("a",{cls:"wb-rhythm-link wb-diary-open wb-link-chevron",text:"查看当日日记",attr:{href:"#"}});
   diaryLink.hidden=true;
   diaryLink.addEventListener("click",e=>{e.preventDefault();if(diaryState.path?.startsWith("Demo/Diary/"))app.workspace.openLinkText(diaryState.path,"Demo/Home.md",false);});
   const syncDiaryUI=()=>{
@@ -1639,7 +1639,7 @@ async function render(indexRefresh=false){
     :monthHead.createEl("div",{cls:"wb-life-subheading wb-month-label",attr:{"aria-label":Number(cn.month)+"月"}});
   monthLabel.createEl("span",{cls:"wb-date-number",text:String(Number(cn.month))});
   monthLabel.createEl("span",{text:"月"});
-  const monthBoardLink=monthHead.createEl("a",{cls:"wb-month-board-link",text:"月度看板 ↗",attr:{
+  const monthBoardLink=monthHead.createEl("a",{cls:"wb-month-board-link wb-link-chevron",text:"月度看板",attr:{
     href:"#","aria-label":"打开"+Number(cn.month)+"月月度看板"}});
   monthBoardLink.addEventListener("click",e=>{
     e.preventDefault();e.stopPropagation();
@@ -2336,9 +2336,8 @@ if (artworkTitleMatch) {
 caption.createEl("div", { cls: "wb-daily-painting-desc", text: p["painting-intro"] ?? "" });
 // 首页只保留轻量文字入口，与画作共享同一赏画窗口；不支持原生模态时保留折叠兜底。
 if(guide && openGuideViewer){
-  const entry=caption.createEl("button",{cls:"wb-art-guide-entry",attr:{type:"button","aria-haspopup":"dialog","aria-label":"看懂这幅画，打开赏画窗口"}});
+  const entry=caption.createEl("button",{cls:"wb-art-guide-entry wb-link-chevron",attr:{type:"button","aria-haspopup":"dialog","aria-label":"看懂这幅画，打开赏画窗口"}});
   entry.createSpan({text:"看懂这幅画"});
-  entry.createSpan({cls:"wb-art-guide-arrow",text:"↗",attr:{"aria-hidden":"true"}});
   entry.addEventListener("click",openGuideViewer);
   entry.addEventListener("dblclick",event=>{event.preventDefault();event.stopImmediatePropagation();});
 } else if (guide) {

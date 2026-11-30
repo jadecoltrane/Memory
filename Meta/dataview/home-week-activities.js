@@ -47,7 +47,7 @@ const renderList=(target,hidden=false,includeOpenLink=false)=>{
   }
   if(includeOpenLink&&typeof onOpen==="function"){
     const foot=list.createEl("div",{cls:"wb-week-activities-more"});
-    const btn=foot.createEl("button",{cls:"wb-recent-footer-link",text:"本周的活动 ↗",attr:{type:"button","aria-label":"打开本周的活动原文"}});
+    const btn=foot.createEl("button",{cls:"wb-recent-footer-link wb-link-chevron",text:"本周的活动",attr:{type:"button","aria-label":"打开本周的活动原文"}});
     btn.addEventListener("click",onOpen);
   }
   return list;
