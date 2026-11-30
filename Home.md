@@ -544,6 +544,7 @@ try {
 }
 // 🌿 生活节奏：今日事项与真实记录分层；成长区自动呈现已有笔记，不推断进步结论。
 const WEEK_PLAN="Profile/每周计划.md";
+const WEEK_ACTIVITIES="Profile/本周的活动.md";
 const FITNESS_NOTE="Notes/个人/身体/公司健身房四周入门计划-每周两次力量两次爬坡.md";
 const MONTH_GOAL_SOURCE="Profile/2027年度生活地图.md";
 // 每个可见/编辑视图各自管理生活卡，避免共用 workspace-leaf 的隐藏视图抢走根节点。
@@ -1064,11 +1065,19 @@ async function render(indexRefresh=false){
   // 右侧是同一张白色总卡里的辅助信息列，不再单独包一张卡。
   const plansArea=draft.createEl("section",{cls:"wb-life-section wb-life-plan wb-life-support-panel"});
   const weekFocus=plansArea.createEl("section",{cls:"wb-week-focus wb-side-week-focus"});
-  const weekEditTrigger=weekFocus.createEl("button",{cls:"wb-week-focus-title wb-week-edit-trigger",attr:{
+  const weekHead=weekFocus.createEl("div",{cls:"wb-month-inline-head wb-week-focus-head"});
+  const weekEditTrigger=weekHead.createEl("button",{cls:"wb-week-focus-title wb-week-edit-trigger",attr:{
     type:"button","aria-label":"编辑本周重点","aria-expanded":"false",title:"编辑本周重点"
   }});
   weekEditTrigger.createEl("span",{cls:"wb-week-title-icon",text:"🌷",attr:{"aria-hidden":"true"}});
   weekEditTrigger.createEl("span",{cls:"wb-week-title-label",text:"本周重点"});
+  const weekActivities=weekHead.createEl("a",{cls:"wb-month-board-link",text:"本周的活动 ↗",attr:{
+    href:"#","aria-label":"打开本周的活动"
+  }});
+  weekActivities.addEventListener("click",e=>{
+    e.preventDefault();e.stopPropagation();
+    app.workspace.openLinkText(WEEK_ACTIVITIES,"",false);
+  });
   const progressButtons=[];
   let completedList=null,completedSection=null,completedToggle=null,completedExpanded=false,activeList=null;
   if(weekItems.length){

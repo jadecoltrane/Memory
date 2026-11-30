@@ -2959,14 +2959,17 @@ body.is-mobile .workbench .wb-life-primary-card .wb-today-meta > .wb-meta-group 
   padding:0;
   border:0;
 }
-.workbench .wb-life-support-panel > .wb-side-week-focus > .wb-week-focus-title {
+.workbench .wb-life-support-panel > .wb-side-week-focus > .wb-week-focus-head {
+  margin:0 !important;
+}
+.workbench .wb-life-support-panel > .wb-side-week-focus > .wb-week-focus-head > .wb-week-focus-title {
   display:flex;
   align-items:center;
   gap:7px;
   margin:0;
   word-spacing:normal !important;
 }
-.workbench .wb-life-support-panel > .wb-side-week-focus > .wb-week-focus-title > .wb-week-title-icon {
+.workbench .wb-life-support-panel > .wb-side-week-focus > .wb-week-focus-head > .wb-week-focus-title > .wb-week-title-icon {
   display:inline-flex;
   align-items:center;
   justify-content:center;
@@ -3091,7 +3094,8 @@ body.is-mobile .workbench .wb-life-primary-card .wb-today-meta > .wb-meta-group 
   font-family:var(--wb-editorial-copy);
 }
 /* 周重点编辑入口沿用无装饰正文语义；编辑时只隐藏列表，不修改记录状态。 */
-.workbench .wb-side-week-focus > .wb-week-edit-trigger {
+.workbench .wb-side-week-focus > .wb-week-edit-trigger,
+.workbench .wb-side-week-focus > .wb-week-focus-head > .wb-week-edit-trigger {
   appearance:none;
   display:block;
   width:fit-content;
@@ -3107,7 +3111,8 @@ body.is-mobile .workbench .wb-life-primary-card .wb-today-meta > .wb-meta-group 
   text-align:left;
   cursor:pointer;
 }
-.workbench .wb-side-week-focus > .wb-week-edit-trigger:focus-visible {
+.workbench .wb-side-week-focus > .wb-week-edit-trigger:focus-visible,
+.workbench .wb-side-week-focus > .wb-week-focus-head > .wb-week-edit-trigger:focus-visible {
   outline:2px solid var(--wb-accent-line);
   outline-offset:3px;
 }
