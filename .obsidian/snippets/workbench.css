@@ -3013,6 +3013,10 @@ body.is-mobile .workbench .wb-life-primary-card .wb-today-meta > .wb-meta-group 
   font-size:var(--home-fs-meta);
   font-weight:var(--wb-editorial-body-weight);
 }
+/* details 关闭时，作者样式的 display:grid 会覆盖浏览器默认隐藏规则，必须显式隐藏列表。 */
+.workbench .wb-life-support-panel details.wb-week-activities:not([open]) > .wb-week-activities-list {
+  display:none !important;
+}
 .workbench .wb-life-support-panel .wb-week-activities-list {
   display:grid;
   gap:0;
