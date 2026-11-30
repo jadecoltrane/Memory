@@ -2976,41 +2976,8 @@ body.is-mobile .workbench .wb-life-primary-card .wb-today-meta > .wb-meta-group 
   flex:0 0 auto;
   line-height:1 !important;
 }
-/* 本周活动：收在周重点下方，默认折叠；展开后以轻量日程行呈现。 */
-.workbench .wb-life-support-panel > .wb-week-activities-host:empty,
-.workbench .wb-life-support-panel > .wb-week-activities-host[hidden] { display:none !important; }
-.workbench .wb-life-support-panel .wb-week-activities { margin:16px 0 0; padding-top:10px; border-top:1px solid var(--wb-hairline); }
-.workbench .wb-life-support-panel .wb-week-activities-summary {
-  display:flex; align-items:center; gap:8px; min-height:28px; color:var(--wb-muted-text);
-  font-family:var(--wb-editorial-ui); font-size:var(--wb-editorial-body-size);
-  font-weight:var(--wb-editorial-body-weight); list-style:none; cursor:pointer;
-}
-.workbench .wb-life-support-panel .wb-week-activities-summary::-webkit-details-marker { display:none; }
-.workbench .wb-life-support-panel .wb-week-activities-summary::after { content:"⌄"; margin-left:auto; color:var(--wb-muted-text); }
-.workbench .wb-life-support-panel .wb-week-activities[open] > .wb-week-activities-summary::after { content:"⌃"; }
-.workbench .wb-life-support-panel .wb-week-activities-count { color:var(--wb-muted-text); font-size:var(--wb-editorial-caption-size); }
-.workbench .wb-life-support-panel .wb-week-activities-list { display:grid; gap:0; margin-top:8px; }
-.workbench .wb-life-support-panel .wb-week-activities-row {
-  display:grid; grid-template-columns:48px 1px minmax(0,1fr); align-items:stretch;
-  column-gap:10px; min-width:0; padding:8px 0;
-}
-.workbench .wb-life-support-panel .wb-week-activities-date {
-  display:flex; flex-direction:column; align-items:flex-start; justify-content:center; gap:2px; white-space:nowrap;
-}
-.workbench .wb-life-support-panel .wb-week-activities-date-number {
-  color:var(--wb-text-accent-ink); font-size:var(--wb-editorial-caption-size); font-variant-numeric:tabular-nums;
-}
-.workbench .wb-life-support-panel .wb-week-activities-weekday { color:var(--wb-muted-text); font-size:var(--wb-editorial-caption-size); }
-.workbench .wb-life-support-panel .wb-week-activities-rule { display:block; width:1px; background:var(--wb-hairline); }
-.workbench .wb-life-support-panel .wb-week-activities-body { display:grid; align-content:center; gap:3px; min-width:0; }
-.workbench .wb-life-support-panel .wb-week-activities-name {
-  overflow-wrap:anywhere; color:var(--text-normal); font-size:var(--wb-editorial-body-size); line-height:1.45;
-}
-.workbench .wb-life-support-panel .wb-week-activities-time,
-.workbench .wb-life-support-panel .wb-week-activities-location {
-  overflow:hidden; color:var(--wb-muted-text); font-size:var(--wb-editorial-caption-size);
-  line-height:1.4; text-overflow:ellipsis; white-space:nowrap;
-}
+/* 本周活动与本周重点复用同一标题、列表和事项排版；仅保留栏目间距。 */
+.workbench .wb-life-support-panel > .wb-week-activities { margin-top:18px; }
 .workbench .wb-life-support-panel > .wb-side-week-focus > .wb-week-focus-list {
   display:grid;
   gap:0;
