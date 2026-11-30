@@ -2976,47 +2976,34 @@ body.is-mobile .workbench .wb-life-primary-card .wb-today-meta > .wb-meta-group 
   flex:0 0 auto;
   line-height:1 !important;
 }
-/* 本周活动：标题沿用周重点字体；展开后恢复日期轴日程布局。 */
+/* 最近活动：沿用周重点的标题行、按钮语义和字形；展开后使用日期轴日程。 */
 .workbench .wb-life-support-panel > .wb-week-activities {
   margin:16px 0 0;
   padding-top:10px;
   border-top:1px solid var(--wb-hairline);
 }
-.workbench .wb-life-support-panel .wb-week-activities-summary {
+.workbench .wb-life-support-panel .wb-week-activities-toggle {
   display:flex;
   align-items:center;
-  gap:8px;
-  min-height:28px;
-  color:inherit;
-  font-family:var(--wb-editorial-ui);
-  font-size:var(--home-fs-meta);
-  font-weight:var(--wb-editorial-body-weight);
-  line-height:1.4;
-  list-style:none;
-  cursor:pointer;
+  gap:7px;
+  margin:0;
+  word-spacing:normal !important;
 }
-.workbench .wb-life-support-panel .wb-week-activities-summary::-webkit-details-marker { display:none; }
-.workbench .wb-life-support-panel .wb-week-activities-summary::after {
-  content:"⌄";
+.workbench .wb-life-support-panel .wb-week-activities-chevron {
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  flex:0 0 auto;
   margin-left:auto;
   color:var(--wb-muted-text);
   font-size:18px;
   line-height:1;
+  transition:transform .18s ease;
 }
-.workbench .wb-life-support-panel .wb-week-activities[open] > .wb-week-activities-summary::after { content:"⌃"; }
-.workbench .wb-life-support-panel .wb-week-activities-summary:focus-visible {
-  outline:2px solid var(--wb-accent-line);
-  outline-offset:4px;
+.workbench .wb-life-support-panel .wb-week-activities-toggle[aria-expanded="true"] .wb-week-activities-chevron {
+  transform:rotate(180deg);
 }
-.workbench .wb-life-support-panel .wb-week-activities-count {
-  color:var(--wb-muted-text);
-  font-size:var(--home-fs-meta);
-  font-weight:var(--wb-editorial-body-weight);
-}
-/* details 关闭时，作者样式的 display:grid 会覆盖浏览器默认隐藏规则，必须显式隐藏列表。 */
-.workbench .wb-life-support-panel details.wb-week-activities:not([open]) > .wb-week-activities-list {
-  display:none !important;
-}
+.workbench .wb-life-support-panel .wb-week-activities-list[hidden] { display:none !important; }
 .workbench .wb-life-support-panel .wb-week-activities-list {
   display:grid;
   gap:0;
@@ -3194,7 +3181,8 @@ body.is-mobile .workbench .wb-life-primary-card .wb-today-meta > .wb-meta-group 
 }
 /* 周重点编辑入口沿用无装饰正文语义；编辑时只隐藏列表，不修改记录状态。 */
 .workbench .wb-side-week-focus > .wb-week-edit-trigger,
-.workbench .wb-side-week-focus > .wb-week-focus-head > .wb-week-edit-trigger {
+.workbench .wb-side-week-focus > .wb-week-focus-head > .wb-week-edit-trigger,
+.workbench .wb-side-week-focus.wb-week-activities > .wb-week-focus-head > .wb-week-activities-toggle {
   appearance:none;
   display:block;
   width:fit-content;
@@ -3211,7 +3199,8 @@ body.is-mobile .workbench .wb-life-primary-card .wb-today-meta > .wb-meta-group 
   cursor:pointer;
 }
 .workbench .wb-side-week-focus > .wb-week-edit-trigger:focus-visible,
-.workbench .wb-side-week-focus > .wb-week-focus-head > .wb-week-edit-trigger:focus-visible {
+.workbench .wb-side-week-focus > .wb-week-focus-head > .wb-week-edit-trigger:focus-visible,
+.workbench .wb-side-week-focus.wb-week-activities > .wb-week-focus-head > .wb-week-activities-toggle:focus-visible {
   outline:2px solid var(--wb-accent-line);
   outline-offset:3px;
 }
