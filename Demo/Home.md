@@ -768,7 +768,7 @@ function list(text,section){
   return lines.slice(start+1,end).filter(s=>/^\s*-\s+/.test(s)).map(s=>s.replace(/^\s*-\s+/,"").split("|").map(x=>x.trim()));
 }
 function label(parent,text){
-  const div=parent.createEl("div",{text});div.style.cssText="padding:5px 0;line-height:1.5;";return div;
+  return parent.createEl("div",{cls:"wb-rhythm-loading",text});
 }
 function row(parent,name,value){
   const line=parent.createEl("div",{cls:"wb-habit wb-rhythm-row"});

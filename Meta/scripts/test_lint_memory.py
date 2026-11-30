@@ -229,5 +229,32 @@ class BareTermCountTests(unittest.TestCase):
     def test_ascii_alias_uses_word_boundary(self):
         self.assertEqual(lint.count_bare_term("priority and prior knowledge", "prior"), 1)
 
+class CssCustomPropertyTests(unittest.TestCase):
+    def test_repo_snippets_have_no_undefined_project_vars(self):
+        with mock.patch.object(lint, "errors", []):
+            lint.check_css_custom_properties()
+            self.assertEqual(lint.errors, [])
+
+    def test_undefined_project_var_triggers_error_and_ignores_comments_and_fallbacks(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            snippets = root / ".obsidian" / "snippets"
+            snippets.mkdir(parents=True)
+            (snippets / "workbench.css").write_text(
+                "/* var(--wb-comment-only) */\n"
+                ".workbench { --home-fs-body: 14px; color: var(--text-normal); }\n"
+                ".a { font-size: var(--home-fs-body); color: var(--jade-tint, #8b5cf6); }\n"
+                ".b { font-size: var(--wb-editorial-body-size); }\n",
+                encoding="utf-8",
+            )
+            with (
+                mock.patch.object(lint, "ROOT", root),
+                mock.patch.object(lint, "errors", []),
+            ):
+                lint.check_css_custom_properties()
+                self.assertEqual(len(lint.errors), 1)
+                self.assertIn("--wb-editorial-body-size", lint.errors[0])
+
+
 if __name__ == "__main__":
     unittest.main()

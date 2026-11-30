@@ -471,12 +471,61 @@ def check_home_exploration_callouts(path: Path) -> None:
             )
 
 
+CSS_SNIPPET_FILES = [
+    ".obsidian/snippets/workbench.css",
+    ".obsidian/snippets/border-reading.css",
+]
+PROJECT_CSS_VAR_PREFIXES = ("--wb-", "--home-", "--jade-", "--br-", "--cr-")
+
+
+def strip_css_comments(text: str) -> str:
+    return re.sub(r"/\*.*?\*/", "", text, flags=re.S)
+
+
+def collect_defined_css_vars() -> set[str]:
+    """收集仓库样式与脚本中定义的全部 CSS 自定义属性（--name: / setProperty）。"""
+    defined: set[str] = set()
+    css_def = re.compile(r"(?<![A-Za-z0-9_-])(--[A-Za-z0-9_-]+)\s*:")
+    js_set = re.compile(r'setProperty\(\s*["\'](--[A-Za-z0-9_-]+)["\']')
+    snippet_dir = ROOT / ".obsidian" / "snippets"
+    if snippet_dir.is_dir():
+        for p in sorted(snippet_dir.glob("*.css")):
+            defined.update(css_def.findall(strip_css_comments(p.read_text(encoding="utf-8"))))
+    for rel in ("Home.md", "Demo/Home.md"):
+        p = ROOT / rel
+        if p.exists():
+            defined.update(js_set.findall(p.read_text(encoding="utf-8")))
+    dv_dir = ROOT / "Meta" / "dataview"
+    if dv_dir.is_dir():
+        for p in sorted(dv_dir.glob("*.js")):
+            defined.update(js_set.findall(p.read_text(encoding="utf-8")))
+    return defined
+
+
+def check_css_custom_properties() -> None:
+    """校验无回退值的自有 CSS 变量必须有定义，防止未定义令牌被浏览器静默忽略。"""
+    defined = collect_defined_css_vars()
+    var_no_fallback = re.compile(r"var\(\s*(--[A-Za-z0-9_-]+)\s*\)")
+    for rel in CSS_SNIPPET_FILES:
+        p = ROOT / rel
+        if not p.exists():
+            continue
+        cleaned = strip_css_comments(p.read_text(encoding="utf-8"))
+        missing = sorted({
+            name for name in var_no_fallback.findall(cleaned)
+            if name.startswith(PROJECT_CSS_VAR_PREFIXES) and name not in defined
+        })
+        for name in missing:
+            errors.append(f"{rel}: 引用了未定义的自有 CSS 变量 var({name})——浏览器会静默忽略该声明")
+
+
 def main():
     paths, basenames, aliases = collect_pages()
     concept_names = collect_concept_names()
     archived = archived_pages()
     check_archive_frontmatter()
     check_git_quotepath()
+    check_css_custom_properties()
     for top in ["Notes", "Concepts", "Profile"]:
         d = ROOT / top
         if not d.is_dir():
