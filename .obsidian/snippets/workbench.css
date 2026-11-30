@@ -2993,44 +2993,61 @@ body.is-mobile .workbench .wb-life-primary-card .wb-today-meta > .wb-meta-group 
 .workbench .wb-life-support-panel > .wb-week-activities {
   order:3;
   min-width:0;
-  margin-block-start:18px;
+  margin-block-start:12px;
   font-family:var(--wb-editorial-text);
 }
 .workbench .wb-week-activities[hidden] { display:none; }
-.workbench .wb-week-activities-title {
-  color:var(--text-muted);
-  font-size:var(--home-fs-meta);
-  line-height:1.4;
-}
 .workbench .wb-week-activities-list {
   list-style:none;
-  margin:var(--wb-editorial-title-body-gap) 0 0;
+  margin:0;
   padding:0;
 }
 .workbench .wb-week-activities-list > li {
-  display:flex;
-  flex-direction:column;
-  align-items:flex-start;
-  gap:2px;
+  display:grid;
+  grid-template-columns:43px 2px minmax(0,1fr);
+  align-items:stretch;
+  column-gap:12px;
   min-width:0;
   margin:0;
-  padding:6px 0;
+  padding:8px 0;
 }
 .workbench .wb-week-activities-list > li + li {
   border-block-start:1px dashed var(--wb-hairline);
 }
-.workbench .wb-week-activities-meta {
+.workbench .wb-week-activities-date {
   display:flex;
-  flex-wrap:wrap;
+  flex-direction:column;
   align-items:center;
-  gap:8px;
+  justify-content:center;
+  gap:1px;
+  min-width:0;
+}
+.workbench .wb-week-activities-day {
+  color:var(--wb-text-accent-ink);
+  font-family:var(--wb-editorial-text);
+  font-size:20px;
+  font-weight:600;
+  line-height:1.15;
+  font-variant-numeric:lining-nums tabular-nums;
+}
+.workbench .wb-week-activities-weekday {
   color:var(--text-muted);
   font-size:var(--home-fs-meta);
-  line-height:1.4;
-}
-.workbench .wb-week-activities-time {
+  line-height:1.35;
   white-space:nowrap;
-  font-variant-numeric:lining-nums tabular-nums;
+}
+.workbench .wb-week-activities-rule {
+  align-self:stretch;
+  min-height:100%;
+  background:var(--wb-hairline);
+  border-radius:999px;
+}
+.workbench .wb-week-activities-content {
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  gap:2px;
+  min-width:0;
 }
 .workbench .wb-week-activities-name {
   display:-webkit-box;
@@ -3040,7 +3057,13 @@ body.is-mobile .workbench .wb-life-primary-card .wb-today-meta > .wb-meta-group 
   overflow-wrap:anywhere;
   color:var(--text-normal);
   font-size:var(--home-fs-body);
-  line-height:1.6;
+  line-height:1.5;
+}
+.workbench .wb-week-activities-time {
+  color:var(--text-muted);
+  font-size:var(--home-fs-meta);
+  line-height:1.4;
+  font-variant-numeric:lining-nums tabular-nums;
 }
 .workbench .wb-life-support-panel .wb-week-focus-item {
   display:grid;
