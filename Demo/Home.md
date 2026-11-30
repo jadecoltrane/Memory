@@ -708,8 +708,8 @@ wbRenderScope.register(()=>{panelDoc.removeEventListener(panelEvent,closeOther);
 // 跨日重绘时更新月份文字；不销毁页签节点。
 rhythmInstance.refreshMonthLabel=refreshMonthLabel;
 
-const addTab = (icon, num, lbl, render, footerLabel=lbl) => {
-  const card = recentLinks.createEl("div", { cls: "wb-recent-link" });
+const addTab = (icon, num, lbl, render, footerLabel=lbl, extraCls="") => {
+  const card = recentLinks.createEl("div", { cls: extraCls ? "wb-recent-link " + extraCls : "wb-recent-link" });
   card.setAttribute("role", "button");card.tabIndex = 0;
   card.setAttribute("aria-expanded", "false");
   {
@@ -741,12 +741,24 @@ const addTab = (icon, num, lbl, render, footerLabel=lbl) => {
   card.addEventListener("keydown", e => {
     if (e.key === "Enter" || e.key === " ") {e.preventDefault();toggle();}
   });
+  return card;
 };
 
 
 addTab("🌱", null, "最新笔记", latestPanel);
 addTab("👀", null, "最近", viewedPanel, "最近浏览");
 addTab("📝", null, "今日编辑", recentPanel);
+let renderActivitiesPanel=null;
+const activitiesTab=addTab("🎟️", null, "最近活动", container=>{
+  if(renderActivitiesPanel)renderActivitiesPanel(container);
+}, "最近活动", "wb-activities-tab");
+activitiesTab.hidden=true;
+rhythmInstance.syncActivities=(count,renderList)=>{
+  renderActivitiesPanel=count?renderList:null;
+  activitiesTab.hidden=!count;
+  if(!count&&activeCard===activitiesTab)showMonth();
+  else if(count&&activeCard===activitiesTab)rhythmInstance.refreshRecent?.();
+};
 })();
 
 function list(text,section){
@@ -1279,10 +1291,11 @@ async function render(indexRefresh=false){
   const weekActivitiesHost=plansArea.createEl("section",{cls:"wb-week-focus wb-side-week-focus wb-week-activities"});
   try{
     await dv.view("Meta/dataview/home-week-activities",{
-      host:weekActivitiesHost,content:activitiesText,weekMonday,todayDate:nowDate
+      host:weekActivitiesHost,content:activitiesText,weekMonday,todayDate:nowDate,onSync:rhythmInstance.syncActivities
     });
   }catch(error){
     weekActivitiesHost.remove();
+    rhythmInstance.syncActivities?.(0,null);
     console.warn("Home 本周活动读取失败",error);
   }
   // 日记入口固定在今日计划标题行；编辑器仍在标题下方全宽展开。
