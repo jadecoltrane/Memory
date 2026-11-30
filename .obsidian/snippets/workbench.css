@@ -2990,47 +2990,6 @@ body.is-mobile .workbench .wb-life-primary-card .wb-today-meta > .wb-meta-group 
 .workbench .wb-life-support-panel > .wb-side-week-focus > .wb-week-focus-empty {
   margin-top:var(--wb-editorial-title-body-gap);
 }
-.workbench .wb-life-support-panel > .wb-week-activities {
-  order:3;
-  min-width:0;
-  margin-block-start:6px;
-  font-family:var(--wb-editorial-ui);
-}
-.workbench .wb-week-activities[hidden] { display:none; }
-.workbench .wb-week-activities-list {
-  display:flex;
-  flex-direction:column;
-  gap:2px;
-  list-style:none;
-  margin:0;
-  padding:0;
-}
-.workbench .wb-week-activities-list > li {
-  display:flex;
-  align-items:baseline;
-  gap:6px;
-  min-width:0;
-  margin:0;
-  padding:1px 0;
-  color:var(--wb-muted-text);
-  font-size:var(--home-fs-meta);
-  line-height:1.45;
-}
-.workbench .wb-week-activities-date,
-.workbench .wb-week-activities-time {
-  flex:0 0 auto;
-  white-space:nowrap;
-  color:var(--text-muted);
-  font-variant-numeric:lining-nums tabular-nums;
-}
-.workbench .wb-week-activities-name {
-  flex:1 1 auto;
-  min-width:0;
-  overflow:hidden;
-  text-overflow:ellipsis;
-  white-space:nowrap;
-  color:var(--wb-muted-text);
-}
 .workbench .wb-life-support-panel .wb-week-focus-item {
   display:grid;
   grid-template-columns:minmax(0,1fr) auto;
