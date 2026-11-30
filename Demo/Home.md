@@ -568,7 +568,7 @@ const lifeCore=lifeBody.createEl("div",{cls:"wb-life-core wb-life-mockup-layout 
 const recentSlot=lifeCore.createEl("div",{cls:"wb-life-quick-slot"});
 const weekActivitiesPreview=lifeCore.ownerDocument.createElement("section");
 weekActivitiesPreview.className="wb-week-activities";
-weekActivitiesPreview.setAttribute("aria-label","今日活动");
+weekActivitiesPreview.setAttribute("aria-label","本周活动预览");
 weekActivitiesPreview.hidden=true;
 const resetLifeBody=()=>{for(const child of Array.from(lifeCore.children))if(child!==recentSlot)child.remove();};
 lifeCore.createEl("div",{cls:"wb-rhythm-loading",text:"正在加载今日概览…",attr:{"aria-live":"polite"}});
@@ -789,7 +789,7 @@ async function refreshWeekActivities(date,request){
   await dv.view(view,{
     host:weekActivitiesPreview,path:WEEK_ACTIVITIES,date,
     isCurrent:()=>rhythmActive()&&request===renderSerial
-  }).catch(error=>console.warn("Home 今日活动读取失败",error));
+  }).catch(error=>console.warn("Home 本周活动预览读取失败",error));
 }
 function rowFor(parts){
   if(parts.some(x=>String(x).includes("|")))throw Error("Unescaped field separator");
