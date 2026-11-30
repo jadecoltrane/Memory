@@ -778,7 +778,7 @@ function personalFitness(rows){
   const words=/(运动|健身|锻炼|训练|力量[ABＡＢ]?|爬坡|快走|慢跑|跑步|游泳|骑行|瑜伽|普拉提|拉伸|有氧|体能|跳操|跳舞|舞蹈|攀岩|深蹲|俯卧撑|划船)/;
   return rows.some(r=>r[1]==="运动"||words.test(r.slice(1).join("｜")));
 }
-let lastRenderedDate=null,renderSerial=0,planInputs=null,refreshDiary=null,weekActivitiesExpanded=false;
+let lastRenderedDate=null,renderSerial=0,planInputs=null,refreshDiary=null;
 function rowFor(parts){
   if(parts.some(x=>String(x).includes("|")))throw Error("Unescaped field separator");
   return "- "+parts.join(" | ");
@@ -1276,15 +1276,14 @@ async function render(indexRefresh=false){
       weekEditError.setText(e.message||"保存失败，请检查同步后重试。");
     }
   });
-  const weekActivitiesHost=plansArea.createEl("div",{cls:"wb-week-activities-host"});
+  const weekActivitiesHost=plansArea.createEl("section",{cls:"wb-week-focus wb-side-week-focus wb-week-activities"});
   try{
     await dv.view("Meta/dataview/home-week-activities",{
-      host:weekActivitiesHost,content:activitiesText,weekMonday,
-      state:{get expanded(){return weekActivitiesExpanded;},set expanded(value){weekActivitiesExpanded=value;}}
+      host:weekActivitiesHost,content:activitiesText,weekMonday,todayDate:nowDate
     });
   }catch(error){
     weekActivitiesHost.remove();
-    console.warn("Home 本周活动日程读取失败",error);
+    console.warn("Home 本周活动读取失败",error);
   }
   // 日记入口固定在今日计划标题行；编辑器仍在标题下方全宽展开。
   const diaryForm=todayHead.createEl("div",{cls:"wb-diary-compose wb-today-diary"});
