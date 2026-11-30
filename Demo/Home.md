@@ -546,6 +546,7 @@ try {
 const WEEK_PLAN="Demo/Profile/每周计划.md";
 const FITNESS_NOTE="Demo/Notes/生活/一周轻运动计划.md";
 const MONTH_GOAL_SOURCE="Demo/Profile/2027年度生活地图.md";
+const WEEK_ACTIVITIES="Demo/Profile/本周的活动.md";
 // 每个可见/编辑视图各自管理生活卡，避免共用 workspace-leaf 的隐藏视图抢走根节点。
 // Obsidian 可能先执行 DataviewJS、随后才把容器接入 DOM，不能用 isConnected 阻止首次渲染。
 // 在当前容器创建生活卡，避免复用其他视图的 DOM。
@@ -777,7 +778,7 @@ function personalFitness(rows){
   const words=/(运动|健身|锻炼|训练|力量[ABＡＢ]?|爬坡|快走|慢跑|跑步|游泳|骑行|瑜伽|普拉提|拉伸|有氧|体能|跳操|跳舞|舞蹈|攀岩|深蹲|俯卧撑|划船)/;
   return rows.some(r=>r[1]==="运动"||words.test(r.slice(1).join("｜")));
 }
-let lastRenderedDate=null,renderSerial=0,planInputs=null,refreshDiary=null;
+let lastRenderedDate=null,renderSerial=0,planInputs=null,refreshDiary=null,weekActivitiesExpanded=false;
 function rowFor(parts){
   if(parts.some(x=>String(x).includes("|")))throw Error("Unescaped field separator");
   return "- "+parts.join(" | ");
@@ -832,19 +833,19 @@ async function render(indexRefresh=false){
   if(!rhythmActive())return;
   const lookup=path=>app.vault.getAbstractFileByPath(path);
   const weekFile=lookup(WEEK_PLAN),fitnessFile=lookup(FITNESS_NOTE),monthGoalFile=lookup(MONTH_GOAL_SOURCE);
-  const mealFile=lookup("Demo/Meta/每日三餐灵感.md");
+  const mealFile=lookup("Demo/Meta/每日三餐灵感.md"),activitiesFile=lookup(WEEK_ACTIVITIES);
   const optional=file=>file?app.vault.read(file).catch(e=>{if(planInputs)throw e;return null;}):null;
   const cn=Object.fromEntries(new Intl.DateTimeFormat("en-US",{timeZone:"Asia/Shanghai",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",hourCycle:"h23"}).formatToParts(new Date()).filter(p=>p.type!=="literal").map(p=>[p.type,p.value]));
   const nowDate=[cn.year,cn.month,cn.day].join("-"),dateUTC=Date.parse(nowDate+"T00:00:00Z");
   const mealKind=Number(cn.hour)<10?"早餐":Number(cn.hour)<16?"午餐":"晚餐";
-  let weekly,fitnessText,monthText,mealText,weekTasks,dayTasks,nextInputs;
+  let weekly,fitnessText,monthText,mealText,activitiesText,weekTasks,dayTasks,nextInputs;
   try{
     if(!weekFile)throw Error("Missing weekly file");
-    [weekly,fitnessText,monthText,mealText]=await Promise.all([
-      app.vault.read(weekFile),optional(fitnessFile),optional(monthGoalFile),optional(mealFile)
+    [weekly,fitnessText,monthText,mealText,activitiesText]=await Promise.all([
+      app.vault.read(weekFile),optional(fitnessFile),optional(monthGoalFile),optional(mealFile),optional(activitiesFile)
     ]);
     if(thisRender!==renderSerial||!rhythmActive())return;
-    nextInputs=[weekFile,weekly,fitnessFile,fitnessText,monthGoalFile,monthText,mealText,nowDate,mealKind];
+    nextInputs=[weekFile,weekly,fitnessFile,fitnessText,monthGoalFile,monthText,mealFile,mealText,activitiesFile,activitiesText,nowDate,mealKind];
     if(indexRefresh&&planInputs&&nextInputs.every((value,i)=>value===planInputs[i])){
       await refreshDiary(true);
       return;
@@ -1275,6 +1276,16 @@ async function render(indexRefresh=false){
       weekEditError.setText(e.message||"保存失败，请检查同步后重试。");
     }
   });
+  const weekActivitiesHost=plansArea.createEl("div",{cls:"wb-week-activities-host"});
+  try{
+    await dv.view("Meta/dataview/home-week-activities",{
+      host:weekActivitiesHost,content:activitiesText,weekMonday,
+      state:{get expanded(){return weekActivitiesExpanded;},set expanded(value){weekActivitiesExpanded=value;}}
+    });
+  }catch(error){
+    weekActivitiesHost.remove();
+    console.warn("Home 本周活动日程读取失败",error);
+  }
   // 日记入口固定在今日计划标题行；编辑器仍在标题下方全宽展开。
   const diaryForm=todayHead.createEl("div",{cls:"wb-diary-compose wb-today-diary"});
   const diaryToggle=diaryForm.createEl("button",{cls:"wb-life-quick-trigger"});
