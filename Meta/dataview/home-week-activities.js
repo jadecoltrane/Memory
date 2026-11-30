@@ -45,9 +45,9 @@ function renderActivities(text){
       const order=clock?Number(clock[1])*60+Number(clock[2]):allDay?-1:1440;
       const offset=Math.round((eventUTC-dateUTC)/86400000);
       const eventDay=new Date(eventUTC);
-      const dateLabel=offset===0?"今天":offset===1?"明天":
-        "周"+"日一二三四五六"[eventDay.getUTCDay()]+" · "+(eventDay.getUTCMonth()+1)+"月"+eventDay.getUTCDate()+"日";
-      activities.push({title,dateLabel,time,day:eventUTC,order});
+      const dateCaption=offset===0?"今天":offset===1?"明天":"周"+"日一二三四五六"[eventDay.getUTCDay()];
+      const dateNumber=String(eventDay.getUTCDate()).padStart(2,"0");
+      activities.push({title,dateCaption,dateNumber,time,day:eventUTC,order});
     }
     title="";
   }
@@ -61,10 +61,13 @@ function renderActivities(text){
       const list=host.createEl("ul",{cls:"wb-week-activities-list"});
       for(const activity of preview){
         const row=list.createEl("li");
-        const meta=row.createEl("div",{cls:"wb-week-activities-meta"});
-        meta.createEl("span",{cls:"wb-week-activities-date",text:activity.dateLabel});
-        meta.createEl("span",{cls:"wb-week-activities-time",text:activity.time});
-        row.createEl("span",{cls:"wb-week-activities-name",text:activity.title,attr:{title:activity.title}});
+        const date=row.createEl("div",{cls:"wb-week-activities-date"});
+        date.createEl("span",{cls:"wb-week-activities-day",text:activity.dateNumber});
+        date.createEl("span",{cls:"wb-week-activities-weekday",text:activity.dateCaption});
+        row.createEl("span",{cls:"wb-week-activities-rule",attr:{"aria-hidden":"true"}});
+        const content=row.createEl("div",{cls:"wb-week-activities-content"});
+        content.createEl("span",{cls:"wb-week-activities-name",text:activity.title,attr:{title:activity.title}});
+        content.createEl("span",{cls:"wb-week-activities-time",text:activity.time});
       }
     }
     host.dataset.preview=signature;
