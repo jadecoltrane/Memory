@@ -1081,7 +1081,7 @@ async function render(indexRefresh=false){
   const weekEditTrigger=weekHead.createEl("button",{cls:"wb-week-focus-title wb-week-edit-trigger",attr:{
     type:"button","aria-label":"编辑本周重点","aria-expanded":"false",title:"编辑本周重点"
   }});
-  weekEditTrigger.createEl("span",{cls:"wb-week-title-icon",text:"🌷",attr:{"aria-hidden":"true"}});
+  weekEditTrigger.createEl("span",{cls:"wb-week-title-icon",text:"🧭",attr:{"aria-hidden":"true"}});
   weekEditTrigger.createEl("span",{cls:"wb-week-title-label",text:"本周重点"});
   const weekActivities=weekHead.createEl("a",{cls:"wb-month-board-link",text:"本周的活动 ↗",attr:{
     href:"#","aria-label":"打开本周的活动"
