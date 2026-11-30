@@ -2976,29 +2976,24 @@ body.is-mobile .workbench .wb-life-primary-card .wb-today-meta > .wb-meta-group 
   flex:0 0 auto;
   line-height:1 !important;
 }
-/* 最近活动：沿用周重点的标题行、按钮语义和字形；展开后使用日期轴日程。 */
+/* 最近活动：沿用周重点的标题行、按钮语义和字形；展开后使用日期轴日程。
+   字族、字号与行高统一由 HOME typography 层（正文／辅助）提供。 */
 .workbench .wb-life-support-panel > .wb-week-activities {
   margin:16px 0 0;
   padding-top:10px;
   border-top:1px solid var(--wb-hairline);
 }
-.workbench .wb-life-support-panel .wb-week-activities-toggle {
-  display:flex;
-  align-items:center;
-  gap:7px;
-  margin:0;
-  word-spacing:normal !important;
-}
+/* 折叠箭头复用探索区共享 chevron 遮罩，贴标题行右缘。 */
 .workbench .wb-life-support-panel .wb-week-activities-chevron {
-  display:inline-flex;
-  align-items:center;
-  justify-content:center;
-  flex:0 0 auto;
+  display:block;
+  flex:0 0 var(--wb-editorial-icon-size);
+  width:var(--wb-editorial-icon-size);
+  height:var(--wb-editorial-icon-size);
   margin-left:auto;
-  color:var(--wb-muted-text);
-  font-size:18px;
-  line-height:1;
-  transition:transform .18s ease;
+  background:var(--wb-chevron-color);
+  -webkit-mask:var(--wb-editorial-chevron-mask) center / contain no-repeat;
+  mask:var(--wb-editorial-chevron-mask) center / contain no-repeat;
+  transition:transform var(--wb-editorial-icon-motion);
 }
 .workbench .wb-life-support-panel .wb-week-activities-toggle[aria-expanded="true"] .wb-week-activities-chevron {
   transform:rotate(180deg);
@@ -3029,12 +3024,10 @@ body.is-mobile .workbench .wb-life-primary-card .wb-today-meta > .wb-meta-group 
 }
 .workbench .wb-life-support-panel .wb-week-activities-date-number {
   color:var(--wb-text-accent-ink);
-  font-size:var(--wb-editorial-caption-size);
-  font-variant-numeric:tabular-nums;
+  font-variant-numeric:lining-nums tabular-nums;
 }
 .workbench .wb-life-support-panel .wb-week-activities-weekday {
   color:var(--wb-muted-text);
-  font-size:var(--wb-editorial-caption-size);
 }
 .workbench .wb-life-support-panel .wb-week-activities-rule {
   display:block;
@@ -3050,15 +3043,11 @@ body.is-mobile .workbench .wb-life-primary-card .wb-today-meta > .wb-meta-group 
 .workbench .wb-life-support-panel .wb-week-activities-name {
   overflow-wrap:anywhere;
   color:var(--text-normal);
-  font-size:var(--wb-editorial-body-size);
-  line-height:1.45;
 }
 .workbench .wb-life-support-panel .wb-week-activities-time,
 .workbench .wb-life-support-panel .wb-week-activities-location {
   overflow:hidden;
   color:var(--wb-muted-text);
-  font-size:var(--wb-editorial-caption-size);
-  line-height:1.4;
   text-overflow:ellipsis;
   white-space:nowrap;
 }
@@ -3198,9 +3187,12 @@ body.is-mobile .workbench .wb-life-primary-card .wb-today-meta > .wb-meta-group 
   text-align:left;
   cursor:pointer;
 }
-/* 活动标题与周重点共用按钮重置，但保留标题行的横向图标布局。 */
+/* 活动标题与周重点共用按钮重置；整行可点，图标横排，箭头贴右缘。 */
 .workbench .wb-side-week-focus.wb-week-activities > .wb-week-focus-head > .wb-week-activities-toggle {
   display:flex;
+  align-items:center;
+  gap:var(--wb-emoji-gap);
+  width:100%;
 }
 .workbench .wb-side-week-focus > .wb-week-edit-trigger:focus-visible,
 .workbench .wb-side-week-focus > .wb-week-focus-head > .wb-week-edit-trigger:focus-visible,
@@ -4493,6 +4485,7 @@ body.is-mobile .workbench .wb-life-core.wb-life-mockup-layout {
   .workbench .callout[data-callout="draw"] > .callout-title .wb-draw-answer-toggle.wb-action-pill > .wb-draw-chevron,
   .workbench .callout[data-callout="draw"] > .callout-title .wb-draw-answer-toggle.wb-action-pill::before,
   .workbench .wb-feed-toggle::before,
+  .workbench .wb-life-support-panel .wb-week-activities-chevron,
   .workbench .callout:is([data-callout="seed"],[data-callout="read"]) > .callout-title .wb-explore-native > summary.wb-action-pill::before {
     transition:none !important;
     translate:none !important;
@@ -4659,7 +4652,7 @@ body.is-mobile .workbench .wb-life-core.wb-life-mockup-layout {
 .workbench .callout[data-callout="feed"] > .callout-title { --callout-title-weight:var(--wb-editorial-title-weight); }
 .workbench :is(.wb-daily-painting-desc,.wb-life-primary-card .wb-today-check-text,.wb-life-primary-card .wb-today-plan-empty,
   .wb-life-primary-card .wb-meta-value,.wb-life-primary-card .wb-meal-dish,.wb-life-support-panel .wb-month-preview > .wb-month-main,
-  .wb-life-support-panel .wb-week-focus-text,.wb-life-support-panel .wb-week-focus-toggle,
+  .wb-life-support-panel .wb-week-focus-text,.wb-life-support-panel .wb-week-focus-toggle,.wb-life-support-panel .wb-week-activities-name,
   .wb-feed-carousel-mode .wb-feed-preview,.wb-feed-carousel-mode .wb-feed-detail-body,.wb-explore .wb-reunion-excerpt-text,
   .callout:is([data-callout="seed"],[data-callout="read"]) > .callout-content > p:not(.wb-seed-sources),
   .callout:is([data-callout="seed"],[data-callout="read"]) > .callout-content > ul,
@@ -4667,7 +4660,8 @@ body.is-mobile .workbench .wb-life-core.wb-life-mockup-layout {
   font-family:var(--wb-editorial-copy) !important;
   font-weight:var(--wb-editorial-body-weight) !important;
 }
-.workbench :is(.wb-seed-sources,.wb-feed-carousel-mode .wb-feed-source,.wb-life-support-panel .wb-week-focus-meta,.wb-daily-painting-meta) {
+.workbench :is(.wb-seed-sources,.wb-feed-carousel-mode .wb-feed-source,.wb-life-support-panel .wb-week-focus-meta,.wb-daily-painting-meta,
+  .wb-life-support-panel :is(.wb-week-activities-date-number,.wb-week-activities-weekday,.wb-week-activities-time,.wb-week-activities-location)) {
   font-family:var(--wb-editorial-ui) !important;
   font-weight:var(--wb-editorial-body-weight) !important;
 }
@@ -4781,6 +4775,7 @@ body.is-mobile .workbench .wb-life-core.wb-life-mockup-layout {
 .workbench .wb-life-support-panel .wb-week-focus-empty,
 .workbench .wb-life-support-panel .wb-week-focus-text,
 .workbench .wb-life-support-panel .wb-week-focus-toggle,
+.workbench .wb-life-support-panel .wb-week-activities-name,
 .workbench .wb-month-inline-field > .wb-month-goal-input,
 .workbench .wb-painting-guide,
 .workbench .wb-painting-guide > p,
@@ -4889,6 +4884,7 @@ body.is-mobile .workbench .wb-life-core.wb-life-mockup-layout {
 .workbench .wb-today-inline-edit .wb-today-add,
 .workbench .wb-today-inline-edit .wb-today-remove,
 .workbench .wb-week-focus-note,
+.workbench .wb-life-support-panel :is(.wb-week-activities-date-number,.wb-week-activities-weekday,.wb-week-activities-time,.wb-week-activities-location),
 .workbench :is(.wb-date,.wb-lbl,.wb-daily-painting-artist,.wb-daily-painting-meta,.wb-meta-title,.wb-week-focus-meta,.wb-week-focus-title,.wb-training-duration,.wb-feed-card-category,.wb-reunion-tag,.wb-claim-meta,.wb-claim-badge,.wb-panel-row-date,.wb-cat-name,.wb-cat-num,.wb-diary-trigger-main,.wb-month-board-link,.wb-seed-sources,.wb-feed-source) :where(span,strong,b,em,i,a,p,li),
 .workbench :is(.wb-explore .wb-reunion-head .wb-reunion-reroll,.callout[data-callout="draw"] > .callout-title .wb-draw-answer-toggle.wb-action-pill,.callout:is([data-callout="seed"],[data-callout="read"]) > .callout-title .wb-explore-native > summary.wb-action-pill),
 .workbench :is(.wb-explore .wb-reunion-tag,.callout:is([data-callout="draw"],[data-callout="seed"],[data-callout="read"]) > .callout-title > .callout-title-inner),

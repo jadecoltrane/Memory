@@ -19,6 +19,9 @@ for(const line of lines){
 const monday=Date.parse(weekMonday+"T00:00:00Z");
 const today=Date.parse(todayDate+"T00:00:00Z");
 const weekdayIndex={"一":0,"二":1,"三":2,"四":3,"五":4,"六":5,"日":6,"天":6};
+const weekdayNames=["周日","周一","周二","周三","周四","周五","周六"];
+const two=n=>String(n).padStart(2,"0");
+// 本周从今天起的全部活动，按日期和开始时间排序，不限条数。
 const parsed=events.map(event=>{
   const dateMatch=event.timeText.match(/(20\d{2}-\d{2}-\d{2})/);
   const weekdayMatch=event.timeText.match(/周([一二三四五六日天])/);
@@ -26,11 +29,8 @@ const parsed=events.map(event=>{
   if(!Number.isFinite(day)||day<today||day<monday||day>=monday+7*86400000)return null;
   const clock=event.timeText.match(/(\d{1,2}:\d{2})(?:\s*[–—~～-]\s*(?:约\s*)?(\d{1,2}:\d{2}))?/);
   const start=clock?clock[1]:"",end=clock?.[2]||"";
-  const date=new Date(day);
-  const weekdayNames=["周日","周一","周二","周三","周四","周五","周六"];
-  const dateLabel=String(date.getUTCMonth()+1).padStart(2,"0")+"."+String(date.getUTCDate()).padStart(2,"0")+" "+weekdayNames[date.getUTCDay()];
-  return {...event,day,start,dateLabel,time:start?(end?start+"–"+end:start):"时间待定"};
-}).filter(Boolean).sort((a,b)=>a.day-b.day||a.start.localeCompare(b.start)).slice(0,2);
+  return {...event,day,start,time:start?(end?start+"–"+end:start):"时间待定"};
+}).filter(Boolean).sort((a,b)=>a.day-b.day||a.start.localeCompare(b.start));
 if(!parsed.length){host.hidden=true;return;}
 host.hidden=false;
 const head=host.createEl("div",{cls:"wb-month-inline-head wb-week-focus-head"});
@@ -39,7 +39,7 @@ const toggle=head.createEl("button",{cls:"wb-week-focus-title wb-week-activities
 }});
 toggle.createEl("span",{cls:"wb-week-title-icon",text:"🎟️",attr:{"aria-hidden":"true"}});
 toggle.createEl("span",{cls:"wb-week-title-label",text:"最近活动"});
-toggle.createEl("span",{cls:"wb-week-activities-chevron",text:"⌄",attr:{"aria-hidden":"true"}});
+toggle.createEl("span",{cls:"wb-week-activities-chevron",attr:{"aria-hidden":"true"}});
 const list=host.createEl("div",{cls:"wb-week-activities-list",attr:{hidden:true}});
 toggle.addEventListener("click",()=>{
   const expanded=toggle.getAttribute("aria-expanded")!=="true";
@@ -47,8 +47,6 @@ toggle.addEventListener("click",()=>{
   toggle.setAttribute("aria-label",expanded?"收起最近活动":"展开最近活动");
   list.hidden=!expanded;
 });
-const weekdayNames=["周日","周一","周二","周三","周四","周五","周六"];
-const two=n=>String(n).padStart(2,"0");
 for(const event of parsed){
   const date=new Date(event.day),row=list.createEl("div",{cls:"wb-week-activities-row"});
   const dateBox=row.createEl("div",{cls:"wb-week-activities-date"});
