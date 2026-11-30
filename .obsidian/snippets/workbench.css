@@ -3198,6 +3198,10 @@ body.is-mobile .workbench .wb-life-primary-card .wb-today-meta > .wb-meta-group 
   text-align:left;
   cursor:pointer;
 }
+/* 活动标题与周重点共用按钮重置，但保留标题行的横向图标布局。 */
+.workbench .wb-side-week-focus.wb-week-activities > .wb-week-focus-head > .wb-week-activities-toggle {
+  display:flex;
+}
 .workbench .wb-side-week-focus > .wb-week-edit-trigger:focus-visible,
 .workbench .wb-side-week-focus > .wb-week-focus-head > .wb-week-edit-trigger:focus-visible,
 .workbench .wb-side-week-focus.wb-week-activities > .wb-week-focus-head > .wb-week-activities-toggle:focus-visible {
