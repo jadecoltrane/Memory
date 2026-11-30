@@ -60,13 +60,9 @@ function renderActivities(text){
       const list=host.createEl("ul",{cls:"wb-week-activities-list"});
       for(const activity of preview){
         const row=list.createEl("li");
-        const date=row.createEl("div",{cls:"wb-week-activities-date"});
-        date.createEl("span",{cls:"wb-week-activities-day",text:activity.dateNumber});
-        date.createEl("span",{cls:"wb-week-activities-weekday",text:activity.dateCaption});
-        row.createEl("span",{cls:"wb-week-activities-rule",attr:{"aria-hidden":"true"}});
-        const content=row.createEl("div",{cls:"wb-week-activities-content"});
-        content.createEl("span",{cls:"wb-week-activities-name",text:activity.title,attr:{title:activity.title}});
-        content.createEl("span",{cls:"wb-week-activities-time",text:activity.time});
+        row.createEl("span",{cls:"wb-week-activities-date",text:activity.dateCaption+" "+activity.dateNumber+"."+String(new Date(activity.day).getUTCMonth()+1).padStart(2,"0")});
+        row.createEl("span",{cls:"wb-week-activities-name",text:activity.title,attr:{title:activity.title}});
+        row.createEl("span",{cls:"wb-week-activities-time",text:activity.time});
       }
     }
     host.dataset.preview=signature;
