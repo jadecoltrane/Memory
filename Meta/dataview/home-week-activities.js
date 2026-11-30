@@ -13,7 +13,6 @@ function renderActivities(text){
   const dateUTC=Date.parse(date+"T00:00:00Z");
   const endUTC=dateUTC+7*86400000;
   const day=new Date(dateUTC).getUTCDay();
-  const weekday="日一二三四五六"[day];
   const monday=dateUTC-((day+6)%7)*86400000;
   const properties=text.match(/^---\r?\n([\s\S]*?)\r?\n---[ \t]*(?:\r?\n|$)/)?.[1];
   const updated=properties?.match(/^updated:[ \t]*(\d{4}-\d{2}-\d{2})[ \t]*$/m)?.[1];
