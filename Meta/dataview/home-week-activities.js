@@ -57,7 +57,6 @@ function renderActivities(text){
   if(host.dataset.preview!==signature){
     host.replaceChildren();
     if(preview.length){
-      host.createEl("div",{cls:"wb-week-activities-title",text:"本周活动"});
       const list=host.createEl("ul",{cls:"wb-week-activities-list"});
       for(const activity of preview){
         const row=list.createEl("li");
