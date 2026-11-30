@@ -2976,49 +2976,100 @@ body.is-mobile .workbench .wb-life-primary-card .wb-today-meta > .wb-meta-group 
   flex:0 0 auto;
   line-height:1 !important;
 }
-/* 本周活动：标题沿用周重点样式，列表默认收起，点击后展开最近两场。 */
-.workbench .wb-life-support-panel > .wb-week-activities { margin-top:18px; }
-.workbench .wb-life-support-panel .wb-week-activities-toggle {
-  appearance:none;
+/* 本周活动：标题沿用周重点字体；展开后恢复日期轴日程布局。 */
+.workbench .wb-life-support-panel > .wb-week-activities {
+  margin:16px 0 0;
+  padding-top:10px;
+  border-top:1px solid var(--wb-hairline);
+}
+.workbench .wb-life-support-panel .wb-week-activities-summary {
   display:flex;
   align-items:center;
-  gap:7px;
-  width:100%;
-  min-height:0 !important;
-  height:auto !important;
-  margin:0;
-  padding:0 !important;
-  border:0 !important;
-  border-radius:0;
-  background:transparent !important;
-  box-shadow:none !important;
+  gap:8px;
+  min-height:28px;
   color:inherit;
-  text-align:left;
-  font:inherit;
+  font-family:var(--wb-editorial-ui);
+  font-size:var(--home-fs-meta);
+  font-weight:var(--wb-editorial-body-weight);
+  line-height:1.4;
+  list-style:none;
   cursor:pointer;
 }
-.workbench .wb-life-support-panel .wb-week-activities-count {
-  color:var(--wb-muted-text);
-  font-size:.92em;
-  font-weight:var(--wb-editorial-body-weight);
-}
-.workbench .wb-life-support-panel .wb-week-activities-chevron {
+.workbench .wb-life-support-panel .wb-week-activities-summary::-webkit-details-marker { display:none; }
+.workbench .wb-life-support-panel .wb-week-activities-summary::after {
+  content:"⌄";
   margin-left:auto;
   color:var(--wb-muted-text);
   font-size:18px;
   line-height:1;
-  transition:transform .18s ease;
 }
-.workbench .wb-life-support-panel .wb-week-activities-toggle[aria-expanded="true"] .wb-week-activities-chevron {
-  transform:rotate(180deg);
-}
-.workbench .wb-life-support-panel .wb-week-activities-toggle:focus-visible {
+.workbench .wb-life-support-panel .wb-week-activities[open] > .wb-week-activities-summary::after { content:"⌃"; }
+.workbench .wb-life-support-panel .wb-week-activities-summary:focus-visible {
   outline:2px solid var(--wb-accent-line);
   outline-offset:4px;
 }
-.workbench .wb-life-support-panel .wb-week-activities-list[hidden] { display:none !important; }
-.workbench .wb-life-support-panel .wb-week-activities-list:not([hidden]) {
-  margin-top:var(--wb-editorial-title-body-gap);
+.workbench .wb-life-support-panel .wb-week-activities-count {
+  color:var(--wb-muted-text);
+  font-size:var(--home-fs-meta);
+  font-weight:var(--wb-editorial-body-weight);
+}
+.workbench .wb-life-support-panel .wb-week-activities-list {
+  display:grid;
+  gap:0;
+  margin-top:8px;
+}
+.workbench .wb-life-support-panel .wb-week-activities-row {
+  display:grid;
+  grid-template-columns:48px 1px minmax(0,1fr);
+  align-items:stretch;
+  column-gap:10px;
+  min-width:0;
+  padding:8px 0;
+  border-bottom:1px dashed var(--wb-hairline);
+}
+.workbench .wb-life-support-panel .wb-week-activities-row:last-child { border-bottom:0; }
+.workbench .wb-life-support-panel .wb-week-activities-date {
+  display:flex;
+  flex-direction:column;
+  align-items:flex-start;
+  justify-content:center;
+  gap:2px;
+  white-space:nowrap;
+}
+.workbench .wb-life-support-panel .wb-week-activities-date-number {
+  color:var(--wb-text-accent-ink);
+  font-size:var(--wb-editorial-caption-size);
+  font-variant-numeric:tabular-nums;
+}
+.workbench .wb-life-support-panel .wb-week-activities-weekday {
+  color:var(--wb-muted-text);
+  font-size:var(--wb-editorial-caption-size);
+}
+.workbench .wb-life-support-panel .wb-week-activities-rule {
+  display:block;
+  width:1px;
+  background:var(--wb-hairline);
+}
+.workbench .wb-life-support-panel .wb-week-activities-body {
+  display:grid;
+  align-content:center;
+  gap:3px;
+  min-width:0;
+}
+.workbench .wb-life-support-panel .wb-week-activities-name {
+  overflow-wrap:anywhere;
+  color:var(--text-normal);
+  font-size:var(--wb-editorial-body-size);
+  line-height:1.45;
+}
+.workbench .wb-life-support-panel .wb-week-activities-time,
+.workbench .wb-life-support-panel .wb-week-activities-location {
+  overflow:hidden;
+  color:var(--wb-muted-text);
+  font-size:var(--wb-editorial-caption-size);
+  line-height:1.4;
+  text-overflow:ellipsis;
+  white-space:nowrap;
 }
 .workbench .wb-life-support-panel > .wb-side-week-focus > .wb-week-focus-list {
   display:grid;
