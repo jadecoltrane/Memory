@@ -39,7 +39,7 @@ const toggle=head.createEl("button",{cls:"wb-week-focus-title wb-week-activities
 }});
 toggle.createEl("span",{cls:"wb-week-title-icon",text:"🎟️",attr:{"aria-hidden":"true"}});
 toggle.createEl("span",{cls:"wb-week-title-label",text:"最近活动"});
-const chevron=toggle.createEl("span",{cls:"wb-week-activities-chevron",text:"⌄",attr:{"aria-hidden":"true"}});
+toggle.createEl("span",{cls:"wb-week-activities-chevron",text:"⌄",attr:{"aria-hidden":"true"}});
 const list=host.createEl("div",{cls:"wb-week-activities-list",attr:{hidden:true}});
 toggle.addEventListener("click",()=>{
   const expanded=toggle.getAttribute("aria-expanded")!=="true";
