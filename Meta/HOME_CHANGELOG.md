@@ -6,6 +6,8 @@
 
 ## 2026-11-30
 
+- **v2.184 · 桌面 NEWS 改为左目录右阅读区**：桌面内容容器 `≥768px` 取消四列窄卡，改为左 38% 晨报导读目录（每项 74px，分类＋两行标题，2px 主题色竖线平滑跟随，支持键盘切换）＋右 62% 单篇折角剪报阅读卡（全文自然展开，取消 260px 固定高度和内部滚动条），与下方探索「左卡右目」形成错落两栏节奏；手机与窄窗保持原有单卡横滑分页和阅读框不变。正式 Home 与 Demo 同步；静态与单元测试通过，双端双主题及页尾实机待验。
+
 - **v2.183 · 彻底清理旧版控件兼容样式**：从 `workbench.css` 删除 10 个仅剩清理引用、不再渲染的旧组件类名（`wb-explore-native`、`wb-feed-native`、`wb-feed-native-mode`、`wb-draw-answer-toggle`、`wb-draw-chevron`、`wb-draw-answer-preview`、`wb-claim-meta`、`wb-claim-status`、`wb-reading-controls`、`wb-reading-toggle`，共 40 块整段规则、12 处混合选择器、4 个空条件块）、对应过时注释及随之失效的 8 个旧变量，净减 298 行、`!important` 减少 56 处；保留全部现行样式及未增强 Markdown／实时预览回退。静态与单元测试通过，双端双主题实机待验。
 
 - **v2.182 · 全站内部跳转图标统一为 10px 极细右折角**：定义共享遮罩 `--wb-chevron-right-mask` 与 `.wb-link-chevron`，将 Home、Demo、每周计划与成长轨迹中的全部系统字符 `↗`（训练建议、月度看板、查看当日日记、看懂这幅画、最近活动底栏及看板跳转）统一替换为与最近活动同家族的 10px 极细右折角 `›`，清理冗余 `.wb-art-guide-arrow`；网页外链仍保留 Obsidian 原生外链图标。静态与单元测试通过，双端双主题实机待验。
