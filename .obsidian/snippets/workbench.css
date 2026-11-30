@@ -50,7 +50,6 @@
   /* 栏目眉题与正文、数字共用全局字族。 */
   --wb-date-number-font: var(--wb-editorial-text);
   --wb-date-number-color: var(--wb-accent-text);
-  --wb-diary-ink: color-mix(in srgb,var(--wb-date-number-color) 72%,var(--text-normal));
   /* NEWS 分类的墨色和微底在 Home 根节点解析，避免探索子树重定义主题色造成偏色。 */
   --wb-news-label-accent:var(--wb-accent);
   --wb-news-label-bg:color-mix(in srgb,var(--wb-news-label-accent) 8%,var(--background-primary));
@@ -69,7 +68,6 @@
   --wb-editorial-label-gap: 6px;
   --wb-emoji-gap: 7px;
   --wb-editorial-title-body-gap: 4px;
-  --wb-editorial-preview-height: calc(2 * 1.6 * var(--home-fs-body));
   --wb-editorial-section-inline: 2px;
   /* Home 置灰文字、辅助信息与静态控件共用主题中性色。 */
   --wb-muted-text: var(--text-muted);
@@ -79,10 +77,6 @@
   --wb-small-control-border: rgba(0,0,0,.05);
   --wb-small-control-shadow: 0 1px 2px rgba(0,0,0,.035);
   --wb-chevron-color:var(--wb-muted-text);
-  --wb-editorial-icon-size:14px;
-  --wb-editorial-icon-motion:400ms var(--wb-ease);
-  --wb-editorial-refresh-mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2016%2016%22%3E%3Cpath%20d%3D%22M12.8%205.4%20A5.5%205.5%200%201%200%2013.4%209%20M12.8%202.1%20V5.4%20H9.5%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.7%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fsvg%3E");
-  --wb-editorial-chevron-mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2016%2016%22%3E%3Cpath%20d%3D%22M2.5%205.25%20L8%2010.75%20L13.5%205.25%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.7%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fsvg%3E");
   /* Home 保留自身主题色来源；若运行环境提供 jade tint 则优先使用，否则回退到 Obsidian 强调色。 */
   --wb-tint: var(--jade-tint, var(--interactive-accent, var(--color-accent, #8b5cf6)));
   --wb-accent: var(--wb-tint);
@@ -96,7 +90,6 @@
   --wb-page: color-mix(in srgb, var(--wb-tint) 4%, #f7f7f9);
   --wb-gallery-wall: var(--wb-surface);
   --wb-surface: #ffffff;
-  --wb-sunken: rgba(0, 0, 0, 0.045);
   --wb-hairline: rgba(0, 0, 0, 0.07);
   --wb-radius: 18px;
   --wb-radius-sm: 12px;
@@ -110,7 +103,6 @@
 }
 
 .theme-dark .workbench {
-  --wb-diary-ink: var(--text-normal);
   --wb-sage-ink: #b0cbb7;
   --wb-completion-fill: #739d5c;
   --wb-completion-mark: #fff;
@@ -119,7 +111,6 @@
   --wb-chevron-color:var(--wb-muted-text);
   --wb-link-blue: #89bdf4;
   --wb-link-blue-hover: #89bdf4;
-  --wb-sunken: rgba(0, 0, 0, 0.22);
   --wb-hairline: rgba(255, 255, 255, 0.09);
   /* 深色纸面：使用不透明中性层级，避免透明白卡与主题黑卡相互反转。
      仅 Home 局部变量，不改 Border 全局背景或强调色。 */
@@ -582,8 +573,6 @@ body.is-mobile .markdown-preview-view.workbench .markdown-preview-sizer {
 @media (prefers-reduced-motion:reduce) {
   .workbench .wb-card,.workbench .wb-recent-link { transition:none; }
 }
-
-/* 旧底部日记按钮已迁移到生活节奏。 */
 
 .workbench .wb-panel[hidden] { display: none !important; }
 .workbench .wb-panel {
@@ -1203,13 +1192,7 @@ body.is-mobile .markdown-preview-view.workbench .markdown-preview-sizer {
   /* 与近期安排、本月主线和成长轨迹统一字体规格。 */
   font-weight:var(--wb-editorial-title-weight);
 }
-.workbench .wb-explore-native { flex: none; margin-left: auto; }
-.workbench .wb-explore-native > summary {
-  cursor: pointer; list-style: none;
-  font: inherit;  
-  padding: 4px 2px 4px 12px; white-space: nowrap;
-}
-.workbench .wb-explore-native > summary::-webkit-details-marker { display: none; }
+
 /* Callout 晚于 DataviewJS 渲染时，仍给未增强的手机端长文显示可点击入口。
    标题点击由 Home 的一次事件委托接管；增强成功后伪按钮自动消失。 */
 :is(body.is-mobile .workbench,.workbench.wb-editorial-mobile)
@@ -1236,126 +1219,16 @@ body.is-mobile .markdown-preview-view.workbench .markdown-preview-sizer {
 
 /* 简讯列表统一浅色底；内部仍以原生 details 独立展开，保留编号、原文和来源，
    不再加「详情/收起」按钮或子卡。 */
-.workbench .callout[data-callout="feed"].wb-feed-native-mode > .callout-content {
-  counter-reset: wbnews;
-  width: 100%;
-  margin: 0;
-}
-.workbench .wb-feed-native {
-  position:relative;
-  counter-increment:wbnews;
-  margin:0;
-  border:0;
-}
-.workbench .wb-feed-native:not(:last-child)::after {
-  content:"";
-  position:absolute;
-  left:48px;
-  right:10px;
-  bottom:0;
-  height:1px;
-  background:color-mix(in srgb,var(--wb-hairline) 58%,transparent);
-  pointer-events:none;
-}
-.workbench .wb-feed-native > summary {
-  position:relative;
-  display:grid;
-  grid-template-columns:minmax(0,1fr);
-  align-items:start;
-  min-height:0;
-  margin:0;
-  padding:15px 10px 15px 48px;
-  border-radius:8px;
-  list-style:none;
-  cursor:pointer;
-  color:var(--text-normal);
-  transition:color .18s ease;
-}
-.workbench .wb-feed-native > summary::-webkit-details-marker { display: none; }
-.workbench .wb-feed-native > summary::marker { content: ""; }
-.workbench .wb-feed-native > summary::before {
-  content:none !important;
-  display:none !important;
-  position:absolute;
-  left:8px;
-  top:15px;
-  transform:none;
-  color:var(--wb-date-number-color);
-  font-family:var(--wb-date-number-font);
-  font-style:normal;
-  font-weight:var(--wb-date-number-weight);
-  font-variant-numeric:lining-nums tabular-nums;
-  font-feature-settings:"lnum" 1, "tnum" 1;
-  
-}
+
 /* 新闻整行标题仍作为原生 details 的 summary，右侧不显示伪按钮。 */
-.workbench .wb-feed-native > summary > p {
-  min-width:0;
-  margin:0;
-  color:color-mix(in srgb,var(--text-normal) 90%,var(--text-muted));
-  
-  font-weight:var(--wb-editorial-title-weight);
-  overflow-wrap:anywhere;
-  text-wrap:pretty;
-  font-family:var(--wb-editorial-title);
-}
-.workbench .wb-feed-native > summary > p > strong:first-child,
-.workbench .wb-feed-native > summary > p > br { display: none; }
+
 /* 简讯折叠态只显示中文标题；展开后正文末尾显示可点击的原文链接。
    点击整行标题仍由原生 details 展开正文。 */
-.workbench .wb-feed-native > p {
-  /* 不按字数封顶：宽窗充分利用空间，窄窗按容器自然换行。 */
-  min-width:0;
-  max-width:100%;
-  box-sizing:border-box;
-  margin:0 10px 18px 48px;
-  padding:3px 0 3px 14px;
-  border-left:1px solid color-mix(in srgb,var(--wb-hairline) 72%,transparent);
-  color:var(--wb-muted-text);
-  
-  font-weight:var(--wb-editorial-body-weight);
-  overflow-wrap:anywhere;
-  font-family:var(--wb-editorial-copy);
-}
-@media (hover:hover) and (pointer:fine) {
-  .workbench .wb-feed-native > summary:hover > p {
-    color:var(--text-normal);
-  }
-}
-@container (max-width:520px) {
-  .workbench .wb-feed-native > summary {
-    padding:14px 0 14px 35px;
-  }
-  .workbench .wb-feed-native > summary::before {
-    left:0;
-    top:14px;
-  }
-  .workbench .wb-feed-native:not(:last-child)::after {
-    left:35px;
-    right:0;
-  }
-  .workbench .wb-feed-native > p {
-    margin-left:35px;
-    margin-right:0;
-  }
-}
-/* 第一条贴近 NEWS 眉题；只收掉顶部留白，底部节奏保持与其余条目一致。 */
-.workbench .wb-feed-native:first-child > summary {
-  padding-top:0;
-}
-.workbench .wb-feed-native:first-child > summary::before {
-  top:0;
-}
-/* 手机按压只加深标题文字，不生成色块。 */
-:is(body.is-mobile .workbench,.workbench.wb-editorial-mobile) .wb-feed-native > summary:active > p {
-  color:var(--text-normal);
-}
 
-.workbench .wb-feed-native > summary:focus-visible,
-.workbench .wb-explore-native > summary:focus-visible {
-  outline: 2px solid var(--interactive-accent);
-  outline-offset: 2px;
-}
+/* 第一条贴近 NEWS 眉题；只收掉顶部留白，底部节奏保持与其余条目一致。 */
+
+/* 手机按压只加深标题文字，不生成色块。 */
+
 /* 今日探索：双端使用与 NEWS 一致的独立卡片，保留原有模块标题和交互。 */
 /* 模块名称保持低一层级，随机重逢的按钮和两篇长文的展开控件仍在原位置。 */
 :is(body.is-mobile .workbench,.workbench.wb-editorial-mobile) .callout:is([data-callout="draw"],[data-callout="seed"],[data-callout="read"]) > .callout-title {
@@ -1499,9 +1372,7 @@ body.is-mobile .markdown-preview-view.workbench .markdown-preview-sizer {
 /* 标题到正文的间距无论展开与否都一致，避免阅读时上下跳动。 */
 .workbench .callout.wb-explore-entry:is(.wb-explore-seed,.wb-explore-read) > .callout-content { padding-top: 8px; }
 /* 窄桌面隐藏折叠按钮并显示全文；宽桌面在专项容器查询中启用按钮。 */
-body:not(.is-mobile) .workbench:not(.wb-editorial-mobile) .wb-explore-native {
-  display: none;
-}
+
 /* seed/read 逐段 hidden 在手机、窄桌面和宽桌面均表示收起。 */
 .workbench .callout:is([data-callout="seed"],[data-callout="read"]).wb-explore-entry > .callout-content > [hidden] {
   display:none !important;
@@ -1509,8 +1380,8 @@ body:not(.is-mobile) .workbench:not(.wb-editorial-mobile) .wb-explore-native {
 /* 移动触控环境的 CSS 兜底：DataviewJS 尚未挂接时也不能铺开四条新闻和长文。
    脚本完成挂接后，详情交给原生 details，文章交给 expanded 类控制。 */
 @media (hover: none) and (pointer: coarse) {
-  .workbench .callout[data-callout="feed"]:not(.wb-feed-native-mode) > .callout-content > p:not(:has(> strong:first-child)),
-  .workbench .callout[data-callout="feed"]:not(.wb-feed-native-mode) > .callout-content > hr {
+  .workbench .callout[data-callout="feed"] > .callout-content > p:not(:has(> strong:first-child)),
+.workbench .callout[data-callout="feed"] > .callout-content > hr {
     display: none !important;
   }
 }
@@ -3381,7 +3252,6 @@ body.is-mobile .workbench .wb-infobar .wb-greet,
   }
 }
 /* 「阅读全文 / 收起」使用中性灰，不和正文链接的紫色争抢视觉。 */
-:is(body.is-mobile .workbench,.workbench.wb-editorial-mobile) .wb-explore-native > summary,
 :is(body.is-mobile .workbench,.workbench.wb-editorial-mobile) .callout:is([data-callout="seed"],[data-callout="read"]):not(.wb-explore-entry) > .callout-title::after {
   color:var(--wb-muted-text);
 }
@@ -3396,40 +3266,12 @@ body.is-mobile .workbench .wb-infobar .wb-greet,
 
 /* 刷新与阅读全文使用同一套浅表面控件语言；刷新仍保留 40px 触控区。 */
 
-.workbench .wb-explore-native > summary {
-  height:30px !important;
-  min-height:30px !important;
-  max-height:30px !important;
-  box-sizing:border-box;
-  display:inline-flex !important;
-  align-items:center;
-  justify-content:center;
-  margin:0 !important;
-  padding:5px 10px !important;
-  border:1px solid color-mix(in srgb,var(--wb-hairline) 90%,transparent) !important;
-  border-radius:999px !important;
-  background:var(--wb-surface) !important;
-  box-shadow:none !important;
-  color:var(--wb-muted-text) !important;
-  font-family:var(--wb-editorial-ui) !important;
-  font-weight:var(--wb-editorial-body-weight) !important;
-  text-align:center !important;
-  text-decoration:none !important;
-}
 :is(body.is-mobile .workbench,.workbench.wb-editorial-mobile)
 .callout:is([data-callout="seed"],[data-callout="read"]):not(.wb-explore-entry) > .callout-title::after {
   margin-left:auto;
 }
 
 /* 阅读全文／收起与本周「推进」使用同一套手机按压反馈。 */
-body.is-mobile .workbench .wb-explore-native > summary:active,
-.workbench.wb-editorial-mobile .wb-explore-native > summary:active,
-body.is-mobile .workbench .wb-explore-native > summary:focus-visible,
-.workbench.wb-editorial-mobile .wb-explore-native > summary:focus-visible {
-  color:var(--wb-text-accent-ink) !important;
-  background:color-mix(in srgb,var(--wb-accent) 10%,var(--wb-surface)) !important;
-  border-color:var(--wb-accent-line) !important;
-}
 
 /* 主标题／问题是绝对视觉第一层。 */
 .workbench .callout.wb-explore-entry > .callout-content > h4,
@@ -3468,18 +3310,13 @@ body.is-mobile .workbench .wb-explore-native > summary:focus-visible,
 }
 
 /* 来源与核查状态进入元信息层。 */
-.workbench .wb-seed-sources,
-.workbench .wb-claim-meta {
+.workbench .wb-seed-sources {
   margin-top:8px !important;
   color:var(--wb-muted-text) !important;
   font-weight:var(--wb-editorial-body-weight) !important;
   font-family:var(--wb-editorial-ui);
 }
-/* 清理旧渲染元信息，新的事实／推论标签在正文内显示。 */
-.workbench .wb-claim-status,
-.workbench .wb-claim-meta:not(:has(a)) {
-  display:none !important;
-}
+
 .workbench .callout:is([data-callout="seed"],[data-callout="read"]) .wb-claim-badge {
   display:inline;
   margin:0 5px 0 0;
@@ -3520,11 +3357,7 @@ body.is-mobile .workbench .wb-explore-native > summary:focus-visible,
   text-align:center !important;
   text-decoration:none !important;
 }
-.workbench .wb-explore-native > summary.wb-action-pill {
-  display:inline-flex !important;
-  align-items:center !important;
-  justify-content:center !important;
-}
+
 body.is-mobile .workbench .wb-action-pill:not(:disabled):active,
 .workbench.wb-editorial-mobile .wb-action-pill:not(:disabled):active,
 .workbench .wb-action-pill:focus-visible {
@@ -3584,7 +3417,6 @@ body.is-mobile .workbench .wb-action-pill:not(:disabled):active,
 .workbench .wb-feed-carousel-mode {
   /* 与下方探索区正文标题使用相同的实际正文字号倍率。 */
   /* 新闻标签与探索标签使用统一紧凑间距，标签高度随辅助字号变化。 */
-  --wb-feed-meta-row-height:calc(var(--home-fs-meta) * 1.4 + 4px);
   --wb-feed-meta-title-gap:var(--wb-editorial-label-gap);
   --wb-feed-paper:var(--wb-surface);
   --wb-feed-ink:var(--text-normal);
@@ -3933,15 +3765,6 @@ body.is-mobile .workbench .wb-life-core.wb-life-mockup-layout {
   padding-inline:0 !important;
 }
 
-.workbench .wb-explore-native {
-  flex:0 0 auto;
-  width:auto;
-  margin:0 !important;
-  padding:0 !important;
-  border:0;
-}
-.workbench .wb-explore-native > summary.wb-action-pill,
-.workbench .wb-draw-answer-toggle.wb-action-pill,
 :is(body.is-mobile .workbench,.workbench.wb-editorial-mobile)
 .callout:is([data-callout="seed"],[data-callout="read"]):not(.wb-explore-entry) > .callout-title::after {
   box-sizing:border-box !important;
@@ -3955,8 +3778,6 @@ body.is-mobile .workbench .wb-life-core.wb-life-mockup-layout {
   margin:0 !important;
 }
 
-.workbench .wb-explore-native > summary.wb-action-pill,
-.workbench .wb-draw-answer-toggle.wb-action-pill,
 :is(body.is-mobile .workbench,.workbench.wb-editorial-mobile)
 .callout:is([data-callout="seed"],[data-callout="read"]):not(.wb-explore-entry) > .callout-title::after {
   width:auto !important;
@@ -3966,14 +3787,7 @@ body.is-mobile .workbench .wb-life-core.wb-life-mockup-layout {
   font-weight:var(--wb-editorial-body-weight) !important;
   color:var(--wb-muted-text) !important;
 }
-.workbench .wb-explore-native > summary.wb-action-pill:active,
-.workbench .wb-draw-answer-toggle.wb-action-pill:active,
-.workbench .wb-draw-answer-toggle.wb-action-pill:focus-visible,
-.workbench .wb-explore-native > summary.wb-action-pill:focus-visible {
-  color:var(--wb-text-accent-ink) !important;
-  background:color-mix(in srgb,var(--wb-accent) 10%,var(--wb-surface)) !important;
-  border-color:var(--wb-accent-line) !important;
-}
+
 .workbench .callout.wb-explore-entry > .callout-content > h4,
 .workbench .callout.wb-explore-draw > .callout-content > ol > li:first-child { text-wrap:pretty; }
 /* 探索区内外链沿用统一次级墨色，覆盖通用阅读链接色；不改变跳转。 */
@@ -3995,8 +3809,6 @@ body.is-mobile .workbench .wb-life-core.wb-life-mockup-layout {
   }
 }
 
-/* 旧渲染缓存兜底：双端都隐藏时钟容器，不留下第二列。 */
-
 /* 探索区控件：28px 扁平轻描边；局部 token 不影响周计划推进。 */
 .workbench .wb-explore,
 .workbench .callout:is([data-callout="draw"],[data-callout="seed"],[data-callout="read"]) {
@@ -4010,13 +3822,7 @@ body.is-mobile .workbench .wb-life-core.wb-life-mockup-layout {
   --wb-small-control-border:rgba(255,255,255,.16);
   --wb-explore-control-color:var(--wb-chevron-color);
 }
-.workbench .callout[data-callout="draw"] .wb-draw-answer-toggle {
-  display:none !important;
-  align-items:center;
-  justify-content:center;
-  flex:0 0 auto;
-  cursor:pointer;
-}
+
 .workbench .wb-draw-note-link {
   color:inherit !important; text-decoration:none !important;
   cursor:pointer; touch-action:manipulation;
@@ -4057,8 +3863,6 @@ body.is-mobile .workbench .wb-life-core.wb-life-mockup-layout {
   .workbench .wb-draw-answer-panel { transition:none; }
 }
 
-/* 探索区四个按钮只显示图标：无框、无底色，保留28px点击区域与对齐。 */
-.workbench :is(.callout[data-callout="draw"] > .callout-title .wb-draw-answer-toggle.wb-action-pill,.callout:is([data-callout="seed"],[data-callout="read"]) > .callout-title .wb-explore-native > summary.wb-action-pill),
 :is(body.is-mobile .workbench,.workbench.wb-editorial-mobile) .callout:is([data-callout="seed"],[data-callout="read"]):not(.wb-explore-entry) > .callout-title::after {
   background:transparent !important;
   border:0 !important;
@@ -4081,64 +3885,15 @@ body.is-mobile .workbench .wb-life-core.wb-life-mockup-layout {
   border-radius:0 !important;
 }
 
-.workbench :is(.callout[data-callout="draw"] > .callout-title .wb-draw-answer-toggle.wb-action-pill,.callout:is([data-callout="seed"],[data-callout="read"]) > .callout-title .wb-explore-native > summary.wb-action-pill):active,
-.workbench :is(.callout[data-callout="draw"] > .callout-title .wb-draw-answer-toggle.wb-action-pill,.callout:is([data-callout="seed"],[data-callout="read"]) > .callout-title .wb-explore-native > summary.wb-action-pill):focus-visible,
 :is(body.is-mobile .workbench,.workbench.wb-editorial-mobile) .callout:is([data-callout="seed"],[data-callout="read"]):not(.wb-explore-entry) > .callout-title:active::after {
   background:transparent !important;
   border-color:transparent !important;
   color:var(--wb-explore-control-color) !important;
   box-shadow:none !important;
 }
-@media (hover:hover) and (pointer:fine) {
-  .workbench :is(.callout[data-callout="draw"] > .callout-title .wb-draw-answer-toggle.wb-action-pill,.callout:is([data-callout="seed"],[data-callout="read"]) > .callout-title .wb-explore-native > summary.wb-action-pill):not(:disabled):hover {
-    background:transparent !important;
-    border-color:transparent !important;
-    color:var(--wb-explore-control-color) !important;
-    box-shadow:none !important;
-  }
-}
 
 /* Legacy reading controls; draw uses the hidden internal switch. */
-.workbench .callout:is([data-callout="seed"],[data-callout="read"]) > .callout-title .wb-explore-native > summary.wb-action-pill {
-  display:inline-flex !important;
-  flex:0 0 28px;
-  align-items:center !important;
-  justify-content:center !important;
-  box-sizing:border-box !important;
-  width:28px !important;
-  min-width:28px !important;
-  max-width:28px !important;
-  padding:0 !important;
-}
-.workbench .callout[data-callout="draw"] > .callout-title .wb-draw-answer-toggle.wb-action-pill:not(:has(> .wb-draw-chevron))::before,
-.workbench .callout:is([data-callout="seed"],[data-callout="read"]) > .callout-title .wb-explore-native > summary.wb-action-pill::before {
-  content:"";
-  display:block;
-  box-sizing:border-box;
-  flex:0 0 var(--wb-editorial-icon-size);
-  width:var(--wb-editorial-icon-size);
-  height:var(--wb-editorial-icon-size);
-  background:currentColor;
-  -webkit-mask:var(--wb-editorial-chevron-mask) center / contain no-repeat;
-  mask:var(--wb-editorial-chevron-mask) center / contain no-repeat;
-  --wb-chevron-angle:0deg;
-  --wb-chevron-hover-y:2px;
-  transform:rotate(var(--wb-chevron-angle));
-  transition:transform var(--wb-editorial-icon-motion),translate var(--wb-editorial-icon-motion);
-  transform-origin:center;
-}
-.workbench .callout[data-callout="draw"].wb-draw-answer-open > .callout-title .wb-draw-answer-toggle.wb-action-pill:not(:has(> .wb-draw-chevron))::before,
-.workbench .callout:is([data-callout="seed"],[data-callout="read"]) > .callout-title .wb-explore-native[open] > summary.wb-action-pill::before {
-  --wb-chevron-angle:180deg;
-  --wb-chevron-hover-y:-2px;
-}
-/* 与刷新同节奏：悬停时箭头沿其指向轻移，点击则依真实展开状态旋转。 */
-@media (hover:hover) and (pointer:fine) {
-  .workbench .callout[data-callout="draw"] > .callout-title .wb-draw-answer-toggle.wb-action-pill:hover:not(:has(> .wb-draw-chevron))::before,
-.workbench .callout:is([data-callout="seed"],[data-callout="read"]) > .callout-title .wb-explore-native > summary.wb-action-pill:hover::before {
-    translate:0 var(--wb-chevron-hover-y);
-  }
-}
+
 :is(body.is-mobile .workbench,.workbench.wb-editorial-mobile)
 .callout:is([data-callout="seed"],[data-callout="read"]):not(.wb-explore-entry) > .callout-title::after {
   box-sizing:border-box !important;
@@ -4148,15 +3903,9 @@ body.is-mobile .workbench .wb-life-core.wb-life-mockup-layout {
   padding:0 !important;
   text-align:center !important;
 }
-/* 仅抽卡：存在真正的箭头节点时，禁止主题或旧规则再绘制第二个图标。 */
-.workbench .callout[data-callout="draw"] > .callout-title .wb-draw-answer-toggle.wb-action-pill::after {
-  content:none !important;
-  display:none !important;
-}
+
 @media (prefers-reduced-motion:reduce) {
-  .workbench .callout[data-callout="draw"] > .callout-title .wb-draw-answer-toggle.wb-action-pill::before,
-.workbench .wb-life-support-panel .wb-week-activities-chevron,
-.workbench .callout:is([data-callout="seed"],[data-callout="read"]) > .callout-title .wb-explore-native > summary.wb-action-pill::before {
+  .workbench .wb-life-support-panel .wb-week-activities-chevron {
     transition:none !important;
     translate:none !important;
   }
@@ -4183,7 +3932,6 @@ body.is-mobile .workbench .wb-life-core.wb-life-mockup-layout {
 }
 
 /* HOME 桌面专项：只响应正文容器，不响应整个窗口；手机模式优先。 */
-/* 旧渲染缓存中的 NEWS 翻页箭头同样隐藏，不占空间。 */
 
 .workbench .wb-read-sources { display:none; }
 
@@ -4283,7 +4031,7 @@ body:not(.is-mobile) .workbench:not(.wb-editorial-mobile) .callout[data-callout=
     font-weight:var(--wb-editorial-title-weight) !important;
   }
   body:not(.is-mobile) .workbench:not(.wb-editorial-mobile) .callout[data-callout="draw"] > .callout-content > h4 { display:none; }
-  body:not(.is-mobile) .workbench:not(.wb-editorial-mobile) .wb-explore-native { display:block; }
+  
   body:not(.is-mobile) .workbench:not(.wb-editorial-mobile) .callout[data-callout="read"] > .callout-title .callout-title-inner {
     min-width:0;
     overflow:hidden;
@@ -4391,7 +4139,7 @@ body:not(.is-mobile) .workbench:not(.wb-editorial-mobile) .callout[data-callout=
 .workbench .callout-content,
 .workbench .callout-content :is(p,li),
 .workbench .callout:is(.wb-explore-seed,.wb-explore-read) > .callout-content > p:first-of-type,
-.workbench .callout:is([data-callout="seed"],[data-callout="read"]) > .callout-content :is(p,li,ul,ol,blockquote,span,a,strong,b,em,i):not(:where(.wb-seed-sources,.wb-seed-sources *,.wb-claim-meta,.wb-claim-meta *,.wb-claim-badge,.wb-claim-badge *,h4 *)),
+.workbench .callout:is([data-callout="seed"],[data-callout="read"]) > .callout-content :is(p,li,ul,ol,blockquote,span,a,strong,b,em,i),
 .workbench .callout[data-callout="draw"] .wb-draw-answer-body,
 .workbench .callout[data-callout="draw"] .wb-draw-answer-body :is(p,li,ul,ol,blockquote,span,a,strong,b,em,i),
 .workbench .callout[data-callout="feed"] .callout-content > p:has(> strong:first-child),
@@ -4404,7 +4152,6 @@ body:not(.is-mobile) .workbench:not(.wb-editorial-mobile) .callout[data-callout=
 .workbench .wb-diary-editor textarea,
 .workbench .wb-draw-answer-body,
 .workbench .wb-feed-carousel-mode .wb-feed-detail-body,
-.workbench .wb-feed-native > p,
 .workbench .wb-life-primary-card .wb-meta-value,
 .workbench .wb-life-primary-card .wb-today-check-text,
 .workbench .wb-life-primary-card .wb-today-plan .wb-rhythm-row-value,
@@ -4444,10 +4191,8 @@ body:not(.is-mobile) .workbench:not(.wb-editorial-mobile) .callout[data-callout=
 .workbench .callout:is([data-callout="draw"],[data-callout="seed"],[data-callout="read"]) .wb-seed-sources :is(p,span,a,strong,b,em,i),
 .workbench .callout:is([data-callout="draw"],[data-callout="seed"],[data-callout="read"]) > .callout-title,
 .workbench .callout:is([data-callout="seed"],[data-callout="read"]) .wb-claim-badge,
-.workbench .callout:is([data-callout="seed"],[data-callout="read"]) > .callout-title .wb-explore-native > summary.wb-action-pill,
 .workbench .callout:is([data-callout="seed"],[data-callout="read"]):not(.wb-explore-entry) > .callout-title::after,
 .workbench .callout[data-callout="draw"] > .callout-title,
-.workbench .callout[data-callout="draw"] > .callout-title .wb-draw-answer-toggle.wb-action-pill,
 .workbench .callout[data-callout="feed"].wb-feed-carousel-mode .wb-feed-source,
 .workbench .callout[data-callout="feed"].wb-feed-carousel-mode .wb-feed-source :is(p,span,a,strong,b,em,i),
 .workbench .callout[data-callout="read"] > .callout-title,
@@ -4459,20 +4204,14 @@ body:not(.is-mobile) .workbench:not(.wb-editorial-mobile) .callout[data-callout=
 .workbench .wb-recent-link .wb-lbl,
 .workbench .wb-cat-name,
 .workbench .wb-cat-num,
-.workbench .wb-claim-meta,
 .workbench .wb-diary-compose > summary,
 .workbench .wb-diary-status,
 .workbench .wb-diary-trigger-main,
-.workbench .wb-draw-answer-toggle.wb-action-pill,
-.workbench .wb-explore-native > summary,
-.workbench .wb-explore-native > summary.wb-action-pill,
 .workbench .wb-feed-card-category,
 .workbench .wb-feed-carousel-mode .wb-feed-source,
 .workbench .wb-feed-counter,
 .workbench .wb-feed-counter-current,
 .workbench .wb-feed-counter-total,
-.workbench .wb-feed-native > summary,
-.workbench .wb-feed-native > summary::before,
 .workbench .wb-heartbeat,
 .workbench .wb-life-plan > .wb-month-goals .wb-month-sticker-trigger,
 .workbench .wb-life-primary-card .wb-meta-action,
@@ -4512,8 +4251,7 @@ body:not(.is-mobile) .workbench:not(.wb-editorial-mobile) .callout[data-callout=
 .workbench .wb-today-inline-edit .wb-today-remove,
 .workbench .wb-week-focus-note,
 .workbench :is(.wb-week-activities-date-number,.wb-week-activities-weekday,.wb-week-activities-meta,.wb-recent-footer-link),
-.workbench :is(.wb-date,.wb-lbl,.wb-daily-painting-artist,.wb-daily-painting-meta,.wb-meta-title,.wb-week-focus-meta,.wb-week-focus-title,.wb-training-duration,.wb-feed-card-category,.wb-claim-meta,.wb-claim-badge,.wb-panel-row-date,.wb-cat-name,.wb-cat-num,.wb-diary-trigger-main,.wb-month-board-link,.wb-seed-sources,.wb-feed-source) :where(span,strong,b,em,i,a,p,li),
-.workbench :is(.callout[data-callout="draw"] > .callout-title .wb-draw-answer-toggle.wb-action-pill,.callout:is([data-callout="seed"],[data-callout="read"]) > .callout-title .wb-explore-native > summary.wb-action-pill),
+.workbench :is(.wb-date,.wb-lbl,.wb-daily-painting-artist,.wb-daily-painting-meta,.wb-meta-title,.wb-week-focus-meta,.wb-week-focus-title,.wb-training-duration,.wb-feed-card-category,.wb-claim-badge,.wb-panel-row-date,.wb-cat-name,.wb-cat-num,.wb-diary-trigger-main,.wb-month-board-link,.wb-seed-sources,.wb-feed-source) :where(span,strong,b,em,i,a,p,li),
 .workbench :is(.callout:is([data-callout="draw"],[data-callout="seed"],[data-callout="read"]) > .callout-title > .callout-title-inner),
 .workbench :is(.wb-life-primary-card .wb-meta-action,.wb-life-primary-card .wb-today-diary > .wb-life-quick-trigger,.wb-life-support-panel .wb-month-board-link,.wb-life-support-panel .wb-week-progress.wb-action-pill,.wb-feed-card-category),
 .workbench :is(.wb-life-primary-card .wb-meta-title,.wb-life-support-panel .wb-week-focus-title,.wb-recent-native .wb-recent-footer),
@@ -4570,7 +4308,6 @@ body:not(.is-mobile) .workbench .wb-life-primary-card .wb-training-value > .wb-t
 .workbench .callout[data-callout="feed"] .callout-content > p > strong:first-child,
 .workbench .wb-daily-painting-name,
 .workbench .wb-feed-carousel-mode .wb-feed-headline,
-.workbench .wb-feed-native > summary > p,
 .workbench .wb-life-primary-card .wb-today-plan-heading,
 .workbench .wb-month-inline-title,
 .workbench :is(.wb-daily-painting-name,.wb-today-plan-heading,.wb-feed-headline,.callout:is([data-callout="seed"],[data-callout="read"]) > .callout-content > h4,.callout[data-callout="draw"] > .callout-content > ol > li:first-child) :where(span,strong,b,em,i,a),
@@ -4616,7 +4353,6 @@ body:not(.is-mobile) .workbench .wb-life-primary-card .wb-training-value > .wb-t
   overflow-wrap:anywhere;
 }
 .workbench .wb-painting-guide > p.wb-painting-guide-source > strong { font-weight:inherit !important; }
-/* Keep cached legacy icon text hidden without font-size:0. */
 
 /* Home 卡片统一外观：恢复 0ffce169 的细边框卡片规范，不改变文字、间距与结构。
    分类胶囊、操作按钮、内嵌引用及右侧月周信息列不是独立卡片。 */
@@ -4650,8 +4386,6 @@ body:not(.is-mobile) .workbench .wb-life-primary-card .wb-today-meta > .wb-meta-
   }
 }
 /* 开合操作不显示箭头；旧 DOM 及脚本增强前的伪元素也不占位。 */
-.workbench .callout[data-callout="draw"] > .callout-title .wb-draw-answer-toggle.wb-action-pill,
-.workbench .callout:is([data-callout="seed"],[data-callout="read"]) :is(.wb-explore-native,.wb-reading-controls,.wb-reading-toggle),
 .workbench .callout:is([data-callout="draw"],[data-callout="seed"],[data-callout="read"]) > .callout-title .callout-fold {
   display:none !important;
 }
@@ -4663,15 +4397,6 @@ body:not(.is-mobile) .workbench .wb-life-primary-card .wb-today-meta > .wb-meta-
 }
 :is(.workbench,body:not(.is-mobile) .workbench:not(.wb-editorial-mobile),body.is-mobile .workbench,.workbench.wb-editorial-mobile) .callout:is(.wb-explore-seed,.wb-explore-read) > .callout-content > [hidden] {
   display:none !important;
-}
-
-/* 抽卡内部开关及旧缓存箭头均不得参与布局；保留左侧模块 Emoji。 */
-.workbench .callout[data-callout="draw"] > .callout-title .wb-draw-answer-toggle.wb-action-pill,
-.workbench .callout[data-callout="draw"] > .callout-title .wb-draw-answer-toggle[hidden],
-.workbench .callout[data-callout="draw"] > .callout-title .wb-draw-answer-toggle::before,
-.workbench .callout[data-callout="draw"] > .callout-title .wb-draw-answer-toggle::after {
-  display:none !important;
-  content:none !important;
 }
 
 /* NEWS / TODAY'S EXPLORATION：标签贴近标题。 */
@@ -4691,8 +4416,6 @@ body:not(.is-mobile) .workbench .wb-life-primary-card .wb-today-meta > .wb-meta-
   margin-block-start:0 !important;
   padding-block-start:0 !important;
 }
-
-/* NEWS 不显示序号及分隔点，旧渲染缓存亦不占位。 */
 
 /* RANDOM REUNION · 独立的双层回忆便签；所有颜色取主题变量。 */
 .workbench .wb-reunion-section {
@@ -4865,26 +4588,6 @@ body:not(.is-mobile) .workbench .wb-life-primary-card .wb-today-meta > .wb-meta-
   .workbench .wb-reunion-section .wb-reunion-back-paper { transition:none !important; }
 }
 
-/* 旧缓存抽卡预览的兼容样式；当前票根不展示答案预览，完整答案由副券开合控制器管理。 */
-.workbench .callout[data-callout="draw"] > .callout-content > .wb-draw-answer-preview {
-  margin:var(--wb-editorial-title-body-gap) 0 0;
-  padding:0;
-  color:var(--wb-editorial-reading-color) !important;
-  font-family:var(--wb-editorial-copy) !important;
-  font-weight:var(--wb-editorial-body-weight) !important;
-  font-size:var(--home-fs-body) !important;
-  line-height:1.6 !important;
-  display:-webkit-box !important;
-  -webkit-box-orient:vertical;
-  -webkit-line-clamp:2 !important;
-  max-height:var(--wb-editorial-preview-height) !important;
-  overflow:hidden !important;
-  overflow-wrap:anywhere;
-}
-.workbench .callout[data-callout="draw"] > .callout-content > .wb-draw-answer-preview[hidden],
-.workbench .callout[data-callout="draw"].wb-draw-answer-open > .callout-content > .wb-draw-answer-preview {
-  display:none !important;
-}
 .workbench .callout[data-callout="draw"] .wb-draw-answer-body {
   padding:var(--wb-editorial-title-body-gap) 0 0;
 }
@@ -4990,7 +4693,6 @@ body:not(.is-mobile) .workbench .wb-life-primary-card .wb-today-meta > .wb-meta-
   --wb-editorial-reading-color:color-mix(in srgb,var(--text-normal) 76%,var(--text-muted));
   --wb-small-control-border:var(--background-modifier-border);
   --wb-small-control-shadow:none;
-  --wb-diary-ink:var(--text-accent,var(--interactive-accent));
   --wb-link-blue:var(--link-external-color,var(--text-accent));
   --wb-link-blue-hover:var(--link-external-color-hover,var(--text-accent));
   --wb-ticket-page:var(--jade-home-paper,color-mix(in srgb,var(--background-primary) 96%,var(--interactive-accent,var(--color-accent)) 4%));
