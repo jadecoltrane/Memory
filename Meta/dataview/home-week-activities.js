@@ -52,12 +52,3 @@ for(const event of parsed){
   body.createEl("div",{cls:"wb-week-activities-time",text:event.time});
   if(event.location)body.createEl("div",{cls:"wb-week-activities-location",text:event.location});
 }
-});
-for(const event of parsed){
-  const row=list.createEl("div",{cls:"wb-week-focus-item"});
-  const copy=row.createEl("div",{cls:"wb-week-focus-copy"});
-  copy.createEl("div",{cls:"wb-week-focus-text",text:event.title});
-  const meta=copy.createEl("div",{cls:"wb-week-focus-meta"});
-  meta.createEl("span",{text:event.dateLabel+" · "+event.time});
-  if(event.location)copy.createEl("div",{cls:"wb-week-focus-note",text:event.location});
-}
