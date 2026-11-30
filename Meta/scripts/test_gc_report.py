@@ -1,8 +1,13 @@
 #!/usr/bin/env python3
-"""gc_report 近义/同族启发式的回归测试。"""
+"""gc_report 近义/同族启发式及留存边界的回归测试。"""
 
+import contextlib
+import datetime
 import importlib.util
+import io
+import tempfile
 import unittest
+from unittest.mock import patch
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent.parent
@@ -146,6 +151,39 @@ class LiveVaultFalsePositiveTests(unittest.TestCase):
                         pairs.append(f"{items[i][0].stem} × {items[j][0].stem}")
         self.assertFalse(any("偶像谱系" in p and "一个人就能做到" in p for p in pairs))
         self.assertFalse(any("偶像谱系" in p and "酷不是技能数量" in p for p in pairs))
+
+
+class RetentionPolicyTests(unittest.TestCase):
+    def test_cold_unverified_reference_is_not_archive_candidate(self):
+        # 两篇旧误报：未核实、入库超过60天、低入链、未露面/久未露面。
+        # 到期的第三篇也仅进入时效复核；不产生淘汰名单。
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            notes = root / "Notes"
+            notes.mkdir()
+            for title, expires, seen in [
+                ("AI机制", "2027-03-09", "last-surfaced: 2026-06-01\n"),
+                ("天津历史", "2028-10-01", ""),
+                ("到期知识", "2026-11-01", ""),
+            ]:
+                (notes / f"{title}.md").write_text(
+                    f"---\ntype: note\ntier: 参考\nverified: false\n"
+                    f"created: 2026-01-01\nexpires: {expires}\n{seen}---\n# {title}\n",
+                    encoding="utf-8",
+                )
+            buf = io.StringIO()
+            with patch.object(gc, "ROOT", root), patch.object(
+                gc, "TODAY", datetime.date(2026, 11, 30)
+            ), patch.object(gc.sys, "argv", ["gc_report.py"]), contextlib.redirect_stdout(buf):
+                gc.main()
+            report = buf.getvalue()
+            self.assertNotIn("## 🗄 归档候选", report)
+            self.assertNotIn("这条还要吗", report)
+            self.assertIn("## 📖 参考层时效复核到期(1)", report)
+            self.assertIn("Notes/到期知识.md(expires: 2026-11-01)", report)
+            self.assertIn("## 久未在工作台露面(3)", report)
+            self.assertIn("Notes/AI机制.md", report)
+            self.assertIn("Notes/天津历史.md", report)
 
 
 if __name__ == "__main__":

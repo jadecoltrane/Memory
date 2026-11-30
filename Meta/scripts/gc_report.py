@@ -3,10 +3,10 @@
 
 分工:
   lint_memory.py  管**结构正确性**(断链、frontmatter、图谱形状),会亮红灯
-  gc_report.py    管**时间和规模**(过期、积压、该合并了、该瘦身了),只报数
+  gc_report.py    管**时效、结构线索和重逢调度**，只报数
 
 设计原则和 lint 一样:便宜、机械、不靠人记得。**只报事实,不替用户做判断**——
-尤其不主动建议删除任何 🧠 核心层内容。
+不根据年龄、层级、核实状态、露面次数或入链推断任何笔记的留存价值。
 
 用法:python3 Meta/scripts/gc_report.py
 """
@@ -37,10 +37,6 @@ MERGE_SHARED_WITH_SIMILAR_TITLE = 3
 MERGE_TITLE_SIMILARITY = 0.5
 OPEN_Q_BACKLOG = 4        # 单个概念页开放问题堆到这个数 → 提示挑一条推进
 STALE_SURFACED_DAYS = 120 # 这么久没被工作台抽中过 → 列出来(不建议删,只是让它被看见)
-# 归档候选的成长期:工作台每天只抽几篇,一百多篇的库轮一圈要好几个月,所以
-# "还没被抽中过"对刚进库的笔记是默认状态、不是冷落。不设这个下限,这一档就会
-# 把每篇新写的参考层笔记在进库当周报成归档候选
-ARCHIVE_GRACE_DAYS = 60
 # 概念名近义:2026-11-26 将阈值从 0.5 收到 0.8。0.5 会把只共享「可…性」这类后
 # 缀的短名(可逆性 × 可塑性、可逆性 × 可复述性)报成 aliases 候选。真近义通常是
 # 一方包含另一方,或去掉常见后缀后词干仍高度相近。短名另用更高阈值。
@@ -171,7 +167,7 @@ def main():
             stale.append(f"{p.name}:{(TODAY - d).days} 天没动(updated: {d})")
     section("画像页可能过期", stale, "只是提醒去看一眼,没变化就把 updated 往前挪,不用硬改内容")
 
-    # 2. 参考层到期
+    # 2. 参考层时效复核
     expired, no_exp = [], []
     for p in notes:
         f = fm(p.read_text(encoding="utf-8"))
@@ -183,42 +179,8 @@ def main():
             no_exp.append(rel)
         elif d <= TODAY:
             expired.append(f"{rel}(expires: {d})")
-    section("📖 参考层已到期", expired, "问用户一句「这条还要吗」;要就把 expires 往后推,不要就归档。核心/方法层不进这个名单")
-    section("📖 参考层还没设 expires", no_exp, "补一个日期即可,不用现在判断内容")
-
-    # 2b. 归档候选:参考层 + 来源没核实过 + 长期没在工作台露过面。
-    #     expires 到期是唯一的机械出口,但两年才到一次;这一档补的是"还没到期、
-    #     但也确实没在被用"的那批。只列,不动 —— 归不归档是用户的决定。
-    corpus = {q: q.read_text(encoding="utf-8")
-              for q in ROOT.rglob("*.md")
-              if not any(x.startswith(".") for x in q.relative_to(ROOT).parts)
-              and q.relative_to(ROOT).parts[0] not in ("Archive", "Meta")}
-    arch = []
-    for p_ in notes:
-        f = fm(corpus.get(p_, p_.read_text(encoding="utf-8")))
-        if f.get("tier") != "参考" or str(f.get("verified", "")).lower() != "false":
-            continue
-        born = date_of(f.get("created", ""))
-        age = (TODAY - born).days if born is not None else None
-        # 没轮到 ≠ 没人要:进库不满成长期的一律不报(缺 created 的按老笔记处理)
-        if age is not None and age < ARCHIVE_GRACE_DAYS:
-            continue
-        seen = date_of(f.get("last-surfaced", ""))
-        if seen is not None and (TODAY - seen).days < ARCHIVE_GRACE_DAYS:
-            continue
-        # 还得没人在用它:入链 ≤1 才算真沉底。只靠"没被抽中过"会把整个参考层都报出来
-        inbound = sum(1 for q, t in corpus.items() if q != p_ and p_.stem in t)
-        if inbound > 1:
-            continue
-        if seen is not None:
-            why = f"上次露面 {seen}"
-        else:
-            why = f"入库 {age} 天还没被抽中过" if age is not None else "还没被抽中过"
-        arch.append(f"{p_.relative_to(ROOT).as_posix()}({why},入链 {inbound})")
-    section("🗄 归档候选", arch,
-            f"判据:参考层 + verified: false(来源没核实过)+ 入库满 {ARCHIVE_GRACE_DAYS} 天且这么久没在工作台露面 + 入链 ≤1(没人在用)。"
-            "⚠️ 这不是删除名单,也不要自行归档——把仍须提问的条目写进待裁决 issue 问一句「这几条还要留在库里吗」。"
-            "写入前须按 Meta/GC.md「同一候选不要每周重问」过滤:已在 open Issue 里的只更新原 Issue,已关闭且无明确选项或已有裁决且无实质变化的不要再提名")
+    section("📖 参考层时效复核到期", expired, "核对实际时效；仍有价值就保留并合理顺延 expires，能更新就修正，证据不足则保留并标待验。到期不是归档候选")
+    section("📖 参考层还没设 expires", no_exp, "补下次时效复核日期，不改变留存资格")
 
     # 4. 同族合并候选
     by_folder = defaultdict(list)
@@ -311,7 +273,7 @@ def main():
         if len(cold) > 15:
             shown.append(f"…还有 {len(cold) - 15} 篇")
         section("久未在工作台露面", shown,
-                "⚠️ 这不是删除名单。目的是让沉底的笔记被看见——抽卡时优先从这里挑")
+                "只用于重逢调度：抽卡时优先从这里挑，不作为归档、删除或裁决依据")
 
     # 5e. 概念名近义
     names = {}
