@@ -1,8 +1,8 @@
-// Home 和 Demo 从各自的活动备忘读取当天预览。
+// Home 和 Demo 从各自的活动备忘读取未来七天预览。
 const {host,path,date,isCurrent}=input;
 const file=app.vault.getAbstractFileByPath(path);
 return Promise.resolve(file?app.vault.read(file):"").then(renderActivities,error=>{
-  console.warn("Home 今日活动备忘读取失败",error);
+  console.warn("Home 本周活动备忘读取失败",error);
 });
 
 function renderActivities(text){
@@ -11,13 +11,15 @@ function renderActivities(text){
   const lines=text.split(/\r?\n/);
   const start=lines.findIndex(line=>line.trim()==="## 这周");
   const dateUTC=Date.parse(date+"T00:00:00Z");
+  const endUTC=dateUTC+7*86400000;
   const day=new Date(dateUTC).getUTCDay();
   const weekday="日一二三四五六"[day];
   const monday=dateUTC-((day+6)%7)*86400000;
   const properties=text.match(/^---\r?\n([\s\S]*?)\r?\n---[ \t]*(?:\r?\n|$)/)?.[1];
   const updated=properties?.match(/^updated:[ \t]*(\d{4}-\d{2}-\d{2})[ \t]*$/m)?.[1];
   const updatedUTC=Date.parse(updated+"T00:00:00Z");
-  const sameWeek=updatedUTC>=monday&&updatedUTC<monday+7*86400000;
+  const sameWeek=Number.isFinite(updatedUTC)&&updatedUTC>=monday&&updatedUTC<monday+7*86400000;
+  const weekdayIndex={日:0,一:1,二:2,三:3,四:4,五:5,六:6};
 
   const activities=[];
   let title="";
@@ -34,25 +36,35 @@ function renderActivities(text){
     const schedule=field[1];
     const explicitDate=schedule.match(/\b\d{4}-\d{2}-\d{2}\b/)?.[0];
     const namedDay=schedule.match(/(?:周|星期)([日天一二三四五六])/)?.[1]?.replace("天","日");
-    if(explicitDate===date||(!explicitDate&&sameWeek&&namedDay===weekday)){
+    let eventUTC=explicitDate?Date.parse(explicitDate+"T00:00:00Z"):
+      (sameWeek&&namedDay?monday+weekdayIndex[namedDay]*86400000:NaN);
+    if(Number.isFinite(eventUTC)&&eventUTC>=dateUTC&&eventUTC<endUTC){
       const clock=schedule.match(/\b([01]?\d|2[0-3])[:：]([0-5]\d)\b/);
+      const range=schedule.match(/(?:[01]?\d|2[0-3])[:：][0-5]\d\s*[–—-]\s*(?:约\s*)?(?:[01]?\d|2[0-3])[:：][0-5]\d/)?.[0];
       const allDay=!clock&&schedule.includes("全天");
-      const time=clock?clock[1].padStart(2,"0")+":"+clock[2]:allDay?"全天":"时间待定";
+      const time=range|| (clock?clock[1].padStart(2,"0")+":"+clock[2]:allDay?"全天":"时间待定");
       const order=clock?Number(clock[1])*60+Number(clock[2]):allDay?-1:1440;
-      activities.push({title,time,order});
+      const offset=Math.round((eventUTC-dateUTC)/86400000);
+      const eventDay=new Date(eventUTC);
+      const dateLabel=offset===0?"今天":offset===1?"明天":
+        "周"+"日一二三四五六"[eventDay.getUTCDay()]+" · "+(eventDay.getUTCMonth()+1)+"月"+eventDay.getUTCDate()+"日";
+      activities.push({title,dateLabel,time,day:eventUTC,order});
     }
     title="";
   }
-  const preview=activities.sort((a,b)=>a.order-b.order||Number(a.title.includes("备选"))-Number(b.title.includes("备选"))).slice(0,2);
+  const preview=activities.sort((a,b)=>a.day-b.day||a.order-b.order||
+    Number(a.title.includes("备选"))-Number(b.title.includes("备选"))).slice(0,2);
   const signature=JSON.stringify(preview);
   if(host.dataset.preview!==signature){
     host.replaceChildren();
     if(preview.length){
-      host.createEl("div",{cls:"wb-week-activities-title",text:"今日活动"});
+      host.createEl("div",{cls:"wb-week-activities-title",text:"本周活动"});
       const list=host.createEl("ul",{cls:"wb-week-activities-list"});
       for(const activity of preview){
         const row=list.createEl("li");
-        row.createEl("span",{cls:"wb-week-activities-time",text:activity.time});
+        const meta=row.createEl("div",{cls:"wb-week-activities-meta"});
+        meta.createEl("span",{cls:"wb-week-activities-date",text:activity.dateLabel});
+        meta.createEl("span",{cls:"wb-week-activities-time",text:activity.time});
         row.createEl("span",{cls:"wb-week-activities-name",text:activity.title,attr:{title:activity.title}});
       }
     }
