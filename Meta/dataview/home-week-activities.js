@@ -33,11 +33,18 @@ const parsed=events.map(event=>{
 }).filter(Boolean).sort((a,b)=>a.day-b.day||a.start.localeCompare(b.start)).slice(0,2);
 if(!parsed.length){host.hidden=true;return;}
 host.hidden=false;
-const head=host.createEl("div",{cls:"wb-month-inline-head wb-week-focus-head"});
-const title=head.createEl("div",{cls:"wb-week-focus-title"});
-title.createEl("span",{cls:"wb-week-title-icon",text:"🎟️",attr:{"aria-hidden":"true"}});
-title.createEl("span",{cls:"wb-week-title-label",text:"本周活动"});
-const list=host.createEl("div",{cls:"wb-week-focus-list"});
+const head=host.createEl("div",{cls:"wb-month-inline-head wb-week-focus-head wb-week-activities-head"});
+const toggle=head.createEl("button",{cls:"wb-week-focus-title wb-week-activities-toggle",attr:{type:"button","aria-expanded":"false"}});
+toggle.createEl("span",{cls:"wb-week-title-icon",text:"🎟️",attr:{"aria-hidden":"true"}});
+toggle.createEl("span",{cls:"wb-week-title-label",text:"本周活动"});
+toggle.createEl("span",{cls:"wb-week-activities-count",text:parsed.length+" 场"});
+toggle.createEl("span",{cls:"wb-week-activities-chevron",text:"⌄",attr:{"aria-hidden":"true"}});
+const list=host.createEl("div",{cls:"wb-week-focus-list wb-week-activities-list",attr:{hidden:true}});
+toggle.addEventListener("click",()=>{
+  const expanded=toggle.getAttribute("aria-expanded")!=="true";
+  toggle.setAttribute("aria-expanded",String(expanded));
+  list.hidden=!expanded;
+});
 for(const event of parsed){
   const row=list.createEl("div",{cls:"wb-week-focus-item"});
   const copy=row.createEl("div",{cls:"wb-week-focus-copy"});
