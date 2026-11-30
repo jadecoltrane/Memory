@@ -2711,20 +2711,22 @@ body.is-mobile .workbench .wb-life-primary-card .wb-today-meta > .wb-meta-group 
   padding-top:10px;
   border-top:1px solid var(--wb-hairline);
 }
-/* 折叠箭头复用探索区共享 chevron 遮罩，贴标题行右缘。 */
+/* 折叠箭头采用 10px 极细小折角，收起向右 ›、展开顺时针转向下 ⌄，贴标题行右缘。 */
 .workbench .wb-life-support-panel .wb-week-activities-chevron {
   display:block;
-  flex:0 0 var(--wb-editorial-icon-size);
-  width:var(--wb-editorial-icon-size);
-  height:var(--wb-editorial-icon-size);
+  flex:0 0 10px;
+  width:10px;
+  height:10px;
   margin-left:auto;
   background:var(--wb-chevron-color);
-  -webkit-mask:var(--wb-editorial-chevron-mask) center / contain no-repeat;
-  mask:var(--wb-editorial-chevron-mask) center / contain no-repeat;
-  transition:transform var(--wb-editorial-icon-motion);
+  opacity:.78;
+  -webkit-mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2012%2012%22%3E%3Cpath%20d%3D%22M4.25%202.5L7.75%206L4.25%209.5%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.25%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fsvg%3E") center / contain no-repeat;
+  mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2012%2012%22%3E%3Cpath%20d%3D%22M4.25%202.5L7.75%206L4.25%209.5%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.25%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fsvg%3E") center / contain no-repeat;
+  transition:transform 180ms var(--wb-ease),opacity 180ms ease;
 }
 .workbench .wb-life-support-panel .wb-week-activities-toggle[aria-expanded="true"] .wb-week-activities-chevron {
-  transform:rotate(180deg);
+  transform:rotate(90deg);
+  opacity:1;
 }
 .workbench .wb-week-activities-list[hidden] { display:none !important; }
 .workbench .wb-week-activities-list {

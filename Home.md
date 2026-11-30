@@ -756,7 +756,7 @@ addTab("👀", null, "最近", viewedPanel, "最近浏览");
 addTab("📝", null, "今日编辑", recentPanel);
 let renderActivitiesPanel=null;
 const openActivities=()=>open(WEEK_ACTIVITIES);
-const activitiesTab=addTab("🎟️", null, "最近活动", container=>{
+const activitiesTab=addTab("🎐", null, "最近活动", container=>{
   if(renderActivitiesPanel)renderActivitiesPanel(container);
 }, "最近活动", "wb-activities-tab", openActivities);
 activitiesTab.hidden=true;

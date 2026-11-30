@@ -57,7 +57,7 @@ const head=host.createEl("div",{cls:"wb-month-inline-head wb-week-focus-head"});
 const toggle=head.createEl("button",{cls:"wb-week-focus-title wb-week-activities-toggle",attr:{
   type:"button","aria-label":"展开最近活动","aria-expanded":"false"
 }});
-toggle.createEl("span",{cls:"wb-week-title-icon",text:"🎟️",attr:{"aria-hidden":"true"}});
+toggle.createEl("span",{cls:"wb-week-title-icon",text:"🎐",attr:{"aria-hidden":"true"}});
 toggle.createEl("span",{cls:"wb-week-title-label",text:"最近活动"});
 toggle.createEl("span",{cls:"wb-week-activities-chevron",attr:{"aria-hidden":"true"}});
 const list=renderList(host,true,true);
