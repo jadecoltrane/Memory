@@ -708,7 +708,7 @@ wbRenderScope.register(()=>{panelDoc.removeEventListener(panelEvent,closeOther);
 // 跨日重绘时更新月份文字；不销毁页签节点。
 rhythmInstance.refreshMonthLabel=refreshMonthLabel;
 
-const addTab = (icon, num, lbl, render, footerLabel=lbl, extraCls="") => {
+const addTab = (icon, num, lbl, render, footerLabel=lbl, extraCls="", footerAction=null) => {
   const card = recentLinks.createEl("div", { cls: extraCls ? "wb-recent-link " + extraCls : "wb-recent-link" });
   card.setAttribute("role", "button");card.tabIndex = 0;
   card.setAttribute("aria-expanded", "false");
@@ -724,7 +724,13 @@ const addTab = (icon, num, lbl, render, footerLabel=lbl, extraCls="") => {
   const drawPanel=()=>{
     const next=panel.ownerDocument.createElement("div");
     render(next);
-    next.createEl("div",{cls:"wb-meta-title wb-recent-footer",text:icon+" "+footerLabel});
+    const foot=next.createEl("div",{cls:"wb-meta-title wb-recent-footer"});
+    if(footerAction){
+      const btn=foot.createEl("button",{cls:"wb-recent-footer-link",text:icon+" "+footerLabel+" ↗",attr:{type:"button","aria-label":"打开"+footerLabel+"原文"}});
+      btn.addEventListener("click",footerAction);
+    }else{
+      foot.setText(icon+" "+footerLabel);
+    }
     if(panel.innerHTML!==next.innerHTML)panel.replaceChildren(...next.children);
   };
   const toggle = () => {
@@ -749,10 +755,12 @@ addTab("🌱", null, "最新笔记", latestPanel);
 addTab("👀", null, "最近", viewedPanel, "最近浏览");
 addTab("📝", null, "今日编辑", recentPanel);
 let renderActivitiesPanel=null;
+const openActivities=()=>open(WEEK_ACTIVITIES);
 const activitiesTab=addTab("🎟️", null, "最近活动", container=>{
   if(renderActivitiesPanel)renderActivitiesPanel(container);
-}, "最近活动", "wb-activities-tab");
+}, "最近活动", "wb-activities-tab", openActivities);
 activitiesTab.hidden=true;
+rhythmInstance.openActivities=openActivities;
 rhythmInstance.syncActivities=(count,renderList)=>{
   renderActivitiesPanel=count?renderList:null;
   activitiesTab.hidden=!count;
@@ -1291,7 +1299,7 @@ async function render(indexRefresh=false){
   const weekActivitiesHost=plansArea.createEl("section",{cls:"wb-week-focus wb-side-week-focus wb-week-activities"});
   try{
     await dv.view("Meta/dataview/home-week-activities",{
-      host:weekActivitiesHost,content:activitiesText,weekMonday,todayDate:nowDate,onSync:rhythmInstance.syncActivities
+      host:weekActivitiesHost,content:activitiesText,weekMonday,todayDate:nowDate,onSync:rhythmInstance.syncActivities,onOpen:rhythmInstance.openActivities
     });
   }catch(error){
     weekActivitiesHost.remove();

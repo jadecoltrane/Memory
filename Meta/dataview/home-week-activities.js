@@ -1,4 +1,4 @@
-const {host,content,weekMonday,todayDate,onSync}=input;
+const {host,content,weekMonday,todayDate,onSync,onOpen}=input;
 if(!host||!content||!weekMonday||!todayDate){if(host){host.replaceChildren();host.hidden=true;}onSync?.(0,null);return;}
 host.replaceChildren();
 const lines=String(content).split(/\r?\n/);
@@ -32,7 +32,7 @@ const parsed=events.map(event=>{
   return {...event,day,startKey:start?start.padStart(5,"0"):"",time:start?(end?start+"–"+end:start):"时间待定"};
 }).filter(Boolean).sort((a,b)=>a.day-b.day||a.startKey.localeCompare(b.startKey));
 if(!parsed.length){host.hidden=true;onSync?.(0,null);return;}
-const renderList=(target,hidden=false)=>{
+const renderList=(target,hidden=false,includeOpenLink=false)=>{
   const list=target.createEl("div",{cls:"wb-week-activities-list",attr:hidden?{hidden:true}:{}});
   for(const event of parsed){
     const date=new Date(event.day),row=list.createEl("div",{cls:"wb-week-activities-row"});
@@ -41,9 +41,14 @@ const renderList=(target,hidden=false)=>{
     dateBox.createEl("span",{cls:"wb-week-activities-weekday",text:weekdayNames[date.getUTCDay()]});
     row.createEl("span",{cls:"wb-week-activities-rule",attr:{"aria-hidden":"true"}});
     const body=row.createEl("div",{cls:"wb-week-activities-body"});
-    body.createEl("div",{cls:"wb-week-activities-name",text:event.title});
-    body.createEl("div",{cls:"wb-week-activities-time",text:event.time});
-    if(event.location)body.createEl("div",{cls:"wb-week-activities-location",text:event.location});
+    body.createEl("div",{cls:"wb-week-activities-name",text:event.title,attr:{title:event.title}});
+    const metaText=event.location?event.time+" · "+event.location:event.time;
+    body.createEl("div",{cls:"wb-week-activities-meta",text:metaText,attr:{title:metaText}});
+  }
+  if(includeOpenLink&&typeof onOpen==="function"){
+    const foot=list.createEl("div",{cls:"wb-week-activities-more"});
+    const btn=foot.createEl("button",{cls:"wb-recent-footer-link",text:"本周的活动 ↗",attr:{type:"button","aria-label":"打开本周的活动原文"}});
+    btn.addEventListener("click",onOpen);
   }
   return list;
 };
@@ -55,11 +60,11 @@ const toggle=head.createEl("button",{cls:"wb-week-focus-title wb-week-activities
 toggle.createEl("span",{cls:"wb-week-title-icon",text:"🎟️",attr:{"aria-hidden":"true"}});
 toggle.createEl("span",{cls:"wb-week-title-label",text:"最近活动"});
 toggle.createEl("span",{cls:"wb-week-activities-chevron",attr:{"aria-hidden":"true"}});
-const list=renderList(host,true);
+const list=renderList(host,true,true);
 toggle.addEventListener("click",()=>{
   const expanded=toggle.getAttribute("aria-expanded")!=="true";
   toggle.setAttribute("aria-expanded",String(expanded));
   toggle.setAttribute("aria-label",expanded?"收起最近活动":"展开最近活动");
   list.hidden=!expanded;
 });
-onSync?.(parsed.length,container=>renderList(container,false));
+onSync?.(parsed.length,container=>renderList(container,false,false));
