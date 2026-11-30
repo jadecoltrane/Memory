@@ -60,7 +60,7 @@ function renderActivities(text){
       const list=host.createEl("ul",{cls:"wb-week-activities-list"});
       for(const activity of preview){
         const row=list.createEl("li");
-        row.createEl("span",{cls:"wb-week-activities-date",text:activity.dateCaption+" "+activity.dateNumber+"."+String(new Date(activity.day).getUTCMonth()+1).padStart(2,"0")});
+        row.createEl("span",{cls:"wb-week-activities-date",text:activity.dateCaption+" "+String(new Date(activity.day).getUTCMonth()+1).padStart(2,"0")+"."+activity.dateNumber});
         row.createEl("span",{cls:"wb-week-activities-name",text:activity.title,attr:{title:activity.title}});
         row.createEl("span",{cls:"wb-week-activities-time",text:activity.time});
       }
