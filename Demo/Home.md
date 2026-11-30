@@ -544,7 +544,6 @@ try {
 }
 // 🌿 生活节奏：今日事项与真实记录分层；成长区自动呈现已有笔记，不推断进步结论。
 const WEEK_PLAN="Demo/Profile/每周计划.md";
-const WEEK_ACTIVITIES="Demo/Profile/本周的活动.md";
 const FITNESS_NOTE="Demo/Notes/生活/一周轻运动计划.md";
 const MONTH_GOAL_SOURCE="Demo/Profile/2027年度生活地图.md";
 // 每个可见/编辑视图各自管理生活卡，避免共用 workspace-leaf 的隐藏视图抢走根节点。
@@ -566,10 +565,6 @@ const lifeBody=everydayBody.createEl("div",{cls:"wb-everyday-main"});
 // 总卡及页签为稳定节点；重新读取生活数据时只重画计划正文。
 const lifeCore=lifeBody.createEl("div",{cls:"wb-life-core wb-life-mockup-layout wb-life-tabbed"});
 const recentSlot=lifeCore.createEl("div",{cls:"wb-life-quick-slot"});
-const weekActivitiesPreview=lifeCore.ownerDocument.createElement("section");
-weekActivitiesPreview.className="wb-week-activities";
-weekActivitiesPreview.setAttribute("aria-label","本周活动预览");
-weekActivitiesPreview.hidden=true;
 const resetLifeBody=()=>{for(const child of Array.from(lifeCore.children))if(child!==recentSlot)child.remove();};
 lifeCore.createEl("div",{cls:"wb-rhythm-loading",text:"正在加载今日概览…",attr:{"aria-live":"polite"}});
 const rhythmInstance={root};
@@ -783,14 +778,6 @@ function personalFitness(rows){
   return rows.some(r=>r[1]==="运动"||words.test(r.slice(1).join("｜")));
 }
 let lastRenderedDate=null,renderSerial=0,planInputs=null,refreshDiary=null;
-async function refreshWeekActivities(date,request){
-  const view="Meta/dataview/home-week-activities";
-  if(!app.vault.getAbstractFileByPath(view+".js"))return;
-  await dv.view(view,{
-    host:weekActivitiesPreview,path:WEEK_ACTIVITIES,date,
-    isCurrent:()=>rhythmActive()&&request===renderSerial
-  }).catch(error=>console.warn("Home 本周活动预览读取失败",error));
-}
 function rowFor(parts){
   if(parts.some(x=>String(x).includes("|")))throw Error("Unescaped field separator");
   return "- "+parts.join(" | ");
@@ -859,7 +846,7 @@ async function render(indexRefresh=false){
     if(thisRender!==renderSerial||!rhythmActive())return;
     nextInputs=[weekFile,weekly,fitnessFile,fitnessText,monthGoalFile,monthText,mealText,nowDate,mealKind];
     if(indexRefresh&&planInputs&&nextInputs.every((value,i)=>value===planInputs[i])){
-      await Promise.all([refreshDiary(true),refreshWeekActivities(nowDate,thisRender)]);
+      await refreshDiary(true);
       return;
     }
     weekTasks=list(weekly,"周重点");dayTasks=list(weekly,"确定日期");
@@ -1083,13 +1070,6 @@ async function render(indexRefresh=false){
   }});
   weekEditTrigger.createEl("span",{cls:"wb-week-title-icon",text:"🐰",attr:{"aria-hidden":"true"}});
   weekEditTrigger.createEl("span",{cls:"wb-week-title-label",text:"本周重点"});
-  const weekActivities=weekHead.createEl("a",{cls:"wb-month-board-link",text:"本周的活动 ↗",attr:{
-    href:"#","aria-label":"打开本周的活动"
-  }});
-  weekActivities.addEventListener("click",e=>{
-    e.preventDefault();e.stopPropagation();
-    app.workspace.openLinkText(WEEK_ACTIVITIES,"",false);
-  });
   const progressButtons=[];
   let completedList=null,completedSection=null,completedToggle=null,completedExpanded=false,activeList=null;
   if(weekItems.length){
@@ -1777,8 +1757,6 @@ async function render(indexRefresh=false){
   if(thisRender!==renderSerial||!rhythmActive())return;
   // 同一同步提交内保留稳定页签、替换两个已完整构建的栏目；不主动写 scrollTop。
   syncDiaryUI();
-  if(nowDate!==lastRenderedDate)weekActivitiesPreview.hidden=true;
-  plansArea.append(weekActivitiesPreview);
   resetLifeBody();
   lifeCore.append(...draft.children);
   diaryState.owner=rhythmInstance;diaryState.sync=syncDiaryUI;
@@ -1787,7 +1765,6 @@ async function render(indexRefresh=false){
   refreshDiary=syncActivityViews;
   lastRenderedDate=nowDate;
   rhythmInstance.refreshMonthLabel?.();
-  await refreshWeekActivities(nowDate,thisRender);
 }
 // 每分钟轻量检查北京时间日期；跨日重新渲染，重置「今日已推」按钮状态。
 wbRenderScope.registerInterval(setInterval(()=>{
