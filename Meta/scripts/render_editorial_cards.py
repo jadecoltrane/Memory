@@ -132,12 +132,19 @@ html, body {{
   background: var(--accent); opacity: 0.8;
 }}
 
-/* 居中插图块 */
+/* 居中插图块与极简线框示意图 */
 .figure {{ margin: 8px 0 32px; text-align: center; }}
 .figure img {{
   max-width: 100%; max-height: 520px; object-fit: contain;
   border: 1px solid #EAE6DF; display: block; margin: 0 auto;
 }}
+.diagram-box {{
+  background: var(--slip-bg);
+  border: 1px solid #EAE6DF;
+  padding: 24px 26px;
+  display: flex; justify-content: center; align-items: center;
+}}
+.diagram-box svg {{ width: 100%; height: auto; display: block; }}
 .figure figcaption {{
   margin-top: 12px; font-family: 'Noto Sans CJK SC', sans-serif;
   font-size: 20px; color: #968E85; letter-spacing: 0.04em;
@@ -185,8 +192,12 @@ def render_block(block: dict[str, Any], is_first: bool, base_dir: pathlib.Path) 
         src = pathlib.Path(block["src"])
         if not src.is_absolute():
             src = (base_dir / src).resolve()
+        style = f' style="max-height:{int(block["max_height"])}px"' if block.get("max_height") else ""
         cap = f'<figcaption>{html.escape(block["caption"])}</figcaption>' if block.get("caption") else ""
-        return f'<figure class="figure"><img src="{src.as_uri()}" alt=""/>{cap}</figure>'
+        return f'<figure class="figure"><img src="{src.as_uri()}" alt=""{style}/>{cap}</figure>'
+    if btype == "diagram":
+        cap = f'<figcaption>{html.escape(block["caption"])}</figcaption>' if block.get("caption") else ""
+        return f'<figure class="figure"><div class="diagram-box">{block["svg"]}</div>{cap}</figure>'
     raise ValueError(f"Unknown block type: {btype}")
 
 
