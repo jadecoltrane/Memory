@@ -147,6 +147,6 @@
 
 **silent-loss（已停用）**：用户于 2026-11-25 明确取消静默丢失哨兵，不恢复 push 触发、定时巡检或自动报警；保留 `Meta/scripts/check_silent_loss.py` 供必要时手动诊断。该决定接受异常批量删除或旧工作区覆盖可能不再即时报警的风险；备份、lint、索引重建保持原状。
 
-**体检触发与故障分层（2026-11-25）:** Markdown 或 Meta/scripts、lint.yml 有变更才触发全库体检，纯 CSS 样式提交不触发；手动 workflow_dispatch 保留。反链检查一次扫描 Notes 建索引，原检查口径与错误/警告级别不变。若 workflow 在 runner_id=0、steps=[] 时失败，说明未进入体检执行阶段，先检查 GitHub Actions 运行器配额、账单及服务状态；不得把未运行的脚本误报为断链或内容错误，也不得把未执行当通过。实际错误仍由原回归测试与 lint 退出码阻断。
+**体检触发与故障分层（2026-12-01 收窄）:** 仅受检路径（`Home.md`、`Notes/**`、`Concepts/**`、`Profile/**`、`Archive/**`、`Meta/scripts/**`、`Meta/dataview/**`、`lint.yml`）有变更才触发全库体检，纯 CSS、日记、Meta 文档与 Demo 提交不触发；手动 workflow_dispatch 保留，三项 workflow 均设 `timeout-minutes: 5`。反链检查一次扫描 Notes 建索引，原检查口径与错误/警告级别不变。若 workflow 在 runner_id=0、steps=[] 时失败，说明未进入体检执行阶段，先检查 GitHub Actions 运行器配额、账单及服务状态；不得把未运行的脚本误报为断链或内容错误，也不得把未执行当通过。实际错误仍由原回归测试与 lint 退出码阻断。
 
 **事件响应时间约束(2026-10-30 实测):** `lint.yml` 的 push 触发和 `rebuild-index.yml` 的路径触发在实际提交后约十几秒完成;非事件触发的 AI 周期执行器都不能替代 push 后的即时体检和索引重建，所以在验证出真正事件触发替代之前必须保留 GitHub 上的这些事件 workflow。静默丢失哨兵已按用户要求停用，不在上述必须保留的事件工作流范围内。GitHub 通知能否及时到达还取决于用户的 Actions 失败通知、Issue 提及权限及个人通知设置,不能由仓库代码保证。**不在 main 分支上为测试而删除用户记忆文件。**

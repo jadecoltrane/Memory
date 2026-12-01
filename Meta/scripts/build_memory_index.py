@@ -3,8 +3,11 @@
 import datetime
 import re
 from pathlib import Path
+from zoneinfo import ZoneInfo
 
 ROOT = Path(__file__).resolve().parent.parent.parent
+SHANGHAI_TZ = ZoneInfo("Asia/Shanghai")
+GENERATED_LINE_RE = re.compile(r"^> 自动生成于 \d{4}-\d{2}-\d{2},", re.M)
 SECTIONS = [
     ("Profile", "用户画像"),
     ("Concepts", "概念"),
@@ -21,6 +24,14 @@ SKIP_NAMES = {"README.md"}  # 目录说明文件不是记忆
 TIERS = {"核心": "🧠", "方法": "🔧", "参考": "📖"}
 
 
+def today_shanghai(now: datetime.datetime | None = None) -> datetime.date:
+    """按北京时间计算索引生成日期,避免 GitHub Actions (UTC) 跨日漂移。"""
+    current = now if now is not None else datetime.datetime.now(SHANGHAI_TZ)
+    if current.tzinfo is None:
+        current = current.replace(tzinfo=datetime.timezone.utc)
+    return current.astimezone(SHANGHAI_TZ).date()
+
+
 def frontmatter(path: Path) -> dict:
     meta = {}
     m = re.match(r"^---\n(.*?)\n---", path.read_text(encoding="utf-8"), re.S)
@@ -32,7 +43,7 @@ def frontmatter(path: Path) -> dict:
     return meta
 
 
-def entry(f: Path) -> str:
+def entry(f: Path, root: Path = ROOT) -> str:
     meta = frontmatter(f)
     extras = [
         f"{label}: {meta[key]}"
@@ -45,67 +56,89 @@ def entry(f: Path) -> str:
         if meta.get(key)
     ]
     suffix = f" ({', '.join(extras)})" if extras else ""
-    rel = f.relative_to(ROOT).with_suffix("").as_posix()
+    rel = f.relative_to(root).with_suffix("").as_posix()
     return f"[[{rel}|{f.stem}]]{suffix}"
 
 
-lines = [
-    "# 记忆索引",
-    "",
-    f"> 自动生成于 {datetime.date.today()},勿手改;运行 `python3 Meta/scripts/build_memory_index.py` 更新。",
-    "",
-]
-total = 0
-for dirname, title in SECTIONS:
-    files = sorted((ROOT / dirname).rglob("*.md")) if (ROOT / dirname).exists() else []
-    files = [f for f in files if f.name not in SKIP_NAMES]
-    if not files:
-        continue
-    older = []
-    if dirname == "Diary":
-        # 2026-08-16 用户要求:索引里只列最近一个月。日记按 年/年-月.md 命名,
-        # 文件名排序即时间序,取最后一个。更早的不列但要留一句话说明它们存在,
-        # 否则"日记进索引"就退化成"只有这个月的日记存在过"。
-        older, files = files[:-1], files[-1:]
-    lines += [f"## {title}", ""]
-    if dirname == "Notes":
-        # 分层展示:🧠 核心先行,📖 参考垫底——想淡出参考层时,直接从最后一段往下看/折叠
-        buckets = {t: [] for t in TIERS}
-        for f in files:
-            buckets.setdefault(frontmatter(f).get("tier", "未分层"), []).append(f)
-        for tier in list(TIERS) + [t for t in buckets if t not in TIERS]:
-            group = buckets.get(tier) or []
-            if not group:
-                continue
-            lines += [f"### {TIERS.get(tier, '❓')} {tier}({len(group)})", ""]
-            for f in group:
-                lines.append(f"- {entry(f)}")
-                total += 1
-            lines.append("")
-        continue
-    for f in files:
-        meta = frontmatter(f)
-        extras = [
-            f"{label}: {meta[key]}"
-            for key, label in (
-                ("confidence", "confidence"),
-                ("last-verified", "verified"),
-                ("verified", "verified"),
-                ("last-checked", "checked"),
-            )
-            if meta.get(key)
-        ]
-        suffix = f" ({', '.join(extras)})" if extras else ""
-        rel = f.relative_to(ROOT).with_suffix("").as_posix()
-        lines.append(f"- [[{rel}|{f.stem}]]{suffix}")
-        total += 1
-    if older:
-        lines.append(
-            f"- *更早的 {len(older)} 个月在 `Diary/` 下(最早 {older[0].stem}),"
-            "刻意不列进索引;要看更早的自己去翻那个目录。*"
-        )
-    lines.append("")
-lines.append(f"共 {total} 条记忆。")
+def strip_generated_date(text: str) -> str:
+    """屏蔽仅由生成日期变化造成的差异,避免制造空转提交。"""
+    return GENERATED_LINE_RE.sub("> 自动生成于 <DATE>,", text, count=1)
 
-(ROOT / "Meta" / "index.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
-print(f"Meta/index.md 已更新,共 {total} 条记忆")
+
+def build_index_content(
+    root: Path = ROOT,
+    generated_date: datetime.date | None = None,
+) -> tuple[str, int]:
+    stamp = generated_date or today_shanghai()
+    lines = [
+        "# 记忆索引",
+        "",
+        f"> 自动生成于 {stamp},勿手改;运行 `python3 Meta/scripts/build_memory_index.py` 更新。",
+        "",
+    ]
+    total = 0
+    for dirname, title in SECTIONS:
+        files = sorted((root / dirname).rglob("*.md")) if (root / dirname).exists() else []
+        files = [f for f in files if f.name not in SKIP_NAMES]
+        if not files:
+            continue
+        older = []
+        if dirname == "Diary":
+            # 2026-08-16 用户要求:索引里只列最近一个月。日记按 年/年-月.md 命名,
+            # 文件名排序即时间序,取最后一个。更早的不列但要留一句话说明它们存在,
+            # 否则"日记进索引"就退化成"只有这个月的日记存在过"。
+            older, files = files[:-1], files[-1:]
+        lines += [f"## {title}", ""]
+        if dirname == "Notes":
+            # 分层展示:🧠 核心先行,📖 参考垫底——想淡出参考层时,直接从最后一段往下看/折叠
+            buckets = {t: [] for t in TIERS}
+            for f in files:
+                buckets.setdefault(frontmatter(f).get("tier", "未分层"), []).append(f)
+            for tier in list(TIERS) + [t for t in buckets if t not in TIERS]:
+                group = buckets.get(tier) or []
+                if not group:
+                    continue
+                lines += [f"### {TIERS.get(tier, '❓')} {tier}({len(group)})", ""]
+                for f in group:
+                    lines.append(f"- {entry(f, root)}")
+                    total += 1
+                lines.append("")
+            continue
+        for f in files:
+            lines.append(f"- {entry(f, root)}")
+            total += 1
+        if older:
+            lines.append(
+                f"- *更早的 {len(older)} 个月在 `Diary/` 下(最早 {older[0].stem}),"
+                "刻意不列进索引;要看更早的自己去翻那个目录。*"
+            )
+        lines.append("")
+    lines.append(f"共 {total} 条记忆。")
+    return "\n".join(lines) + "\n", total
+
+
+def sync_index(
+    root: Path = ROOT,
+    generated_date: datetime.date | None = None,
+) -> tuple[bool, int]:
+    index_path = root / "Meta" / "index.md"
+    new_content, total = build_index_content(root=root, generated_date=generated_date)
+    if index_path.exists():
+        existing = index_path.read_text(encoding="utf-8")
+        if strip_generated_date(existing) == strip_generated_date(new_content):
+            return False, total
+    index_path.parent.mkdir(parents=True, exist_ok=True)
+    index_path.write_text(new_content, encoding="utf-8")
+    return True, total
+
+
+def main() -> None:
+    changed, total = sync_index()
+    if changed:
+        print(f"Meta/index.md 已更新,共 {total} 条记忆")
+    else:
+        print(f"Meta/index.md 实质内容无变化,跳过写入(共 {total} 条记忆)")
+
+
+if __name__ == "__main__":
+    main()

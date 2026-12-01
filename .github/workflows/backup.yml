@@ -1,5 +1,5 @@
 # 每周全量备份。一个 git bundle 装下所有分支和全部历史,打完当场 verify
-# ——打不开的备份等于没有备份。存 Release(留最近 12 期)+ workflow artifact(90 天)。
+# ——打不开的备份等于没有备份。存 Release(留最近 12 期)+ workflow artifact(30 天)。
 # 零配置、不调用 Claude、不花 token,一周跑一次约一分钟。
 #
 # 防的是:误删、强推翻车、历史被改写、某次 GC 把东西搞坏。
@@ -24,6 +24,7 @@ permissions:
 jobs:
   backup:
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     steps:
       - uses: actions/checkout@v5
         with:
@@ -48,12 +49,12 @@ jobs:
             echo "- 提交数:$(git rev-list --all --count)"
           } >> "$GITHUB_STEP_SUMMARY"
 
-      - name: 存为 workflow artifact(90 天)
+      - name: 存为 workflow artifact(30 天)
         uses: actions/upload-artifact@v4
         with:
           name: memory-bundle-${{ steps.bundle.outputs.stamp }}
           path: ${{ steps.bundle.outputs.file }}
-          retention-days: 90
+          retention-days: 30
 
       - name: 存为 Release 资产(长期,可直接下载)
         env:
@@ -85,7 +86,7 @@ jobs:
 
           自查顺序:
           1. bundle 那步失败 → 仓库历史可能有问题,先跑 \`git fsck\`
-          2. Release 那步失败 → 多半是配额或权限,不影响 artifact 那份(90 天内仍可下载)
+          2. Release 那步失败 → 多半是配额或权限,不影响 artifact 那份(30 天内仍可下载)
 
           异地镜像已决定不做，不要把它当成故障原因，也不要重配 MIRROR_TOKEN。修好之前，GitHub 上的 Release/artifact 可能缺当期；Mac 和手机上的 Obsidian Git 副本仍在。
           EOF
