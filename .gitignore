@@ -56,3 +56,6 @@ __pycache__/
 
 # 日更挑画时给导览备的料(pick_painting.py 生成),每天重拉,不入库
 .painting-sources.md
+
+# 小红书白底长文渲染产出的 2x PNG 属于可一键再生的二进制图片，不入库防撑大仓库与拖慢 Obsidian 同步
+Works/小红书/**/png/

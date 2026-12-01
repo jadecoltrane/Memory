@@ -66,6 +66,7 @@
   ```bash
   python3 Meta/scripts/render_editorial_cards.py path/to/deck.json --out path/to/png_dir
   ```
+- **轻量化归档**：`Works/小红书/` 下只入库 `deck.json` 与 `README.md`（几 KB 纯文本），生成的 `png/` 由 `.gitignore` 排除、按需 5 秒再生，避免二进制图片撑大 `Memory` 仓库与拖慢 Obsidian 同步。
 - **交付前必做两项实检（缺一不可）**：
   1. **防溢出与留白自检**：脚本强制校验每页 `scrollHeight <= clientHeight + 2` 且正文与页脚保留安全间距。
   2. **逐张目视验收**：打开每一张生成的 PNG 检查有无单字孤行、跨行硬断词、底部过挤或语病；发现即调文案或分页重出。
