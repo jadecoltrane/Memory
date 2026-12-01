@@ -59,4 +59,3 @@
 | Home 工作台与视觉样式 | `Meta/WORKBENCH.md`、`Meta/HOME_DESIGN_SYSTEM.md` | 改 Home 须双端/双主题/正式与 Demo 同步验收，规范正文直接覆盖、历史记 `Meta/HOME_CHANGELOG.md` |
 | 信用卡周账简化口径 | `Profile/生活费周账.md` | 只比同一张卡两次「全部待还/总欠款」差额记本周花费，不追问期间交易细节 |
 | 独立学习教练（英语 / UX） | `English-coach` / `UX-Voice-Coach` `main/AGENTS.md` | 仅用户明确训练意图时启动，学习记录留各自私仓不复制进 Memory |
-| 其他仓库接入记忆库 | `Meta/repo-pointer.md` | 无损追加入口指针，不能直推则开 PR |
