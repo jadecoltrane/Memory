@@ -20,7 +20,7 @@
 
 **只有写 Notes/ 时**才按 `Meta/CONCEPTS.md` 的规则在正文概念出现处挂 `[[Concepts/xxx]]` 链接(概念页不存在也照写,幽灵节点零成本);**笔记之间是否直接互链看情况**——默认优先走概念枢纽保持图谱清爽,但出处/背景引用、强绑定的一对、或走概念反而绕远时,直接挂 note→note 双链也可以,哪种贴合内容用哪种。`Concepts/` 不是录入目的地——概念页只在被第二篇笔记命中时才建。**Profile/ 不挂概念链、不做双链进图谱**,引用其他记忆用纯文本路径;图谱只属于用户的知识(notes + concepts)。
 
-写完之后：日常写入或修改 `Notes/`、`Concepts/`、`Profile/`、`Diary/` 时，**AI 无需运行 `build_memory_index.py` 或 `lint_memory.py`，也不要手改 `Meta/index.md`**——核对最新 `main` HEAD、frontmatter 必填字段与基本格式后直接提交推送，索引重建与全库体检统一交由仓库的 GitHub Actions（`.github/workflows/rebuild-index.yml` 与 `.github/workflows/lint.yml`）自动运行，不得因缺少本地 Python 或跑不了这两个脚本而停止提交，也不得声称本地跑过未执行的脚本。**体检器与 Home 代码仍须本地先验**：修改 `Meta/scripts/lint_memory.py` 或 Home 等含 DataviewJS 的文档时，检查 Markdown 代码块、内联代码中的双中括号不被误判为双链，同时真断链仍会报错；本地先跑 `python3 Meta/scripts/test_lint_memory.py` 再跑 `lint_memory.py`（无本地脚本、无法完成关键校验时停止提交并说明缺口，不得为消误报关闭体检或放过真断链）。最后按 `AGENTS.md`「收工与写入红线」的写入告知格式告诉用户。
+写完之后：**AI 无需运行 `build_memory_index.py` 或 `lint_memory.py`，也不要手改 `Meta/index.md`**——核对最新 `main` HEAD、frontmatter 必填字段与基本格式后直接提交推送，索引重建与全库体检（含测试）统一交由仓库的 GitHub Actions（`.github/workflows/rebuild-index.yml` 与 `.github/workflows/lint.yml`）自动完成，不得因缺少本地 Python 或跑不了这两个脚本而停止提交，也不得声称本地跑过未执行的脚本。最后按 `AGENTS.md`「收工与写入红线」的写入告知格式告诉用户。
 
 ---
 
@@ -36,8 +36,8 @@
    - **提炼出来的必须是一篇能独立读完的文章,不是对来源的批注**——不许出现"原文""这段对话"(见下方「只记内容」),也不许让小标题抄来源的目录(见下方「骨架从主张长出来」)。
 2. frontmatter 用 `type: note`,加一行 `source:`、一行 `tier:`(三选一,见下)、**一行 `created: YYYY-MM-DD`**;可自由建子文件夹分类,索引脚本递归收录。**文件夹按需再建,不按数量凑**(lint 不再有「超过 12 篇就该拆」的机器警告)——判据是翻起来费不费劲、同一文件夹里是不是已经长出了明显的次主题,不是数够了没有。真要拆就**往深里拆**:在那个文件夹**里面**开子文件夹(`Notes/个人/动机与改变/成瘾/`),不要在 `Notes/` 下平铺出新顶层。顶层数量仍然锁在 10 个以内,超了 lint 会警告——不封数量的话,按 9 篇/周一年就是 40 个顶层文件夹。**日记不在 Notes/ 里**,见 `Diary/README.md`
 3. **推之前从头读一遍,只找一样东西:哪一句在讲这个文件怎么长出来的。** 「同一场对话」「工作台问题 N」「原文说」「补录」「先前记成」「2026-XX-XX 用户确认」——挑出来改成直接陈述,判断和原话一个字都不删。**这一步是单独的工序,不是"顺手注意一下"**:写的时候来源在上下文里、读的时候不在,这条不对称让边写边自查必然失效,只有写完换个身份重读才抓得住。`lint_memory.py` 只兜得住词表里那几种说法,而词表是从已发现的病例归纳的,必然漏。
-4. 写入本仓库并直接提交推送到 main（索引重建与全库体检由 GitHub Actions 自动完成，AI 无需本地运行）。**"记下来"永远指写进这个 git 仓库**,不是会话内的短期记忆或任何 AI 产品自带的记忆功能
-5. 当前会话没有本仓库时,使用当前 AI 已授权的 GitHub 连接器/API 或本地 checkout 访问 `jadecoltrane/memory`;不能假定所有 AI 都有 `add_repo`、本地 git 或 Python。日常写记忆有 GitHub 写入权限即可直接提交，不要因缺少本地 Python 跑索引或 lint 而拒存；仅在无法访问或写入仓库时不得假称已写入,把准备好的完整内容输出供用户手动保存
+4. 写入本仓库并直接提交推送到 main（索引重建与全库体检统一由 GitHub Actions 自动完成，AI 无需运行）。**"记下来"永远指写进这个 git 仓库**,不是会话内的短期记忆或任何 AI 产品自带的记忆功能
+5. 当前会话没有本仓库时,使用当前 AI 已授权的 GitHub 连接器/API 或本地 checkout 访问 `jadecoltrane/memory`;不能假定所有 AI 都有 `add_repo`、本地 git 或 Python。有 GitHub 写入权限即可直接提交，不要因缺少本地 Python 跑索引或体检脚本而拒存；仅在无法访问或写入仓库时不得假称已写入,把准备好的完整内容输出供用户手动保存
 
 ### 分层:tier（决定如何使用，不决定是否保留）
 
