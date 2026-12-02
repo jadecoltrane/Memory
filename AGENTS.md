@@ -50,8 +50,7 @@
 
 | 场景 | 权威文件 | 关键边界提醒 |
 | --- | --- | --- |
-| 跨项目开发、界面微调与项目队列 | 独立私仓 `jadecoltrane/AI-Playbook` | 做业务项目时与业务仓一起挂载，不再放进本仓 |
-| 小红书文字图卡、知识卡片与演示排版 | `Meta/XHS_EDITORIAL_SYSTEM.md` | 默认「白底长文书页风」（理性温和优雅、自然分段、每篇随机低饱和点缀色），复用 `Meta/scripts/render_editorial_cards.py` 出 2x PNG 并逐张目视验收 |
+| 跨项目开发、界面微调、小红书排版与项目队列 | 独立私仓 `jadecoltrane/AI-Playbook` | 做业务项目或小红书图卡时按需挂载，不再放进本仓 |
 | 写入记忆 / 概念枢纽 | `Meta/RESOLVER.md`、`Meta/CONCEPTS.md` | 写 `Notes/` 或 `Concepts/` 时才读 |
 | 每周 GC / 事实复核 | `Meta/GC.md` | 含回收站恢复命令与待裁决规则 |
 | 五项周期任务（日更/周计划/GC/年鉴） | `Meta/CHATGPT_AUTOMATIONS.md` | 现绑 Grok Bot；**普通对话不自行启动周期任务、备份或 Actions**，不新增重复调度器 |

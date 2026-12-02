@@ -5,11 +5,11 @@ published:
 
 # 小红书白底长文｜一份八千字提示词手册，我是怎么让它真正用起来的
 
-按 `Meta/XHS_EDITORIAL_SYSTEM.md` 生成的 5 页白底长文图（2x 高清 PNG：`2160 × 2880`，本篇点缀色：陶褐 `#9A5B44`），第 2 页含同色系极简双层示意图。
+按 `AI-Playbook/XHS_EDITORIAL_SYSTEM.md` 生成的 5 页白底长文图（2x 高清 PNG：`2160 × 2880`，本篇点缀色：陶褐 `#9A5B44`），第 2 页含同色系极简双层示意图。
 
 - 源文件：`deck.json`
 - 成品图：按需本地渲染至 `png/`（已由 `.gitignore` 排除，不入 Git 以保持仓库轻量）
-- 重绘命令：`python3 Meta/scripts/render_editorial_cards.py Works/小红书/VibeCoding-提示词工作流/deck.json --out Works/小红书/VibeCoding-提示词工作流/png`
+- 重绘命令：`python3 ../AI-Playbook/scripts/render_editorial_cards.py Works/小红书/VibeCoding-提示词工作流/deck.json --out Works/小红书/VibeCoding-提示词工作流/png`
 
 ## 可直接复制的发帖配文
 
