@@ -6,7 +6,7 @@
 
 ## 2026-12-03
 
-- **v2.187 · 外移 Home／Demo 全部 DataviewJS 视图并加装日更防呆护栏**：将正式 `Home.md` 与 `Demo/Home.md` 内联的 4 块 2535 行 DataviewJS 原样拆至 `Meta/dataview/home-{diagnostics,header,everyday,explore}.js` 与 `Demo/Meta/dataview/home-{diagnostics,header,everyday,explore}.js`，正式与 Demo `Home.md` 均瘦身为约 53 行（4 行 `await dv.view(...)` + 3 张探索卡），防止日更连接器写长文件截断；同步新增 `Meta/scripts/update_home_cards.py` 防呆写入脚本，并在 `Meta/scripts/lint_memory.py` 增加占位符/截断标记拦截、4 块 `dv.view` 存在性及外部 JS 尾部行注释校验。全部 9 个视图文件经 Node Dataview 包装语法核对通过，全库体检与 33 项单元测试通过；双端双主题 Obsidian 实机待验。
+- **v2.187 · 外移 Home／Demo 全部 DataviewJS 视图并加固全库体检**：将正式 `Home.md` 与 `Demo/Home.md` 内联的 4 块 2535 行 DataviewJS 原样拆至 `Meta/dataview/home-{diagnostics,header,everyday,explore}.js` 与 `Demo/Meta/dataview/home-{diagnostics,header,everyday,explore}.js`，正式与 Demo `Home.md` 均瘦身为约 53 行（4 行 `await dv.view(...)` + 3 张探索卡）；并在 `Meta/scripts/lint_memory.py` 增加占位符/截断标记拦截、4 块 `dv.view` 存在性及外部 JS 尾部行注释校验（移除原先为 Grok 准备的冗余 `update_home_cards.py`）。全部 9 个视图文件经 Node Dataview 包装语法核对通过，全库体检与 29 项单元测试通过；双端双主题 Obsidian 实机待验。
 
 - **v2.186 · 删除今日计划手动编辑入口**：Home.md 与 Demo/Home.md 里今日计划改为只读——标题不再是编辑按钮，每条事项不再能点开编辑，没有安排时也不再出现添加按钮，整套今日编辑器（todayEdit／todayDraft／保存回写每周计划）一并删除；打勾标记完成、今日战果、写日记入口、本周重点编辑器不动；4 个 DataviewJS 块语法核对通过。改计划请去每周计划里改，日历同步不受影响。
 
