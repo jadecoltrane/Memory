@@ -4,19 +4,19 @@
 
 ## 任务清单与当前调度绑定
 
-以下五项均已在 Grok Bot「记忆库」配置启用（2026-11-26 经本人授权从 ChatGPT 切换；启用不代表运行成功，也不代表 ChatGPT 旧任务已停用）。在确认 ChatGPT 对应五项已关闭之前，不得视为迁移完成。任务 ID 为仓库内稳定逻辑名，不是平台 ID。时区统一 Asia/Shanghai（UTC+08:00）。
+2026-12-03 经本人授权从 Grok Bot 拆迁：3 项后台无人值守任务迁至 **Antigravity Automations**，2 项需主人回复的交互任务迁至 **Muse**，Grok Bot 退役（在确认 Grok Bot 及历史 ChatGPT 旧任务全部关闭、且新平台权限与首次试跑验证前，不得视为迁移完成，绝不同时启用两个生产写入器）。任务 ID 为仓库内稳定逻辑名，不是平台 ID。时区统一 Asia/Shanghai（UTC+08:00）。
 
-| 逻辑 ID | 现有任务名称 | 当前实际调度（北京时间） | 通用入口与职责 |
-| --- | --- | --- | --- |
-| daily-workbench | 执行 Memory 工作台日更 | 每日 00:00 | 本文件「每日工作台」；Home AI 内容、抽卡/延伸/一读、成长回望补齐与必要台账 |
-| weekly-life | 每周生活计划 | 每周日 18:00 | 本文件「每周生活计划」；记账提醒、自然语言周计划、周回顾、年度愿望及扫描进度 |
-| weekly-gc | 执行每周 Memory GC | 每周一 04:00 | 本文件「每周 Memory GC」及 GC.md；全库结构检查、新旧笔记语义链接、事实复核、待裁决 Issue |
-| gc-adjudication | 每周 GC 裁决处理 | 每周一 19:00 | 本文件「每周 GC 裁决处理」；仅落实主人明确授权且未完成的裁决 |
-| monthly-retrospective | 每月生活年鉴整理 | 每月 1 日 10:00 | 本文件「三级回望」；上月回望、季度/年度边界追加回望、本月主线提醒 |
+| 逻辑 ID | 现有任务名称 | 目标平台（迁移中） | 当前实际调度（北京时间） | 通用入口与职责 |
+| --- | --- | --- | --- | --- |
+| daily-workbench | 执行 Memory 工作台日更 | Antigravity Automations | 每日 00:00 | 本文件「每日工作台」；Home AI 内容、抽卡/延伸/一读、成长回望补齐与必要台账 |
+| weekly-life | 每周生活计划 | Muse | 每周日 18:00 | 本文件「每周生活计划」；记账提醒、自然语言周计划、周回顾、年度愿望及扫描进度 |
+| weekly-gc | 执行每周 Memory GC | Antigravity Automations | 每周一 04:00 | 本文件「每周 Memory GC」及 GC.md；全库结构检查、新旧笔记语义链接、事实复核、待裁决 Issue |
+| gc-adjudication | 每周 GC 裁决处理 | Antigravity Automations | 每周一 19:00 | 本文件「每周 GC 裁决处理」；仅落实主人明确授权且未完成的裁决 |
+| monthly-retrospective | 每月生活年鉴整理 | Muse | 每月 1 日 10:00 | 本文件「三级回望」；上月回望、季度/年度边界追加回望、本月主线提醒 |
 
 **调度基准**：表中时间为本人确认的准点执行时间：工作台日更每日 00:00（2026-11-27 由 06:00 改至 00:00），每周生活计划每周日 18:00，每周 Memory GC 每周一 04:00，每周 GC 裁决处理每周一 19:00，每月生活年鉴每月 1 日 10:00（后四项于 2026-11-26 确认）。未经本人授权不得改变调度或创建重复任务；表中时刻为 Asia/Shanghai 准点启动时间，不代表任务实际完成时刻。模型与推理强度只是运行偏好（原 ChatGPT 部分任务偏好 GPT-6.2 / High），在其他平台用可获得的适合模型，不承诺锁定或等效质量。
 
-**多 AI 分工与写入隔离（2026-12-03 确认）**：① **Grok Bot** 是 `jadecoltrane/memory` 五项周期自动化的唯一例行写入者（Single Writer）；② **Muse** 作为随身生活前台，承接高频轻量推送与生活建议（画作、简讯、每日三餐灵感、训练建议等），**不连接 `Memory` 写权限**，与记忆库保持隔离，确需沉淀的内容由本人手动转交 Grok 或 Antigravity 入库；③ **Antigravity** 仅在本人主动开工时用于代码/界面/规则大改与跨仓开发，不设 `Memory` 周期定时任务，推送 `main` 后 Grok 下次执行自动读取最新规范生效。
+**多 AI 分工与零重叠写入边界（2026-12-03 更新）**：① **Antigravity** 承担日常开发/规则大改与 `Memory` 3 项后台自动化（`daily-workbench`、`weekly-gc`、`gc-adjudication`），独占写入 `Home.md`、`Meta/延伸台账.md`、`Meta/阅读台账.md`、`Notes/`、`Concepts/`、`Profile/` 画像页、`Profile/成长轨迹.md ## 成长笔记回望` 及 GitHub Issues；② **Muse** 承担随身生活轻推送（画作、简讯、三餐灵感、训练建议，不写仓库）与 2 项交互型任务（`weekly-life`、`monthly-retrospective`），仅在执行这两项任务并配妥 GitHub 原子写入权限后，独占写入 `Profile/每周计划.md`、`Profile/生活费周账.md`、`Profile/2027年度生活地图.md`（仅允许的数据区，严禁触碰 DataviewJS 或 HTML 注释边界）、`Profile/书影音.md`、`Diary/YYYY/YYYY-MM.md` 及 `Meta/愿望提炼进度.md`，严禁修改 `Home.md`、`Notes/`、`Concepts/` 或写入任何 `PLACEHOLDER_*`；③ **Grok Bot** 退役 `Memory` 周期写入职责，关停旧任务后收回写权限。两套执行器的例行写入文件集合零重叠。
 
 ## 跨 AI 接入、调度与迁移
 
@@ -56,7 +56,7 @@
 
 ## 每日工作台
 
-**当前唯一日更执行器**：Grok Bot「记忆库」的定时任务「执行 Memory 工作台日更」，北京时间每日 00:00；旧 Claude Actions 日更和自动重跑工作流已删除；ChatGPT 旧日更应停用，不创建备用日更执行器，不自动补跑。画作、新闻、每日三餐灵感与训练建议已于 2026-12-03 退役并改由 Muse 负责（Muse 不写入 Memory）；本节不再生成画作、新闻或三餐菜单。保留可复用的阅读、索引和体检脚本，以及其他独立工作流；画作与新闻的脚本（`pick_painting.py`、`fetch_news.py` 等）、历史台账及 `Meta/每日三餐灵感.md`、健身房计划源文件均保留作历史记录，不再用于日更生成。模型与思考强度仅能设执行偏好，未提供可验证的锁定参数时不宣称已锁定。
+**当前唯一日更执行器**：目标为 **Antigravity Automations** 的定时任务「执行 Memory 工作台日更」，北京时间每日 00:00（2026-12-03 经本人授权自 Grok Bot 迁出，待本人在面板建好并关停 Grok Bot 旧任务后生效，绝不同时开启两个写入器）；旧 Claude Actions 日更和自动重跑工作流已删除；Grok Bot 与 ChatGPT 旧日更均应停用，不创建备用日更执行器，不自动补跑。画作、新闻、每日三餐灵感与训练建议已于 2026-12-03 退役并改由 Muse 负责（日常推送不写入 Memory）；本节不再生成画作、新闻或三餐菜单。保留可复用的阅读、索引和体检脚本，以及其他独立工作流；画作与新闻的脚本（`pick_painting.py`、`fetch_news.py` 等）、历史台账及 `Meta/每日三餐灵感.md`、健身房计划源文件均保留作历史记录，不再用于日更生成。模型与思考强度仅能设执行偏好，未提供可验证的锁定参数时不宣称已锁定。
 
 1. 先读取最新 `AGENTS.md`、`Meta/index.md`、`Meta/WORKBENCH.md`、`Meta/HOME_DESIGN_SYSTEM.md` 和 main 上实际 `Home.md`，核对当前功能、视觉与原始 Markdown 结构；再读 `Meta/阅读台账.md`，按需读取选中笔记、概念页与相关规范。Home 的「写日记」按钮直接保存到 `Diary/YYYY/YYYY-MM.md`，普通日更不负责搬运日记、不读写退役的日记井，不改本人日记、完成记录或任何保存入口。若现有源码与现行规则不符，报告具体差异，不凭历史布局猜测或自行重构。
 2. 🎴 从 `Notes/` 里选最久未抽到的笔记,无 `last-surfaced:` 优先,生成 1–3 道具体回忆问题,同时回写该笔记 `last-surfaced: YYYY-MM-DD`。
