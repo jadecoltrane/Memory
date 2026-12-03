@@ -256,5 +256,46 @@ class CssCustomPropertyTests(unittest.TestCase):
                 self.assertIn("--wb-editorial-body-size", lint.errors[0])
 
 
+class PlaceholderAndHomeViewGuardTests(unittest.TestCase):
+    def test_blocks_placeholder_and_truncation_markers(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            p1 = root / "Notes" / "a.md"
+            p1.parent.mkdir(parents=True)
+            p1.write_text("PLACEHOLDER_NOTE", encoding="utf-8")
+            p2 = root / "Home.md"
+            p2.write_text("// ... (为简短，实际上传时使用完整内容)\n", encoding="utf-8")
+            with (
+                mock.patch.object(lint, "ROOT", root),
+                mock.patch.object(lint, "errors", []),
+            ):
+                lint.check_placeholder_corruption(p1)
+                lint.check_placeholder_corruption(p2)
+                self.assertEqual(len(lint.errors), 2)
+                self.assertIn("PLACEHOLDER_NOTE", lint.errors[0])
+                self.assertIn("为简短", lint.errors[1])
+
+    def test_blocks_missing_home_views_or_trailing_js_comment(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            dv_dir = root / "Meta" / "dataview"
+            dv_dir.mkdir(parents=True)
+            (dv_dir / "home-diagnostics.js").write_text("await foo();\n// trailing\n", encoding="utf-8")
+            home = root / "Home.md"
+            home.write_text(
+                '```dataviewjs\nawait dv.view("Meta/dataview/home-diagnostics");\n```\n',
+                encoding="utf-8",
+            )
+            with (
+                mock.patch.object(lint, "ROOT", root),
+                mock.patch.object(lint, "errors", []),
+            ):
+                lint.check_home_dataview_views(home, lint.HOME_EXPECTED_VIEWS)
+                lint.check_dataview_js_files()
+                self.assertEqual(len(lint.errors), 2)
+                self.assertIn("必须包含恰 4 个 dataviewjs 块", lint.errors[0])
+                self.assertIn("以行注释结尾", lint.errors[1])
+
+
 if __name__ == "__main__":
     unittest.main()

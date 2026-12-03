@@ -471,6 +471,78 @@ def check_home_exploration_callouts(path: Path) -> None:
             )
 
 
+PLACEHOLDER_PATTERNS = (
+    re.compile(r"\bPLACEHOLDER_[A-Z0-9_]+\b"),
+    re.compile(r"为简短[，,]?\s*实际上传时"),
+    re.compile(r"//\s*\.\.\.\s*\(?为简短"),
+    re.compile(r"其余代码省略|省略其余内容"),
+)
+HOME_EXPECTED_VIEWS = (
+    "Meta/dataview/home-diagnostics",
+    "Meta/dataview/home-header",
+    "Meta/dataview/home-everyday",
+    "Meta/dataview/home-explore",
+)
+DEMO_HOME_EXPECTED_VIEWS = (
+    "Demo/Meta/dataview/home-diagnostics",
+    "Demo/Meta/dataview/home-header",
+    "Demo/Meta/dataview/home-everyday",
+    "Demo/Meta/dataview/home-explore",
+)
+DV_VIEW_CALL_RE = re.compile(r'await\s+dv\.view\(\s*["\']([^"\']+)["\']')
+
+
+def check_placeholder_corruption(path: Path) -> None:
+    """拦截 AI 偷懒写入的 PLACEHOLDER_* 或截断省略占位符，防止整文件被静默覆坏。"""
+    rel = path.relative_to(ROOT).as_posix()
+    text = path.read_text(encoding="utf-8")
+    for pat in PLACEHOLDER_PATTERNS:
+        m = pat.search(text)
+        if m:
+            errors.append(
+                f"{rel}: 检测到占位符或截断标记「{m.group(0)}」——疑似被自动化任务覆坏，请从 Git 恢复原文"
+            )
+            return
+
+
+def check_home_dataview_views(path: Path, expected_views: tuple[str, ...]) -> None:
+    """校验 Home/Demo 的 4 个 dataviewjs 块数量、顺序、目标视图及目标文件存在性。"""
+    rel = path.relative_to(ROOT).as_posix()
+    blocks = re.findall(r"```dataviewjs\n(.*?)```", path.read_text(encoding="utf-8"), re.S)
+    if len(blocks) != len(expected_views):
+        errors.append(
+            f"{rel}: 必须包含恰 {len(expected_views)} 个 dataviewjs 块，实际为 {len(blocks)} 个"
+        )
+        return
+    for i, (block, expected) in enumerate(zip(blocks, expected_views), 1):
+        m = DV_VIEW_CALL_RE.search(block)
+        if not m or m.group(1) != expected:
+            errors.append(
+                f"{rel}: 第 {i} 个 dataviewjs 块必须调用 `await dv.view(\"{expected}\")`"
+            )
+            continue
+        target_js = ROOT / f"{expected}.js"
+        if not target_js.is_file():
+            errors.append(f"{rel}: 引用的外部视图脚本不存在 `{expected}.js`")
+
+
+def check_dataview_js_files() -> None:
+    """校验外部 dataview JS 视图不以行注释结尾且不含占位符截断标记。"""
+    for rel_dir in ("Meta/dataview", "Demo/Meta/dataview"):
+        dv_dir = ROOT / rel_dir
+        if not dv_dir.is_dir():
+            continue
+        for js_path in sorted(dv_dir.glob("*.js")):
+            check_placeholder_corruption(js_path)
+            rel = js_path.relative_to(ROOT).as_posix()
+            lines = [ln for ln in js_path.read_text(encoding="utf-8").rstrip().splitlines() if ln.strip()]
+            if lines and lines[-1].lstrip().startswith("//"):
+                errors.append(
+                    f"{rel}: 外部 dataview 脚本以行注释结尾——"
+                    f"dataview 对含 await 的视图追加 `}})()` 时会被 // 吃掉，请把注释挪到上方或改成 /* */"
+                )
+
+
 CSS_SNIPPET_FILES = [
     ".obsidian/snippets/workbench.css",
     ".obsidian/snippets/border-reading.css",
@@ -495,10 +567,11 @@ def collect_defined_css_vars() -> set[str]:
         p = ROOT / rel
         if p.exists():
             defined.update(js_set.findall(p.read_text(encoding="utf-8")))
-    dv_dir = ROOT / "Meta" / "dataview"
-    if dv_dir.is_dir():
-        for p in sorted(dv_dir.glob("*.js")):
-            defined.update(js_set.findall(p.read_text(encoding="utf-8")))
+    for rel_dir in ("Meta/dataview", "Demo/Meta/dataview"):
+        dv_dir = ROOT / rel_dir
+        if dv_dir.is_dir():
+            for p in sorted(dv_dir.glob("*.js")):
+                defined.update(js_set.findall(p.read_text(encoding="utf-8")))
     return defined
 
 
@@ -526,11 +599,13 @@ def main():
     check_archive_frontmatter()
     check_git_quotepath()
     check_css_custom_properties()
+    check_dataview_js_files()
     for top in ["Notes", "Concepts", "Profile"]:
         d = ROOT / top
         if not d.is_dir():
             continue
         for p in sorted(d.rglob("*.md")):
+            check_placeholder_corruption(p)
             check_links(p, paths, basenames, aliases, archived)
             check_frontmatter(p)
             check_append_scars(p)
@@ -542,15 +617,30 @@ def main():
                 check_naked_concepts(p, concept_names)
             elif top == "Concepts":
                 check_extension_cap(p)
+    meta_dir = ROOT / "Meta"
+    if meta_dir.is_dir():
+        for p in sorted(meta_dir.glob("*台账.md")):
+            check_placeholder_corruption(p)
+        meals_file = meta_dir / "每日三餐灵感.md"
+        if meals_file.exists():
+            check_placeholder_corruption(meals_file)
     check_concept_backlinks(concept_names)
     check_top_folder_count()
     for name in LINK_CHECK_FILES:
         p = ROOT / name
         if p.exists():
+            check_placeholder_corruption(p)
             check_links(p, paths, basenames, aliases, archived)
             check_dataviewjs_blocks(p)
             if name == "Home.md":
+                check_home_dataview_views(p, HOME_EXPECTED_VIEWS)
                 check_home_exploration_callouts(p)
+    demo_home = ROOT / "Demo" / "Home.md"
+    if demo_home.exists():
+        check_placeholder_corruption(demo_home)
+        check_dataviewjs_blocks(demo_home)
+        check_home_dataview_views(demo_home, DEMO_HOME_EXPECTED_VIEWS)
+        check_home_exploration_callouts(demo_home)
 
     for w in warnings:
         print(f"⚠️  {w}")

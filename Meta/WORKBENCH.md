@@ -10,15 +10,15 @@
 
 | 源码顺序 | 固定入口 | 职责 |
 |---|---|---|
-| 1 | DataviewJS | 索引完整性提醒、手机阅读范围控制 |
-| 2 | DataviewJS | 刊头统计、问候、日期、分类及概念面板 |
-| 3 | DataviewJS | EVERYDAY 的近期书签、生活节奏、计划与日记 |
-| 4 | DataviewJS | 探索增强、随机重逢、探索切换 |
+| 1 | DataviewJS → `Meta/dataview/home-diagnostics.js` | 索引完整性提醒、手机阅读范围控制 |
+| 2 | DataviewJS → `Meta/dataview/home-header.js` | 刊头统计、问候、日期、分类及概念面板 |
+| 3 | DataviewJS → `Meta/dataview/home-everyday.js` | EVERYDAY 的近期书签、生活节奏、计划与日记 |
+| 4 | DataviewJS → `Meta/dataview/home-explore.js` | 探索增强、随机重逢、探索切换 |
 | 5 | `[!draw]` → `[!seed]` → `[!read]` | 三个独立探索 Callout |
 
-正式 Home 的 frontmatter 保留 `cssclasses: workbench`。日更只原位替换三个 Callout（draw、seed、read）与 `generated` 字段，保持四个 DataviewJS 原样。日更和人工更新的 `generated` 使用当日北京时间，超过 48 小时由页面告警。frontmatter 后直接进入首个 DataviewJS，首页不生成时钟、宜忌、旧的 iOS 小组件速览或空日记井。
+正式 `Home.md` 与 `Demo/Home.md` 均只保留 4 行 `await dv.view(...)` 入口，完整视图脚本分别维护于 `Meta/dataview/home-*.js` 与 `Demo/Meta/dataview/home-*.js`（防双击脚本共用 `Meta/dataview/home-doubletap.js`）。日更只原位替换三个 Callout（draw、seed、read）与 `generated` 字段，保持四个 `dv.view(...)` 块原样；有本地 shell/Python 时优先通过 `python3 Meta/scripts/update_home_cards.py` 写入并校验。日更和人工更新的 `generated` 使用当日北京时间，超过 48 小时由页面告警。frontmatter 后直接进入首个 DataviewJS，首页不生成时钟、宜忌、旧的 iOS 小组件速览或空日记井。
 
-随机重逢围栏与抽卡之间留一行空行，三个探索 Callout 之间各至少一行完全空白的 Markdown 行；`Meta/scripts/lint_memory.py` 校验探索结构。
+随机重逢围栏与抽卡之间留一行空行，三个探索 Callout 之间各至少一行完全空白的 Markdown 行；`Meta/scripts/lint_memory.py` 校验探索结构、4 块 `dv.view(...)` 完整性及占位符截断拦截。
 
 ### 组件生命周期
 
