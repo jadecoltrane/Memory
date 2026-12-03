@@ -6,6 +6,8 @@
 
 ## 2026-12-03
 
+- **v2.185 补记 · 删除残留的 feed 解析代码**：删除 Home.md 与 Demo/Home.md 编辑控制器 DataviewJS 里残留的 feed 专属代码（feedSourceShape 简讯解析正则、enhanceFeed 新闻渲染、refreshFeedShape 及相关分支），全文不再含“简讯”、feedSourceShape、data-callout="feed"；其余 4 个 DataviewJS 块、draw/seed/read callout 及探索控制器逐字保留，四块 DataviewJS 静态语法核对通过。
+
 - **v2.185 · 移除每日一画与简讯**：从正式 Home 与 Demo 删除 DAILY ART 画作渲染 DataviewJS、画作 frontmatter 字段（painting-url／painting-focus／painting-title／painting-intro／painting-guide）及 `[!feed] 简讯` 全部 4 条新闻；日更不再生成画作或新闻，改由 Muse 定时推送（每 3 小时，白天 8:00–23:00）。抽卡、延伸、一读、三餐、成长回望、今日计划及其他 DataviewJS 逐字保留；画作／新闻台账、画作池与相关脚本保留作历史记录，不删除。同步更新 `Meta/CHATGPT_AUTOMATIONS.md`「每日工作台」、WORKBENCH 与设计规范；Grok Bot 侧定时任务仍需另行确认停用。静态结构核对通过，双端双主题实机待验。
 
 ## 2026-11-30
