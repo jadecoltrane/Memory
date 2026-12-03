@@ -539,9 +539,7 @@ try {
 }
 // 🌿 生活节奏：今日事项与真实记录分层；成长区自动呈现已有笔记，不推断进步结论。
 const WEEK_PLAN="Demo/Profile/每周计划.md";
-const FITNESS_NOTE="Demo/Notes/生活/一周轻运动计划.md";
 const MONTH_GOAL_SOURCE="Demo/Profile/2027年度生活地图.md";
-const WEEK_ACTIVITIES="Demo/Profile/本周的活动.md";
 // 每个可见/编辑视图各自管理生活卡，避免共用 workspace-leaf 的隐藏视图抢走根节点。
 // Obsidian 可能先执行 DataviewJS、随后才把容器接入 DOM，不能用 isConnected 阻止首次渲染。
 // 在当前容器创建生活卡，避免复用其他视图的 DOM。
@@ -766,20 +764,6 @@ function row(parent,name,value){
   line.createEl("span",{cls:"wb-rhythm-row-value",text:value});
   return line;
 }
-function dailyFitness(text,day){
-  const lines=text.split(/\r?\n/);
-  const start=lines.findIndex(s=>s.trim()==="## 每日任务表");
-  if(start<0)return null;
-  for(let i=start+1;i<lines.length&&!/^##\s/.test(lines[i]);i++){
-    const m=lines[i].match(/^\|\s*(周[一二三四五六日])\s*\|\s*([^|]+?)\s*\|\s*([^|]+?)\s*\|?\s*$/);
-    if(m&&m[1]===day)return {task:m[2].trim(),duration:m[3].trim()};
-  }
-  return null;
-}
-function personalFitness(rows){
-  const words=/(运动|健身|锻炼|训练|力量[ABＡＢ]?|爬坡|快走|慢跑|跑步|游泳|骑行|瑜伽|普拉提|拉伸|有氧|体能|跳操|跳舞|舞蹈|攀岩|深蹲|俯卧撑|划船)/;
-  return rows.some(r=>r[1]==="运动"||words.test(r.slice(1).join("｜")));
-}
 let lastRenderedDate=null,renderSerial=0,planInputs=null,refreshDiary=null;
 function rowFor(parts){
   if(parts.some(x=>String(x).includes("|")))throw Error("Unescaped field separator");
@@ -834,20 +818,18 @@ async function render(indexRefresh=false){
   const thisRender=++renderSerial;
   if(!rhythmActive())return;
   const lookup=path=>app.vault.getAbstractFileByPath(path);
-  const weekFile=lookup(WEEK_PLAN),fitnessFile=lookup(FITNESS_NOTE),monthGoalFile=lookup(MONTH_GOAL_SOURCE);
-  const mealFile=lookup("Demo/Meta/每日三餐灵感.md"),activitiesFile=lookup(WEEK_ACTIVITIES);
+  const weekFile=lookup(WEEK_PLAN),monthGoalFile=lookup(MONTH_GOAL_SOURCE);
   const optional=file=>file?app.vault.read(file).catch(e=>{if(planInputs)throw e;return null;}):null;
   const cn=Object.fromEntries(new Intl.DateTimeFormat("en-US",{timeZone:"Asia/Shanghai",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",hourCycle:"h23"}).formatToParts(new Date()).filter(p=>p.type!=="literal").map(p=>[p.type,p.value]));
   const nowDate=[cn.year,cn.month,cn.day].join("-"),dateUTC=Date.parse(nowDate+"T00:00:00Z");
-  const mealKind=Number(cn.hour)<10?"早餐":Number(cn.hour)<16?"午餐":"晚餐";
-  let weekly,fitnessText,monthText,mealText,activitiesText,weekTasks,dayTasks,nextInputs;
+  let weekly,monthText,weekTasks,dayTasks,nextInputs;
   try{
     if(!weekFile)throw Error("Missing weekly file");
-    [weekly,fitnessText,monthText,mealText,activitiesText]=await Promise.all([
-      app.vault.read(weekFile),optional(fitnessFile),optional(monthGoalFile),optional(mealFile),optional(activitiesFile)
+    [weekly,monthText]=await Promise.all([
+      app.vault.read(weekFile),optional(monthGoalFile)
     ]);
     if(thisRender!==renderSerial||!rhythmActive())return;
-    nextInputs=[weekFile,weekly,fitnessFile,fitnessText,monthGoalFile,monthText,mealFile,mealText,activitiesFile,activitiesText,nowDate,mealKind];
+    nextInputs=[weekFile,weekly,monthGoalFile,monthText,nowDate];
     if(indexRefresh&&planInputs&&nextInputs.every((value,i)=>value===planInputs[i])){
       await refreshDiary(true);
       return;
@@ -1039,31 +1021,6 @@ async function render(indexRefresh=false){
     }
   });
 
-  // 今日计划主视觉区底部：训练建议与当前餐食只作为文字辅助信息。
-  const todayMeta=todayPlan.createEl("div",{cls:"wb-today-meta"});
-  // 训练建议只受今天已确定的运动安排影响，不受本周其他日期或未定日期事项影响。
-  const ownFitness=personalFitness(todayRows);
-  const weekday=["周日","周一","周二","周三","周四","周五","周六"][day];
-  const todayFitness=!ownFitness&&fitnessText?dailyFitness(fitnessText,weekday):null;
-  if(todayFitness){
-    const fitnessRow=todayMeta.createEl("section",{cls:"wb-meta-group wb-training-group"});
-    const fitnessHead=fitnessRow.createEl("div",{cls:"wb-meta-head"});
-    fitnessHead.createEl("span",{cls:"wb-meta-title",text:"🩰 训练建议"});
-    if(fitnessFile){
-      openNote(fitnessHead,"",FITNESS_NOTE);
-      const trainingAction=fitnessHead.querySelector(".wb-rhythm-link");
-      trainingAction?.classList.add("wb-meta-action","wb-meta-icon-action","wb-link-chevron");
-      trainingAction?.setAttribute("aria-label","查看训练详情");
-    }
-    const fitnessValue=fitnessRow.createEl("div",{cls:"wb-meta-value wb-training-value"});
-    fitnessValue.createEl("span",{cls:"wb-training-task",text:todayFitness.task});
-    if(todayFitness.duration!=="无需训练"){
-      fitnessValue.createEl("span",{cls:"wb-training-separator",text:" · "});
-      fitnessValue.createEl("span",{cls:"wb-training-duration",text:todayFitness.duration});
-    }
-  }
-  // 饮食是单独的灵感，不把菜式当成今天已确定的计划。
-  const mealArea=todayMeta.createEl("section",{cls:"wb-meta-group wb-meal-group"});
   // 右侧是同一张白色总卡里的辅助信息列，不再单独包一张卡。
   const plansArea=draft.createEl("section",{cls:"wb-life-section wb-life-plan wb-life-support-panel"});
   const weekFocus=plansArea.createEl("section",{cls:"wb-week-focus wb-side-week-focus"});
@@ -1278,15 +1235,6 @@ async function render(indexRefresh=false){
       weekEditError.setText(e.message||"保存失败，请检查同步后重试。");
     }
   });
-  const weekActivitiesHost=plansArea.createEl("section",{cls:"wb-week-focus wb-side-week-focus wb-week-activities"});
-  try{
-    await dv.view("Meta/dataview/home-week-activities",{
-      host:weekActivitiesHost,content:activitiesText,weekMonday,todayDate:nowDate
-    });
-  }catch(error){
-    weekActivitiesHost.remove();
-    console.warn("Home 本周活动读取失败",error);
-  }
   // 日记入口固定在今日计划标题行；编辑器仍在标题下方全宽展开。
   const diaryForm=todayHead.createEl("div",{cls:"wb-diary-compose wb-today-diary"});
   const diaryToggle=diaryForm.createEl("button",{cls:"wb-life-quick-trigger"});
@@ -1691,65 +1639,6 @@ async function render(indexRefresh=false){
       }catch(e){
         error.setText(e.message?.startsWith("计划已由其他设备修改")?e.message:"保存失败，请检查同步后重试。");
       }finally{save.disabled=false;cancel.disabled=false;save.removeAttribute("aria-busy");save.setText("保存");}
-    });
-  }
-  // 今日完整菜单就绪前，延续最近一次已生成的晚餐；不把旧菜单冒称为今日早餐。
-  let kind=mealKind;
-  let currentChoices=[];
-  try{
-    if(mealText===null)throw Error("菜单数据尚未同步");
-    const records=mealText.split(/\r?\n/).map(line=>{
-      const m=line.match(/^- (\d{4}-\d{2}-\d{2}) \| (早餐|午餐|晚餐) \| ([^|]{1,80}) \| ([^|]{1,24})$/);
-      return m?{date:m[1],kind:m[2],name:m[3].trim(),method:m[4].trim()}:null;
-    }).filter(Boolean);
-    const kinds=["早餐","午餐","晚餐"];
-    const groups=new Map();
-    for(const r of records){
-      if(r.date>nowDate||!r.name||!r.method)continue;
-      if(!groups.has(r.date))groups.set(r.date,[]);
-      groups.get(r.date).push(r);
-    }
-    const normalize=name=>name.normalize("NFKC").replace(/[\s，。、＋+（）()·\-]/g,"").toLowerCase();
-    const complete=rows=>rows?.length===9&&kinds.every(k=>rows.filter(r=>r.kind===k).length===3)&&new Set(rows.map(r=>normalize(r.name))).size===9;
-    const today=groups.get(nowDate);
-    const thisWeek=records.filter(r=>r.date>=weekMonday&&r.date<=nowDate);
-    const weekUnique=new Set(thisWeek.map(r=>normalize(r.name))).size===thisWeek.length;
-    const todayReady=complete(today)&&weekUnique;
-    const prior=[...groups.keys()].filter(d=>d<nowDate&&complete(groups.get(d))).sort().pop();
-    const menuDate=todayReady?nowDate:prior;
-    if(menuDate){
-      kind=todayReady?kind:"晚餐";
-      currentChoices=groups.get(menuDate).filter(r=>r.kind===kind).map(r=>[r.name,r.method]);
-    }
-  }catch(e){
-    console.warn("今日"+kind+"灵感未就绪",e);
-  }
-  if(currentChoices.length!==3){
-    mealArea.hidden=true;
-  }else{
-    const mealHead=mealArea.createEl("div",{cls:"wb-meta-head"});
-    const mealEmoji={早餐:"🥐",午餐:"🍚",晚餐:"🍲"}[kind];
-    mealHead.createEl("span",{cls:"wb-meta-title",text:mealEmoji+" "+kind+"灵感"});
-    const dish=mealArea.createEl("div",{cls:"wb-meta-value"});
-    const swap=mealHead.createEl("button",{cls:"wb-meta-action wb-meta-icon-action",text:"↻",
-      attr:{type:"button","aria-label":"换一道"+kind+"灵感"}});
-    let index=0;
-    const choose=n=>{
-      index=((n%currentChoices.length)+currentChoices.length)%currentChoices.length;
-      dish.setText(currentChoices[index][0]);
-    };
-    choose(0);
-    let swapping=false;
-    swap.addEventListener("click",async()=>{
-      if(swapping)return;
-      if(!lifeCanAnimate(dish)){choose(index+1);return;}
-      swapping=true;
-      try{
-        await lifeMotion(dish,[{opacity:1},{opacity:0}],80);
-        if(!rhythmActive()||!dish.isConnected)return;
-        choose(index+1);
-        await lifeMotion(dish,[{opacity:0,transform:"translateY(3px)"},{opacity:1,transform:"translateY(0)"}],100);
-      }finally{swapping=false;}
     });
   }
   // 单一生活记录入口：日记留在今日主卡中，记录日常、感受与成长发现。

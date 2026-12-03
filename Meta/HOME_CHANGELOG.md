@@ -6,7 +6,9 @@
 
 ## 2026-12-03
 
-- **v2.185 补记 · 删除“最近活动”页签**：删除 Home.md 与 Demo/Home.md 顶部页签行里的“最近活动”（🎐）页签及其 openActivities／syncActivities 接线（本周活动侧栏视图保留，仍由 home-week-activities 渲染）；全文不再含“最近活动”；其余 4 个 DataviewJS 块逐字保留，四块静态语法核对通过。
+- **v2.185 补记 · 删除“最近活动”侧栏与训练/吃饭逻辑**：接上条，把 Home.md 与 Demo/Home.md 里剩下的“最近活动”侧栏（home-week-activities 视图，标题本身就是“最近活动”）整个删掉，并删掉 Meta/dataview/home-week-activities.js 与 Demo/Meta/dataview/home-week-activities.js；同时删除训练建议（dailyFitness／personalFitness、健身房计划读取与训练建议渲染）与吃饭灵感（每日三餐灵感读取、菜单解析与灵感轮换渲染）两块逻辑及相关数据加载；其余 4 个 DataviewJS 块逐字保留，四块静态语法核对通过。训练与吃饭改由 Muse 这边重新做，健身房计划与三餐灵感源文件保留不动。
+
+- **v2.185 补记 · 删除“最近活动”页签**：删除 Home.md 与 Demo/Home.md 顶部页签行里的“最近活动”（🎐）页签及其 openActivities／syncActivities 接线（当时侧栏视图暂留，后续一并删除）；其余 4 个 DataviewJS 块逐字保留，四块静态语法核对通过。
 
 - **v2.185 补记 · 删除残留的 feed 解析代码**：删除 Home.md 与 Demo/Home.md 编辑控制器 DataviewJS 里残留的 feed 专属代码（feedSourceShape 简讯解析正则、enhanceFeed 新闻渲染、refreshFeedShape 及相关分支），全文不再含“简讯”、feedSourceShape、data-callout="feed"；其余 4 个 DataviewJS 块、draw/seed/read callout 及探索控制器逐字保留，四块 DataviewJS 静态语法核对通过。
 
