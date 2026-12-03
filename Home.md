@@ -1,6 +1,6 @@
 ---
 cssclasses: workbench
-generated: 2026-12-01
+generated: 2026-12-03
 ---
 
 ```dataviewjs
@@ -20,7 +20,7 @@ await dv.view("Meta/dataview/home-everyday");
 await dv.view("Meta/dataview/home-explore");
 ```
 
-> [!draw] 🎴 今日抽卡
+> [!draw] 🃏 今日抽卡
 > #### 有钱人也不一定在用钱换时间
 > [[Notes/个人/日常/买时间这件事有钱人也没做对-关于金钱观的四条可查证据|买时间这件事有钱人也没做对]]
 > 1. 笔记用哪组百万富翁数据，反驳「有钱人觉得时间珍贵，所以会花钱换时间」这个印象？
