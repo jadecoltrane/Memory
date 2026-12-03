@@ -6,6 +6,8 @@
 
 ## 2026-12-03
 
+- **v2.186 · 删除今日计划手动编辑入口**：Home.md 与 Demo/Home.md 里今日计划改为只读——标题不再是编辑按钮，每条事项不再能点开编辑，没有安排时也不再出现添加按钮，整套今日编辑器（todayEdit／todayDraft／保存回写每周计划）一并删除；打勾标记完成、今日战果、写日记入口、本周重点编辑器不动；4 个 DataviewJS 块语法核对通过。改计划请去每周计划里改，日历同步不受影响。
+
 - **v2.185 补记 · 删除“最近活动”侧栏与训练/吃饭逻辑**：接上条，把 Home.md 与 Demo/Home.md 里剩下的“最近活动”侧栏（home-week-activities 视图，标题本身就是“最近活动”）整个删掉，并删掉 Meta/dataview/home-week-activities.js 与 Demo/Meta/dataview/home-week-activities.js；同时删除训练建议（dailyFitness／personalFitness、健身房计划读取与训练建议渲染）与吃饭灵感（每日三餐灵感读取、菜单解析与灵感轮换渲染）两块逻辑及相关数据加载；其余 4 个 DataviewJS 块逐字保留，四块静态语法核对通过。训练与吃饭改由 Muse 这边重新做，健身房计划与三餐灵感源文件保留不动。
 
 - **v2.185 补记 · 删除“最近活动”页签**：删除 Home.md 与 Demo/Home.md 顶部页签行里的“最近活动”（🎐）页签及其 openActivities／syncActivities 接线（当时侧栏视图暂留，后续一并删除）；其余 4 个 DataviewJS 块逐字保留，四块静态语法核对通过。

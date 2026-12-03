@@ -869,9 +869,7 @@ async function render(indexRefresh=false){
   const todayHead=todayPlan.createEl("div",{cls:"wb-today-head"});
   const todayTitle=todayHead.createEl("div",{cls:"wb-today-title-group wb-date-pair"});
   todayTitle.createEl("span",{cls:"wb-today-date wb-date-number",text:String(Number(cn.day)),attr:{"aria-label":String(Number(cn.day))+"日"}});
-  const todayTitleTrigger=todayTitle.createEl("button",{cls:"wb-life-subheading wb-today-plan-heading",text:"今日计划",attr:{
-    type:"button","aria-label":"编辑今日计划","aria-expanded":"false"
-  }});
+  todayTitle.createEl("span",{cls:"wb-life-subheading wb-today-plan-heading",text:"今日计划"});
   const todayRows=dayTasks.filter(r=>r[0]===nowDate);
   const weekRows=weekTasks.filter(r=>r[0]===weekMonday&&r.length>=3&&r.slice(2).some(Boolean));
   const todayEvents=todayRows.map((r,index)=>({text:r.slice(1).join("｜"),index})).filter(item=>item.text);
@@ -894,11 +892,7 @@ async function render(indexRefresh=false){
       const check=line.createEl("input",{cls:"wb-today-check",attr:{
         type:"checkbox","aria-label":"标记今日计划已完成："+text
       }});
-      const value=line.createEl("button",{cls:"wb-today-check-text wb-today-edit-entry",text,attr:{type:"button","aria-label":"编辑今日事项："+text}});
-      value.addEventListener("click",event=>{
-        event.preventDefault();event.stopPropagation();
-        openTodayEditor(index);
-      });
+      const value=line.createEl("span",{cls:"wb-today-check-text",text});
       todayCheckItems.push({text,check,line,value,index});
       check.addEventListener("click",e=>e.stopPropagation());
       check.addEventListener("keydown",e=>e.stopPropagation());
@@ -918,108 +912,12 @@ async function render(indexRefresh=false){
       });
     });
   }else{
-    todayEmpty=todayPreview.createEl("button",{cls:"wb-today-plan-empty wb-today-edit-entry",text:"今天没有提前安排",attr:{type:"button","aria-label":"添加今日事项"}});
-    todayEmpty.addEventListener("click",event=>{event.preventDefault();event.stopPropagation();openTodayEditor();});
+    todayEmpty=todayPreview.createEl("div",{cls:"wb-today-plan-empty",text:"今天没有提前安排"});
   }
 
-  const todayEdit=todayPlan.createEl("div",{cls:"wb-month-inline-edit wb-today-inline-edit"});
-  todayEdit.hidden=true;
-  const todayList=todayEdit.createEl("div",{cls:"wb-today-edit-list"});
-  const todayAdd=todayEdit.createEl("button",{cls:"wb-month-add-direction wb-today-add",text:"＋ 添加"});
-  todayAdd.type="button";
-  const todayError=todayEdit.createEl("div",{cls:"wb-month-edit-error",attr:{"aria-live":"polite"}});
-  const todayActions=todayEdit.createEl("div",{cls:"wb-month-inline-actions"});
-  const todayCancel=todayActions.createEl("button",{cls:"wb-month-cancel",text:"取消"});
-  const todaySave=todayActions.createEl("button",{cls:"wb-month-save",text:"保存"});
-  todayCancel.type="button";todaySave.type="button";
-
-  // 今日战果固定在编辑块之后：打开编辑时，编辑器始终位于战果上方。
+  // 今日战果：今日计划只读，改计划请去每周计划。
   const todayProgress=todayPlan.createEl("section",{cls:"wb-today-progress"});
   todayProgress.hidden=true;
-
-  let todayDraft=todayRows.map(r=>({text:r.slice(1).join("｜")}));
-  const cleanPlanText=value=>String(value||"").trim().replace(/[|\r\n]+/g,"；").slice(0,120);
-
-  const drawTodayDraft=()=>{
-    todayList.empty();
-    for(const item of todayDraft){
-      const wrap=todayList.createEl("div",{cls:"wb-month-inline-extra-row wb-today-edit-row"});
-      const field=wrap.createEl("label",{cls:"wb-today-edit-field"});
-      const input=field.createEl("input",{cls:"wb-month-goal-input wb-today-edit-input",attr:{
-        type:"text",maxlength:"120","aria-label":"今天事项"
-      }});
-      input.value=item.text;
-      input.addEventListener("input",()=>{item.text=input.value;todayError.setText("");});
-      const remove=wrap.createEl("button",{cls:"wb-month-inline-remove wb-today-remove",text:"×",attr:{"aria-label":"移除今天事项"}});
-      remove.type="button";
-      remove.addEventListener("click",()=>{
-        const at=todayDraft.indexOf(item);
-        if(at>=0)todayDraft.splice(at,1);
-        drawTodayDraft();
-      });
-    }
-  };
-  const resetTodayDraft=()=>{
-    todayDraft=todayRows.map(r=>({text:r.slice(1).join("｜")}));
-    todayError.setText("");
-    drawTodayDraft();
-  };
-  const openTodayEditor=(index=0)=>{
-    if(!todayEdit.hidden)return;
-    todayEdit.hidden=false;
-    todayPreview.hidden=true;
-    todayTitleTrigger.setAttribute("aria-expanded","true");
-    const inputs=todayList.querySelectorAll(".wb-today-edit-input");
-    const target=inputs[index]||inputs[0]||todayAdd;
-    target.focus({preventScroll:true});
-  };
-  const closeTodayEditor=()=>{
-    todayEdit.hidden=true;
-    todayPreview.hidden=false;
-    todayTitleTrigger.setAttribute("aria-expanded","false");
-  };
-  todayTitleTrigger.addEventListener("click",()=>{
-    if(todayEdit.hidden)openTodayEditor();
-    else{
-      resetTodayDraft();
-      closeTodayEditor();
-      todayTitleTrigger.focus({preventScroll:true});
-    }
-  });
-  // 提前构建输入节点；点击独立事项按钮时同步显示并聚焦对应真实输入，避免父层回落首行。
-  drawTodayDraft();
-  todayAdd.addEventListener("click",()=>{
-    todayDraft.push({text:""});
-    drawTodayDraft();
-    const inputs=todayList.querySelectorAll("input");
-    inputs[inputs.length-1]?.focus();
-  });
-  todayCancel.addEventListener("click",()=>{resetTodayDraft();closeTodayEditor();todayTitleTrigger.focus({preventScroll:true});});
-  todayEdit.addEventListener("keydown",e=>{
-    if(e.key==="Escape"){e.preventDefault();resetTodayDraft();closeTodayEditor();todayTitleTrigger.focus({preventScroll:true});}
-  });
-  todaySave.addEventListener("click",async()=>{
-    const nextToday=[...new Set(todayDraft.map(x=>cleanPlanText(x.text)).filter(Boolean))];
-    todaySave.disabled=true;todayCancel.disabled=true;todaySave.setAttribute("aria-busy","true");todaySave.setText("保存中…");
-    try{
-      const raw=await app.vault.read(weekFile);
-      const liveToday=list(raw,"确定日期").filter(r=>r[0]===nowDate);
-      if(JSON.stringify(liveToday)!==JSON.stringify(todayRows)){
-        throw Error("计划已由其他设备修改，请刷新首页后重新编辑。");
-      }
-      const allFixed=list(raw,"确定日期");
-      const fixedReplacement=nextToday.map(text=>[nowDate,text]);
-      const next=rewritePlanRows(raw,"确定日期",
-        replaceMatchingRows(allFixed,r=>r[0]===nowDate,fixedReplacement));
-      if(next!==raw)await app.vault.modify(weekFile,next);
-      new Notice("今日计划已保存",1600);
-      await render();
-    }catch(e){
-      todayError.setText(e.message?.startsWith("计划已由其他设备修改")?e.message:"保存失败，请检查同步后重试。");
-    }finally{
-      todaySave.disabled=false;todayCancel.disabled=false;todaySave.removeAttribute("aria-busy");todaySave.setText("保存");
-    }
-  });
 
   // 右侧是同一张白色总卡里的辅助信息列，不再单独包一张卡。
   const plansArea=draft.createEl("section",{cls:"wb-life-section wb-life-plan wb-life-support-panel"});
