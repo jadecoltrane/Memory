@@ -56,6 +56,7 @@ wbRenderScope.register(()=>{
   if(diaryState.owner===rhythmInstance){diaryState.sync=null;diaryState.owner=null;}
   if(rhythmRegistry.get(lifeContainer)===rhythmInstance){
     rhythmRegistry.delete(lifeContainer);
+    lifeContainer.querySelectorAll(":scope > .wb-diary-fab").forEach(node=>node.remove());
     root.remove();
   }
 });
@@ -318,8 +319,9 @@ async function render(indexRefresh=false){
       if(lifeMotions.get(el)===anim)lifeMotions.delete(el);
     }catch(_){}
   };
-  // 日记入口在 EVERYDAY 卡顶部；编辑器在下方全宽展开。
-  const diaryArea=draft.createEl("section",{cls:"wb-life-section wb-life-diary"});
+  // 写日记是页面右下角的悬浮按钮；编辑器在按钮上方浮层展开。
+  const diaryArea=lifeCore.ownerDocument.createElement("section");
+  diaryArea.className="wb-diary-fab";
   const diaryForm=diaryArea.createEl("div",{cls:"wb-diary-compose wb-today-diary"});
   const diaryToggle=diaryForm.createEl("button",{cls:"wb-life-quick-trigger"});
   diaryToggle.createEl("span",{cls:"wb-diary-trigger-main",text:"写日记 ✎"});
@@ -444,9 +446,10 @@ async function render(indexRefresh=false){
     }catch(e){}
   }
   if(thisRender!==renderSerial||!rhythmActive())return;
-  const goalArea=draft.createEl("section",{cls:"wb-life-plan-month wb-month-goals"});
-
-  const monthHead=goalArea.createEl("div",{cls:"wb-month-inline-head"});
+  const goalArea=draft.createEl("section",{cls:"wb-life-plan-month wb-month-goals wb-month-boards"});
+  // 月度块：方向文案保留在内；点月份或方向文字就地编辑。
+  const monthBoard=goalArea.createEl("div",{cls:"wb-month-board wb-month-board-month"});
+  const monthHead=monthBoard.createEl("div",{cls:"wb-month-inline-head"});
   const monthLabel=readable
     ?monthHead.createEl("button",{cls:"wb-life-subheading wb-month-label wb-month-label-trigger",attr:{
       type:"button","aria-label":"编辑"+Number(cn.month)+"月方向","aria-expanded":"false"
@@ -454,28 +457,34 @@ async function render(indexRefresh=false){
     :monthHead.createEl("div",{cls:"wb-life-subheading wb-month-label",attr:{"aria-label":Number(cn.month)+"月"}});
   monthLabel.createEl("span",{cls:"wb-date-number",text:String(Number(cn.month))});
   monthLabel.createEl("span",{text:"月"});
-  const monthBoardLink=monthHead.createEl("a",{cls:"wb-month-board-link wb-link-chevron",text:"月度看板",attr:{
+  monthHead.createEl("span",{cls:"wb-month-board-title",text:"月度看板"});
+  const monthPreview=monthBoard.createEl("div",{cls:"wb-month-preview"});
+  monthPreview.createEl("div",{cls:goals.main?"wb-month-main":"wb-growth-empty",
+    text:goals.main|| (readable?"这个月还没有设定方向，可以留白。":"月度方向数据暂时无法读取。")});
+  const monthBoardLink=monthBoard.createEl("a",{cls:"wb-month-board-link wb-link-chevron",text:"进入月度看板",attr:{
     href:"#","aria-label":"打开"+Number(cn.month)+"月月度看板"}});
   monthBoardLink.addEventListener("click",e=>{
     e.preventDefault();e.stopPropagation();
     app.workspace.openLinkText("Profile/月度生活看板.md","",false);
   });
-  const yearBoardLink=monthHead.createEl("a",{cls:"wb-month-board-link wb-link-chevron",text:"年度看板",attr:{
+  // 年度块：整块可点，进年度生活地图。
+  const yearBoard=goalArea.createEl("a",{cls:"wb-month-board wb-month-board-year",attr:{
     href:"#","aria-label":"打开年度看板"}});
-  yearBoardLink.addEventListener("click",e=>{
+  yearBoard.createEl("div",{cls:"wb-month-board-title",text:"年度看板"});
+  let yearTheme="";
+  try{
+    const themeRow=list(monthText||"","年度主题").find(row=>row[0]==="2027");
+    yearTheme=(themeRow?.[1]||"").trim();
+  }catch(e){}
+  yearBoard.createEl("div",{cls:yearTheme?"wb-month-board-theme":"wb-month-board-hint",
+    text:yearTheme||"打开年度生活地图"});
+  yearBoard.addEventListener("click",e=>{
     e.preventDefault();e.stopPropagation();
     app.workspace.openLinkText("Profile/2027年度生活地图.md","",false);
   });
-  const monthPreview=goalArea.createEl("div",{cls:"wb-month-preview"});
-  monthPreview.createEl("div",{cls:goals.main?"wb-month-main":"wb-growth-empty",
-    text:goals.main|| (readable?"这个月还没有设定方向，可以留白。":"月度方向数据暂时无法读取。")});
 
   if(readable){
-    goalArea.classList.add("wb-month-goals-clickable");
-    const editTrigger=goalArea.createEl("button",{cls:"wb-month-sticker-trigger",attr:{
-      "aria-label":"编辑"+Number(cn.month)+"月方向","aria-expanded":"false"}});
-    editTrigger.type="button";
-    const editForm=goalArea.createEl("div",{cls:"wb-month-inline-edit"});
+    const editForm=monthBoard.createEl("div",{cls:"wb-month-inline-edit"});
     editForm.hidden=true;
     editForm.createEl("div",{cls:"wb-month-inline-title",text:"编辑本月方向"});
     const mainLabel=editForm.createEl("label",{cls:"wb-month-inline-field"});
@@ -490,14 +499,12 @@ async function render(indexRefresh=false){
     cancel.type="button";save.type="button";
     const clean=value=>value.trim().replace(/[|\r\n]+/g,"；").slice(0,100);
     const closeEditor=()=>{
-      editForm.hidden=true;monthPreview.hidden=false;editTrigger.hidden=false;
-      editTrigger.setAttribute("aria-expanded","false");
+      editForm.hidden=true;monthPreview.hidden=false;
       monthLabel.setAttribute("aria-expanded","false");
     };
     const resetDraft=()=>{mainInput.value=goals.main;error.setText("");};
     const openEditor=()=>{
-      editForm.hidden=false;monthPreview.hidden=true;editTrigger.hidden=true;
-      editTrigger.setAttribute("aria-expanded","true");
+      editForm.hidden=false;monthPreview.hidden=true;
       monthLabel.setAttribute("aria-expanded","true");
       mainInput.focus();
     };
@@ -509,12 +516,12 @@ async function render(indexRefresh=false){
         monthLabel.focus({preventScroll:true});
       }
     };
-    editTrigger.addEventListener("click",openEditor);
     monthLabel.addEventListener("click",e=>{e.stopPropagation();toggleEditor();});
-    cancel.addEventListener("click",()=>{resetDraft();closeEditor();editTrigger.focus({preventScroll:true});});
+    monthPreview.addEventListener("click",()=>{if(editForm.hidden)openEditor();});
+    cancel.addEventListener("click",()=>{resetDraft();closeEditor();monthLabel.focus({preventScroll:true});});
     mainInput.addEventListener("input",()=>error.setText(""));
     editForm.addEventListener("keydown",e=>{
-      if(e.key==="Escape"){e.preventDefault();resetDraft();closeEditor();editTrigger.focus({preventScroll:true});}
+      if(e.key==="Escape"){e.preventDefault();resetDraft();closeEditor();monthLabel.focus({preventScroll:true});}
     });
     save.addEventListener("click",async()=>{
       const value=clean(mainInput.value);
@@ -533,7 +540,7 @@ async function render(indexRefresh=false){
       }finally{save.disabled=false;cancel.disabled=false;save.removeAttribute("aria-busy");save.setText("保存");}
     });
   }
-  // 单一生活记录入口：日记留在 EVERYDAY 卡顶部，记录日常、感受与成长发现。
+  // 单一生活记录入口：写日记在页面右下角，记录日常、感受与成长发现。
   diaryToggle.addEventListener("click",()=>{
     if(diaryState.saving)return;
     if(!diaryEditor.hidden){closeDiaryEditor();return;}
@@ -551,6 +558,8 @@ async function render(indexRefresh=false){
   syncDiaryUI();
   resetLifeBody();
   lifeCore.append(...draft.children);
+  dv.container.querySelectorAll(":scope > .wb-diary-fab").forEach(node=>node.remove());
+  dv.container.appendChild(diaryArea);
   diaryState.owner=rhythmInstance;diaryState.sync=syncDiaryUI;
   
   planInputs=nextInputs;

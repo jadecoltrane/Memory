@@ -410,22 +410,9 @@ const enhanceExplore=()=>{
 // 手机可能在首次成功后因切换视图/滚动而重新创建 Callout。只观察当前 Home 视图内
 // 有关三个模块的结构变化，合并到下一帧；处理自身 DOM 变更时暂停观察，避免自激循环。
 let editorialDisposed=false,editorialHost=null,editorialObserver=null,editorialFrame=0;
-// 单卡聚焦：保留三个真实渲染节点及其事件，不搬动 Markdown 或重建内容。
-const focusOptions=[["reunion","🎲 重逢","随机重逢"],["draw","🎴 抽卡","今日抽卡"],["read","📖 一读","今日一读"]];
-const focusKey="jade-home-explore-active";
-let focusActive="reunion";
-try{
-  const saved=window.localStorage.getItem(focusKey);
-  if(focusOptions.some(([key])=>key===saved))focusActive=saved;
-}catch(_){}
-let spreadSizer=null,spreadObserver=null,spreadWide=null,spreadViewportWide=null,spreadMarks=[],focusPanels=[],focusCards=[],focusSwitch=null,focusMotion=null;
+// 三个探索模块（重逢/抽卡/一读）同时展示，平分可用宽度；不再切换。
+let spreadSizer=null,spreadObserver=null,spreadWide=null,spreadViewportWide=null,spreadMarks=[];
 const clearSpread=()=>{
-  focusMotion?.cancel();focusMotion=null;
-  for(const {node} of focusPanels)node.classList.remove("wb-focus-off");
-  focusPanels=[];
-  for(const {node} of focusCards)node.classList.remove("wb-explore-focus-card","wb-focus-off");
-  focusCards=[];
-  focusSwitch?.remove();focusSwitch=null;
   for(const [node,cls] of spreadMarks)node.classList.remove(cls);
   spreadMarks=[];
 };
@@ -438,47 +425,6 @@ const spreadIsWide=sizer=>{
   if(!sizer||editorialMobile())return false;
   const style=sizer.ownerDocument.defaultView.getComputedStyle(sizer);
   return sizer.clientWidth-(parseFloat(style.paddingLeft)||0)-(parseFloat(style.paddingRight)||0)>=768;
-};
-// 目录只在宽屏创建标题行，直接读取真实节点（包括隐藏卡片），不读取摘要或复制内容。
-const syncFocusDirectory=()=>{
-  if(!spreadWide||!focusSwitch?.isConnected)return;
-  for(const {key,node} of focusPanels){
-    const btn=focusSwitch.querySelector('button[data-focus-key="'+key+'"]');
-    const line=btn?.querySelector(".wb-focus-directory-title");
-    if(!line)continue;
-    const heading=key==="reunion"?node.querySelector(".wb-reunion-note:not(.wb-reunion-outgoing) .wb-reunion-note-title"):
-      key==="draw"?(node.querySelector('.callout[data-callout="draw"] > .callout-content > ol > li:first-child')||node.querySelector('.callout[data-callout="draw"] > .callout-content > h4')):
-      node.querySelector('.callout[data-callout="'+key+'"] > .callout-content > h4');
-    const value=(heading?.textContent||"").replace(/\s+/g," ").trim();
-    if(line.textContent!==value)line.textContent=value;
-    if(line.getAttribute("title")!==value)line.setAttribute("title",value);
-  }
-};
-const activateExplore=(key,animate=false)=>{
-  if(!focusPanels.some(item=>item.key===key))return;
-  const changed=focusActive!==key;
-  focusActive=key;
-  try{window.localStorage.setItem(focusKey,key);}catch(_){}
-  focusMotion?.cancel();focusMotion=null;
-  for(const {key:id,node} of focusPanels)node.classList.toggle("wb-focus-off",id!==key);
-  // 单卡显隐直接作用于原始 Callout；不依赖 Obsidian 的动态包装结构。
-  for(const {key:id,node} of focusCards){
-    node.classList.add("wb-explore-focus-card");
-    node.classList.toggle("wb-focus-off",id!==key);
-  }
-  for(const btn of focusSwitch?.querySelectorAll("button[data-focus-key]")||[]){
-    const selected=btn.dataset.focusKey===key;
-    btn.setAttribute("aria-pressed",String(selected));
-  }
-  const panel=focusPanels.find(item=>item.key===key)?.node;
-  if(changed&&panel)notifyReadingLayout(panel);
-  if(changed&&animate&&panel?.animate&&!panel.ownerDocument.defaultView?.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches){
-    try{
-      const animation=panel.animate([{opacity:0.55},{opacity:1}],{duration:180,easing:"ease-out"});
-      focusMotion=animation;
-      animation.finished.then(()=>{if(focusMotion===animation)focusMotion=null;},()=>{});
-    }catch(_){}
-  }
 };
 const syncSpreadLayout=()=>{
   const sizer=dv.container.closest(".markdown-preview-sizer");
@@ -497,8 +443,7 @@ const syncSpreadLayout=()=>{
   const preferWide=spreadIsWide(sizer);
   spreadViewportWide=preferWide;
   const reunion=dv.container.querySelector(":scope > .wb-reunion-section");
-  const heading=dv.container.querySelector(":scope > .wb-explore-only-heading");
-  if(!reunion||!heading)return;
+  if(!reunion)return;
   const chain=[];
   for(let node=dv.container;node&&node!==sizer;node=node.parentElement)chain.push(node);
   const top=chain[chain.length-1];
@@ -515,33 +460,12 @@ const syncSpreadLayout=()=>{
   const distinctWrappers=rows.every(row=>row.wrapper&&row.wrapper!==top)&&
     new Set(rows.map(row=>row.wrapper)).size===2;
   spreadWide=preferWide&&distinctWrappers;
-  const focusRows=rows.map(({kind,wrapper,card})=>({kind,wrapper:distinctWrappers?wrapper:card}));
-  const next=[[sizer,"wb-magazine-spread"],[sizer,spreadWide?"wb-spread-wide":"wb-spread-compact"],...chain.map(node=>[node,"wb-spread-pass"]),[heading,"wb-spread-heading"],[reunion,"wb-spread-reunion"],...focusRows.flatMap(({kind,wrapper})=>[[wrapper,"wb-spread-row"],[wrapper,"wb-spread-"+kind]])];
-  if(focusSwitch?.isConnected&&next.length===spreadMarks.length&&next.every(([node,cls],i)=>node===spreadMarks[i][0]&&cls===spreadMarks[i][1]&&node.classList.contains(cls))){
-    activateExplore(focusActive);
-    syncFocusDirectory();
-    return;
-  }
-  const hadFocus=focusSwitch?.contains(sizer.ownerDocument.activeElement);
+  const spreadRows=rows.map(({kind,wrapper,card})=>({kind,wrapper:distinctWrappers?wrapper:card}));
+  const next=[[sizer,"wb-magazine-spread"],[sizer,spreadWide?"wb-spread-wide":"wb-spread-compact"],...chain.map(node=>[node,"wb-spread-pass"]),[reunion,"wb-spread-reunion"],...spreadRows.flatMap(({kind,wrapper})=>[[wrapper,"wb-spread-row"],[wrapper,"wb-spread-"+kind]])];
+  if(next.length===spreadMarks.length&&next.every(([node,cls],i)=>node===spreadMarks[i][0]&&cls===spreadMarks[i][1]&&node.classList.contains(cls)))return;
   clearSpread();
   spreadMarks=next;
   for(const [node,cls] of spreadMarks)node.classList.add(cls);
-  focusPanels=[{key:"reunion",node:reunion},...focusRows.map(({kind,wrapper})=>({key:kind,node:wrapper}))];
-  focusCards=rows.map(({kind,card})=>({key:kind,node:card}));
-  focusSwitch=dv.container.createEl("nav",{cls:"wb-focus-switcher",attr:{"aria-label":"今日探索切换"}});
-  // 紧凑文档流直接使用正确 DOM 顺序，不依赖宿主包装节点的 flex/order。
-  dv.container.insertBefore(focusSwitch,reunion);
-  for(const [key,label,fullLabel] of focusOptions){
-    const btn=focusSwitch.createEl("button",{cls:"wb-focus-switch",text:spreadWide?"":label,attr:{type:"button","data-focus-key":key,"aria-label":fullLabel,"aria-pressed":"false",title:fullLabel}});
-    if(spreadWide){
-      btn.createEl("span",{cls:"wb-focus-directory-label",text:label.split(" ")[0]+" "+fullLabel});
-      btn.createEl("span",{cls:"wb-focus-directory-title"});
-    }
-    btn.onclick=event=>{event.preventDefault();event.stopPropagation();activateExplore(key,true);};
-  }
-  activateExplore(focusActive);
-  syncFocusDirectory();
-  if(hadFocus)focusSwitch.querySelector('button[aria-pressed="true"]')?.focus({preventScroll:true});
 };
 const editorialOwner=Symbol.for("jade.home.editorial.controller");
 const isEditorialMutation=record=>{
@@ -866,8 +790,6 @@ const bindReunionSwipe = () => {
     reunionWrap.querySelectorAll(".wb-reunion-outgoing").forEach(node=>node.remove());
   });
 };
-// 双端共用今日探索眉题；默认重逢，syncSpreadLayout 负责单卡聚焦。
-dv.container.createEl("div", { cls: "wb-explore-heading wb-explore-only-heading", text: "TODAY'S EXPLORATION" });
 const reunionSection = dv.container.createEl("section", { cls: "wb-explore wb-reunion-section", attr: {"aria-label":"随机重逢"} });
 const reunionWrap = reunionSection.createEl("div", { cls: "wb-reunion-note-wrap" });
 // 背纸是真实独立 DOM 节点，不依赖负 z-index 或主题伪元素。
@@ -906,7 +828,6 @@ const ensureInitialReunion=()=>{
     initialReunionLoading=false;
     initialReunionReady=true;
     reunionEl.removeAttribute("aria-busy");
-    if(!reunionDisposed&&!editorialDisposed)syncFocusDirectory();
   });
 };
 ensureInitialReunion();
@@ -927,7 +848,6 @@ queueEditorial();
       checking=true;
       try{
         await renderReunion(reunionEl,false,-1,0,true);
-        if(!reunionDisposed)syncFocusDirectory();
       }catch(e){console.warn("Home 重逢刷新失败，保留当前内容",e);}
       finally{checking=false;}
     };
