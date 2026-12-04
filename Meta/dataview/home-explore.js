@@ -410,13 +410,56 @@ const enhanceExplore=()=>{
 // 手机可能在首次成功后因切换视图/滚动而重新创建 Callout。只观察当前 Home 视图内
 // 有关三个模块的结构变化，合并到下一帧；处理自身 DOM 变更时暂停观察，避免自激循环。
 let editorialDisposed=false,editorialHost=null,editorialObserver=null,editorialFrame=0;
-// 三个探索模块（重逢/抽卡/一读）同时展示，平分可用宽度；不再切换。
+// 探索三卡改回 Tab 切换：一次只显示一张；不恢复 TODAY'S EXPLORATION 眉题。
+// 默认选中“重逢”，sessionStorage 保留当前会话选择。
+const EXPLORE_TAB_KEY="wb-explore-active-tab";
+const EXPLORE_TABS=[
+  {id:"reunion",icon:"🎲",label:"重逢"},
+  {id:"draw",icon:"🎴",label:"抽卡"},
+  {id:"read",icon:"📖",label:"一读"},
+];
+let activeExploreTab=(()=>{
+  try{
+    const saved=window.sessionStorage.getItem(EXPLORE_TAB_KEY);
+    if(EXPLORE_TABS.some(t=>t.id===saved))return saved;
+  }catch(_){}
+  return "reunion";
+})();
+let exploreTargets={};
+const exploreTabButtons=new Map();
+const applyExploreTab=(id,animate=false)=>{
+  if(!EXPLORE_TABS.some(t=>t.id===id))return;
+  activeExploreTab=id;
+  try{window.sessionStorage.setItem(EXPLORE_TAB_KEY,id);}catch(_){}
+  for(const [tabId,btn] of exploreTabButtons){
+    const on=tabId===id;
+    btn.classList.toggle("is-active",on);
+    btn.setAttribute("aria-selected",String(on));
+    btn.tabIndex=on?0:-1;
+  }
+  for(const [tabId,el] of Object.entries(exploreTargets)){
+    if(!el)continue;
+    const on=tabId===id;
+    el.classList.toggle("wb-focus-off",!on);
+    el.hidden=!on;
+    if(on&&animate){
+      el.classList.remove("wb-focus-in");
+      void el.offsetWidth;
+      el.classList.add("wb-focus-in");
+    }
+  }
+};
 let spreadSizer=null,spreadObserver=null,spreadWide=null,spreadViewportWide=null,spreadMarks=[];
 const clearSpread=()=>{
   for(const [node,cls] of spreadMarks)node.classList.remove(cls);
   spreadMarks=[];
 };
 const detachSpread=()=>{
+  for(const el of Object.values(exploreTargets)){
+    if(!el)continue;
+    el.classList.remove("wb-focus-off");
+    el.hidden=false;
+  }
   clearSpread();
   spreadObserver?.disconnect();spreadObserver=null;
   spreadSizer=null;spreadWide=null;spreadViewportWide=null;
@@ -466,10 +509,17 @@ const syncSpreadLayout=()=>{
   clearSpread();
   spreadMarks=next;
   for(const [node,cls] of spreadMarks)node.classList.add(cls);
+  exploreTargets={
+    reunion,
+    draw:spreadRows.find(r=>r.kind==="draw")?.wrapper,
+    read:spreadRows.find(r=>r.kind==="read")?.wrapper,
+  };
+  applyExploreTab(activeExploreTab,false);
 };
 const editorialOwner=Symbol.for("jade.home.editorial.controller");
 const isEditorialMutation=record=>{
   const target=record.target.nodeType===1?record.target:record.target.parentElement;
+  if(target?.closest(".wb-explore-tabs"))return false;
   // 旧阅读控件迟到时重新迁移；正常来源链接和分页变化不触发重新初始化。
   if(target?.closest('.callout[data-callout="read"]')&&[...record.addedNodes].some(node=>node.nodeType===1&&(node.matches(".wb-reading-controls,.wb-reading-toggle,.wb-explore-native")||node.querySelector(".wb-reading-controls,.wb-reading-toggle,.wb-explore-native"))))return true;
   if(target?.closest(".wb-explore-native,.wb-draw-answer-toggle,.wb-ticket-stub,.wb-seed-sources,.wb-draw-answer-panel,.wb-reading-excerpt,.wb-reading-footer"))return false;
@@ -790,6 +840,22 @@ const bindReunionSwipe = () => {
     reunionWrap.querySelectorAll(".wb-reunion-outgoing").forEach(node=>node.remove());
   });
 };
+// 切换栏直接建在 dv.container 里、重逢卡之前；不建 TODAY'S EXPLORATION 眉题。
+const exploreTabBar=dv.container.createEl("div",{
+  cls:"wb-explore-tabs",
+  attr:{role:"tablist","aria-label":"探索切换"}
+});
+for(const tab of EXPLORE_TABS){
+  const btn=exploreTabBar.createEl("button",{
+    cls:"wb-explore-tab",
+    attr:{type:"button",role:"tab","data-tab":tab.id,"aria-selected":"false"}
+  });
+  btn.createEl("span",{cls:"wb-explore-tab-icon",text:tab.icon,attr:{"aria-hidden":"true"}});
+  btn.createEl("span",{cls:"wb-explore-tab-label",text:tab.label});
+  btn.addEventListener("click",()=>{if(activeExploreTab!==tab.id)applyExploreTab(tab.id,true);});
+  exploreTabButtons.set(tab.id,btn);
+}
+applyExploreTab(activeExploreTab,false);
 const reunionSection = dv.container.createEl("section", { cls: "wb-explore wb-reunion-section", attr: {"aria-label":"随机重逢"} });
 const reunionWrap = reunionSection.createEl("div", { cls: "wb-reunion-note-wrap" });
 // 背纸是真实独立 DOM 节点，不依赖负 z-index 或主题伪元素。

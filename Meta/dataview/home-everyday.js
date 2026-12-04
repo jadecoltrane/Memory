@@ -26,19 +26,13 @@ try {
 } catch (error) {
   console.warn("Home double-tap protection unavailable",error);
 }
-// 🌿 生活节奏：月度方向、近期书签与写日记；近期书签自动呈现已有笔记，不推断进步结论。
+// 🌿 生活节奏：月度方向、近期书签；近期书签自动呈现已有笔记，不推断进步结论。
 const MONTH_GOAL_SOURCE="Profile/2027年度生活地图.md";
 // 每个可见/编辑视图各自管理生活卡，避免共用 workspace-leaf 的隐藏视图抢走根节点。
 // Obsidian 可能先执行 DataviewJS、随后才把容器接入 DOM，不能用 isConnected 阻止首次渲染。
 // 在当前容器创建生活卡，避免复用其他视图的 DOM。
-const rhythmHost=dv.container.closest(".markdown-preview-view.workbench, .markdown-source-view.workbench")||
-  dv.container.closest(".workspace-leaf")||dv.container;
 const rhythmRegistry=window.__jadeWorkbenchRhythmRoots||
   (window.__jadeWorkbenchRhythmRoots=new WeakMap());
-// 日记编辑状态仅在同一阅读/编辑视图的内存中保留，跨 Dataview 重绘恢复。
-const diaryRegistry=window.__jadeWorkbenchDiaryDrafts||(window.__jadeWorkbenchDiaryDrafts=new WeakMap());
-let diaryState=diaryRegistry.get(rhythmHost);
-if(!diaryState){diaryState={open:false,text:"",status:"",path:"",saving:false,sync:null,owner:null};diaryRegistry.set(rhythmHost,diaryState);}
 const lifeContainer=dv.container;
 for(const child of [...lifeContainer.children])if(child.classList.contains("wb-habits"))child.remove();
 const root=dv.container.createEl("div",{cls:"wb-habits"});
@@ -53,10 +47,8 @@ const rhythmInstance={root};
 rhythmRegistry.set(lifeContainer,rhythmInstance);
 const rhythmActive=()=>wbRenderScope.active&&rhythmRegistry.get(lifeContainer)===rhythmInstance;
 wbRenderScope.register(()=>{
-  if(diaryState.owner===rhythmInstance){diaryState.sync=null;diaryState.owner=null;}
   if(rhythmRegistry.get(lifeContainer)===rhythmInstance){
     rhythmRegistry.delete(lifeContainer);
-    lifeContainer.querySelectorAll(":scope > .wb-diary-fab").forEach(node=>node.remove());
     root.remove();
   }
 });
@@ -319,123 +311,6 @@ async function render(indexRefresh=false){
       if(lifeMotions.get(el)===anim)lifeMotions.delete(el);
     }catch(_){}
   };
-  // 写日记是页面右下角的悬浮按钮；编辑器在按钮上方浮层展开。
-  const diaryArea=lifeCore.ownerDocument.createElement("section");
-  diaryArea.className="wb-diary-fab";
-  const diaryForm=diaryArea.createEl("div",{cls:"wb-diary-compose wb-today-diary"});
-  const diaryToggle=diaryForm.createEl("button",{cls:"wb-life-quick-trigger"});
-  diaryToggle.createEl("span",{cls:"wb-diary-trigger-main",text:"写日记 ✎"});
-  diaryToggle.type="button";diaryToggle.setAttribute("aria-expanded","false");
-  const diaryEditor=diaryForm.createEl("div",{cls:"wb-diary-editor wb-life-quick-panel"});
-  diaryEditor.hidden=true;
-  const diaryInput=diaryEditor.createEl("textarea",{attr:{
-    rows:"3",placeholder:"今天发生了什么？有什么心情、发现或变化？","aria-label":"今日日记"
-  }});
-  const diaryActions=diaryEditor.createEl("div",{cls:"wb-month-inline-actions"});
-  const diaryCancel=diaryActions.createEl("button",{cls:"wb-month-cancel",text:"取消",attr:{type:"button"}});
-  const diarySave=diaryActions.createEl("button",{cls:"wb-month-save",text:"保存",attr:{type:"button"}});
-  const diaryFeedback=diaryEditor.createEl("div",{cls:"wb-diary-feedback"});
-  const diaryStatus=diaryFeedback.createEl("div",{cls:"wb-diary-status",attr:{"aria-live":"polite"}});
-  const diaryLink=diaryFeedback.createEl("a",{cls:"wb-rhythm-link wb-diary-open wb-link-chevron",text:"查看当日日记",attr:{href:"#"}});
-  diaryLink.hidden=true;
-  diaryLink.addEventListener("click",e=>{e.preventDefault();if(diaryState.path)app.workspace.openLinkText(diaryState.path,"/",false);});
-  const syncDiaryUI=()=>{
-    diaryEditor.hidden=!diaryState.open;
-    diaryToggle.setAttribute("aria-expanded",String(diaryState.open));
-    if(diaryInput.value!==diaryState.text)diaryInput.value=diaryState.text;
-    if(diaryStatus.textContent!==diaryState.status)diaryStatus.setText(diaryState.status);
-    diaryLink.hidden=!diaryState.path;
-    diarySave.disabled=diaryState.saving;diaryCancel.disabled=diaryState.saving;diaryToggle.disabled=diaryState.saving;diaryInput.readOnly=diaryState.saving;
-    if(diaryState.saving)diarySave.setAttribute("aria-busy","true");else diarySave.removeAttribute("aria-busy");
-    diarySave.setText(diaryState.saving?"保存中…":"保存");
-  };
-  diaryInput.addEventListener("input",()=>{if(!diaryState.saving)diaryState.text=diaryInput.value;});
-  const closeDiaryEditor=(discard=false)=>{
-    if(diaryState.saving)return;
-    if(discard){diaryState.text="";diaryState.status="";diaryState.path="";}
-    diaryState.open=false;
-    syncDiaryUI();
-    diaryToggle.focus({preventScroll:true});
-  };
-  diaryCancel.addEventListener("click",()=>closeDiaryEditor(true));
-  const beijingDay=()=>{
-    const parts=Object.fromEntries(new Intl.DateTimeFormat("en-US",{
-      timeZone:"Asia/Shanghai",year:"numeric",month:"2-digit",day:"2-digit"
-    }).formatToParts(new Date()).filter(p=>p.type!=="literal").map(p=>[p.type,p.value]));
-    return [parts.year,parts.month,parts.day].join("-");
-  };
-  // 有日期段就追加到段末；没有则按日期插入，旧日记不覆盖、不重写。
-  const insertDiary=(raw,date,entry)=>{
-    const heading="## "+date;
-    const found=new RegExp("^## "+date+"[ \\t]*$","m").exec(raw);
-    const dates=/^## (\d{4}-\d{2}-\d{2})[ \t]*$/gm;
-    if(found){
-      const start=found.index+found[0].length; dates.lastIndex=start;
-      const next=dates.exec(raw),end=next?next.index:raw.length;
-      const existing=raw.slice(start,end).replace(/\n*$/,"");
-      return raw.slice(0,start)+existing+"\n\n"+entry+"\n\n"+raw.slice(end);
-    }
-    let match;
-    while((match=dates.exec(raw))!==null){
-      if(match[1]>date){
-        const before=raw.slice(0,match.index).replace(/\n*$/,"");
-        return before+(before?"\n\n":"")+heading+"\n\n"+entry+"\n\n"+raw.slice(match.index);
-      }
-    }
-    const before=raw.replace(/\n*$/,"");
-    return before+(before?"\n\n":"")+heading+"\n\n"+entry+"\n";
-  };
-  const diaryPathFor=date=>({folder:"Diary/"+date.slice(0,4),path:"Diary/"+date.slice(0,4)+"/"+date.slice(0,7)+".md"});
-  const ensureDiaryFile=async(date,entry)=>{
-    if(typeof app.vault.process!=="function")throw Error("Vault.process unavailable");
-    const {folder,path}=diaryPathFor(date);
-    if(!app.vault.getAbstractFileByPath(folder)){
-      try{await app.vault.createFolder(folder);}
-      catch(e){if(!app.vault.getAbstractFileByPath(folder))throw e;}
-    }
-    let file=app.vault.getAbstractFileByPath(path),state="added";
-    const write=raw=>{
-      const heading="## "+date;
-      const found=new RegExp("^## "+date+"[ \\t]*$","m").exec(raw);
-      if(found){
-        const dates=/^## (\d{4}-\d{2}-\d{2})[ \t]*$/gm;
-        const start=found.index+found[0].length;dates.lastIndex=start;
-        const next=dates.exec(raw),end=next?next.index:raw.length;
-        const section=raw.slice(start,end);
-        if(section.split(/\r?\n/).some(line=>line.trim()===entry.trim())){
-          state="exists";return raw;
-        }
-      }
-      return insertDiary(raw,date,entry);
-    };
-    if(!file){
-      try{file=await app.vault.create(path,write(""));}catch(e){
-        file=app.vault.getAbstractFileByPath(path);
-        if(!file)throw e;
-        await app.vault.process(file,write);
-      }
-    }else await app.vault.process(file,write);
-    return {state,path};
-  };
-
-  diarySave.addEventListener("click",async()=>{
-    const entry=diaryInput.value;
-    if(diaryState.saving||!entry.trim())return;
-    diaryState.text=entry;diaryState.saving=true;diaryState.status="保存中…";diaryState.path="";
-    syncDiaryUI();
-    try{
-      const date=beijingDay();
-      const {path}=await ensureDiaryFile(date,entry);
-      diaryState.text="";diaryState.status="✓ 已保存，可继续写。";diaryState.path=path;
-      new Notice("日记已保存",1600);
-    }catch(e){
-      diaryState.status="保存失败，文字仍在输入框。请重试。";
-    }finally{
-      diaryState.saving=false;
-      // 写入可能已触发 Dataview 重绘；只回显当前已接管的编辑器。
-      diaryState.sync?.();
-    }
-  });
   // 月度层只保留一个方向。
   const monthKey=nowDate.slice(0,7);
   let goals={main:""},readable=false;
@@ -456,14 +331,13 @@ async function render(indexRefresh=false){
     }})
     :monthHead.createEl("div",{cls:"wb-life-subheading wb-month-label",attr:{"aria-label":Number(cn.month)+"月"}});
   monthLabel.createEl("span",{cls:"wb-date-number",text:String(Number(cn.month))});
-  monthLabel.createEl("span",{text:"月"});
-  monthHead.createEl("span",{cls:"wb-month-board-title",text:"月度看板"});
+  monthLabel.createEl("span",{text:"月 · 月度看板"});
   const monthPreview=monthBoard.createEl("div",{cls:"wb-month-preview"});
   monthPreview.createEl("div",{cls:goals.main?"wb-month-main":"wb-growth-empty",
     text:goals.main|| (readable?"这个月还没有设定方向，可以留白。":"月度方向数据暂时无法读取。")});
-  const monthBoardLink=monthBoard.createEl("a",{cls:"wb-month-board-link wb-link-chevron",text:"进入月度看板",attr:{
-    href:"#","aria-label":"打开"+Number(cn.month)+"月月度看板"}});
-  monthBoardLink.addEventListener("click",e=>{
+  const monthBoardJump=monthHead.createEl("a",{cls:"wb-month-board-jump wb-link-chevron wb-meta-icon-action",attr:{
+    href:"#","aria-label":"打开"+Number(cn.month)+"月月度看板",title:"进入月度看板"}});
+  monthBoardJump.addEventListener("click",e=>{
     e.preventDefault();e.stopPropagation();
     app.workspace.openLinkText("Profile/月度生活看板.md","",false);
   });
@@ -484,7 +358,7 @@ async function render(indexRefresh=false){
   });
 
   if(readable){
-    const editForm=monthBoard.createEl("div",{cls:"wb-month-inline-edit"});
+    const editForm=goalArea.createEl("div",{cls:"wb-month-inline-edit"});
     editForm.hidden=true;
     editForm.createEl("div",{cls:"wb-month-inline-title",text:"编辑本月方向"});
     const mainLabel=editForm.createEl("label",{cls:"wb-month-inline-field"});
@@ -540,27 +414,11 @@ async function render(indexRefresh=false){
       }finally{save.disabled=false;cancel.disabled=false;save.removeAttribute("aria-busy");save.setText("保存");}
     });
   }
-  // 单一生活记录入口：写日记在页面右下角，记录日常、感受与成长发现。
-  diaryToggle.addEventListener("click",()=>{
-    if(diaryState.saving)return;
-    if(!diaryEditor.hidden){closeDiaryEditor();return;}
-    diaryState.open=true;syncDiaryUI();
-  });
-  diaryEditor.addEventListener("keydown",e=>{
-    if(e.key==="Escape"&&!e.isComposing&&!diaryState.saving){
-      e.preventDefault();
-      closeDiaryEditor(true);
-    }
-  });
 
   if(thisRender!==renderSerial||!rhythmActive())return;
   // 同一同步提交内保留稳定页签、替换已完整构建的栏目；不主动写 scrollTop。
-  syncDiaryUI();
   resetLifeBody();
   lifeCore.append(...draft.children);
-  dv.container.querySelectorAll(":scope > .wb-diary-fab").forEach(node=>node.remove());
-  dv.container.appendChild(diaryArea);
-  diaryState.owner=rhythmInstance;diaryState.sync=syncDiaryUI;
   
   planInputs=nextInputs;
   lastRenderedDate=nowDate;
