@@ -1,7 +1,7 @@
 // Home 阅读模式统一防双击误入编辑；窗口级捕获、精确限定 Home 阅读 DOM，引用计数清理。
 (() => {
   const view=input?.container?.ownerDocument?.defaultView,component=input?.component;
-  if(!view||!component?.register||!["Home.md","Demo/Home.md"].includes(input?.path))return;
+  if(!view||!component?.register||input?.path!=="Home.md")return;
   const key=Symbol.for("jade.home.reading.doubletap.guard.v3");
   const registered=component[key]??(component[key]=new Set());
   if(registered.has(view))return;

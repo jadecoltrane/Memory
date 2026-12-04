@@ -449,7 +449,7 @@ def check_dataviewjs_blocks(path: Path) -> None:
 
 
 def check_home_exploration_callouts(path: Path) -> None:
-    """Home 的三个探索 Callout 必须分别成块；连续引用行会让后两张卡变成普通正文。"""
+    """Home 的两个探索 Callout 必须分别成块；连续引用行会让后一张卡变成普通正文；延伸已移出首页，[!seed] 不得出现。"""
     rel = path.relative_to(ROOT).as_posix()
     lines = strip_markdown_code(path.read_text(encoding="utf-8")).splitlines()
     found = {"draw": [], "seed": [], "read": []}
@@ -459,16 +459,23 @@ def check_home_exploration_callouts(path: Path) -> None:
             continue
         kind = match.group(1)
         found[kind].append(i + 1)
+        if kind == "seed":
+            continue
         if i == 0 or lines[i - 1].strip():
             errors.append(
                 f"{rel}:{i + 1}: [!{kind}] 前缺少完整空行——"
                 "相邻的 > 引用段会把后续 Callout 吞进上一段正文，导致折叠失效。"
             )
-    for kind, positions in found.items():
-        if len(positions) != 1:
+    for kind in ("draw", "read"):
+        if len(found[kind]) != 1:
             errors.append(
-                f"{rel}: 首页探索区必须恰有一个 [!{kind}]，实际找到 {len(positions)} 个。"
+                f"{rel}: 首页探索区必须恰有一个 [!{kind}]，实际找到 {len(found[kind])} 个。"
             )
+    if found["seed"]:
+        errors.append(
+            f"{rel}: 首页探索区不再保留 [!seed]（延伸全文改去推送流），"
+            f"实际找到 {len(found['seed'])} 个（第 {found['seed'][0]} 行）。"
+        )
 
 
 PLACEHOLDER_PATTERNS = (
@@ -482,12 +489,6 @@ HOME_EXPECTED_VIEWS = (
     "Meta/dataview/home-header",
     "Meta/dataview/home-everyday",
     "Meta/dataview/home-explore",
-)
-DEMO_HOME_EXPECTED_VIEWS = (
-    "Demo/Meta/dataview/home-diagnostics",
-    "Demo/Meta/dataview/home-header",
-    "Demo/Meta/dataview/home-everyday",
-    "Demo/Meta/dataview/home-explore",
 )
 DV_VIEW_CALL_RE = re.compile(r'await\s+dv\.view\(\s*["\']([^"\']+)["\']')
 
@@ -506,7 +507,7 @@ def check_placeholder_corruption(path: Path) -> None:
 
 
 def check_home_dataview_views(path: Path, expected_views: tuple[str, ...]) -> None:
-    """校验 Home/Demo 的 4 个 dataviewjs 块数量、顺序、目标视图及目标文件存在性。"""
+    """校验 Home 的 4 个 dataviewjs 块数量、顺序、目标视图及目标文件存在性。"""
     rel = path.relative_to(ROOT).as_posix()
     blocks = re.findall(r"```dataviewjs\n(.*?)```", path.read_text(encoding="utf-8"), re.S)
     if len(blocks) != len(expected_views):
@@ -528,7 +529,7 @@ def check_home_dataview_views(path: Path, expected_views: tuple[str, ...]) -> No
 
 def check_dataview_js_files() -> None:
     """校验外部 dataview JS 视图不以行注释结尾且不含占位符截断标记。"""
-    for rel_dir in ("Meta/dataview", "Demo/Meta/dataview"):
+    for rel_dir in ("Meta/dataview",):
         dv_dir = ROOT / rel_dir
         if not dv_dir.is_dir():
             continue
@@ -563,11 +564,11 @@ def collect_defined_css_vars() -> set[str]:
     if snippet_dir.is_dir():
         for p in sorted(snippet_dir.glob("*.css")):
             defined.update(css_def.findall(strip_css_comments(p.read_text(encoding="utf-8"))))
-    for rel in ("Home.md", "Demo/Home.md"):
+    for rel in ("Home.md",):
         p = ROOT / rel
         if p.exists():
             defined.update(js_set.findall(p.read_text(encoding="utf-8")))
-    for rel_dir in ("Meta/dataview", "Demo/Meta/dataview"):
+    for rel_dir in ("Meta/dataview",):
         dv_dir = ROOT / rel_dir
         if dv_dir.is_dir():
             for p in sorted(dv_dir.glob("*.js")):
@@ -635,12 +636,6 @@ def main():
             if name == "Home.md":
                 check_home_dataview_views(p, HOME_EXPECTED_VIEWS)
                 check_home_exploration_callouts(p)
-    demo_home = ROOT / "Demo" / "Home.md"
-    if demo_home.exists():
-        check_placeholder_corruption(demo_home)
-        check_dataviewjs_blocks(demo_home)
-        check_home_dataview_views(demo_home, DEMO_HOME_EXPECTED_VIEWS)
-        check_home_exploration_callouts(demo_home)
 
     for w in warnings:
         print(f"⚠️  {w}")

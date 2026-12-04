@@ -8,7 +8,7 @@ try {
 // 探索的独立渲染控制器；仅当前 Home 视图，不依赖统计或随机笔记数据。
 const editorialRoot=()=>dv.container.closest(".workbench")||
   dv.container.closest(".workspace-leaf")||dv.container;
-const editorialSelector='.callout[data-callout="draw"],.callout[data-callout="seed"],.callout[data-callout="read"]';
+const editorialSelector='.callout[data-callout="draw"],.callout[data-callout="read"]';
 const editorialMobile=()=>Boolean(
   app.isMobile===true||document.body.classList.contains("is-mobile")||
   (window.matchMedia?.("(hover: none) and (pointer: coarse)")?.matches&&window.innerWidth<=600)
@@ -272,7 +272,7 @@ const syncExploreSources=(content,body,kind)=>{
     if(sources.previousElementSibling!==body)body.after(sources);
   }
 };
-// 一读预览保留行内链接的可读性与跳转，延伸保持纯文本；仅复制必要属性，不复制控件、ID 或事件。
+// 一读预览保留行内链接的可读性与跳转；仅复制必要属性，不复制控件、ID 或事件。
 const buildReadingExcerpt=(body,preview,kind)=>{
   const doc=body.ownerDocument,draft=doc.createElement("div");
   const walk=node=>{
@@ -357,7 +357,7 @@ const bindExploreReading=(card,content,body,kind)=>{
   bindCardReadingClick(card);
 };
 const enhanceExplore=()=>{
-  for(const kind of ["draw","seed","read"]){
+  for(const kind of ["draw","read"]){
     for(const card of editorialRoot().querySelectorAll('.callout[data-callout="'+kind+'"]')){
       const title=card.querySelector(":scope > .callout-title"),content=card.querySelector(":scope > .callout-content");
       if(!title||!content)continue;
@@ -408,10 +408,10 @@ const enhanceExplore=()=>{
   }
 };
 // 手机可能在首次成功后因切换视图/滚动而重新创建 Callout。只观察当前 Home 视图内
-// 有关四个模块的结构变化，合并到下一帧；处理自身 DOM 变更时暂停观察，避免自激循环。
+// 有关三个模块的结构变化，合并到下一帧；处理自身 DOM 变更时暂停观察，避免自激循环。
 let editorialDisposed=false,editorialHost=null,editorialObserver=null,editorialFrame=0;
-// 单卡聚焦：保留四个真实渲染节点及其事件，不搬动 Markdown 或重建内容。
-const focusOptions=[["reunion","🎲 重逢","随机重逢"],["draw","🎴 抽卡","今日抽卡"],["seed","🌱 延伸","今日延伸"],["read","📖 一读","今日一读"]];
+// 单卡聚焦：保留三个真实渲染节点及其事件，不搬动 Markdown 或重建内容。
+const focusOptions=[["reunion","🎲 重逢","随机重逢"],["draw","🎴 抽卡","今日抽卡"],["read","📖 一读","今日一读"]];
 const focusKey="jade-home-explore-active";
 let focusActive="reunion";
 try{
@@ -503,7 +503,7 @@ const syncSpreadLayout=()=>{
   for(let node=dv.container;node&&node!==sizer;node=node.parentElement)chain.push(node);
   const top=chain[chain.length-1];
   if(!top||top.parentElement!==sizer)return;
-  const rows=["draw","seed","read"].map(kind=>{
+  const rows=["draw","read"].map(kind=>{
     const cards=[...sizer.querySelectorAll('.callout[data-callout="'+kind+'"]')];
     if(cards.length!==1)return null;
     let wrapper=cards[0];
@@ -513,7 +513,7 @@ const syncSpreadLayout=()=>{
   if(rows.some(row=>!row))return;
   // Callout 可能共用顶层包装，甚至与重逢同属一个包装；这时直接切换真实卡片。
   const distinctWrappers=rows.every(row=>row.wrapper&&row.wrapper!==top)&&
-    new Set(rows.map(row=>row.wrapper)).size===3;
+    new Set(rows.map(row=>row.wrapper)).size===2;
   spreadWide=preferWide&&distinctWrappers;
   const focusRows=rows.map(({kind,wrapper,card})=>({kind,wrapper:distinctWrappers?wrapper:card}));
   const next=[[sizer,"wb-magazine-spread"],[sizer,spreadWide?"wb-spread-wide":"wb-spread-compact"],...chain.map(node=>[node,"wb-spread-pass"]),[heading,"wb-spread-heading"],[reunion,"wb-spread-reunion"],...focusRows.flatMap(({kind,wrapper})=>[[wrapper,"wb-spread-row"],[wrapper,"wb-spread-"+kind]])];
@@ -547,7 +547,7 @@ const editorialOwner=Symbol.for("jade.home.editorial.controller");
 const isEditorialMutation=record=>{
   const target=record.target.nodeType===1?record.target:record.target.parentElement;
   // 旧阅读控件迟到时重新迁移；正常来源链接和分页变化不触发重新初始化。
-  if(target?.closest('.callout:is([data-callout="seed"],[data-callout="read"])')&&[...record.addedNodes].some(node=>node.nodeType===1&&(node.matches(".wb-reading-controls,.wb-reading-toggle,.wb-explore-native")||node.querySelector(".wb-reading-controls,.wb-reading-toggle,.wb-explore-native"))))return true;
+  if(target?.closest('.callout[data-callout="read"]')&&[...record.addedNodes].some(node=>node.nodeType===1&&(node.matches(".wb-reading-controls,.wb-reading-toggle,.wb-explore-native")||node.querySelector(".wb-reading-controls,.wb-reading-toggle,.wb-explore-native"))))return true;
   if(target?.closest(".wb-explore-native,.wb-draw-answer-toggle,.wb-ticket-stub,.wb-seed-sources,.wb-draw-answer-panel,.wb-reading-excerpt,.wb-reading-footer"))return false;
   if(spreadWide&&target?.closest(".wb-reunion-note:not(.wb-reunion-outgoing)"))return true;
   if(target?.closest(editorialSelector))return true;
@@ -558,7 +558,7 @@ const handleExploreTitleClick=event=>{
   const card=event.target?.closest?.(editorialSelector);
   if(!card||!editorialHost?.contains(card))return;
   const kind=card.getAttribute("data-callout");
-  // 延伸、一读正文与按钮共用开合；抽卡副券继续独立处理开合。
+  // 一读正文与按钮共用开合；抽卡副券继续独立处理开合。
   if(kind==="draw"&&!card.querySelector(".wb-ticket-stub"))mountEditorialOnce();
 };
 const queueEditorial=()=>{

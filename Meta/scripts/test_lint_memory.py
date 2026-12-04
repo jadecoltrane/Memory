@@ -155,7 +155,6 @@ class HomeExplorationCalloutTests(unittest.TestCase):
         body = (
             "标题\n\n"
             "> [!draw] 🎴 今日抽卡\n> 摘要\n\n"
-            "> [!seed] 🌱 今日延伸\n> 证据\n\n"
             "> [!read] 📖 今日一读 · 复核\n> 正文\n"
         )
         self.assertEqual(self.check(body), [])
@@ -164,19 +163,27 @@ class HomeExplorationCalloutTests(unittest.TestCase):
         body = (
             "标题\n\n"
             "> [!draw] 🎴 今日抽卡\n> 摘要\n"
-            "> [!seed] 🌱 今日延伸\n> 证据\n"
             "> [!read] 📖 今日一读 · 复核\n> 正文\n"
         )
         errors = self.check(body)
-        self.assertEqual(len(errors), 2)
+        self.assertEqual(len(errors), 1)
+        self.assertIn("[!read]", errors[0])
+
+    def test_seed_callout_forbidden(self):
+        body = (
+            "标题\n\n"
+            "> [!draw] 🎴 今日抽卡\n> 摘要\n\n"
+            "> [!seed] 🌱 今日延伸\n> 证据\n\n"
+            "> [!read] 📖 今日一读 · 复核\n> 正文\n"
+        )
+        errors = self.check(body)
+        self.assertEqual(len(errors), 1)
         self.assertIn("[!seed]", errors[0])
-        self.assertIn("[!read]", errors[1])
 
     def test_does_not_count_callouts_inside_code_fences(self):
         body = (
             "```markdown\n> [!draw] 示例\n```\n\n"
             "> [!draw] 🎴 今日抽卡\n> 摘要\n\n"
-            "> [!seed] 🌱 今日延伸\n> 证据\n\n"
             "> [!read] 📖 今日一读 · 复核\n> 正文\n"
         )
         self.assertEqual(self.check(body), [])

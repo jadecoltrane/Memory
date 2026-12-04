@@ -7,7 +7,7 @@ try {
 // Home 双端完整阅读范围：仅当前视图，兼容检查与离开恢复。
 (() => {
   const doc=dv.container.ownerDocument,win=doc.defaultView,path=dv.current()?.file?.path;
-  if(!win?.MutationObserver||!["Home.md","Demo/Home.md"].includes(path)||!dv.component?.register)return;
+  if(!win?.MutationObserver||path!=="Home.md"||!dv.component?.register)return;
   const key=Symbol.for("jade.home.reading.fullRange");
   let source=dv.container,root=null,leaf=null,observedView=null,sizer,pusher,stopWaiting;
   let frame=0,disposed=false,range=null;

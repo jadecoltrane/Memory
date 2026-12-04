@@ -2,7 +2,7 @@
 
 版本 2.187 · 2026-12-03
 
-适用于 Obsidian 正式 Home、Demo 和下文注明的共享组件。以阅读模式验收视觉，实时预览保留编辑能力。设计、功能与历史分别维护于本文、[工作台规范](WORKBENCH.md)和[变更日志](HOME_CHANGELOG.md)。**规范维护原则**：直接原位覆盖本文对应正文，使每个组件只保留一套当前有效规则；撤销、退役或调整时直接删除被取代的描述，不追加「最新/覆盖旧版/已退役」补丁，历史只记入 `Meta/HOME_CHANGELOG.md` 与 Git。
+适用于 Obsidian 正式 Home 和下文注明的共享组件。以阅读模式验收视觉，实时预览保留编辑能力。设计、功能与历史分别维护于本文、[工作台规范](WORKBENCH.md)和[变更日志](HOME_CHANGELOG.md)。**规范维护原则**：直接原位覆盖本文对应正文，使每个组件只保留一套当前有效规则；撤销、退役或调整时直接删除被取代的描述，不追加「最新/覆盖旧版/已退役」补丁，历史只记入 `Meta/HOME_CHANGELOG.md` 与 Git。
 
 ---
 
@@ -19,9 +19,8 @@
 
 | 文件 | 维护内容 |
 | --- | --- |
-| `Home.md`、`Demo/Home.md` | 4 行 `await dv.view(...)` 入口与 2 张探索 Callout，同步维护；Demo 隔离于 `Demo/` 命名空间 |
+| `Home.md` | 4 行 `await dv.view(...)` 入口与 2 张探索 Callout |
 | `Meta/dataview/home-{diagnostics,header,everyday,explore}.js` | 正式 Home 四块独立 DataviewJS 视图源码 |
-| `Demo/Meta/dataview/home-{diagnostics,header,everyday,explore}.js` | Demo 四块独立 DataviewJS 视图源码 |
 | `Meta/dataview/home-doubletap.js` | 两页共用的窗口级防双击逻辑，四块视图均通过 `dv.view` 接入并按引用计数清理监听 |
 | `.obsidian/snippets/workbench.css` | Home 组件、响应式布局、共享控件和关联看板样式（限定在 `.workbench`） |
 | `.obsidian/snippets/border-reading.css` | 全库共享字族、画布、链接等阅读样式 |
@@ -89,7 +88,7 @@
 - 完整渲染视图中，当宿主全部原始段落挂载至当前 sizer 时清除 sizer 高度、最小高度与残余 pusher 估高，在离开视图或完整范围失效前保持该状态；末尾 READ 挂载时清除 sizer 尾部内外距，阅读容器底部保留 `max(12px, 安全区)`；三大栏目及四个探索内容实际挂载时解除 sizer 旧估高。其余情况保留宿主虚拟高度补偿。
 - **页尾无额外空白是发布硬约束**：签名布局盒之后只允许规定余量、`max(12px, 安全区)` 及宿主真实导航占位，滚动到底静置后误差 ≤4px；不得以隐藏签名、裁剪正文、负边距或硬编码滚动位置掩盖回归，定位问题须基于实机测量。
 - Border 启用 `Components@@restored-scrollbars` 并关闭全局隐藏；横向组件保留各自隐藏轨道。
-- 植物签名使用 38×30px 遮罩，在 Home、年度地图、月度看板及对应 Demo 正文后居中：Home 手机/紧凑视图盒高 30px、上距 48px、下距 0；Home 宽屏/实时预览盒高 46px、上距 28px、下距 12px；关联看板盒高 46px、上距 4px、下距 12px。
+- 植物签名使用 38×30px 遮罩，在 Home、年度地图、月度看板正文后居中：Home 手机/紧凑视图盒高 30px、上距 48px、下距 0；Home 宽屏/实时预览盒高 46px、上距 28px、下距 12px；关联看板盒高 46px、上距 4px、下距 12px。
 
 ### 阅读入口
 
@@ -149,4 +148,4 @@
 
 尊重 `prefers-reduced-motion`，避免自动轮播、滚动入场与持续装饰动画。修改前核对当前代码、CSS 层叠与共享令牌，不以全局主题覆盖处理 Home 局部问题；独立每周计划表单（`.wb-week-plan`）沿用同一套 15/14/12px 共享令牌（移动端输入框保留 `max(16px, 1em)` 防缩放）。
 
-**双端、双主题同步维护是硬约束**：每次修改 Home 功能、交互、刷新或样式，须同时核查手机与桌面、浅色与深色、正式与 Demo；涉及高度、开合、切换、布局或主题样式须重复页尾实机验收（冷启动、四探索切换、展开收起、重逢换篇、索引刷新、切出返回与窗口变化）。提交前运行 `lint_memory.py` 与 `test_lint_memory.py`，区分静态检查、模拟测试与实机验收，无法实机验证项逐一注明；变更历史记入 `Meta/HOME_CHANGELOG.md`。
+**双端、双主题同步维护是硬约束**：每次修改 Home 功能、交互、刷新或样式，须同时核查手机与桌面、浅色与深色；涉及高度、开合、切换、布局或主题样式须重复页尾实机验收（冷启动、三探索切换、展开收起、重逢换篇、索引刷新、切出返回与窗口变化）。提交前运行 `lint_memory.py` 与 `test_lint_memory.py`，区分静态检查、模拟测试与实机验收，无法实机验证项逐一注明；变更历史记入 `Meta/HOME_CHANGELOG.md`。

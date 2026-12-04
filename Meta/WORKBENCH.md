@@ -16,7 +16,7 @@
 | 4 | DataviewJS → `Meta/dataview/home-explore.js` | 探索增强、随机重逢、探索切换 |
 | 5 | `[!draw]` → `[!read]` | 两个独立探索 Callout |
 
-正式 `Home.md` 与 `Demo/Home.md` 均只保留 4 行 `await dv.view(...)` 入口，完整脚本分别维护于 `Meta/dataview/home-*.js` 与 `Demo/Meta/dataview/home-*.js`（防双击逻辑共用 `Meta/dataview/home-doubletap.js`）。frontmatter 保留 `cssclasses: workbench` 与 `generated: YYYY-MM-DD`（北京时间，超 48 小时页面告警），其后直接进入首个 DataviewJS。日更只原位替换 `generated` 与底部 2 张探索 Callout，保持 4 个 `dv.view(...)` 块原样；随机重逢围栏与抽卡之间、两个探索 Callout 之间均须至少留一行完全空白的 Markdown 行（由 `Meta/scripts/lint_memory.py` 校验）。
+正式 `Home.md` 只保留 4 行 `await dv.view(...)` 入口，完整脚本维护于 `Meta/dataview/home-*.js`（防双击逻辑共用 `Meta/dataview/home-doubletap.js`）。frontmatter 保留 `cssclasses: workbench` 与 `generated: YYYY-MM-DD`（北京时间，超 48 小时页面告警），其后直接进入首个 DataviewJS。日更只原位替换 `generated` 与底部 2 张探索 Callout，保持 4 个 `dv.view(...)` 块原样；随机重逢围栏与抽卡之间、两个探索 Callout 之间均须至少留一行完全空白的 Markdown 行（由 `Meta/scripts/lint_memory.py` 校验）。
 
 ### 组件生命周期
 
@@ -26,11 +26,10 @@
 - **探索**：共用视图控制器监听相关 Callout，合并到下一帧，卸载时清理资源；增强失败显示原始 Markdown。一读默认四行原文预览，「展开全文／收起」或轻触正文原位切换，展开后随 Home 整页滚动；明确标注的来源段落移至底栏，一读预览保留行内链接。
 - **随机重逢与抽卡**：重逢优先直读原始笔记、失败回退 Dataview IO（各限 4 秒），换篇失败保留原卡。抽卡首题标题与来源链接打开同一原笔记，仅副券操作区切换回顾（260ms 去抖）；首题答案缺失时可从当前 `Home.md` 原文回退解析。
 
-### 数据与 Demo
+### 数据
 
 - **刊头与近期书签**：问候、日期、「今日编辑」与当日概念按北京时间。笔记/概念面板单开且与近期列表互斥；双链打开原生图谱。EVERYDAY 最新笔记按 `created`、「最近」页签（底标题「最近浏览」）按最近打开、今日编辑按当天编辑时间，各最多 8 条。
 - **生成视图**：打开笔记面板时同步展示分类并异步重建 `Meta/笔记数据库.base`（生成产物，不进记忆索引或复核）。
-- **Demo**：`Demo/Home.md` 与正式页同步维护功能和样式，数据、写入、链接与本地状态隔离在 `Demo/` 命名空间，不打开全库图谱。
 
 ---
 
@@ -57,7 +56,7 @@
 - **`Profile/2027年度生活地图.md`（年度与三级回望数据中心）**：统一维护年度主题、年度方向（3–6 条，仅本人调整）、年度愿望（未达成→愿望池，已达成→今年实现了）、足迹（0–3 条/月确证亲历）、月度目标、月度回顾、季度回顾、年度回望（均存于页末 HTML 注释数据区，后台写入严禁触碰 DataviewJS 与注释边界）；「今年看过」实时只读 `Profile/书影音.md` 当年完成项。年度页展示年度回望，季度回望折叠保留。
 - **`Profile/月度生活看板.md`（日常只读看板）**：默认当前北京时间年月。展示本月方向、跨月相交周安排、当月回望（3/6/9/12 月直接呈现对应已保存季度回望正文，无数据不造空卡）与默认折叠的「财务摘要」。
   - **财务摘要四项口径**：① 当前存款（`Profile/财务.md` 最近确认可用现金，标截至 MM-DD）；② 本月花费（汇总 `Profile/生活费周账.md` 当月「本周花费」，不含基线，标最新周账截至 MM-DD）；③ 本月预算（当前固定 ¥5,000，标 YYYY年M月）；④ 本月剩余（预算－累计花费，同截至日）；另附「查看生活费周账」链接。
-- **看板导航**：两份看板顶部共用 `.wb-board-nav` 互跳及返回 Home（Demo 限于 `Demo/` 内）；离屏并发渲染，刷新失败保留已有成功内容。
+- **看板导航**：两份看板顶部共用 `.wb-board-nav` 互跳及返回 Home；离屏并发渲染，刷新失败保留已有成功内容。
 
 ---
 
