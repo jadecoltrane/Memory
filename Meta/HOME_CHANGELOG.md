@@ -4,6 +4,10 @@
 
 每次修改直接覆盖现行规范相应段落，在本日志顶部追加一条简短记录（日期 / 版本 / 变更范围 / 提交依据）。不复制整段旧规则，不用日志推导当前状态；需要旧代码或完整描述时查 Git。
 
+## 2026-12-04
+
+- **v2.188 · Home 只留打招呼、三个计数、重逢／抽卡／一读、月度与年度看板、近期书签与写日记**：EVERYDAY 只留近期书签（最新笔记／最近浏览／今日编辑）、月度看板卡（本月方向）与写日记，写日记入口移到 EVERYDAY 卡顶部，月度看板卡旁加「年度看板 ›」跳转；今日计划与本周重点撤出 Home，改走聊天＋追踪＋日历，完成情况每天 21:30 由 Muse 问、本人确认后写 Diary；探索只留重逢、抽卡、一读三项，延伸已在 489be22 移出 Home，全文改走推送流。WORKBENCH 与设计规范原位覆盖；界面 JS（home-everyday.js／home-explore.js）随结构调整同步去掉对应渲染，待本人改（或等 Antigravity 额度恢复后改），改完再验。
+
 ## 2026-12-03
 
 - **v2.187 · 外移 Home／Demo 全部 DataviewJS 视图并加固全库体检**：将正式 `Home.md` 与 `Demo/Home.md` 内联的 4 块 2535 行 DataviewJS 原样拆至 `Meta/dataview/home-{diagnostics,header,everyday,explore}.js` 与 `Demo/Meta/dataview/home-{diagnostics,header,everyday,explore}.js`，正式与 Demo `Home.md` 均瘦身为约 53 行（4 行 `await dv.view(...)` + 3 张探索卡）；并在 `Meta/scripts/lint_memory.py` 增加占位符/截断标记拦截、4 块 `dv.view` 存在性及外部 JS 尾部行注释校验（移除原先为 Grok 准备的冗余 `update_home_cards.py`）。全部 9 个视图文件经 Node Dataview 包装语法核对通过，全库体检与 29 项单元测试通过；双端双主题 Obsidian 实机待验。
