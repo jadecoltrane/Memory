@@ -4488,6 +4488,12 @@ body.is-mobile .workbench dialog.wb-art-viewer {
 :is(body:not(.is-mobile) .workbench:not(.wb-editorial-mobile),body.is-mobile .workbench,.workbench.wb-editorial-mobile,.workbench) .markdown-preview-sizer.wb-magazine-spread > .wb-spread-row.wb-focus-off,
 :is(body:not(.is-mobile) .workbench:not(.wb-editorial-mobile),body.is-mobile .workbench,.workbench.wb-editorial-mobile,.workbench) .markdown-preview-sizer.wb-magazine-spread .callout.wb-focus-off { display:none !important; }
 
+/* v2.194 · Tab 隐藏不依赖杂志排版：排版没算出来（sizer 上没有 .wb-magazine-spread）时，
+   已标记 wb-focus-off 的非当前卡也要藏起来，只留当前一张。 */
+.workbench .markdown-preview-sizer .wb-spread-reunion.wb-focus-off,
+.workbench .markdown-preview-sizer > .wb-spread-row.wb-focus-off,
+.workbench .markdown-preview-sizer .callout.wb-focus-off { display:none !important; }
+
 /* 探索 Tab 药丸切换栏（贴近旧版深色药丸视觉）。 */
 .workbench .wb-explore-tabs {
   display:flex;

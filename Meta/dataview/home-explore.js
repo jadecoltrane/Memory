@@ -463,11 +463,46 @@ const detachSpread=()=>{
   clearSpread();
   spreadObserver?.disconnect();spreadObserver=null;
   spreadSizer=null;spreadWide=null;spreadViewportWide=null;
+  // 排版上下文丢了也不丢 Tab：刚取消的隐藏立刻按当前选择重申，三个板块不会同时冒出来。
+  applyExploreTab(activeExploreTab,false);
 };
 const spreadIsWide=sizer=>{
   if(!sizer||editorialMobile())return false;
   const style=sizer.ownerDocument.defaultView.getComputedStyle(sizer);
   return sizer.clientWidth-(parseFloat(style.paddingLeft)||0)-(parseFloat(style.paddingRight)||0)>=768;
+};
+// Tab 目标独立于杂志排版解析：排版算不出来（卡片还没渲染、视图在切换）时，
+// Tab 仍要把已找到的卡片按当前选择隐藏，只留一张可见；找不到的等下次挂载再算。
+const resolveExploreTargets=()=>{
+  const reunion=dv.container.querySelector(":scope > .wb-reunion-section");
+  const sizer=dv.container.closest(".markdown-preview-sizer");
+  let top=null,rows=null,distinctWrappers=false;
+  if(sizer){
+    const chain=[];
+    for(let node=dv.container;node&&node!==sizer;node=node.parentElement)chain.push(node);
+    top=chain[chain.length-1]||null;
+    const found=["draw","read"].map(kind=>{
+      const cards=[...sizer.querySelectorAll('.callout[data-callout="'+kind+'"]')];
+      if(cards.length!==1)return null;
+      let wrapper=cards[0];
+      while(wrapper&&wrapper.parentElement!==sizer)wrapper=wrapper.parentElement;
+      return {kind,wrapper,card:cards[0]};
+    });
+    if(!found.some(row=>!row)){
+      rows=found;
+      // Callout 可能共用顶层包装，甚至与重逢同属一个包装；这时直接切换真实卡片。
+      distinctWrappers=rows.every(row=>row.wrapper&&row.wrapper!==top)&&
+        new Set(rows.map(row=>row.wrapper)).size===2;
+    }
+  }
+  exploreTargets={};
+  if(reunion)exploreTargets.reunion=reunion;
+  if(rows){
+    const pick=row=>distinctWrappers?row.wrapper:row.card;
+    exploreTargets.draw=pick(rows[0]);
+    exploreTargets.read=pick(rows[1]);
+  }
+  return {reunion,sizer,top,rows,distinctWrappers};
 };
 const syncSpreadLayout=()=>{
   const sizer=dv.container.closest(".markdown-preview-sizer");
@@ -485,35 +520,25 @@ const syncSpreadLayout=()=>{
   }
   const preferWide=spreadIsWide(sizer);
   spreadViewportWide=preferWide;
-  const reunion=dv.container.querySelector(":scope > .wb-reunion-section");
-  if(!reunion)return;
+  const {reunion,top,rows,distinctWrappers}=resolveExploreTargets();
   const chain=[];
   for(let node=dv.container;node&&node!==sizer;node=node.parentElement)chain.push(node);
-  const top=chain[chain.length-1];
-  if(!top||top.parentElement!==sizer)return;
-  const rows=["draw","read"].map(kind=>{
-    const cards=[...sizer.querySelectorAll('.callout[data-callout="'+kind+'"]')];
-    if(cards.length!==1)return null;
-    let wrapper=cards[0];
-    while(wrapper&&wrapper.parentElement!==sizer)wrapper=wrapper.parentElement;
-    return {kind,wrapper,card:cards[0]};
-  });
-  if(rows.some(row=>!row))return;
-  // Callout 可能共用顶层包装，甚至与重逢同属一个包装；这时直接切换真实卡片。
-  const distinctWrappers=rows.every(row=>row.wrapper&&row.wrapper!==top)&&
-    new Set(rows.map(row=>row.wrapper)).size===2;
+  if(!reunion||!top||top.parentElement!==sizer||!rows){
+    // 排版算不出来也不丢 Tab：先把已找到的卡按当前选择藏好，等下次挂载再算排版。
+    applyExploreTab(activeExploreTab,false);
+    return;
+  }
   spreadWide=preferWide&&distinctWrappers;
   const spreadRows=rows.map(({kind,wrapper,card})=>({kind,wrapper:distinctWrappers?wrapper:card}));
   const next=[[sizer,"wb-magazine-spread"],[sizer,spreadWide?"wb-spread-wide":"wb-spread-compact"],...chain.map(node=>[node,"wb-spread-pass"]),[reunion,"wb-spread-reunion"],...spreadRows.flatMap(({kind,wrapper})=>[[wrapper,"wb-spread-row"],[wrapper,"wb-spread-"+kind]])];
-  if(next.length===spreadMarks.length&&next.every(([node,cls],i)=>node===spreadMarks[i][0]&&cls===spreadMarks[i][1]&&node.classList.contains(cls)))return;
+  if(next.length===spreadMarks.length&&next.every(([node,cls],i)=>node===spreadMarks[i][0]&&cls===spreadMarks[i][1]&&node.classList.contains(cls))){
+    // 排版没变也要重申 Tab：卡片节点可能已被 Obsidian 重建，旧的隐藏标记不在新节点上。
+    applyExploreTab(activeExploreTab,false);
+    return;
+  }
   clearSpread();
   spreadMarks=next;
   for(const [node,cls] of spreadMarks)node.classList.add(cls);
-  exploreTargets={
-    reunion,
-    draw:spreadRows.find(r=>r.kind==="draw")?.wrapper,
-    read:spreadRows.find(r=>r.kind==="read")?.wrapper,
-  };
   applyExploreTab(activeExploreTab,false);
 };
 const editorialOwner=Symbol.for("jade.home.editorial.controller");
@@ -556,6 +581,9 @@ const disposeEditorial=()=>{
   editorialFrame=0;
   editorialTimers.forEach(timer=>window.clearTimeout(timer));
   detachEditorialHost();
+  // 卸载时把本实例建的切换栏与重逢区一并拿掉，不留给下一个实例当“旧卡”。
+  try{exploreTabBar?.remove();}catch(_){}
+  try{reunionSection?.remove();}catch(_){}
 };
 const mountEditorialOnce=()=>{
   if(editorialDisposed)return;
@@ -577,13 +605,15 @@ const mountEditorialOnce=()=>{
     try{setEditorialPlatform();}catch(e){console.warn("Home 平台样式初始化失败",e);}
     try{clearCardReadingBindings(host);enhanceExplore();}catch(e){console.warn("Home explore 初始化失败",e);}
     try{syncSpreadLayout();}catch(e){clearSpread();console.warn("Home magazine layout failed",e);}
+    // Tab 不只靠排版函数收尾：这里再解析一次目标并重申当前选择，排版早退/异常也不会丢 Tab。
+    try{resolveExploreTargets();applyExploreTab(activeExploreTab,false);}catch(e){console.warn("Home explore tabs failed",e);}
     try{ensureInitialReunion();}catch(e){console.warn("Home reunion initialization failed",e);}
   }finally{
     if(!editorialDisposed&&editorialHost?.isConnected)editorialObserver?.observe(editorialHost,{childList:true,subtree:true,characterData:true});
   }
 };
 // 仅用于宿主尚未挂载时的有限启动兜底；挂载后由事件驱动，不做轮询。
-const editorialTimers=[450,1200,4000].map(delay=>window.setTimeout(mountEditorialOnce,delay));
+const editorialTimers=[450,1200,4000,8000].map(delay=>window.setTimeout(mountEditorialOnce,delay));
 dv.component?.register?.(disposeEditorial);
 
 const REUNION_KEY = "wb-reunion-pick";
@@ -657,6 +687,8 @@ const renderReunion = async (container, forceNew = false, direction = -1, startX
   if(!arr.length){
     if(container.dataset.reunionState!=="empty")showReunionStatus("暂无可重逢的笔记","empty");
     reunionCurrent=null;reunionSignature=null;
+    // 索引还没好：别把空状态当“已就绪”，下次刷新再试。
+    initialReunionReady=false;
     return false;
   }
   const prior=reunionCurrent;
@@ -840,6 +872,9 @@ const bindReunionSwipe = () => {
     reunionWrap.querySelectorAll(".wb-reunion-outgoing").forEach(node=>node.remove());
   });
 };
+// 脚本重跑时（文件同步后 Dataview 重新执行），旧实例的切换栏与重逢区可能还留在
+// dv.container 里：先清掉，免得出现两个重逢卡、两个切换栏。
+for(const stale of [...dv.container.querySelectorAll(":scope > .wb-explore-tabs, :scope > .wb-reunion-section")])stale.remove();
 // 切换栏直接建在 dv.container 里、重逢卡之前；不建 TODAY'S EXPLORATION 眉题。
 const exploreTabBar=dv.container.createEl("div",{
   cls:"wb-explore-tabs",
@@ -882,8 +917,12 @@ const ensureInitialReunion=()=>{
   reunionEl.setAttribute("aria-busy","true");
   void renderReunion(reunionEl).then(()=>{
     if(reunionDisposed)return;
-    if(reunionEl.querySelector(".wb-reunion-note-main"))reunionEl.dataset.reunionState="ready";
-    else if(reunionEl.dataset.reunionState!=="empty")showReunionStatus("随机重逢暂未加载","error");
+    if(reunionEl.querySelector(".wb-reunion-note-main")){
+      reunionEl.dataset.reunionState="ready";
+      initialReunionReady=true;
+    } else if(reunionEl.dataset.reunionState!=="empty")showReunionStatus("随机重逢暂未加载","error");
+    // 状态还是 empty（索引还没好）时不把 initialReunionReady 置 true，
+    // 下次 Dataview 刷新会自动再试，不用她点重试。
   }).catch(error=>{
     if(!reunionDisposed){
       reunionCurrent=null;
@@ -892,7 +931,6 @@ const ensureInitialReunion=()=>{
     console.warn("Home reunion load failed",error);
   }).finally(()=>{
     initialReunionLoading=false;
-    initialReunionReady=true;
     reunionEl.removeAttribute("aria-busy");
   });
 };
@@ -909,6 +947,7 @@ queueEditorial();
       if(!component.settings?.enableDataviewJs||component.script!==script||reunionDisposed||editorialDisposed||
         reunionSection.parentNode!==container||!container.closest(".markdown-preview-view.workbench")){restore();return original.apply(this,args);}
       queueEditorial();
+      try{applyExploreTab(activeExploreTab,false);}catch(_){}
       if(checking||reunionBusy||reunionDrag||initialReunionLoading)return;
       if(!initialReunionReady){ensureInitialReunion();return;}
       checking=true;
