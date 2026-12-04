@@ -11,7 +11,7 @@
 | 逻辑 ID | 任务名称 | 绑定平台 | 调度（北京时间） | 独占例行写入范围 |
 | --- | --- | --- | --- | --- |
 | `daily-workbench` | 执行 Memory 工作台日更 | Grok | 每日 00:00 | `Home.md` 允许生成区、`Meta/延伸台账.md`、`Meta/今日延伸.md`、`Meta/阅读台账.md`、抽卡 `last-surfaced`、当日宿主 `Notes/`/`Concepts/` 必要回写、`Profile/成长轨迹.md ## 成长笔记回望` |
-| `weekly-life` | 每周生活计划 | Muse | 每周日 18:00 | `Profile/每周计划.md`、`Profile/生活费周账.md`（收输入才写）、`Profile/2027年度生活地图.md ## 年度愿望`、`Profile/书影音.md`、`Diary/YYYY/YYYY-MM.md`（当轮明确经历追加）、`Meta/愿望提炼进度.md` |
+| `weekly-life` | 每周生活计划 | Muse | 每周日 18:00 | `Profile/每周计划.md`、`Profile/生活费周账.md`（收输入才写）、`Profile/2027年度生活地图.md ## 年度愿望`、书影音空间（published actions）、`Diary/YYYY/YYYY-MM.md`（当轮明确经历追加）、`Meta/愿望提炼进度.md` |
 | `weekly-gc` | 执行每周 Memory GC | Grok | 每周一 04:00 | `Notes/`、`Concepts/`、`Profile/`（仅 `type: profile`）、`每周 GC:待裁决` Issue（仅提不关） |
 | `gc-adjudication` | 每周 GC 裁决处理 | Grok | 每周一 19:00 | 落实 `jadecoltrane` 明确批准的待裁决改动及对应 Issue 关闭 |
 | `monthly-retrospective` | 每月生活年鉴整理 | Muse | 每月 1 日 10:00 | `Profile/2027年度生活地图.md`（`## 月度回顾`、`## 季度回顾`、`## 年度回望`、`## 足迹`；收到回复才写 `## 月度目标`） |
