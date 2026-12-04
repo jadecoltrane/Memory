@@ -10,7 +10,7 @@
 
 | 逻辑 ID | 任务名称 | 绑定平台 | 调度（北京时间） | 独占例行写入范围 |
 | --- | --- | --- | --- | --- |
-| `daily-workbench` | 执行 Memory 工作台日更 | Grok | 每日 00:00 | `Home.md` 允许生成区、`Meta/延伸台账.md`、`Meta/阅读台账.md`、抽卡 `last-surfaced`、当日宿主 `Notes/`/`Concepts/` 必要回写、`Profile/成长轨迹.md ## 成长笔记回望` |
+| `daily-workbench` | 执行 Memory 工作台日更 | Grok | 每日 00:00 | `Home.md` 允许生成区、`Meta/延伸台账.md`、`Meta/今日延伸.md`、`Meta/阅读台账.md`、抽卡 `last-surfaced`、当日宿主 `Notes/`/`Concepts/` 必要回写、`Profile/成长轨迹.md ## 成长笔记回望` |
 | `weekly-life` | 每周生活计划 | Muse | 每周日 18:00 | `Profile/每周计划.md`、`Profile/生活费周账.md`（收输入才写）、`Profile/2027年度生活地图.md ## 年度愿望`、`Profile/书影音.md`、`Diary/YYYY/YYYY-MM.md`（当轮明确经历追加）、`Meta/愿望提炼进度.md` |
 | `weekly-gc` | 执行每周 Memory GC | Grok | 每周一 04:00 | `Notes/`、`Concepts/`、`Profile/`（仅 `type: profile`）、`每周 GC:待裁决` Issue（仅提不关） |
 | `gc-adjudication` | 每周 GC 裁决处理 | Grok | 每周一 19:00 | 落实 `jadecoltrane` 明确批准的待裁决改动及对应 Issue 关闭 |
@@ -41,10 +41,10 @@
 
 1. **核对基线**：读取最新 `AGENTS.md`、`Meta/index.md`、`Meta/WORKBENCH.md`、`Home.md`、`Meta/延伸台账.md`、`Meta/阅读台账.md`。
 2. **🎴 今日抽卡**：从 `Notes/` 选最久未抽到的笔记（无 `last-surfaced:` 优先），按 `Meta/WORKBENCH.md` 生成卡片（首行固定 `> [!draw] 🎴 今日抽卡`），并回写该笔记 `last-surfaced: YYYY-MM-DD`。
-3. **🌱 今日延伸**：按 `Meta/WORKBENCH.md` 的领域轮换、14 日冷却、滚动 7 日至少 4 天独立库外探索、双向跨卡去重与联网原文核查要求生成卡片，同步幂等更新 `Meta/延伸台账.md` 及实际涉及的概念页（仅确有直接关联且未冷却时），跑 `python3 Meta/scripts/seed_log.py --check` 或等价检查。
+3. **🌱 今日延伸**：按 `Meta/WORKBENCH.md` 的领域轮换、14 日冷却、滚动 7 日至少 4 天独立库外探索、双向跨卡去重与联网原文核查要求生成卡片，同步幂等更新 `Meta/延伸台账.md` 及实际涉及的概念页（仅确有直接关联且未冷却时），跑 `python3 Meta/scripts/seed_log.py --check` 或等价检查。延伸卡片不再写入 `Home.md`；全文写入 `Meta/今日延伸.md`（每日覆盖，含标题、正文与来源链接），由 Muse 每日早上读取并发布到推送流。
 4. **📖 今日一读**：按 `Meta/WORKBENCH.md` 的 6 体裁闭集、冷却/主旨查重与反信息茧房硬约束生成读物，必要时回写宿主笔记，追加 `Meta/阅读台账.md` 并跑 `python3 Meta/scripts/reading_log.py --check` 或等价检查。
 5. **成长笔记回望补齐**：从最近三个自然月的 `Notes/个人/`、`Notes/思考/`、`Notes/练习/`（`tier: 核心`、`source` 确认本人自述/提问/亲历/原话，按真实 `created` 倒序、同日按路径序）取最新 **2 篇**。已有记录一律保留不重写；缺摘要时阅读全文后向 `Profile/成长轨迹.md ## 成长笔记回望` 幂等追加 `- Notes/完整路径.md | 35–90字来源核对过的AI回望 | 20–40字本人当时关注点短句`（禁止半角 `|`、换行与臆测；逐字保留 `## 成长瞬间` 等全部既有内容）。两篇均已有摘要则零写入。
-6. **Home 写入与提交前校验**：`Home.md` 本体仅约 53 行（4 块界面逻辑已外移至 `Meta/dataview/home-{diagnostics,header,everyday,explore}.js`）。只原位更新 frontmatter 的 `generated: YYYY-MM-DD` 与底部 3 张探索 Callout（`[!draw] 🎴 今日抽卡`、`[!seed] 🌱 今日延伸`、`[!read] 📖 今日一读 · <体裁>`，各含 `> #### <标题>` 且彼此以完整空行分隔）；**逐字锁定 `cssclasses: workbench` 与全部 4 块 `await dv.view(...)`，严禁修改 `Meta/dataview/*.js`**。有 Python 时依次跑通 `lint_memory.py`、`seed_log.py --check`、`reading_log.py --check` 再原子提交并回读验证。
+6. **Home 写入与提交前校验**：`Home.md` 本体仅约 53 行（4 块界面逻辑已外移至 `Meta/dataview/home-{diagnostics,header,everyday,explore}.js`）。只原位更新 frontmatter 的 `generated: YYYY-MM-DD` 与底部 2 张探索 Callout（`[!draw] 🎴 今日抽卡`、`[!read] 📖 今日一读 · <体裁>`，各含 `> #### <标题>` 且彼此以完整空行分隔）；**逐字锁定 `cssclasses: workbench` 与全部 4 块 `await dv.view(...)`，严禁修改 `Meta/dataview/*.js`**。有 Python 时依次跑通 `lint_memory.py`、`seed_log.py --check`、`reading_log.py --check` 再原子提交并回读验证。
 
 ---
 
