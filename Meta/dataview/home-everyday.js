@@ -43,6 +43,9 @@ const lifeCore=lifeBody.createEl("div",{cls:"wb-life-core wb-life-mockup-layout 
 const recentSlot=lifeCore.createEl("div",{cls:"wb-life-quick-slot"});
 const resetLifeBody=()=>{for(const child of Array.from(lifeCore.children))if(child!==recentSlot)child.remove();};
 lifeCore.createEl("div",{cls:"wb-rhythm-loading",text:"正在加载今日概览…",attr:{"aria-live":"polite"}});
+// 月度/年度看板各占一排，单独放在生活总卡下面，不再塞进总卡里。
+const boardsCore=lifeBody.createEl("div",{cls:"wb-boards"});
+boardsCore.createEl("div",{cls:"wb-rhythm-loading",text:"正在加载看板…",attr:{"aria-live":"polite"}});
 const rhythmInstance={root};
 rhythmRegistry.set(lifeContainer,rhythmInstance);
 const rhythmActive=()=>wbRenderScope.active&&rhythmRegistry.get(lifeContainer)===rhythmInstance;
@@ -240,10 +243,6 @@ function label(parent,text){
   return parent.createEl("div",{cls:"wb-rhythm-loading",text});
 }
 let lastRenderedDate=null,renderSerial=0,planInputs=null;
-function rowFor(parts){
-  if(parts.some(x=>String(x).includes("|")))throw Error("Unescaped field separator");
-  return "- "+parts.join(" | ");
-}
 
 function parseMonthlyGoal(rows,key){
  const candidates=rows.filter(r=>r[0]===key&&r[1]);
@@ -255,19 +254,6 @@ function parseMonthlyGoal(rows,key){
  }
  const legacy=candidates.find(r=>r.length===2);
  return {main:legacy?(legacy[1]||"").trim():""};
-}
-function rewriteMonthGoals(text,key,main){
- if(!main)throw Error("Invalid monthly direction");
- const lines=text.split(/\r?\n/),start=lines.findIndex(x=>x.trim()==="## 月度目标");
- if(start<0)throw Error("Missing 月度目标");
- let end=start+1;while(end<lines.length&&!/^##\s/.test(lines[end]))end++;
- const kept=lines.slice(start+1,end).filter(s=>{
-   if(!/^\s*-\s+/.test(s))return true;
-   return s.replace(/^\s*-\s+/,"").split("|")[0].trim()!==key;
- });
- while(kept.length&&!kept[kept.length-1].trim())kept.pop();
- const inserted=[rowFor([key,"方向",main])];
- return lines.slice(0,start+1).concat(kept,["",...inserted,""],lines.slice(end)).join("\n");
 }
 async function render(indexRefresh=false){
   const thisRender=++renderSerial;
@@ -289,7 +275,8 @@ async function render(indexRefresh=false){
     if(thisRender===renderSerial&&rhythmActive()){
       if(!planInputs){
         resetLifeBody();
-        label(lifeCore,"月度方向暂时无法读取，请确认年度生活地图已同步。");
+        boardsCore.replaceChildren();
+        label(boardsCore,"月度方向暂时无法读取，请确认年度生活地图已同步。");
       }else if(!indexRefresh)new Notice("月度方向暂时无法刷新，请检查同步后重试。",2200);
     }
     console.warn("Home 生活节奏读取失败",e);
@@ -321,15 +308,11 @@ async function render(indexRefresh=false){
     }catch(e){}
   }
   if(thisRender!==renderSerial||!rhythmActive())return;
-  const goalArea=draft.createEl("section",{cls:"wb-life-plan-month wb-month-goals wb-month-boards"});
-  // 月度块：方向文案保留在内；点月份或方向文字就地编辑。
-  const monthBoard=goalArea.createEl("div",{cls:"wb-month-board wb-month-board-month"});
+  // 月度/年度看板各占一排，直接挂在看板容器下，不再塞进生活总卡。
+  // 月度行：月份标题与方向文案只做展示，Home 里不再提供编辑入口。
+  const monthBoard=draft.createEl("div",{cls:"wb-month-board wb-month-board-month"});
   const monthHead=monthBoard.createEl("div",{cls:"wb-month-inline-head"});
-  const monthLabel=readable
-    ?monthHead.createEl("button",{cls:"wb-life-subheading wb-month-label wb-month-label-trigger",attr:{
-      type:"button","aria-label":"编辑"+Number(cn.month)+"月方向","aria-expanded":"false"
-    }})
-    :monthHead.createEl("div",{cls:"wb-life-subheading wb-month-label",attr:{"aria-label":Number(cn.month)+"月"}});
+  const monthLabel=monthHead.createEl("div",{cls:"wb-month-label",attr:{"aria-label":Number(cn.month)+"月"}});
   monthLabel.createEl("span",{cls:"wb-date-number",text:String(Number(cn.month))});
   monthLabel.createEl("span",{text:"月 · 月度看板"});
   const monthPreview=monthBoard.createEl("div",{cls:"wb-month-preview"});
@@ -341,8 +324,8 @@ async function render(indexRefresh=false){
     e.preventDefault();e.stopPropagation();
     app.workspace.openLinkText("Profile/月度生活看板.md","",false);
   });
-  // 年度块：整块可点，进年度生活地图。
-  const yearBoard=goalArea.createEl("a",{cls:"wb-month-board wb-month-board-year",attr:{
+  // 年度行：整块可点，进年度生活地图；正文是年度主题加当年方向列表。
+  const yearBoard=draft.createEl("a",{cls:"wb-month-board wb-month-board-year",attr:{
     href:"#","aria-label":"打开年度看板"}});
   yearBoard.createEl("div",{cls:"wb-month-board-title",text:"年度看板"});
   let yearTheme="";
@@ -352,73 +335,27 @@ async function render(indexRefresh=false){
   }catch(e){}
   yearBoard.createEl("div",{cls:yearTheme?"wb-month-board-theme":"wb-month-board-hint",
     text:yearTheme||"打开年度生活地图"});
+  let yearDirections=[];
+  try{
+    yearDirections=list(monthText||"","年度方向").filter(row=>row[0]==="2027"&&(row[2]||"").trim());
+  }catch(e){}
+  if(yearDirections.length){
+    const dirList=yearBoard.createEl("div",{cls:"wb-year-directions"});
+    for(const row of yearDirections){
+      dirList.createEl("div",{cls:"wb-year-direction",text:(row[1]||"方向")+" · "+(row[2]||"").trim()});
+    }
+  }else if(readable){
+    yearBoard.createEl("div",{cls:"wb-month-board-hint",text:"这一年的方向还没有写入。"});
+  }
   yearBoard.addEventListener("click",e=>{
     e.preventDefault();e.stopPropagation();
     app.workspace.openLinkText("Profile/2027年度生活地图.md","",false);
   });
 
-  if(readable){
-    const editForm=goalArea.createEl("div",{cls:"wb-month-inline-edit"});
-    editForm.hidden=true;
-    editForm.createEl("div",{cls:"wb-month-inline-title",text:"编辑本月方向"});
-    const mainLabel=editForm.createEl("label",{cls:"wb-month-inline-field"});
-    mainLabel.createEl("span",{text:"本月方向"});
-    const mainInput=mainLabel.createEl("input",{cls:"wb-month-goal-input",attr:{
-      type:"text",maxlength:"100",placeholder:"这个月主要往哪里走","aria-label":"本月方向"}});
-    mainInput.value=goals.main;
-    const error=editForm.createEl("div",{cls:"wb-month-edit-error",attr:{"aria-live":"polite"}});
-    const actions=editForm.createEl("div",{cls:"wb-month-inline-actions"});
-    const cancel=actions.createEl("button",{cls:"wb-month-cancel",text:"取消"});
-    const save=actions.createEl("button",{cls:"wb-month-save",text:"保存"});
-    cancel.type="button";save.type="button";
-    const clean=value=>value.trim().replace(/[|\r\n]+/g,"；").slice(0,100);
-    const closeEditor=()=>{
-      editForm.hidden=true;monthPreview.hidden=false;
-      monthLabel.setAttribute("aria-expanded","false");
-    };
-    const resetDraft=()=>{mainInput.value=goals.main;error.setText("");};
-    const openEditor=()=>{
-      editForm.hidden=false;monthPreview.hidden=true;
-      monthLabel.setAttribute("aria-expanded","true");
-      mainInput.focus();
-    };
-    const toggleEditor=()=>{
-      if(editForm.hidden)openEditor();
-      else{
-        resetDraft();
-        closeEditor();
-        monthLabel.focus({preventScroll:true});
-      }
-    };
-    monthLabel.addEventListener("click",e=>{e.stopPropagation();toggleEditor();});
-    monthPreview.addEventListener("click",()=>{if(editForm.hidden)openEditor();});
-    cancel.addEventListener("click",()=>{resetDraft();closeEditor();monthLabel.focus({preventScroll:true});});
-    mainInput.addEventListener("input",()=>error.setText(""));
-    editForm.addEventListener("keydown",e=>{
-      if(e.key==="Escape"){e.preventDefault();resetDraft();closeEditor();monthLabel.focus({preventScroll:true});}
-    });
-    save.addEventListener("click",async()=>{
-      const value=clean(mainInput.value);
-      if(!value){error.setText("请先填写本月方向。");mainInput.focus();return;}
-      save.disabled=true;cancel.disabled=true;save.setAttribute("aria-busy","true");save.setText("保存中…");
-      try{
-        const raw=await app.vault.read(monthGoalFile);
-        const current=parseMonthlyGoal(list(raw,"月度目标"),monthKey);
-        if(current.main!==goals.main)throw Error("计划已由其他设备修改，请刷新首页后重新编辑。");
-        const next=rewriteMonthGoals(raw,monthKey,value);
-        if(next!==raw)await app.vault.modify(monthGoalFile,next);
-        new Notice("本月方向已保存",1600);
-        await render();
-      }catch(e){
-        error.setText(e.message?.startsWith("计划已由其他设备修改")?e.message:"保存失败，请检查同步后重试。");
-      }finally{save.disabled=false;cancel.disabled=false;save.removeAttribute("aria-busy");save.setText("保存");}
-    });
-  }
-
   if(thisRender!==renderSerial||!rhythmActive())return;
   // 同一同步提交内保留稳定页签、替换已完整构建的栏目；不主动写 scrollTop。
   resetLifeBody();
-  lifeCore.append(...draft.children);
+  boardsCore.replaceChildren(...draft.children);
   
   planInputs=nextInputs;
   lastRenderedDate=nowDate;
@@ -435,6 +372,7 @@ wbRenderScope.registerInterval(setInterval(()=>{
 function reportRenderError(error){
   if(rhythmActive()&&!planInputs){
     resetLifeBody();
+    boardsCore.replaceChildren();
     label(lifeCore,"今日概览暂时无法显示，请重新打开首页。");
   }
   console.warn("Home 生活节奏渲染失败",error);
