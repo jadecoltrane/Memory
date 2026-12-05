@@ -145,9 +145,9 @@ const renderReunion = async (container, forceNew = false, direction = -1, startX
   };
   if(days!==null&&days>0){
     stamp.createEl("span",{cls:"wb-reunion-note-date",text:String(days)});
-    stamp.createEl("span",{text:" 天 · 去重逢"});
+    stamp.createEl("span",{text:" 天前 · 重逢 →"});
   } else {
-    stamp.createEl("span",{text:days===0?"今天 · 去重逢":"去重逢"});
+    stamp.createEl("span",{text:days===0?"今天 · 重逢 →":"重逢 →"});
   }
   container.onclick=event=>{
     if(reunionBusy||Date.now()<reunionSuppressUntil||event.target.closest?.("button,a,input")||String(reunionView.getSelection?.()||""))return;
