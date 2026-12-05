@@ -62,6 +62,15 @@
   --wb-date-number-weight: 500;
   --wb-date-pair-gap: 8px;
   --wb-editorial-card-radius: 18px;
+  /* v2.199 · Editorial Minimal 可微调变量：圆角 / 柔和主题色 / 卡片阴影 / 空态底色 / 底部留白。
+     颜色只用原生变量与 color-mix 派生，不写死 Hex/RGB；阴影是 spec 明确允许的极淡中性影。 */
+  --dash-radius: 18px;
+  --dash-radius-sm: 12px;
+  --dash-accent-soft: color-mix(in srgb, var(--interactive-accent) 12%, transparent);
+  --dash-accent-line: color-mix(in srgb, var(--interactive-accent) 45%, transparent);
+  --dash-card-shadow: 0 2px 8px rgba(0, 0, 0, 0.03);
+  --dash-empty-bg: color-mix(in srgb, var(--background-primary) 55%, transparent);
+  --dash-page-bottom: calc(96px + env(safe-area-inset-bottom, 0px));
   --wb-card-surface: var(--background-primary);
   --wb-card-border: var(--background-modifier-border);
   --wb-editorial-section-gap: 12px;
@@ -2298,3 +2307,163 @@ body.is-mobile .workbench dialog.wb-art-viewer {
   from { opacity:0; transform:translateY(4px); }
   to { opacity:1; transform:translateY(0); }
 }
+/* ===== v2.199 · 2026-12-05 · Editorial Minimal / 纸质书卷极简风 =====
+   目标：去掉边框过多、视觉割裂、层次发飘；用底色差代替硬边框。
+   颜色只用 Obsidian 原生变量与 color-mix 派生，不写死 Hex/RGB；
+   唯一例外是 --dash-card-shadow 里 spec 明确允许的极淡中性影。
+   本节规则全部追加在文件末尾，同名选择器靠后出现覆盖旧规则。 */
+
+/* 画布底色：--background-secondary；卡片底色：--background-primary。
+   浅色下灰纸页＋白卡、深色下深灰页＋亮一档卡，层级只靠底色差。
+   border-reading.css 的白纸画布被同等特异度、后加载的本规则覆盖。 */
+body .markdown-preview-view.workbench,
+body .markdown-source-view.workbench,
+body .workspace-leaf-content[data-type="markdown"] > .view-content:has(> .markdown-reading-view > .markdown-preview-view.workbench),
+body .workspace-leaf-content[data-type="markdown"] > .view-content:has(> .markdown-source-view.workbench) {
+  background-color: var(--background-secondary) !important;
+}
+
+/* 2.1 刊头：Header 与下方内容区间距拉到 30px（8px 内距＋20px 栏间距＋2px 外距）。 */
+.workbench .markdown-preview-sizer > :has(.wb-quicknav):has(+ :has(.wb-habits)) {
+  margin-block-end: 2px;
+}
+:is(body.is-mobile .markdown-preview-view.workbench, .markdown-preview-view.workbench.wb-editorial-mobile) .markdown-preview-sizer > :has(.wb-quicknav) {
+  margin-block-end: 2px !important;
+}
+
+/* 2.1 刊头统计：去掉线性图标，改为 --text-faint 小号纯文本，用 · 分隔。
+   可见文案取自卡片已有的 aria-label（"笔记 128" 这类，刷新时随计数更新），
+   数字 span 藏起避免重复；点击打开面板／图谱的功能原样保留。 */
+.workbench .wb-quick-icon { display: none !important; }
+.workbench .wb-cards { gap: 4px; }
+.workbench .wb-cards .wb-card {
+  color: var(--text-faint);
+  font-size: var(--home-fs-meta) !important;
+}
+.workbench .wb-cards .wb-card::before { content: attr(aria-label); }
+.workbench .wb-cards .wb-card .wb-num { display: none !important; }
+.workbench .wb-cards .wb-card:not(:last-child)::after { content: "·"; color: var(--text-faint); }
+.workbench .wb-card:hover { background: transparent !important; color: var(--text-muted); }
+.workbench .wb-card:active,
+.workbench .wb-card.is-active { background: transparent !important; color: var(--wb-text-accent-ink); }
+
+/* 2.2 快捷入口：拆掉生活总卡的外层大胶囊，总卡透明、无边框、无阴影；
+   桌面端总卡不再两列分栏，近期入口占满整行。 */
+.workbench .wb-life-core.wb-life-mockup-layout {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.theme-dark .workbench .wb-life-core.wb-life-mockup-layout { background: transparent; }
+body:not(.is-mobile) .workbench .wb-life-core.wb-life-mockup-layout {
+  grid-template-columns: minmax(0, 1fr);
+}
+/* 三个入口改为独立轻量胶囊：--background-primary 实底＋极淡中性影，无粗边框；
+   hover／选中用极浅主题色底反馈。 */
+.workbench .wb-recent-tools > .wb-recent-link {
+  border: 1px solid transparent !important;
+  background: var(--background-primary) !important;
+  box-shadow: var(--dash-card-shadow) !important;
+}
+.workbench .wb-recent-tools > .wb-recent-link:is(.is-active, :active) {
+  background: var(--dash-accent-soft) !important;
+  border-color: transparent !important;
+  color: var(--wb-text-accent-ink) !important;
+}
+@media (hover:hover) and (pointer:fine) {
+  .workbench .wb-recent-tools > .wb-recent-link:hover {
+    background: var(--dash-accent-soft) !important;
+    border-color: transparent !important;
+  }
+}
+
+/* 2.3 双子卡：已设定卡用实底 --background-primary，无边框无阴影；
+   空态卡用略微下沉的半透明底＋极细中性虚线框。 */
+.workbench .wb-month-board {
+  background: var(--background-primary);
+  border: 0;
+  box-shadow: none;
+}
+.workbench .wb-month-board.wb-board-empty {
+  border: 1px dashed var(--background-modifier-border);
+  background: var(--dash-empty-bg);
+}
+/* 顶部标签去掉色块底框，改为宽字距、小号极简文字标签，柔和主题色文字高亮。 */
+.workbench .wb-month-board .wb-board-tag {
+  height: auto;
+  padding: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--wb-text-accent-ink);
+  font-size: var(--home-fs-meta) !important;
+  font-weight: 400;
+  letter-spacing: .18em;
+  line-height: 1.4;
+}
+/* 年度卡去掉右上角重复的 ›，只留底部「N 个维度 ›」。月度卡右上角 › 保留。 */
+.workbench .wb-month-board-year::after { content: none !important; display: none !important; }
+
+/* 2.4 重逢卡：去掉背纸与粉色边框／投影，改干净实底卡＋1px 极细中性描边，
+   左侧一条 3px 柔和主题色竖线做视觉锚点。 */
+.workbench .wb-reunion-section { --wb-reunion-tail: 0px; --wb-reunion-radius: var(--dash-radius); }
+.workbench .wb-reunion-section .wb-reunion-back-paper { display: none !important; }
+.workbench .wb-reunion-section .wb-reunion-note-wrap { padding-bottom: 0 !important; }
+.workbench .wb-reunion-section .wb-reunion-note {
+  background: var(--background-primary) !important;
+  border: 1px solid var(--background-modifier-border) !important;
+  border-left: 3px solid var(--dash-accent-line) !important;
+  box-shadow: none !important;
+}
+/* 标题衬线体、行高 1.45；正文降为 --text-muted、行高 1.7、最多 3 行省略。 */
+.workbench .wb-reunion-section .wb-reunion-note-title { line-height: 1.45 !important; }
+.workbench .wb-reunion-section .wb-reunion-note-excerpt {
+  color: var(--text-muted);
+  line-height: 1.7 !important;
+  -webkit-line-clamp: 3;
+  max-height: calc(3 * 1.7 * var(--home-fs-body));
+}
+/* 底栏加一条极淡分割线；左分类保持极简文字标签。 */
+.workbench .wb-reunion-section .wb-reunion-note-foot {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid color-mix(in srgb, var(--background-modifier-border) 60%, transparent);
+}
+/* 右下角「XX 天前 · 重逢 →」去掉胶囊底色，改为主题色高亮的纯文字链。 */
+.workbench .wb-reunion-section button.wb-reunion-note-stamp {
+  height: auto !important;
+  min-height: 0 !important;
+  max-height: none !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  font-size: var(--home-fs-meta) !important;
+  color: var(--wb-text-accent-ink) !important;
+  text-decoration: none !important;
+}
+.workbench .wb-reunion-section button.wb-reunion-note-stamp:not(:disabled):hover {
+  color: var(--wb-text-accent-ink) !important;
+  background: transparent !important;
+  border-color: transparent !important;
+  text-decoration: underline !important;
+}
+.workbench .wb-reunion-section button.wb-reunion-note-stamp:not(:disabled):is(:active, :focus-visible) {
+  color: var(--wb-text-accent-ink) !important;
+  background: transparent !important;
+  border-color: transparent !important;
+}
+.workbench .wb-reunion-section button.wb-reunion-note-stamp:not(:disabled):focus-visible {
+  outline: 2px solid var(--interactive-accent);
+  outline-offset: 2px;
+}
+
+/* 2.5 移动端底部留白：页面容器底部保留 96px＋安全区，防止内容被悬浮导航栏遮挡。
+   覆盖旧的 max(12px, 安全区) 规则；v2.199 起「页尾无额外空白」硬约束改由本条取代。 */
+.markdown-preview-view.workbench { padding-bottom: var(--dash-page-bottom) !important; }
+.markdown-preview-view.workbench:is(.wb-home-reading, :has(> .markdown-preview-sizer .callout[data-callout="read"])) {
+  padding-bottom: var(--dash-page-bottom) !important;
+}
+.markdown-source-view.workbench .cm-scroller { padding-bottom: var(--dash-page-bottom) !important; }
