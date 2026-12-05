@@ -185,20 +185,6 @@ wbRenderScope.register(()=>{panelDoc.removeEventListener(panelEvent,closeOther);
 // 跨日重绘时更新月份文字；不销毁页签节点。
 rhythmInstance.refreshMonthLabel=refreshMonthLabel;
 
-// 快捷入口用圆润线性图标，与刊头统计同一套描边风格，不再用 Emoji。
-const tabIconPaths = {
-  sprout: ["M12 21v-8", "M12 13c0-3.5 2.5-6 6-6 0 3.5-2.5 6-6 6Z", "M12 13c0-3.5-2.5-6-6-6 0 3.5 2.5 6 6 6Z"],
-  eye: ["M2 12s3.5-6.5 10-6.5S22 12 22 12s-3.5 6.5-10 6.5S2 12 2 12Z", "M12 15.2a3.2 3.2 0 1 0 0-6.4 3.2 3.2 0 0 0 0 6.4Z"],
-  pencil: ["M16.8 3.8a2.3 2.3 0 0 1 3.4 3.4L8.5 18.9 4 20l1.1-4.5Z", "M14.5 6.1l3.4 3.4"],
-};
-const appendTabIcon = (host, key) => {
-  const wrap = host.createEl("span", { cls: "wb-num", attr: { "aria-hidden": "true" } });
-  const ns = "http://www.w3.org/2000/svg";
-  const svg = document.createElementNS(ns, "svg");
-  for (const [k, v] of Object.entries({ viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", "stroke-width": "1.65", "stroke-linecap": "round", "stroke-linejoin": "round", focusable: "false" })) svg.setAttribute(k, v);
-  for (const d of tabIconPaths[key]) { const p = document.createElementNS(ns, "path"); p.setAttribute("d", d); svg.appendChild(p); }
-  wrap.appendChild(svg);
-};
 const addTab = (icon, num, lbl, render, footerLabel=lbl, extraCls="", footerAction=null) => {
   const card = recentLinks.createEl("div", { cls: extraCls ? "wb-recent-link " + extraCls : "wb-recent-link" });
   card.setAttribute("role", "button");card.tabIndex = 0;
@@ -207,7 +193,7 @@ const addTab = (icon, num, lbl, render, footerLabel=lbl, extraCls="", footerActi
     const name = num === null ? lbl : lbl + " " + String(num);
     card.setAttribute("aria-label", name);
     card.setAttribute("title", name);
-    appendTabIcon(card, icon);
+    card.createEl("span", { cls: "wb-num", text: icon, attr: { "aria-hidden": "true" } });
     const label = card.createEl("span", { cls: "wb-lbl" });
     label.createEl("span", { cls: "wb-recent-label-full", text: lbl });
     label.createEl("span", { cls: "wb-recent-label-short", text: ({"最新笔记":"最新","今日编辑":"今日"})[lbl] ?? lbl, attr: {"aria-hidden":"true"} });
@@ -217,10 +203,10 @@ const addTab = (icon, num, lbl, render, footerLabel=lbl, extraCls="", footerActi
     render(next);
     const foot=next.createEl("div",{cls:"wb-meta-title wb-recent-footer"});
     if(footerAction){
-      const btn=foot.createEl("button",{cls:"wb-recent-footer-link wb-link-chevron",text:footerLabel,attr:{type:"button","aria-label":"打开"+footerLabel+"原文"}});
+      const btn=foot.createEl("button",{cls:"wb-recent-footer-link wb-link-chevron",text:icon+" "+footerLabel,attr:{type:"button","aria-label":"打开"+footerLabel+"原文"}});
       btn.addEventListener("click",footerAction);
     }else{
-      foot.setText(footerLabel);
+      foot.setText(icon+" "+footerLabel);
     }
     if(panel.innerHTML!==next.innerHTML)panel.replaceChildren(...next.children);
   };
@@ -242,9 +228,9 @@ const addTab = (icon, num, lbl, render, footerLabel=lbl, extraCls="", footerActi
 };
 
 
-addTab("sprout", null, "最新笔记", latestPanel);
-addTab("eye", null, "最近", viewedPanel, "最近浏览");
-addTab("pencil", null, "今日编辑", recentPanel);
+addTab("🌱", null, "最新笔记", latestPanel);
+addTab("👀", null, "最近", viewedPanel, "最近浏览");
+addTab("📝", null, "今日编辑", recentPanel);
 })();
 
 function list(text,section){

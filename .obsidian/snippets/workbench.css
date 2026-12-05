@@ -447,11 +447,7 @@ body.is-mobile .workbench .wb-quicknav {
   align-items:center;
   justify-content:center;
   flex:none;
-}
-.workbench .wb-recent-link .wb-num svg {
-  display:block;
-  width:14px;
-  height:14px;
+  font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",emoji !important;
 }
 .workbench .wb-recent-link .wb-lbl {
   white-space:nowrap;
@@ -1494,7 +1490,7 @@ body.is-mobile .workbench .wb-life-core.wb-life-mockup-layout {
 
 /* RANDOM REUNION · 独立的双层回忆便签；所有颜色取主题变量。 */
 .workbench .wb-reunion-section {
-  --wb-reunion-radius:18px;
+  --wb-reunion-radius:16px;
   --wb-reunion-tail:8px;
   --wb-reunion-paper:var(--jade-plan-paper,color-mix(in srgb,var(--wb-accent) 16%,var(--wb-card-surface)));
   --wb-reunion-face:color-mix(in srgb,var(--wb-card-surface) 94%,var(--wb-reunion-paper));
@@ -1553,9 +1549,9 @@ body.is-mobile .workbench .wb-life-core.wb-life-mockup-layout {
   margin:0;
   padding:14px 16px 18px;
   background:var(--wb-reunion-face) !important;
-  border:1px solid var(--wb-accent-line) !important;
+  border:1px solid var(--wb-card-border) !important;
   border-radius:var(--wb-reunion-radius) !important;
-  box-shadow:var(--wb-shadow-flat) !important;
+  box-shadow:none !important;
   color:var(--text-normal);
   cursor:pointer;
   transition:transform 200ms ease;
@@ -1729,11 +1725,11 @@ body.is-mobile .workbench .wb-life-core.wb-life-mockup-layout {
 .workbench .wb-recent-tools > .wb-recent-link {
   appearance:none; -webkit-appearance:none; box-sizing:border-box;
   min-width:0; min-height:36px; height:auto !important; width:100%;
-  padding:7px 4px !important; margin:0 !important; border:1px solid var(--wb-card-border) !important; border-radius:999px;
-  background:color-mix(in srgb,var(--wb-accent) 5%,var(--wb-card-surface)) !important; box-shadow:none !important;
+  padding:7px 4px !important; margin:0 !important; border:0 !important; border-radius:10px;
+  background:transparent !important; box-shadow:none !important;
   font-family:var(--wb-editorial-ui) !important; font-size:var(--home-fs-meta) !important;
   font-weight:var(--wb-editorial-body-weight) !important; line-height:1.4 !important;
-  color:var(--text-normal) !important; opacity:1; text-align:center; white-space:normal;
+  color:var(--text-muted) !important; opacity:1; text-align:center; white-space:normal;
   cursor:pointer; -webkit-tap-highlight-color:transparent;
   transition:background-color 180ms ease,color 180ms ease;
 }
@@ -1764,9 +1760,8 @@ body.is-mobile .workbench .wb-life-core.wb-life-mockup-layout {
   padding-inline:4px !important;
   white-space:nowrap;
   opacity:1;
-  border-radius:999px;
-  border:1px solid var(--wb-card-border) !important;
-  background:color-mix(in srgb,var(--wb-accent) 5%,var(--wb-card-surface)) !important;
+  border-radius:10px;
+  background:transparent !important;
 }
 /* 三个近期列表共享八行预算，短列表和空态也保留相同空间。 */
 .workbench .wb-life-tabbed {
@@ -1886,9 +1881,8 @@ body.is-mobile .workbench .wb-life-core.wb-life-tabbed { row-gap:6px; }
 }
 
 .workbench .wb-recent-tools > .wb-recent-link:is(.is-active,:active) {
-  color:var(--wb-text-accent-ink) !important; opacity:1;
+  color:var(--text-normal) !important; opacity:1;
   background:var(--wb-news-label-bg) !important;
-  border-color:var(--wb-accent-line) !important;
 }
 
 
@@ -2075,7 +2069,7 @@ body.is-mobile .workbench .wb-life-core.wb-life-tabbed { row-gap:6px; }
 .workbench .wb-reunion-section button.wb-reunion-note-stamp {
   flex:0 0 auto; gap:4px; margin-inline-start:auto !important;
   color:var(--wb-text-accent-ink) !important;
-  background:color-mix(in srgb,var(--wb-control-accent) 12%,var(--wb-control-surface)) !important;
+  background:color-mix(in srgb,var(--wb-control-accent) 8%,var(--wb-control-surface)) !important;
 }
 .workbench .wb-reunion-section button.wb-reunion-note-stamp span {
   font:inherit !important; color:inherit !important;
@@ -2360,25 +2354,6 @@ body .workspace-leaf-content[data-type="markdown"] > .view-content:has(> .markdo
 body:not(.is-mobile) .workbench .wb-life-core.wb-life-mockup-layout {
   grid-template-columns: minmax(0, 1fr);
 }
-/* 三个入口改为独立轻量胶囊：--background-primary 实底＋极淡中性影，无粗边框；
-   hover／选中用极浅主题色底反馈。 */
-.workbench .wb-recent-tools > .wb-recent-link {
-  border: 1px solid transparent !important;
-  background: var(--background-primary) !important;
-  box-shadow: var(--dash-card-shadow) !important;
-}
-.workbench .wb-recent-tools > .wb-recent-link:is(.is-active, :active) {
-  background: var(--dash-accent-soft) !important;
-  border-color: transparent !important;
-  color: var(--wb-text-accent-ink) !important;
-}
-@media (hover:hover) and (pointer:fine) {
-  .workbench .wb-recent-tools > .wb-recent-link:hover {
-    background: var(--dash-accent-soft) !important;
-    border-color: transparent !important;
-  }
-}
-
 /* 2.3 双子卡：已设定卡用实底 --background-primary，无边框无阴影；
    空态卡用略微下沉的半透明底＋极细中性虚线框。 */
 .workbench .wb-month-board {
@@ -2404,61 +2379,6 @@ body:not(.is-mobile) .workbench .wb-life-core.wb-life-mockup-layout {
 }
 /* 年度卡去掉右上角重复的 ›，只留底部「N 个维度 ›」。月度卡右上角 › 保留。 */
 .workbench .wb-month-board-year::after { content: none !important; display: none !important; }
-
-/* 2.4 重逢卡：去掉背纸与粉色边框／投影，改干净实底卡＋1px 极细中性描边，
-   左侧一条 3px 柔和主题色竖线做视觉锚点。 */
-.workbench .wb-reunion-section { --wb-reunion-tail: 0px; --wb-reunion-radius: var(--dash-radius); }
-.workbench .wb-reunion-section .wb-reunion-back-paper { display: none !important; }
-.workbench .wb-reunion-section .wb-reunion-note-wrap { padding-bottom: 0 !important; }
-.workbench .wb-reunion-section .wb-reunion-note {
-  background: var(--background-primary) !important;
-  border: 1px solid var(--background-modifier-border) !important;
-  border-left: 3px solid var(--dash-accent-line) !important;
-  box-shadow: none !important;
-}
-/* 标题衬线体、行高 1.45；正文降为 --text-muted、行高 1.7、最多 3 行省略。 */
-.workbench .wb-reunion-section .wb-reunion-note-title { line-height: 1.45 !important; }
-.workbench .wb-reunion-section .wb-reunion-note-excerpt {
-  color: var(--text-muted);
-  line-height: 1.7 !important;
-  -webkit-line-clamp: 3;
-  max-height: calc(3 * 1.7 * var(--home-fs-body));
-}
-/* 底栏加一条极淡分割线；左分类保持极简文字标签。 */
-.workbench .wb-reunion-section .wb-reunion-note-foot {
-  margin-top: 14px;
-  padding-top: 12px;
-  border-top: 1px solid color-mix(in srgb, var(--background-modifier-border) 60%, transparent);
-}
-/* 右下角「XX 天前 · 重逢 →」去掉胶囊底色，改为主题色高亮的纯文字链。 */
-.workbench .wb-reunion-section button.wb-reunion-note-stamp {
-  height: auto !important;
-  min-height: 0 !important;
-  max-height: none !important;
-  padding: 0 !important;
-  border: 0 !important;
-  border-radius: 0 !important;
-  background: transparent !important;
-  box-shadow: none !important;
-  font-size: var(--home-fs-meta) !important;
-  color: var(--wb-text-accent-ink) !important;
-  text-decoration: none !important;
-}
-.workbench .wb-reunion-section button.wb-reunion-note-stamp:not(:disabled):hover {
-  color: var(--wb-text-accent-ink) !important;
-  background: transparent !important;
-  border-color: transparent !important;
-  text-decoration: underline !important;
-}
-.workbench .wb-reunion-section button.wb-reunion-note-stamp:not(:disabled):is(:active, :focus-visible) {
-  color: var(--wb-text-accent-ink) !important;
-  background: transparent !important;
-  border-color: transparent !important;
-}
-.workbench .wb-reunion-section button.wb-reunion-note-stamp:not(:disabled):focus-visible {
-  outline: 2px solid var(--interactive-accent);
-  outline-offset: 2px;
-}
 
 /* 2.5 移动端底部留白：页面容器底部保留 96px＋安全区，防止内容被悬浮导航栏遮挡。
    覆盖旧的 max(12px, 安全区) 规则；v2.199 起「页尾无额外空白」硬约束改由本条取代。 */
