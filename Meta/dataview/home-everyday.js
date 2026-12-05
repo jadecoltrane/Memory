@@ -185,6 +185,20 @@ wbRenderScope.register(()=>{panelDoc.removeEventListener(panelEvent,closeOther);
 // 跨日重绘时更新月份文字；不销毁页签节点。
 rhythmInstance.refreshMonthLabel=refreshMonthLabel;
 
+// 快捷入口用圆润线性图标，与刊头统计同一套描边风格，不再用 Emoji。
+const tabIconPaths = {
+  sprout: ["M12 21v-8", "M12 13c0-3.5 2.5-6 6-6 0 3.5-2.5 6-6 6Z", "M12 13c0-3.5-2.5-6-6-6 0 3.5 2.5 6 6 6Z"],
+  eye: ["M2 12s3.5-6.5 10-6.5S22 12 22 12s-3.5 6.5-10 6.5S2 12 2 12Z", "M12 15.2a3.2 3.2 0 1 0 0-6.4 3.2 3.2 0 0 0 0 6.4Z"],
+  pencil: ["M16.8 3.8a2.3 2.3 0 0 1 3.4 3.4L8.5 18.9 4 20l1.1-4.5Z", "M14.5 6.1l3.4 3.4"],
+};
+const appendTabIcon = (host, key) => {
+  const wrap = host.createEl("span", { cls: "wb-num", attr: { "aria-hidden": "true" } });
+  const ns = "http://www.w3.org/2000/svg";
+  const svg = document.createElementNS(ns, "svg");
+  for (const [k, v] of Object.entries({ viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", "stroke-width": "1.65", "stroke-linecap": "round", "stroke-linejoin": "round", focusable: "false" })) svg.setAttribute(k, v);
+  for (const d of tabIconPaths[key]) { const p = document.createElementNS(ns, "path"); p.setAttribute("d", d); svg.appendChild(p); }
+  wrap.appendChild(svg);
+};
 const addTab = (icon, num, lbl, render, footerLabel=lbl, extraCls="", footerAction=null) => {
   const card = recentLinks.createEl("div", { cls: extraCls ? "wb-recent-link " + extraCls : "wb-recent-link" });
   card.setAttribute("role", "button");card.tabIndex = 0;
@@ -193,7 +207,7 @@ const addTab = (icon, num, lbl, render, footerLabel=lbl, extraCls="", footerActi
     const name = num === null ? lbl : lbl + " " + String(num);
     card.setAttribute("aria-label", name);
     card.setAttribute("title", name);
-    card.createEl("span", { cls: "wb-num", text: icon, attr: { "aria-hidden": "true" } });
+    appendTabIcon(card, icon);
     const label = card.createEl("span", { cls: "wb-lbl" });
     label.createEl("span", { cls: "wb-recent-label-full", text: lbl });
     label.createEl("span", { cls: "wb-recent-label-short", text: ({"最新笔记":"最新","今日编辑":"今日"})[lbl] ?? lbl, attr: {"aria-hidden":"true"} });
@@ -203,10 +217,10 @@ const addTab = (icon, num, lbl, render, footerLabel=lbl, extraCls="", footerActi
     render(next);
     const foot=next.createEl("div",{cls:"wb-meta-title wb-recent-footer"});
     if(footerAction){
-      const btn=foot.createEl("button",{cls:"wb-recent-footer-link wb-link-chevron",text:icon+" "+footerLabel,attr:{type:"button","aria-label":"打开"+footerLabel+"原文"}});
+      const btn=foot.createEl("button",{cls:"wb-recent-footer-link wb-link-chevron",text:footerLabel,attr:{type:"button","aria-label":"打开"+footerLabel+"原文"}});
       btn.addEventListener("click",footerAction);
     }else{
-      foot.setText(icon+" "+footerLabel);
+      foot.setText(footerLabel);
     }
     if(panel.innerHTML!==next.innerHTML)panel.replaceChildren(...next.children);
   };
@@ -228,9 +242,9 @@ const addTab = (icon, num, lbl, render, footerLabel=lbl, extraCls="", footerActi
 };
 
 
-addTab("🌱", null, "最新笔记", latestPanel);
-addTab("👀", null, "最近", viewedPanel, "最近浏览");
-addTab("📝", null, "今日编辑", recentPanel);
+addTab("sprout", null, "最新笔记", latestPanel);
+addTab("eye", null, "最近", viewedPanel, "最近浏览");
+addTab("pencil", null, "今日编辑", recentPanel);
 })();
 
 function list(text,section){
@@ -308,26 +322,32 @@ async function render(indexRefresh=false){
     }catch(e){}
   }
   if(thisRender!==renderSerial||!rhythmActive())return;
-  // 月度/年度看板各占一排，直接挂在看板容器下，不再塞进生活总卡。
-  // 月度行：月份标题与方向文案只做展示，Home 里不再提供编辑入口。
-  const monthBoard=draft.createEl("div",{cls:"wb-month-board wb-month-board-month"});
+  // 月度/年度双子便签卡：左右并排等高，首页只做摘要，点开看完整内容。
+  // 月度卡：顶部是月份胶囊标签＋进入箭头，正文是简短方向（最多两行）；
+  // 空状态用虚线边框＋更轻的底色，文案「本月留白中，点此设定」，整卡可点进月度看板。
+  const monthBoard=draft.createEl("div",{cls:"wb-month-board wb-month-board-month"+(goals.main?"":" wb-board-empty"),attr:{role:"link",tabindex:"0","aria-label":"打开"+Number(cn.month)+"月月度看板"}});
+  const openMonthBoard=()=>{
+    app.workspace.openLinkText("Profile/月度生活看板.md","",false);
+  };
+  monthBoard.addEventListener("click",openMonthBoard);
+  monthBoard.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();openMonthBoard();}});
   const monthHead=monthBoard.createEl("div",{cls:"wb-month-inline-head"});
-  const monthLabel=monthHead.createEl("div",{cls:"wb-month-label",attr:{"aria-label":Number(cn.month)+"月"}});
-  monthLabel.createEl("span",{cls:"wb-date-number",text:String(Number(cn.month))});
-  monthLabel.createEl("span",{text:"月 · 月度看板"});
-  const monthPreview=monthBoard.createEl("div",{cls:"wb-month-preview"});
-  monthPreview.createEl("div",{cls:goals.main?"wb-month-main":"wb-growth-empty",
-    text:goals.main|| (readable?"这个月还没有设定方向，可以留白。":"月度方向数据暂时无法读取。")});
+  monthHead.createEl("span",{cls:"wb-board-tag",text:String(Number(cn.month))+"月"});
   const monthBoardJump=monthHead.createEl("a",{cls:"wb-month-board-jump wb-link-chevron wb-meta-icon-action",attr:{
     href:"#","aria-label":"打开"+Number(cn.month)+"月月度看板",title:"进入月度看板"}});
   monthBoardJump.addEventListener("click",e=>{
     e.preventDefault();e.stopPropagation();
-    app.workspace.openLinkText("Profile/月度生活看板.md","",false);
+    openMonthBoard();
   });
-  // 年度行：整块可点，进年度生活地图；正文是年度主题加当年方向列表。
+  const monthPreview=monthBoard.createEl("div",{cls:"wb-month-preview"});
+  monthPreview.createEl("div",{cls:goals.main?"wb-month-main":"wb-growth-empty",
+    text:goals.main|| (readable?"本月留白中，点此设定":"月度方向数据暂时无法读取。")});
+  // 年度卡：整块可点，进年度生活地图；首页只展示年度主题句，
+  // 底部一行轻量提示「N 个维度 ›」，5 条长文只在二级页看。
   const yearBoard=draft.createEl("a",{cls:"wb-month-board wb-month-board-year",attr:{
     href:"#","aria-label":"打开年度看板"}});
-  yearBoard.createEl("div",{cls:"wb-month-board-title",text:"年度看板"});
+  const yearHead=yearBoard.createEl("div",{cls:"wb-month-inline-head"});
+  yearHead.createEl("span",{cls:"wb-board-tag",text:"年度"});
   let yearTheme="";
   try{
     const themeRow=list(monthText||"","年度主题").find(row=>row[0]==="2027");
@@ -340,10 +360,7 @@ async function render(indexRefresh=false){
     yearDirections=list(monthText||"","年度方向").filter(row=>row[0]==="2027"&&(row[2]||"").trim());
   }catch(e){}
   if(yearDirections.length){
-    const dirList=yearBoard.createEl("div",{cls:"wb-year-directions"});
-    for(const row of yearDirections){
-      dirList.createEl("div",{cls:"wb-year-direction",text:(row[1]||"方向")+" · "+(row[2]||"").trim()});
-    }
+    yearBoard.createEl("div",{cls:"wb-year-dimensions",text:yearDirections.length+" 个维度 ›"});
   }else if(readable){
     yearBoard.createEl("div",{cls:"wb-month-board-hint",text:"这一年的方向还没有写入。"});
   }
