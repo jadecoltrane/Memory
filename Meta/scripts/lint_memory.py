@@ -449,33 +449,16 @@ def check_dataviewjs_blocks(path: Path) -> None:
 
 
 def check_home_exploration_callouts(path: Path) -> None:
-    """Home 的两个探索 Callout 必须分别成块；连续引用行会让后一张卡变成普通正文；延伸已移出首页，[!seed] 不得出现。"""
+    """Home 不再承载任何探索 Callout；抽卡已删除，延伸与一读全文改走文件＋推送流。"""
     rel = path.relative_to(ROOT).as_posix()
     lines = strip_markdown_code(path.read_text(encoding="utf-8")).splitlines()
-    found = {"draw": [], "seed": [], "read": []}
     for i, line in enumerate(lines):
         match = re.match(r"^> \[!(draw|seed|read)\](?:\s|$)", line)
-        if not match:
-            continue
-        kind = match.group(1)
-        found[kind].append(i + 1)
-        if kind == "seed":
-            continue
-        if i == 0 or lines[i - 1].strip():
+        if match:
             errors.append(
-                f"{rel}:{i + 1}: [!{kind}] 前缺少完整空行——"
-                "相邻的 > 引用段会把后续 Callout 吞进上一段正文，导致折叠失效。"
+                f"{rel}:{i + 1}: 首页不再保留 [!{match.group(1)}]——"
+                "抽卡已删除，延伸与一读全文改写 Meta/今日延伸.md、Meta/今日一读.md 后走推送流。"
             )
-    for kind in ("draw", "read"):
-        if len(found[kind]) != 1:
-            errors.append(
-                f"{rel}: 首页探索区必须恰有一个 [!{kind}]，实际找到 {len(found[kind])} 个。"
-            )
-    if found["seed"]:
-        errors.append(
-            f"{rel}: 首页探索区不再保留 [!seed]（延伸全文改去推送流），"
-            f"实际找到 {len(found['seed'])} 个（第 {found['seed'][0]} 行）。"
-        )
 
 
 PLACEHOLDER_PATTERNS = (

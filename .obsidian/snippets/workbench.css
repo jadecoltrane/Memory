@@ -4416,6 +4416,7 @@ body.is-mobile .workbench dialog.wb-art-viewer {
   gap:2px;
   min-width:0;
   padding:0 !important;
+  padding-right:16px !important; /* 与年度卡标题同款，给右上角 › 留空 */
   margin:0 !important;
   border:0 !important;
   background:transparent !important;
@@ -4426,13 +4427,21 @@ body.is-mobile .workbench dialog.wb-art-viewer {
   cursor:pointer;
 }
 .workbench .wb-month-board .wb-month-label .wb-date-number {
-  font-size:15px !important;
-  line-height:1.2 !important;
+  font-size:var(--home-fs-meta) !important;
+  line-height:1.3 !important;
+  font-weight:var(--wb-editorial-title-weight) !important;
+  color:var(--text-normal) !important;
 }
+/* 月度卡 › 与年度卡 ::after 同一套右上角位置、尺寸与颜色。 */
 .workbench .wb-month-board .wb-month-board-jump {
-  flex:0 0 auto;
-  color:var(--wb-muted-text);
+  position:absolute;
+  top:14px;
+  right:12px;
+  color:var(--text-normal);
   text-decoration:none !important;
+}
+.workbench .wb-month-board .wb-month-board-jump::after {
+  opacity:.6;
 }
 .workbench .wb-month-board-title {
   font-size:var(--home-fs-meta) !important;

@@ -27,8 +27,10 @@ class MarkdownLinkDetectionTests(unittest.TestCase):
 
     def test_actual_home_dataview_blocks_and_real_broken_link(self):
         # Use the checked-out Home.md, not just a synthetic Markdown fragment.
+        # Home v2.195 不再带正文双链，补一个已知正文链接，免得断言本身变空。
         # Inject the exact historical false positive into every Dataview block.
         original = (lint.ROOT / "Home.md").read_text(encoding="utf-8")
+        original += "\n[[Notes/真实笔记]]\n"
         import re
 
         opener = r"(?m)^\x60{3}dataviewjs[ \t]*\r?\n"
@@ -151,30 +153,28 @@ class HomeExplorationCalloutTests(unittest.TestCase):
                 lint.check_home_exploration_callouts(page)
                 return list(lint.errors)
 
-    def test_separate_callout_blocks_pass(self):
+    def test_no_callouts_pass(self):
+        body = (
+            "---\ncssclasses: workbench\n---\n\n"
+            "```dataviewjs\nawait dv.view(\"Meta/dataview/home-explore\");\n```\n"
+        )
+        self.assertEqual(self.check(body), [])
+
+    def test_draw_and_read_callouts_forbidden(self):
         body = (
             "标题\n\n"
             "> [!draw] 🎴 今日抽卡\n> 摘要\n\n"
             "> [!read] 📖 今日一读 · 复核\n> 正文\n"
         )
-        self.assertEqual(self.check(body), [])
-
-    def test_adjacent_quote_callouts_fail(self):
-        body = (
-            "标题\n\n"
-            "> [!draw] 🎴 今日抽卡\n> 摘要\n"
-            "> [!read] 📖 今日一读 · 复核\n> 正文\n"
-        )
         errors = self.check(body)
-        self.assertEqual(len(errors), 1)
-        self.assertIn("[!read]", errors[0])
+        self.assertEqual(len(errors), 2)
+        self.assertIn("[!draw]", errors[0])
+        self.assertIn("[!read]", errors[1])
 
     def test_seed_callout_forbidden(self):
         body = (
             "标题\n\n"
-            "> [!draw] 🎴 今日抽卡\n> 摘要\n\n"
-            "> [!seed] 🌱 今日延伸\n> 证据\n\n"
-            "> [!read] 📖 今日一读 · 复核\n> 正文\n"
+            "> [!seed] 🌱 今日延伸\n> 证据\n"
         )
         errors = self.check(body)
         self.assertEqual(len(errors), 1)
@@ -182,9 +182,7 @@ class HomeExplorationCalloutTests(unittest.TestCase):
 
     def test_does_not_count_callouts_inside_code_fences(self):
         body = (
-            "```markdown\n> [!draw] 示例\n```\n\n"
-            "> [!draw] 🎴 今日抽卡\n> 摘要\n\n"
-            "> [!read] 📖 今日一读 · 复核\n> 正文\n"
+            "```markdown\n> [!draw] 示例\n> [!read] 示例\n```\n"
         )
         self.assertEqual(self.check(body), [])
 
