@@ -1,6 +1,6 @@
 ---
 cssclasses: workbench
-generated: 2026-12-08
+generated: 2026-12-09
 ---
 
 ```dataviewjs
