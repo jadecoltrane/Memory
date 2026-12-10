@@ -1,6 +1,6 @@
 # Home 设计规范
 
-版本 2.305 · 2026-12-10
+版本 2.306 · 2026-12-10
 
 适用于 Obsidian 正式 Home 和下文注明的共享组件。以阅读模式验收视觉，实时预览保留编辑能力。设计与功能分别维护于本文和[工作台规范](WORKBENCH.md)。**规范维护原则**：直接原位覆盖本文对应正文，使每个组件只保留一套当前有效规则；撤销、退役或调整时直接删除被取代的描述，不追加「最新/覆盖旧版/已退役」补丁，历史只记入 Git。
 
@@ -114,7 +114,7 @@ Home（`.workbench`）、月度看板（`.wb-monthboard`）、年度地图（`.w
 
 - 手机 Home 始终使用 `flow-root` 纵向流；桌面从首次挂载即用整页基础网格。
 - 完整渲染视图中，宿主全部原始段落挂载至当前 sizer 后清除残余估高；阅读容器底部固定保留 `calc(96px + env(safe-area-inset-bottom))`，防止内容被移动端悬浮导航栏遮挡。
-- 月度／年度看板渲染就绪（`data-board-ready="true"`）后，sizer 与 `.markdown-preview-pusher` 的底部占位归零（与 Home `wb-full-range-ready` 同理），消除财务摘要＋植物签名之后的大段空白；阅读视图本身保留 96px＋安全区底垫（与 Home 相同）。
+- 所有笔记阅读视图的 `.markdown-preview-pusher` 底部占位统一归零（月度／年度看板仍在 `data-board-ready="true"` 后归零 sizer，Home 仍在 `wb-full-range-ready` 后归零 sizer），消除正文结束后的一大段空白；手机阅读视图保留 96px＋安全区底垫（与 Home、看板相同），防悬浮导航栏遮挡；编辑视图不动。
 - Border 启用 `Components@@restored-scrollbars` 并关闭全局隐藏；横向组件保留各自隐藏轨道。
 - 植物签名使用 38×30px 遮罩（`--wb-botanical-ink` 原柔和主题色混色），在 Home、年度地图、月度看板正文后居中：Home 盒高 46px、上距 28px、下距 12px；关联看板盒高 46px、上距 4px、下距 12px。
 

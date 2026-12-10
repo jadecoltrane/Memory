@@ -3214,3 +3214,18 @@ body.theme-dark .workspace-leaf-content[data-type="markdown"] > .view-content:ha
 .markdown-preview-view:has(.wb-monthboard, .wb-yearmap) {
   padding-bottom:calc(96px + env(safe-area-inset-bottom, 0px)) !important;
 }
+
+/* ===== Home 视觉重设计 · v2.306 · 2026-12-10 · 所有笔记底部空白 =====
+   根因：与看板相同，Obsidian 阅读视图在内容末尾保留的 .markdown-preview-pusher 占位
+   （宿主为让末行能滚到顶而设，手机上可达一屏高）在正文结束后留下一大段空白；
+   普通笔记没有 Home 的 wb-full-range-ready 与看板的 data-board-ready 归零规则，根因不在内容。
+   修法：所有阅读视图统一把 pusher 归零；手机阅读视图保留 96px＋安全区底垫
+   （与 Home、看板相同），防悬浮导航栏遮挡；编辑视图不动。 */
+.markdown-preview-view > .markdown-preview-sizer > .markdown-preview-pusher {
+  height:0 !important;
+  min-height:0 !important;
+  margin-bottom:0 !important;
+}
+body.is-mobile .markdown-preview-view {
+  padding-bottom:calc(96px + env(safe-area-inset-bottom, 0px)) !important;
+}
