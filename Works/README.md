@@ -1,5 +1,7 @@
 # Works/ — 成品与草稿(不是笔记)
 
+**Works/ 只留稿子和发布记录。** 成品发出去之后，住在目标库（小红书的图去 Obsidian-Home，案例去 Portfolio，CSS 去 Clean-Reading），这里只留稿子正文和 frontmatter 里的 `published: 渠道 日期`，不复制成品回来。一个作品可以不属于任何项目；一个项目（见 `Meta/collaboration/PROJECTS.md`）可以产出多个作品。
+
 **这个目录不进索引、不进图谱、不被 lint 检查、不参与 GC 整理。** 不需要 `tier:`;frontmatter **只要一行 `created: YYYY-MM-DD`**(工作台的笔记数、笔记面板和「最新笔记」把稿子算进去,漏写会在 `Home.md` 上被点名)、不受「单个文件夹 12 篇」上限约束。
 
 ## 为什么和 Notes/ 平级,而不是 Notes/ 底下的一个文件夹
