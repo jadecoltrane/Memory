@@ -116,11 +116,14 @@ body:not(.is-mobile) .workspace-split.mod-left-split
   margin-inline: 0 !important;
 }
 
-/* 根目录 Home.md 是普通文件，Obsidian 默认会比顶层文件夹多缩进。
+/* 根目录 Home.md / AGENTS.md 是普通文件，Obsidian 默认会比顶层文件夹多缩进。
    与上方顶层文件夹共享 8px 左内边距，使 iconize 图标和文字起点对齐。
-   只调整这一行的横向内边距：不改树层级、选中背景、行高及 Home 工作台。 */
+   只调整这两行的横向内边距：不改树层级、选中背景、行高及 Home 工作台。 */
 body:not(.is-mobile) .workspace-split.mod-left-split
   .workspace-leaf-content[data-type="file-explorer"]
-  .nav-file-title[data-path="Home.md"] {
+  .nav-file-title[data-path="Home.md"],
+body:not(.is-mobile) .workspace-split.mod-left-split
+  .workspace-leaf-content[data-type="file-explorer"]
+  .nav-file-title[data-path="AGENTS.md"] {
   padding-inline-start: var(--size-4-2, 8px) !important;
 }
