@@ -1,6 +1,6 @@
 # 通用 AI 自动化执行规范
 
-> 保留文件名 `Meta/CHATGPT_AUTOMATIONS.md` 以兼容既有链接；业务规则属于仓库，不属于任何单一厂商调度器。本文件只管 **5 项周期任务的调度、写入边界、跨任务交接与专属执行步骤**；领域细则只维护在各自权威文件（`AGENTS.md`、`Meta/WORKBENCH.md`、`Meta/GC.md`、`Meta/RESOLVER.md`、`Meta/CONCEPTS.md`），不在此重复。**维护原则**：修改规范直接原位覆盖对应段落，不打补丁、不留退役旧说明，历史交由 Git。
+> 本文件只管 **5 项周期任务的调度、写入边界、跨任务交接与专属执行步骤**；业务规则属于仓库，不属于任何单一厂商调度器（Grok 跑日更/GC/裁决，Muse 跑周计划/年鉴）。领域细则只维护在各自权威文件（`Agent.md`、`Meta/WORKBENCH.md`、`Meta/GC.md`、`Meta/RESOLVER.md`、`Meta/CONCEPTS.md`），不在此重复。**维护原则**：修改规范直接原位覆盖对应段落，不打补丁、不留退役旧说明，历史交由 Git。
 
 ---
 
@@ -10,7 +10,7 @@
 
 | 逻辑 ID | 任务名称 | 绑定平台 | 调度（北京时间） | 独占例行写入范围 |
 | --- | --- | --- | --- | --- |
-| `daily-workbench` | 执行 Memory 工作台日更 | Grok | 每日 00:00 | `Home.md` frontmatter `generated`、`Meta/延伸台账.md`、`Meta/今日延伸.md`、`Meta/今日一读.md`、`Meta/阅读台账.md`、当日宿主 `Notes/`/`Concepts/` 必要回写、`Profile/成长轨迹.md ## 成长笔记回望` |
+| `daily-workbench` | 执行 Memory 工作台日更 | Grok | 每日 00:00 | `Home.md` frontmatter `generated`、`Profile/成长轨迹.md ## 成长笔记回望` |
 | `weekly-life` | 每周生活计划 | Muse | 每周日 18:00 | `Profile/每周计划.md`、`Profile/生活费周账.md`（收输入才写）、`Profile/2027年度生活地图.md ## 年度愿望`、书影音空间（published actions）、`Diary/YYYY/YYYY-MM.md`（当轮明确经历追加）、`Meta/愿望提炼进度.md` |
 | `weekly-gc` | 执行每周 Memory GC | Grok | 每周一 04:00 | `Notes/`、`Concepts/`、`Profile/`（仅 `type: profile`）、`每周 GC:待裁决` Issue（仅提不关） |
 | `gc-adjudication` | 每周 GC 裁决处理 | Grok | 每周一 19:00 | 落实 `jadecoltrane` 明确批准的待裁决改动及对应 Issue 关闭 |
@@ -25,11 +25,11 @@
 
 ## 二、通用执行、并发与证据硬约束
 
-1. **入口与通用指令**：每次触发按 `Asia/Shanghai` 算当期日期，先拉取/读取 `main` 最新 HEAD、`AGENTS.md`、本文件及任务引用的权威规范，不凭聊天记忆执行。平台侧任务正文只放逻辑 ID、入口与必要提醒，不固化细节。
+1. **入口与通用指令**：每次触发按 `Asia/Shanghai` 算当期日期，先拉取/读取 `main` 最新 HEAD、`Agent.md`、本文件及任务引用的权威规范，不凭聊天记忆执行。平台侧任务正文只放逻辑 ID、入口与必要提醒，不固化细节。
 2. **工具能力映射**：有本地 checkout/shell/Python 时优先跑原脚本；仅有 GitHub 连接器时做等价结构解析与校验，明确报告无法运行的检查，绝不假称已跑通。不得读取或复制密钥。
 3. **原子提交与防截断**：互相关联改动须单次原子提交（读取最新 HEAD 与 `base_tree` → `create_tree` → `create_commit` → `update_ref(expected_sha, force=false)`，或本地 `git pull` 后原子 `git push`）；遇到 HEAD 变动重新读取计算，严禁覆盖并发修改。**严禁向任何文件写入 `PLACEHOLDER_*`、`// ... (为简短...)`、`（以下保持不变）` 等占位或截断内容**。修改 `Notes/`/`Concepts/` 后无需手改 `Meta/index.md`，由 `rebuild-index.yml` 自动重建。
 4. **回读与诚实回执**：提交后回读核对内容与提交链接；明确区分「已触发 / 待用户输入 / 部分完成 / 已提交并回读 / 失败 / 无变更」。关键校验失败即停止提交，不得只改 `generated` 假装成功。
-5. **复核交接**：日更一读（核查/复核/反例）与周 GC 共用 `Meta/GC.md` 的复核记录、到期判据与 claim 队列；同一主张、来源、日期、结论不重复核查或追记；单条主张核查不自动延期整篇复核或设 `verified: true`。
+5. **复核交接**：周 GC 与 `Meta/GC.md` 的复核记录、到期判据与 claim 队列共用；同一主张、来源、日期、结论不重复核查或追记；单条主张核查不自动延期整篇复核或设 `verified: true`。
 6. **行为完成证据口径**：
    - `Diary/` 中的 `- 实际推进：…` 仅证明持续周事项当天有推进，不代表项目完成；
    - `- 周事项完成：…`（一次性周事项）与 `- 今日完成：…`（勾选 Home 今日计划 checkbox）为对应具体事项完成的事实证据，但不得外推为更大项目完成；
@@ -39,11 +39,9 @@
 
 ## 三、每日工作台（`daily-workbench` · 每日 00:00 · Grok）
 
-1. **核对基线**：读取最新 `AGENTS.md`、`Meta/index.md`、`Meta/WORKBENCH.md`、`Home.md`、`Meta/延伸台账.md`、`Meta/阅读台账.md`。
-2. **🌱 今日延伸**：按 `Meta/WORKBENCH.md` 的领域轮换、14 日冷却、滚动 7 日至少 4 天独立库外探索、双向跨卡去重与联网原文核查要求生成卡片，同步幂等更新 `Meta/延伸台账.md` 及实际涉及的概念页（仅确有直接关联且未冷却时），跑 `python3 Meta/scripts/seed_log.py --check` 或等价检查。延伸卡片不再写入 `Home.md`；全文写入 `Meta/今日延伸.md`（每日覆盖，含标题、正文与来源链接），由 Muse 每日早上读取并发布到推送流。
-3. **📖 今日一读**：按 `Meta/WORKBENCH.md` 的 6 体裁闭集、冷却/主旨查重与反信息茧房硬约束生成读物，必要时回写宿主笔记，追加 `Meta/阅读台账.md` 并跑 `python3 Meta/scripts/reading_log.py --check` 或等价检查。一读不再写入 `Home.md`；全文写入 `Meta/今日一读.md`（每日覆盖，格式照搬 `Meta/今日延伸.md`：`# 今日一读 · YYYY-MM-DD`、体裁 Callout、标题、正文、落点与来源标注），由 Muse 每日早上读取并发布到推送流。
-4. **成长笔记回望补齐**：从最近三个自然月的 `Notes/个人/`、`Notes/思考/`、`Notes/练习/`（`tier: 核心`、`source` 确认本人自述/提问/亲历/原话，按真实 `created` 倒序、同日按路径序）取最新 **2 篇**。已有记录一律保留不重写；缺摘要时阅读全文后向 `Profile/成长轨迹.md ## 成长笔记回望` 幂等追加 `- Notes/完整路径.md | 35–90字来源核对过的AI回望 | 20–40字本人当时关注点短句`（禁止半角 `|`、换行与臆测；逐字保留 `## 成长瞬间` 等全部既有内容）。两篇均已有摘要则零写入。
-5. **Home 写入与提交前校验**：`Home.md` 本体只剩 frontmatter 与 4 块 `await dv.view(...)` 入口（界面逻辑已外移至 `Meta/dataview/home-{diagnostics,header,everyday,explore}.js`）。每日只原位更新 frontmatter 的 `generated: YYYY-MM-DD`，不写任何探索 Callout；**逐字锁定 `cssclasses: workbench` 与全部 4 块 `await dv.view(...)`，严禁修改 `Meta/dataview/*.js`**。有 Python 时依次跑通 `lint_memory.py`、`seed_log.py --check`、`reading_log.py --check` 再原子提交并回读验证。
+1. **核对基线**：读取最新 `Agent.md`、`Meta/index.md`、`Meta/WORKBENCH.md`、`Home.md`。
+2. **成长笔记回望补齐**：从最近三个自然月的 `Notes/个人/`、`Notes/思考/`、`Notes/练习/`（`tier: 核心`、`source` 确认本人自述/提问/亲历/原话，按真实 `created` 倒序、同日按路径序）取最新 **2 篇**。已有记录一律保留不重写；缺摘要时阅读全文后向 `Profile/成长轨迹.md ## 成长笔记回望` 幂等追加 `- Notes/完整路径.md | 35–90字来源核对过的AI回望 | 20–40字本人当时关注点短句`（禁止半角 `|`、换行与臆测；逐字保留 `## 成长瞬间` 等全部既有内容）。两篇均已有摘要则零写入。
+3. **Home 写入与提交前校验**：`Home.md` 本体只剩 frontmatter 与 4 块 `await dv.view(...)` 入口（界面逻辑已外移至 `Meta/dataview/home-{diagnostics,header,everyday,explore}.js`）。每日只原位更新 frontmatter 的 `generated: YYYY-MM-DD`，不写任何探索 Callout；**逐字锁定 `cssclasses: workbench` 与全部 4 块 `await dv.view(...)`，严禁修改 `Meta/dataview/*.js`**。有 Python 时跑通 `lint_memory.py` 再原子提交并回读验证。
 
 ---
 

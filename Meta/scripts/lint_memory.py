@@ -457,7 +457,7 @@ def check_home_exploration_callouts(path: Path) -> None:
         if match:
             errors.append(
                 f"{rel}:{i + 1}: 首页不再保留 [!{match.group(1)}]——"
-                "抽卡已删除，延伸与一读全文改写 Meta/今日延伸.md、Meta/今日一读.md 后走推送流。"
+                "抽卡、今日延伸与今日一读已删，首页不再保留探索 Callout。"
             )
 
 
