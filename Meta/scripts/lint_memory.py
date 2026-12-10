@@ -348,7 +348,7 @@ def check_extension_cap(path: Path):
     if n > MAX_EXTENSIONS:
         warnings.append(
             f"{rel}: 延伸 {n} 条(上限 {MAX_EXTENSIONS})"
-            f"——按 Meta/CONCEPTS.md 的晋升机制收敛:已成定论的折进定义,存疑的移进已探讨"
+            f"——按 Meta/governance/CONCEPTS.md 的晋升机制收敛:已成定论的折进定义,存疑的移进已探讨"
         )
 
 
@@ -365,7 +365,7 @@ APPEND_SCAR = re.compile(
 # 因为它绝大多数时候指的是一部能查到的外部作品或本篇内已转录的内容,收了全是误报。
 # 只收「这/那/本+段次场条+对话」这一档指示代词——它才是"指着笔记自己的出身"。「上一次对话」
 # 「这一轮」不收:前者常指跟某人上次聊天(是内容),后者常指本篇里的上一轮推理(是篇内自指)。
-# 抓不住的那一半在 Meta/RESOLVER.md「骨架」:笔记的小标题和来源的段落一一对应,一个可疑词都不会留。
+# 抓不住的那一半在 Meta/governance/RESOLVER.md「骨架」:笔记的小标题和来源的段落一一对应,一个可疑词都不会留。
 SOURCE_POINTER = re.compile(r"(?:这|那|本)(?:段|次|场|条)对话|同一天的对话")
 
 # Profile/ 的规矩最严:只写结论本身,不写依据、日期、出处(Agent.md「各目录的硬约束」)。
@@ -386,13 +386,13 @@ def check_append_scars(path: Path):
     if hits:
         warnings.append(
             f"{rel}: 正文有追加痕迹「{'」「'.join(hits)}」——补完要重读全文重排,"
-            f"不是在末尾接一段(Meta/RESOLVER.md「只记内容」)"
+            f"不是在末尾接一段(Meta/governance/RESOLVER.md「只记内容」)"
         )
     ptrs = sorted(set(SOURCE_POINTER.findall(body)))
     if ptrs:
         warnings.append(
             f"{rel}: 正文指向一场读者看不到的会话「{'」「'.join(ptrs)}」——"
-            f"改成直接陈述,留判断本身、去掉它当初在回应谁(Meta/RESOLVER.md「只记内容」)"
+            f"改成直接陈述,留判断本身、去掉它当初在回应谁(Meta/governance/RESOLVER.md「只记内容」)"
         )
 
 

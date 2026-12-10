@@ -8,11 +8,11 @@
 
 **按需检索**：纯通用问题不加载记忆库；需个人上下文时先读 `Meta/index.md`，本地优先 `python3 Meta/scripts/search_memory.py 查询词`，无本地环境则结合索引与 GitHub API 检索，禁止无目标全库遍历。
 
-**仓库定位与物理边界**：本仓库专注管理个人笔记、画像偏好、日记、生活计划、作品草稿与 Obsidian 工作台，也收跨项目进度白板：通用协作规则见小叽的 `~/AGENTS.md`，跨项目进度见 `Meta/协作队列.md`，小红书排版见 `Meta/XHS_EDITORIAL_SYSTEM.md`。
+**仓库定位与物理边界**：本仓库专注管理个人笔记、画像偏好、日记、生活计划、作品草稿与 Obsidian 工作台，也收跨项目进度白板：通用协作规则见小叽的 `~/AGENTS.md`，跨项目进度见 `Meta/collaboration/协作队列.md`，小红书排版见 `Meta/collaboration/XHS_EDITORIAL_SYSTEM.md`。
 
 ## 开工时（必做）
 
-**项目管理与过程留存**：见 `Meta/PROJECTS.md`（立项、分轨、日志写法、触发回执、版本号统一）。做项目、多步骤任务或提到已有项目时，先读该文件与 `projects/INDEX.md`。
+**项目管理与过程留存**：见 `Meta/collaboration/PROJECTS.md`（立项、分轨、日志写法、触发回执、版本号统一）。做项目、多步骤任务或提到已有项目时，先读该文件与 `projects/INDEX.md`。
 
 ## 回答问题时
 
@@ -23,9 +23,9 @@
 
 ## 收工与写入红线（必做）
 
-每次回复前检查是否产生值得沉淀的个人记忆（不假设会话结束后能后台执行），具体写作与入库规则查 `Meta/RESOLVER.md`。写入或修改仓库内容时，不用跑索引生成或全库体检脚本（也不要手改 `Meta/index.md`，不得因跑不了脚本而停止提交）；核对最新 `main` HEAD、frontmatter 与基本格式后直接提交推送，索引重建与全库体检统一交由 GitHub Actions 自动完成。**任何写入都必须在回复末尾明说：「🧠 已写入记忆:`路径`」，禁止悄悄写入。**
+每次回复前检查是否产生值得沉淀的个人记忆（不假设会话结束后能后台执行），具体写作与入库规则查 `Meta/governance/RESOLVER.md`。写入或修改仓库内容时，不用跑索引生成或全库体检脚本（也不要手改 `Meta/index.md`，不得因跑不了脚本而停止提交）；核对最新 `main` HEAD、frontmatter 与基本格式后直接提交推送，索引重建与全库体检统一交由 GitHub Actions 自动完成。**任何写入都必须在回复末尾明说：「🧠 已写入记忆:`路径`」，禁止悄悄写入。**
 
-- **`Profile/`（画像）**：无需触发词，AI 主动维护并告知。客观事实说一次就记，软特质须用户明确表达或不同场合重复 ≥2 次；只写当前有效结论、原位覆盖不追加新旧并列、不写依据日期出处、不做双链进图谱（细则见 `Meta/RESOLVER.md`）。
+- **`Profile/`（画像）**：无需触发词，AI 主动维护并告知。客观事实说一次就记，软特质须用户明确表达或不同场合重复 ≥2 次；只写当前有效结论、原位覆盖不追加新旧并列、不写依据日期出处、不做双链进图谱（细则见 `Meta/governance/RESOLVER.md`）。
 - **`Notes/`（笔记）**：**新增收藏须用户明确同意**（触发词「记下来/存一下/收藏这条/写进记忆库」直接写；无触发词仅对高价值内容简短询问一次，拒绝或未回均不写且不重复追问）。默认长期保留、不自动降级/删除/归档。
 - **两项长期直接修改授权**（均须阅读原文核实并在回复告知，不篡改用户原话、亲历、主观偏好与 ⚠️ 张力）：① **客观事实纠错**：联网打开原文证实错误后可直接改正文并留复核轨迹；② **无损去重**：真正重复/可完整吸收的 Notes 可直接合并并删除冗余旧文件，不能确认无损则保留。除上述外，所有删除、归档与主观取舍仍须本人明确批准。
 
@@ -33,11 +33,11 @@
 
 | 场景 | 权威文件 | 关键边界提醒 |
 | --- | --- | --- |
-| 跨项目进度、收工钩子、想法池 | `Meta/协作队列.md` | 说「接着上次做」「先记一下」「今天到这」时读写 |
-| 小红书文字图卡、知识卡片与演示排版 | `Meta/XHS_EDITORIAL_SYSTEM.md` | 默认「白底长文书页风」，复用 `Meta/scripts/render_editorial_cards.py` 出 2x PNG 并逐张目视验收 |
-| 写入记忆 / 概念枢纽 | `Meta/RESOLVER.md`、`Meta/CONCEPTS.md` | 写 `Notes/` 或 `Concepts/` 时才读 |
-| 每周 GC / 事实复核 | `Meta/GC.md` | 含回收站恢复命令与待裁决规则 |
-| 五项周期任务（日更/周计划/GC/裁决/年鉴） | `Meta/AI_AUTOMATIONS.md` | Grok（日更/GC/裁决）+ Muse（周计划/年鉴）；**普通对话不自行启动周期任务、备份或 Actions**，不新增重复调度器 |
-| Home 工作台与视觉样式 | `Meta/WORKBENCH.md`、`Meta/HOME_DESIGN_SYSTEM.md` | 改 Home 须双端/双主题/正式与 Demo 同步验收，规范正文直接覆盖、历史记 Git |
+| 跨项目进度、收工钩子、想法池 | `Meta/collaboration/协作队列.md` | 说「接着上次做」「先记一下」「今天到这」时读写 |
+| 小红书文字图卡、知识卡片与演示排版 | `Meta/collaboration/XHS_EDITORIAL_SYSTEM.md` | 默认「白底长文书页风」，复用 `Meta/scripts/render_editorial_cards.py` 出 2x PNG 并逐张目视验收 |
+| 写入记忆 / 概念枢纽 | `Meta/governance/RESOLVER.md`、`Meta/governance/CONCEPTS.md` | 写 `Notes/` 或 `Concepts/` 时才读 |
+| 每周 GC / 事实复核 | `Meta/governance/GC.md` | 含回收站恢复命令与待裁决规则 |
+| 五项周期任务（日更/周计划/GC/裁决/年鉴） | `Meta/automations/`（公共 `common.md`；Grok 读 `grok.md`，Muse 读 `muse.md`，Codex 读 `codex.md`；总索引见 `Meta/AI_AUTOMATIONS.md`） | Grok（日更/GC/裁决）+ Muse（周计划/年鉴）；**普通对话不自行启动周期任务、备份或 Actions**，不新增重复调度器 |
+| Home 工作台与视觉样式 | `Meta/workbench/WORKBENCH.md`、`Meta/workbench/HOME_DESIGN_SYSTEM.md` | 改 Home 须双端/双主题/正式与 Demo 同步验收，规范正文直接覆盖、历史记 Git |
 | 信用卡周账简化口径 | `Profile/生活费周账.md` | 只比同一张卡两次「全部待还/总欠款」差额记本周花费，不追问期间交易细节 |
 | 独立学习教练（英语 / UX） | `English-coach` / `UX-Voice-Coach` `main/AGENTS.md` | 仅用户明确训练意图时启动，学习记录留各自私仓不复制进 Memory |

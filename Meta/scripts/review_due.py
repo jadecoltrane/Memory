@@ -15,10 +15,10 @@ TODAY = datetime.date.today()
 
 FIRST_CHECK_DAYS = 30    # 从没复核过的,建库 30 天内必查
 SUPPORTED_DAYS = 180     # 上次结论「支持」,180 天后再查
-# 「存疑」「找不到依据」不设间隔:下次 GC 就该继续查(Meta/GC.md)
+# 「存疑」「找不到依据」不设间隔:下次 GC 就该继续查(Meta/governance/GC.md)
 
 REC = re.compile("^- (\\d{4}-\\d{2}-\\d{2})[:\uff1a](.*)$", re.M)
-# 复核记录按 Meta/GC.md 要求会写一句「下次复核约 X」——那是上一轮自己排的期,
+# 复核记录按 Meta/governance/GC.md 要求会写一句「下次复核约 X」——那是上一轮自己排的期,
 # 比任何启发式都准,优先认它
 NEXT = re.compile("下次复核约?\\s*[(\uff08]?(\\d{4})[-\u5e74\\.]?\\s*(\\d{1,2})?")
 
@@ -104,7 +104,7 @@ def due_notes() -> list:
             out.append(p)
             continue
         # 没写下次时间才用启发式:「用户裁决」和「结论支持」都算这一轮结束
-        # (Meta/GC.md:存疑要一直查到用户裁决或转为支持),之后按 180 天再排
+        # (Meta/governance/GC.md:存疑要一直查到用户裁决或转为支持),之后按 180 天再排
         # 结论词必须锚定在这条记录的开头(格式是"- 日期:结论,依据..."),
         # 否则"不再支持该理论"这类正文里的"支持"会被误判成结论本身
         closed = last_body.strip().startswith("支持") or any(

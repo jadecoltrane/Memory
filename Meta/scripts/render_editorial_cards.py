@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 """小红书白底长文书页风 3:4 渲染器（Playwright HTML -> 2x PNG）。
 
-权威规范：Meta/XHS_EDITORIAL_SYSTEM.md
+权威规范：Meta/collaboration/XHS_EDITORIAL_SYSTEM.md
 特点：
 - 纯净白底 #FFFFFF + 思源宋体长文自然分页（绝不跨页硬截断句子）
 - 顶部预留 112px 安全区，避开小红书右上角自带页码浮标

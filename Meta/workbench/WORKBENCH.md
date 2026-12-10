@@ -1,6 +1,6 @@
 # WORKBENCH — 工作台功能、数据与日更规范
 
-> 只在处理工作台、`Home.md`、关联看板或日更任务时读取。视觉规则唯一维护于 `Meta/HOME_DESIGN_SYSTEM.md`，历史变更只记 Git，跨任务调度见 `Meta/AI_AUTOMATIONS.md`。**维护原则**：修改规范直接原位覆盖对应段落，不打补丁。普通日更只生产内容，不得更改布局、CSS、`Meta/dataview/*.js` 或用户数据。
+> 只在处理工作台、`Home.md`、关联看板或日更任务时读取。视觉规则唯一维护于 `Meta/workbench/HOME_DESIGN_SYSTEM.md`，历史变更只记 Git，跨任务调度见 `Meta/automations/common.md`。**维护原则**：修改规范直接原位覆盖对应段落，不打补丁。普通日更只生产内容，不得更改布局、CSS、`Meta/dataview/*.js` 或用户数据。
 
 ## 一、首页结构
 
@@ -31,8 +31,8 @@
 | 年度回望 | `Profile/2027年度生活地图.md`（年度主题、方向、愿望、足迹、月度/季度/年度回望的数据中心） |
 | 月度看板 | `Profile/月度生活看板.md`（日常只读看板：本月方向、跨月相交周安排、当月回望、折叠的财务摘要） |
 
-证据口径（推进／完成如何写入 Diary）见 `Meta/AI_AUTOMATIONS.md` 二、6。两份看板顶部共用 `.wb-board-nav` 互跳及返回 Home。
+证据口径（推进／完成如何写入 Diary）见 `Meta/automations/common.md` 二、6。两份看板顶部共用 `.wb-board-nav` 互跳及返回 Home。
 
 ## 三、每日更新
 
-每日只做两件事：`Home.md` 只原位更新 frontmatter 的 `generated`（北京时间 `YYYY-MM-DD`），保留 4 块 `await dv.view(...)` 原样；向 `Profile/成长轨迹.md ## 成长笔记回望` 补齐近 3 自然月最新 2 篇个人核心笔记的回望（缺摘要才追加，已有不重写）。细则见 `Meta/AI_AUTOMATIONS.md` 三。
+每日只做两件事：`Home.md` 只原位更新 frontmatter 的 `generated`（北京时间 `YYYY-MM-DD`），保留 4 块 `await dv.view(...)` 原样；向 `Profile/成长轨迹.md ## 成长笔记回望` 补齐近 3 自然月最新 2 篇个人核心笔记的回望（缺摘要才追加，已有不重写）。细则见 `Meta/automations/grok.md` 一。
