@@ -1,8 +1,8 @@
 # 自动化公共部分 · 所有 AI 都读
 
-> 谁读：Grok、Muse、Codex——所有 AI 都读。读哪部分：任务清单、通用硬约束、GitHub Actions 安全网。各 AI 的专属执行步骤见同目录下对应文件（Grok 读 `grok.md`，Muse 读 `muse.md`，Codex 读 `codex.md`）。
+> 谁读：Grok、Muse、Gemini、Codex——所有 AI 都读。读哪部分：任务清单、通用硬约束、GitHub Actions 安全网。各 AI 的专属执行步骤见同目录下对应文件（Grok 读 `grok.md`，Muse 读 `muse.md`，Gemini 读 `gemini.md`，Codex 读 `codex.md`）。
 
-本文件只管 **5 项周期任务的调度、写入边界、跨任务交接**；业务规则属于仓库，不属于任何单一厂商调度器（Grok 跑日更/GC/裁决，Muse 跑周计划/年鉴）。领域细则只维护在各自权威文件（`Agent.md`、`Meta/workbench/WORKBENCH.md`、`Meta/governance/GC.md`、`Meta/governance/RESOLVER.md`、`Meta/governance/CONCEPTS.md`），不在此重复。**维护原则**：修改规范直接原位覆盖对应段落，不打补丁、不留退役旧说明，历史交由 Git。
+本文件只管 **5 项周期任务的调度、写入边界、跨任务交接**；业务规则属于仓库，不属于任何单一厂商调度器（Muse 跑成长回望/周计划/年鉴，Gemini 跑 GC/裁决，Grok 只做按需抓取/市场调研）。领域细则只维护在各自权威文件（`Agent.md`、`Meta/workbench/WORKBENCH.md`、`Meta/governance/GC.md`、`Meta/governance/RESOLVER.md`、`Meta/governance/CONCEPTS.md`），不在此重复。**维护原则**：修改规范直接原位覆盖对应段落，不打补丁、不留退役旧说明，历史交由 Git。
 
 ---
 
@@ -12,15 +12,16 @@
 
 | 逻辑 ID | 任务名称 | 绑定平台 | 调度（北京时间） | 独占例行写入范围 |
 | --- | --- | --- | --- | --- |
-| `daily-workbench` | 执行 Memory 工作台日更 | Grok | 每日 00:00 | `Home.md` frontmatter `generated`、`Profile/数据/成长轨迹.md ## 成长笔记回望` |
+| `growth-retrospective` | 每日成长回望 | Muse | 每日 00:00 | `Profile/数据/成长轨迹.md ## 成长笔记回望` |
 | `weekly-life` | 每周生活计划 | Muse | 每周日 18:00 | `Profile/规划/每周计划.md`、`Profile/数据/生活费周账.md`（收输入才写）、`Profile/规划/2027年度生活地图.md ## 年度愿望`、书影音空间（published actions）、`Diary/YYYY/YYYY-MM.md`（当轮明确经历追加）、`Meta/automations/愿望提炼进度.md` |
-| `weekly-gc` | 执行每周 Memory GC | Grok | 每周一 04:00 | `Notes/`、`Concepts/`、`Profile/`（仅 `type: profile`）、`每周 GC:待裁决` Issue（仅提不关） |
-| `gc-adjudication` | 每周 GC 裁决处理 | Grok | 每周一 19:00 | 落实 `jadecoltrane` 明确批准的待裁决改动及对应 Issue 关闭 |
+| `weekly-gc` | 执行每周 Memory GC | Gemini | 每周一 04:00 | `Notes/`、`Concepts/`、`Profile/`（仅 `type: profile`）、`每周 GC:待裁决` Issue（仅提不关） |
+| `gc-adjudication` | 每周 GC 裁决处理 | Gemini | 每周一 19:00 | 落实 `jadecoltrane` 明确批准的待裁决改动及对应 Issue 关闭 |
 | `monthly-retrospective` | 每月生活年鉴整理 | Muse（月）＋ Codex（季/年） | 每月 1 日 10:00 | `Profile/规划/2027年度生活地图.md`（`## 月度回顾`、`## 季度回顾`、`## 年度回望`、`## 足迹`；收到回复才写 `## 月度目标`） |
 
 **多 AI 分工边界**：
-- **Grok**：独占 3 项后台任务（`daily-workbench`、`weekly-gc`、`gc-adjudication`）。步骤见 `grok.md`。
-- **Muse**：承担随身生活轻推送（画作、简讯、三餐灵感、训练建议，不写仓库）+ 2 项交互任务（`weekly-life`、`monthly-retrospective`）；严禁修改 `Home.md`、`Notes/`、`Concepts/`、`Meta/dataview/` 或破坏年度地图的 DataviewJS 与 HTML 注释边界。步骤见 `muse.md`。
+- **Grok**：无定时任务，只做按需抓取与市场调研。角色见 `grok.md`。
+- **Muse**：承担随身生活轻推送（画作、简讯、三餐灵感、训练建议，不写仓库）+ 每日成长回望（`growth-retrospective`）+ 2 项交互任务（`weekly-life`、`monthly-retrospective`）；严禁修改 `Home.md`、`Notes/`、`Concepts/`、`Meta/dataview/` 或破坏年度地图的 DataviewJS 与 HTML 注释边界（成长回望只读 `Notes/`、只写 `Profile/数据/成长轨迹.md`）。步骤见 `muse.md`。
+- **Gemini**：独占 2 项后台任务（`weekly-gc`、`gc-adjudication`）。步骤见 `gemini.md`。
 - **Antigravity**：仅在本人主动开工时用于开发、界面与规则改造，不承担周期任务。
 
 ---
