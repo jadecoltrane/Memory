@@ -368,7 +368,7 @@ APPEND_SCAR = re.compile(
 # 抓不住的那一半在 Meta/RESOLVER.md「骨架」:笔记的小标题和来源的段落一一对应,一个可疑词都不会留。
 SOURCE_POINTER = re.compile(r"(?:这|那|本)(?:段|次|场|条)对话|同一天的对话")
 
-# Profile/ 的规矩最严:只写结论本身,不写依据、日期、出处(AGENTS.md「各目录的硬约束」)。
+# Profile/ 的规矩最严:只写结论本身,不写依据、日期、出处(Agent.md「各目录的硬约束」)。
 # 这里只查日期,因为只有它是机器认得准的;依据和出处交给 GC 人工看
 BODY_DATE = re.compile(r"20\d{2}\s*[-/年]\s*\d{1,2}\s*[-/月]\s*\d{1,2}")
 
@@ -449,7 +449,7 @@ def check_dataviewjs_blocks(path: Path) -> None:
 
 
 def check_home_exploration_callouts(path: Path) -> None:
-    """Home 不再承载任何探索 Callout；抽卡已删除，延伸与一读全文改走文件＋推送流。"""
+    """Home 不再承载任何探索 Callout；抽卡、今日延伸与今日一读已删。"""
     rel = path.relative_to(ROOT).as_posix()
     lines = strip_markdown_code(path.read_text(encoding="utf-8")).splitlines()
     for i, line in enumerate(lines):
