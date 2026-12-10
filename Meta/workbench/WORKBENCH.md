@@ -11,7 +11,7 @@
 | 3 | `Meta/dataview/home-everyday.js` | EVERYDAY 近期书签（最新笔记／最近浏览／今日编辑，各最多 8 条）；筛选项下面嵌当月看板单块（本月方向、本周重点、本月安排、月度回望摘要），年度只留当月区块右上角一行小链接 |
 | 4 | `Meta/dataview/home-explore.js` | 随机重逢（仅此一张，不切换） |
 
-`Home.md` 只保留 4 行 `await dv.view(...)` 入口，脚本维护于 `Meta/dataview/home-*.js`（防双击逻辑共用 `Meta/dataview/home-doubletap.js`）。frontmatter 保留 `cssclasses: workbench` 与 `generated: YYYY-MM-DD`（北京时间，超 48 小时页面告警）。日更只原位更新 `generated`，保持 4 个 `dv.view(...)` 块原样。
+`Home.md` 只保留 4 行 `await dv.view(...)` 入口，脚本维护于 `Meta/dataview/home-*.js`（防双击逻辑共用 `Meta/dataview/home-doubletap.js`）。frontmatter 只保留 `cssclasses: workbench`。日更不改 `Home.md`，保持 4 个 `dv.view(...)` 块原样。
 
 ## 二、唯一数据源契约
 
@@ -35,4 +35,4 @@
 
 ## 三、每日更新
 
-每日只做两件事：`Home.md` 只原位更新 frontmatter 的 `generated`（北京时间 `YYYY-MM-DD`），保留 4 块 `await dv.view(...)` 原样；向 `Profile/数据/成长轨迹.md ## 成长笔记回望` 补齐近 3 自然月最新 2 篇个人核心笔记的回望（缺摘要才追加，已有不重写）。细则见 `Meta/automations/grok.md` 一。
+每日只做一件事：向 `Profile/数据/成长轨迹.md ## 成长笔记回望` 补齐近 3 自然月最新 2 篇个人核心笔记的回望（缺摘要才追加，已有不重写）。`Home.md` 不改，保留 4 块 `await dv.view(...)` 原样。细则见 `Meta/automations/muse.md` 三。
