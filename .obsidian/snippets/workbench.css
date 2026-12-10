@@ -1739,7 +1739,7 @@ body.is-mobile .workbench .wb-life-core.wb-life-mockup-layout {
   --wb-recent-list-size:calc(8 * var(--wb-recent-row-size));
   --wb-recent-footer-size:calc(12px + var(--home-fs-meta) * 1.4);
 }
-/* 近期索引纸卡：一个轻描边容器，不给单条笔记增加卡片或投影。 */
+/* 近期索引纸卡：与当月块统一的无边框白卡（18px 圆角、极轻阴影），行间无分隔线，不给单条笔记增加卡片或投影。 */
 .workbench .wb-recent-native .wb-panel {
   box-sizing:border-box;
   margin:8px 0 8px;
@@ -1749,9 +1749,9 @@ body.is-mobile .workbench .wb-life-core.wb-life-mockup-layout {
   display:flex;
   flex-direction:column;
   background:var(--wb-card-surface);
-  border:1px solid var(--wb-card-border);
-  border-radius:12px;
-  box-shadow:none;
+  border:0;
+  border-radius:18px;
+  box-shadow:0 1px 6px rgba(0,0,0,0.035);
 }
 body.is-mobile .workbench .wb-recent-native .wb-panel { margin-block-end:10px; }
 .workbench .wb-recent-native :is(.wb-recent-list, .wb-panel-empty) {
@@ -1766,9 +1766,7 @@ body.is-mobile .workbench .wb-recent-native .wb-panel { margin-block-end:10px; }
   min-block-size:var(--wb-recent-row-size);
   align-items:center;
   border-radius:0;
-  border-bottom:1px dashed var(--wb-hairline);
 }
-.workbench .wb-recent-native .wb-panel-row:last-child { border-bottom:0; }
 .workbench .wb-recent-native .wb-panel-row-date {
   white-space:nowrap;
   color:color-mix(in srgb,var(--wb-muted-text) 85%,var(--text-faint,var(--wb-muted-text)) 15%);
@@ -2318,19 +2316,20 @@ body:not(.is-mobile) .workbench .wb-life-core.wb-life-mockup-layout {
   .workbench .wb-month-block { padding:12px; }
 }
 
-/* ===== Home 视觉重设计 · v2.304 · 2026-12-10 =====
+/* ===== Home 视觉重设计 · v2.305 · 2026-12-10 =====
    轻阶纸卡手账 · 主题粉混白变淡＋浅主题色区分：--wb-accent 跟随 --jade-tint → --interactive-accent → --color-accent 链路，
    主色混入 12% 白变淡（不混中性灰），其余主题粉令牌统一取变淡后的 --wb-accent；
-   区分区域（月度回望抽屉、本月方向微条、类型徽章、财务摘要折叠区）用 --wb-tint-soft 浅主题色底（主色 9% 兑卡片面），
-   画布、卡片面、徽标拱底与植物线稿继续保持中性灰，
+   区分区域（月度回望抽屉、本月方向微条、类型徽章、财务摘要折叠区）用 --wb-tint-soft 浅主题色底（主色 5% 兑卡片面，深色 8% 兑夜卡）；
+   植物签名与看板徽标线稿恢复原柔和主题色混色（--wb-mark-ink / --wb-botanical-ink），徽标拱底恢复 5% 主题色淡洗；
+   最近浏览展开面板与当月块统一卡片样式（无边框、18px 圆角、极轻阴影、行间无分隔线）；
+   随机重逢背纸改用主题色（主色 16% 兑卡面）；
+   画布、卡片面继续保持中性灰，
    「年度愿望 · 已达成」保留低饱和鼠尾草墨绿语义徽章。 */
 :is(.workbench,.wb-monthboard,.wb-yearmap,.wb-library,.wb-week-plan) {
   --wb-canvas:#f5f5f7;
   --wb-drawer-bg:#f6f6f8;
   --wb-empty-ink:#686d76;
-  --wb-mark-ink:#7a7f88;
-  --wb-botanical-ink:#737882;
-  --wb-crest-arch:rgba(44,47,54,0.045);
+  /* 植物签名与徽标线稿不另设灰值：沿用上方 Botanical signature 原柔和主题色混色；徽标拱底沿用 5% 主题色淡洗。 */
   --wb-sage-ink:#4e745c;
   --wb-sage-bg:rgba(78,116,92,0.10);
   /* 主色混白变淡：主题色原色混入 12% 白，不混中性灰；其余令牌统一取变淡后的 --wb-accent。 */
@@ -2345,8 +2344,8 @@ body:not(.is-mobile) .workbench .wb-life-core.wb-life-mockup-layout {
   --wb-accent-fill:var(--wb-accent);
   --wb-accent-fill-hover:var(--wb-accent);
   --wb-accent-border:var(--wb-accent);
-  /* 浅主题色：主色 9% 兑卡片面（白），只用于区分区域的浅底，不混灰。 */
-  --wb-tint-soft:color-mix(in srgb,var(--wb-accent) 9%,var(--background-primary));
+  /* 浅主题色：主色 5% 兑卡片面（白），只用于区分区域的浅底，不混灰。 */
+  --wb-tint-soft:color-mix(in srgb,var(--wb-accent) 5%,var(--background-primary));
   /* 旧派生令牌统一收束到主题色原色。 */
   --wb-accent-tint:var(--wb-accent-fill);
   --wb-accent-soft:var(--wb-accent-fill);
@@ -2363,9 +2362,7 @@ body:not(.is-mobile) .workbench .wb-life-core.wb-life-mockup-layout {
   --wb-drawer-bg:#1f2025;
   --wb-night-card:color-mix(in srgb,var(--background-primary) 96%,var(--text-normal) 4%);
   --wb-empty-ink:#989da7;
-  --wb-mark-ink:#8c919b;
-  --wb-botanical-ink:#8c919b;
-  --wb-crest-arch:rgba(255,255,255,0.06);
+  /* 植物签名与徽标线稿不另设灰值：沿用上方 Botanical signature 原柔和主题色混色；徽标拱底沿用 5% 主题色淡洗。 */
   --wb-sage-ink:#b0cbb7;
   --wb-sage-bg:rgba(176,203,183,0.14);
   /* 深色主色同样混入 12% 白变淡，不混中性灰；其余令牌统一取变淡后的 --wb-accent。 */
@@ -2380,8 +2377,8 @@ body:not(.is-mobile) .workbench .wb-life-core.wb-life-mockup-layout {
   --wb-accent-fill:var(--wb-accent);
   --wb-accent-fill-hover:var(--wb-accent);
   --wb-accent-border:var(--wb-accent);
-  /* 深色浅主题色：主色 12% 兑夜卡，只用于区分区域的浅底，不混灰。 */
-  --wb-tint-soft:color-mix(in srgb,var(--wb-accent) 12%,var(--wb-night-card));
+  /* 深色浅主题色：主色 8% 兑夜卡，只用于区分区域的浅底，不混灰。 */
+  --wb-tint-soft:color-mix(in srgb,var(--wb-accent) 8%,var(--wb-night-card));
   --wb-accent-tint:var(--wb-accent-fill);
   --wb-accent-soft:var(--wb-accent-fill);
   --wb-accent-text:var(--wb-accent-ink);
@@ -2628,10 +2625,10 @@ body.theme-dark .workspace-leaf-content[data-type="markdown"] > .view-content:ha
   margin-top:5px;
 }
 
-/* 随机重逢：中性灰背纸、圆角统一 18px；右下「去重逢」为约束主题粉纯文字出口（无药丸底边）。 */
+/* 随机重逢：主题色背纸（主色 16% 兑卡面）、圆角统一 18px；右下「去重逢」为约束主题粉纯文字出口（无药丸底边）。 */
 .workbench .wb-reunion-section {
   --wb-reunion-radius:18px;
-  --wb-reunion-paper:#eaecef;
+  --wb-reunion-paper:color-mix(in srgb,var(--wb-accent) 16%,var(--wb-card-surface));
   --wb-reunion-face:var(--background-primary);
   --wb-accent:var(--wb-accent-core);
   --wb-accent-text:var(--wb-accent-ink);
@@ -2720,14 +2717,6 @@ body.theme-dark .workspace-leaf-content[data-type="markdown"] > .view-content:ha
 .markdown-preview-view .wb-yearmap .wb-timeline-meta a:hover,
 .markdown-preview-view .wb-yearmap .wb-wish-src a:hover {
   color:var(--wb-accent-hover) !important;
-}
-
-/* 看板徽标：统一 72×32px 中性淡灰拱底＋中性灰线稿，不染粉。 */
-:is(.wb-monthboard,.wb-yearmap) .wb-board-crest::before {
-  background:var(--wb-crest-arch);
-}
-:is(.wb-monthboard,.wb-yearmap) .wb-board-crest::after {
-  background-color:var(--wb-botanical-ink);
 }
 
 /* 看板通用：无框轻量文本导航。 */
@@ -3173,6 +3162,7 @@ body.theme-dark .workspace-leaf-content[data-type="markdown"] > .view-content:ha
 
 /* ===== 方案 B 深色主题 ===== */
 .theme-dark .workbench .wb-month-block,
+.theme-dark .workbench .wb-recent-native .wb-panel,
 .theme-dark .wb-board-card,
 .theme-dark .wb-month-index,
 .theme-dark .wb-quarter-cell.has-content,
@@ -3181,7 +3171,7 @@ body.theme-dark .workspace-leaf-content[data-type="markdown"] > .view-content:ha
   box-shadow:inset 0 1px 0 rgba(255,255,255,0.05);
 }
 .theme-dark .workbench .wb-reunion-section {
-  --wb-reunion-paper:#2c2e35;
+  --wb-reunion-paper:color-mix(in srgb,var(--wb-accent) 16%,var(--wb-night-card));
   --wb-reunion-face:var(--wb-night-card);
 }
 .theme-dark .workbench .wb-reunion-section .wb-reunion-note {
