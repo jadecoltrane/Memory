@@ -1640,6 +1640,7 @@ body.is-mobile .workbench .wb-life-core.wb-life-mockup-layout {
 
 /* Botanical signature · Home / 年度地图 / 月度看板共用原手绘植物。 */
 :is(.workbench,.wb-yearmap,.wb-monthboard) {
+  --wb-botanical-top:28px;
   --wb-mark-ink:color-mix(in srgb,var(--text-muted) 76%,var(--wb-accent,var(--jade-tint,var(--interactive-accent,var(--color-accent)))));
   /* 主题色文字统一使用85%原生强调色＋15%次级文字色；手绘植物签名保留原柔和混色。 */
   --wb-botanical-ink:color-mix(in srgb,var(--wb-mark-ink) 65%,var(--wb-accent,var(--jade-tint,var(--interactive-accent,var(--color-accent)))));
@@ -1647,7 +1648,6 @@ body.is-mobile .workbench .wb-life-core.wb-life-mockup-layout {
   --wb-mark-botanical:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2042%2034%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.35%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M20%2031%20C18%2023%2021%2015%2023%208%22%2F%3E%3Cpath%20d%3D%22M21%2023%20C16%2017%209%2017%207%2012%20C14%2011%2020%2015%2021%2023%22%2F%3E%3Cpath%20d%3D%22M20%2027%20C26%2019%2031%2019%2035%2017%20C34%2024%2028%2028%2020%2027%22%2F%3E%3Cpath%20d%3D%22M23%208%20C17%208%2014%203%2018%202%20C21%200%2024%203%2024%206%20C27%201%2031%202%2031%205%20C31%209%2027%2011%2023%208%22%2F%3E%3Cpath%20d%3D%22M23%208%20C27%2011%2028%2015%2024%2016%20C20%2015%2020%2011%2023%208%22%2F%3E%3Cpath%20d%3D%22M11%2029%20C13%2030%2015%2030%2016%2030%22%2F%3E%3C%2Fsvg%3E");
 }
 /* 三页全部内容之后，独立整行居中；随内容滚动，不固定在窗口上。 */
-.workbench { --wb-botanical-top:28px; }
 .workbench .markdown-preview-sizer::after,
 .workbench.markdown-source-view.is-live-preview .cm-sizer::after,
 :is(.wb-yearmap,.wb-monthboard)[data-board-ready="true"]::after {
