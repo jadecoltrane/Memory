@@ -1714,7 +1714,7 @@ body.is-mobile .workbench .wb-life-core.wb-life-mockup-layout {
 .workbench .wb-recent-native .wb-recent-tools {
   box-sizing:border-box;
   display:grid;
-  grid-template-columns:repeat(3,minmax(0,1fr));
+  grid-template-columns:repeat(4,minmax(0,1fr));
   width:100%;
   gap:6px;
   padding:0;
@@ -1722,8 +1722,8 @@ body.is-mobile .workbench .wb-life-core.wb-life-mockup-layout {
   background:transparent;
 }
 .workbench .wb-recent-label-short { display:none; }
-/* 紧凑布局保持原三个入口；当月返回由再次点击当前入口完成，最近活动留在周重点下方。 */
-.workbench .wb-recent-native :is(.wb-month-return,.wb-activities-tab) { display:none; }
+/* 顶部四个入口（当月返回＋最新笔记／最近／今日编辑）同一排横排；当月返回点开即回当月看板。 */
+.workbench .wb-recent-native .wb-activities-tab { display:none; }
 .workbench .wb-recent-tools > .wb-recent-link {
   width:100%;
   min-height:var(--wb-header-tab-height,36px);
@@ -1843,7 +1843,7 @@ body.is-mobile .workbench .wb-life-core.wb-life-tabbed { row-gap:6px; }
   
   body:not(.is-mobile) .workbench .wb-life-tabbed .wb-recent-native .wb-recent-link:focus-visible { outline-offset:-2px; }
 }
-@container (max-width:340px) {
+@container (max-width:400px) {
   .workbench .wb-recent-native .wb-recent-tools { gap:4px; }
   .workbench .wb-recent-native .wb-recent-link { padding-inline:2px !important; gap:var(--wb-emoji-gap, 7px); }
   .workbench .wb-recent-label-full { display:none; }
@@ -2332,19 +2332,19 @@ body:not(.is-mobile) .workbench .wb-life-core.wb-life-mockup-layout {
   --wb-crest-arch:rgba(44,47,54,0.045);
   --wb-sage-ink:#4e745c;
   --wb-sage-bg:rgba(78,116,92,0.10);
-  /* 主题色源链与浅色饱和度/明度约束令牌（混入中性灰，压住荧光感并保障白卡/灰抽屉对比度）。 */
+  /* 主题粉直接用主题色原色，不做饱和度/明度约束，不混中性灰。 */
   --wb-accent-source:var(--jade-tint,var(--interactive-accent,var(--color-accent,#ff8c82)));
-  --wb-accent-core:color-mix(in srgb,var(--wb-accent-source) 62%,#484a52);
-  --wb-accent:var(--wb-accent-core);
-  --wb-accent-ink:color-mix(in srgb,var(--wb-accent-source) 56%,#34363e);
-  --wb-accent-hover:color-mix(in srgb,var(--wb-accent-source) 50%,#25272e);
-  --wb-accent-strong:color-mix(in srgb,var(--wb-accent-source) 40%,#24262c);
-  --wb-accent-quiet:color-mix(in srgb,var(--wb-accent-source) 36%,#686d76);
-  --wb-accent-line:color-mix(in srgb,var(--wb-accent-source) 58%,#8e929c);
-  --wb-accent-fill:color-mix(in srgb,var(--wb-accent-source) 15%,#f5f5f7);
-  --wb-accent-fill-hover:color-mix(in srgb,var(--wb-accent-source) 22%,#f0f1f4);
-  --wb-accent-border:color-mix(in srgb,var(--wb-accent-source) 42%,#989ca6);
-  /* 旧派生令牌统一收束到约束后的主题粉，避免子组件直接吃到未约束的高饱和原色。 */
+  --wb-accent-core:var(--wb-accent-source);
+  --wb-accent:var(--wb-accent-source);
+  --wb-accent-ink:var(--wb-accent-source);
+  --wb-accent-hover:var(--wb-accent-source);
+  --wb-accent-strong:var(--wb-accent-source);
+  --wb-accent-quiet:var(--wb-accent-source);
+  --wb-accent-line:var(--wb-accent-source);
+  --wb-accent-fill:var(--wb-accent-source);
+  --wb-accent-fill-hover:var(--wb-accent-source);
+  --wb-accent-border:var(--wb-accent-source);
+  /* 旧派生令牌统一收束到主题色原色。 */
   --wb-accent-tint:var(--wb-accent-fill);
   --wb-accent-soft:var(--wb-accent-fill);
   --wb-accent-text:var(--wb-accent-ink);
@@ -2365,18 +2365,18 @@ body:not(.is-mobile) .workbench .wb-life-core.wb-life-mockup-layout {
   --wb-crest-arch:rgba(255,255,255,0.06);
   --wb-sage-ink:#b0cbb7;
   --wb-sage-bg:rgba(176,203,183,0.14);
-  /* 深色饱和度约束令牌（混入深灰/中性灰，柔和可读、不刺眼）。 */
+  /* 深色主题粉直接用主题色原色，不做饱和度/明度约束，不混中性灰。 */
   --wb-accent-source:var(--jade-tint,var(--interactive-accent,var(--color-accent,#ff8c82)));
-  --wb-accent-core:color-mix(in srgb,var(--wb-accent-source) 60%,#7c808a);
-  --wb-accent:var(--wb-accent-core);
-  --wb-accent-ink:color-mix(in srgb,var(--wb-accent-source) 58%,#a4a8b2);
-  --wb-accent-hover:color-mix(in srgb,var(--wb-accent-source) 64%,#cfd2da);
-  --wb-accent-strong:color-mix(in srgb,var(--wb-accent-source) 52%,#e2e4ea);
-  --wb-accent-quiet:color-mix(in srgb,var(--wb-accent-source) 36%,#9499a4);
-  --wb-accent-line:color-mix(in srgb,var(--wb-accent-source) 52%,#686d78);
-  --wb-accent-fill:color-mix(in srgb,var(--wb-accent-source) 20%,#282a31);
-  --wb-accent-fill-hover:color-mix(in srgb,var(--wb-accent-source) 26%,#2c2e36);
-  --wb-accent-border:color-mix(in srgb,var(--wb-accent-source) 44%,#6a6f7a);
+  --wb-accent-core:var(--wb-accent-source);
+  --wb-accent:var(--wb-accent-source);
+  --wb-accent-ink:var(--wb-accent-source);
+  --wb-accent-hover:var(--wb-accent-source);
+  --wb-accent-strong:var(--wb-accent-source);
+  --wb-accent-quiet:var(--wb-accent-source);
+  --wb-accent-line:var(--wb-accent-source);
+  --wb-accent-fill:var(--wb-accent-source);
+  --wb-accent-fill-hover:var(--wb-accent-source);
+  --wb-accent-border:var(--wb-accent-source);
   --wb-accent-tint:var(--wb-accent-fill);
   --wb-accent-soft:var(--wb-accent-fill);
   --wb-accent-text:var(--wb-accent-ink);
@@ -2824,7 +2824,7 @@ body.theme-dark .workspace-leaf-content[data-type="markdown"] > .view-content:ha
   background:color-mix(in srgb,var(--text-normal) 4%,transparent) !important;
 }
 .wb-month-index > .wb-month-index-item:active {
-  color:var(--wb-accent-strong) !important;
+  color:#fff !important;
   background:var(--wb-accent-fill-hover) !important;
 }
 .wb-month-index > .wb-month-index-item:focus-visible {
@@ -2834,7 +2834,7 @@ body.theme-dark .workspace-leaf-content[data-type="markdown"] > .view-content:ha
 .wb-month-index > .wb-month-index-item[aria-current="date"],
 .wb-month-index > .wb-month-index-item.is-active {
   background:var(--wb-accent-fill) !important;
-  color:var(--wb-accent-strong) !important;
+  color:#fff !important;
   font-weight:600;
 }
 .wb-month-index > .wb-month-index-item[aria-current="date"]::after,
