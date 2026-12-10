@@ -131,7 +131,7 @@ const renderReunion = async (container, forceNew = false, direction = -1, startX
   container.style.removeProperty("transform");
   container.replaceChildren();
   const head=container.createEl("div",{cls:"wb-reunion-note-head"});
-  head.createEl("span",{cls:"wb-reunion-note-kicker",text:"🎲 随机重逢"});
+  head.createEl("span",{cls:"wb-reunion-note-kicker",text:"随机重逢"});
   const main=container.createEl("div",{cls:"wb-reunion-note-main",attr:{role:"button",tabindex:"0","aria-label":"换一篇随机重逢，当前："+pick.file.name}});
   main.createEl("div",{cls:"wb-reunion-note-title",text:pick.file.name});
   main.createEl("div",{cls:"wb-reunion-note-excerpt",text:snippet||"暂无可用摘录"});

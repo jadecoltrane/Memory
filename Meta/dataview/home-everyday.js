@@ -41,12 +41,15 @@ function overlaps(monday,whichMonth){
   const start=Date.parse(whichMonth+"-01T00:00:00Z"),last=Date.UTC(Number(whichMonth.slice(0,4)),Number(whichMonth.slice(5)),0);
   const at=Date.parse(monday+"T00:00:00Z");return at<=last&&at+6*86400000>=start;
 }
+// 日记按行拆句：剥掉每行行首“- ”、去掉多余空白，返回 {date, sentences:[...]}，
+// Home 里每个日期一行、取前 2 句用“ · ”连接，不再把多条拼成一行冒出“ - ”。
 function diaryParts(text,prefix){
   const found=[],matches=[...text.matchAll(/^## (\d{4}-\d{2}-\d{2})\s*$/gm)];
   for(let i=0;i<matches.length;i++){
     const d=matches[i][1];if(!d.startsWith(prefix))continue;
-    const v=text.slice(matches[i].index+matches[i][0].length,i+1<matches.length?matches[i+1].index:text.length).trim().replace(/\s+/g," ");
-    if(v)found.push({date:d,text:v});
+    const section=text.slice(matches[i].index+matches[i][0].length,i+1<matches.length?matches[i+1].index:text.length);
+    const sentences=section.split(/\r?\n/).map(s=>s.replace(/^\s*-\s+/,"").replace(/\s+/g," ").trim()).filter(Boolean);
+    if(sentences.length)found.push({date:d,sentences});
   }
   return found;
 }
@@ -328,7 +331,7 @@ async function render(indexRefresh=false){
   monthTag.addEventListener("click",openMonthBoard);
   monthTag.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();openMonthBoard();}});
   const yearLink=head.createEl("a",{cls:"wb-month-block-year",attr:{href:"#","aria-label":"打开年度生活地图",title:"打开年度生活地图"}});
-  yearLink.setText("年度生活地图 →");
+  yearLink.setText("年度地图 ›");
   yearLink.addEventListener("click",e=>{e.preventDefault();e.stopPropagation();openYearMap();});
   const sec=(labelText)=>{
     const s=block.createEl("section",{cls:"wb-month-sec"});
@@ -338,17 +341,26 @@ async function render(indexRefresh=false){
   const row=(parent,text,dim=false)=>{
     return parent.createEl("div",{cls:"wb-month-sec-row"+(dim?" wb-month-sec-empty":""),text});
   };
-  // 一、本月方向。
-  const dirSec=sec("本月方向");
-  row(dirSec,goals.main||(readable?"本月留白中，点此设定":"月度方向数据暂时无法读取。"),!goals.main);
+  // 结构化行：日期、类型胶囊、正文分开成独立节点，不再拼成“· 日期 · 类型 · 正文”一整串。
+  const structRow=(parent,dateText,typeText,bodyText)=>{
+    const r=parent.createEl("div",{cls:"wb-month-sec-row"});
+    if(dateText)r.createEl("span",{cls:"wb-month-sec-date",text:dateText});
+    if(typeText)r.createEl("span",{cls:"wb-month-type",text:typeText});
+    r.createEl("span",{cls:"wb-month-sec-text",text:bodyText});
+    return r;
+  };
+  // 一、本月方向：微条一行，不单开节标题；空态只写“本月留白中”。
+  const dirEl=block.createEl("div",{cls:"wb-month-dir"+(goals.main?"":" wb-month-dir-empty")});
+  dirEl.setText(goals.main||(readable?"本月留白中":"月度方向数据暂时无法读取。"));
   // 二、本周重点：只取本周一那组周重点。
   const weekSec=sec("本周重点");
+  weekSec.classList.add("wb-month-sec-focus");
   let weekRows=[];
   try{weekRows=list(weekText||"","周重点");}catch(e){}
   const thisMonday=mondayOf(nowDate);
   const thisWeek=weekRows.filter(r=>r[0]===thisMonday);
   if(thisWeek.length){
-    thisWeek.forEach(r=>row(weekSec,"· "+(r[1]||"计划")+" · "+r.slice(2).join("／")));
+    thisWeek.forEach(r=>structRow(weekSec,null,r[1]||"计划",r.slice(2).join("／")));
   }else{
     row(weekSec,"本周还没有写重点。",true);
   }
@@ -358,18 +370,19 @@ async function render(indexRefresh=false){
   try{dateRows=list(weekText||"","确定日期");}catch(e){}
   const fixed=dateRows.filter(r=>validDate(r[0])&&r[0].startsWith(monthKey+"-"));
   const otherWeeks=weekRows.filter(r=>overlaps(r[0],monthKey)&&r[0]!==thisMonday);
-  const planLines=[
-    ...otherWeeks.map(r=>"· "+r[0].slice(5)+" · "+(r[1]||"计划")+" · "+r.slice(2).join("／")),
-    ...fixed.map(r=>"· "+r[0].slice(5)+" · "+r.slice(1).join("／"))
+  const planRows=[
+    ...otherWeeks.map(r=>({date:r[0].slice(5),type:r[1]||"计划",body:r.slice(2).join("／")})),
+    ...fixed.map(r=>({date:r[0].slice(5),type:null,body:r.slice(1).join("／")}))
   ];
-  if(planLines.length){
-    planLines.slice(0,8).forEach(t=>row(planSec,t));
-    if(planLines.length>8)row(planSec,"还有更多安排在每周计划中。",true);
+  if(planRows.length){
+    planRows.slice(0,8).forEach(p=>structRow(planSec,p.date,p.type,p.body));
+    if(planRows.length>8)row(planSec,"还有更多安排在每周计划中。",true);
   }else{
     row(planSec,"这个月还没有写下具体安排，可以留白。",true);
   }
-  // 四、月度回望摘要：有当月回望就展示，没有就取最近 3 天日记片段。
-  const reviewSec=sec("月度回望");
+  // 四、月度回望抽屉：卡内微灰内嵌区；每个日期一行，左日期、右取前 2 句用“ · ”连接（CSS 限 2 行）。
+  const reviewSec=block.createEl("section",{cls:"wb-month-sec wb-month-review"});
+  reviewSec.createEl("div",{cls:"wb-month-sec-label",text:"月度回望"});
   let monthReview="";
   try{
     const found=list(monthText||"","月度回顾").find(r=>r[0]===monthKey);
@@ -380,13 +393,17 @@ async function render(indexRefresh=false){
   }else{
     const days=diaryParts(diaryText||"",monthKey);
     if(days.length){
-      days.slice(-3).forEach(r=>row(reviewSec,r.date.slice(5)+" · "+r.text.slice(0,70)+(r.text.length>70?"…":"")));
+      days.slice(-3).forEach(d=>{
+        const r=reviewSec.createEl("div",{cls:"wb-month-review-row"});
+        r.createEl("span",{cls:"wb-month-review-date",text:d.date.slice(5)});
+        r.createEl("span",{cls:"wb-month-review-text",text:d.sentences.slice(0,2).join(" · ")});
+      });
     }else{
       row(reviewSec,"本月尚未结束，完整月度回望会在下月初整理。",true);
     }
   }
-  // 底部进完整月度看板。
-  const more=block.createEl("a",{cls:"wb-month-block-more",attr:{href:"#","aria-label":"打开完整月度看板",title:"打开完整月度看板"}});
+  // 抽屉底部右侧进完整月度看板。
+  const more=reviewSec.createEl("a",{cls:"wb-month-block-more",attr:{href:"#","aria-label":"打开完整月度看板",title:"打开完整月度看板"}});
   more.setText("查看完整月度看板 ›");
   more.addEventListener("click",e=>{e.preventDefault();e.stopPropagation();openMonthBoard();});
 
