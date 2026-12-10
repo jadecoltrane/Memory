@@ -296,6 +296,7 @@ body:not(.is-mobile) .markdown-preview-view:not(.workbench) .markdown-preview-si
 .markdown-source-view.mod-cm6:not(.workbench) .cm-table-widget table tbody tr:last-child > :is(td, th) {
   border-bottom: 0 !important;
 }
+/* 手机表格放不下时横向滚动（与电脑一致）：外层 overflow-x:auto，表格保持自然宽度不挤压。 */
 body.is-mobile .markdown-preview-view:not(.workbench) .el-table,
 body.is-mobile .markdown-source-view.mod-cm6:not(.workbench) .cm-table-widget,
 body.is-mobile .markdown-source-view.mod-cm6:not(.workbench) .cm-table-widget .table-wrapper {
@@ -305,7 +306,8 @@ body.is-mobile .markdown-source-view.mod-cm6:not(.workbench) .cm-table-widget .t
   max-width: 100%;
   margin-inline: 0;
   box-sizing: border-box;
-  overflow-x: visible !important;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
 }
 /* 兼容自定义表格宽度的主题：单独取消扩宽和负边距。 */
 body.is-mobile.table-width-customized .markdown-source-view.mod-cm6.is-live-preview:not(.workbench) .cm-content > .cm-table-widget,
@@ -316,10 +318,10 @@ body.is-mobile.table-width-customized .markdown-preview-view.markdown-rendered:n
 }
 body.is-mobile .markdown-preview-view:not(.workbench) table,
 body.is-mobile .markdown-source-view.mod-cm6:not(.workbench) .cm-table-widget table {
-  width: 100% !important;
-  min-width: 0;
-  max-width: 100%;
-  table-layout: fixed;
+  width: max-content;
+  min-width: 100%;
+  max-width: none;
+  table-layout: auto;
   margin-inline: 0;
 }
 body.is-mobile .markdown-preview-view:not(.workbench) table col,
@@ -332,15 +334,15 @@ body.is-mobile .markdown-source-view.mod-cm6:not(.workbench) .cm-table-widget ta
   width: auto;
   min-width: 0;
   padding: 7px 5px !important;
-  white-space: normal;
-  overflow-wrap: anywhere;
+  white-space: nowrap;
+  overflow-wrap: normal;
   word-break: normal;
 }
 body.is-mobile .markdown-preview-view:not(.workbench) table :is(a, code),
 body.is-mobile .markdown-source-view.mod-cm6:not(.workbench) .cm-table-widget table :is(a, code, .table-cell-wrapper) {
   min-width: 0;
-  white-space: normal;
-  overflow-wrap: anywhere;
+  white-space: nowrap;
+  overflow-wrap: normal;
 }
 
 /* 07. 手机笔记正文宽度与列表缩进。 */
