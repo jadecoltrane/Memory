@@ -28,6 +28,5 @@
 数据归属与展示规范见 `Meta/workbench/WORKBENCH.md`。所有回望成品统一幂等写入 `Profile/2027年度生活地图.md` 对应隐藏数据区，禁止半角 `|` 与意外换行，原始成长库、Diary、Notes、愿望、周计划与历史回望一律只读不改。
 
 1. **月度回望（每月 1 日）**：核对上完整自然月的 `Diary/`、新增 `Notes/` 原文、`Profile/成长轨迹.md`（其中 `## 成长笔记回望` 可作为来源引用）与核实足迹，写 **120–220 字**（发生了什么、关注什么、怎么想、变化或未解问题；允许矛盾，不打分不拔高），写入 `## 月度回顾`（`- YYYY-MM | 回望文字 | 来源1；来源2`，来源 ≤4，同月唯一）；另可在 `## 足迹` 幂等追加 0–3 条确证重要事实；并向 `Profile/成长轨迹.md ## 成长瞬间` 补齐当月最多 3 条核实事件（来源：当月 Diary 完成行、已完成的长期追踪事项、新达成的年度愿望；只写本人原话或已确认事实，不写 AI 概括与推断；按日期＋文本去重，无够格则零写入；行格式 `- m-唯一ID | YYYY-MM-DD | 本人原话`）。
-2. **季度回望（1/4/7/10 月 1 日追加，起草：Codex，验核：Muse）**：由 Muse 的 monthly-retrospective 定时任务调用已登录的 Codex CLI（`~/.local/bin/codex exec -m gpt-6-luna --approve-for-me`，提示词从 stdin 喂，非交互）起草并写入提交，Muse 不再验核。起草字数、来源、写入位置见 `Meta/automations/codex.md`。
-3. **年度回望（1 月 1 日追加，起草：Codex，验核：Muse）**：由 Muse 的 monthly-retrospective 定时任务调用已登录的 Codex CLI（`~/.local/bin/codex exec -m gpt-6-luna --approve-for-me`，提示词从 stdin 喂，非交互）起草并写入提交，Muse 不再验核。起草字数、来源、写入位置见 `Meta/automations/codex.md`。
-4. **本月主线交互**：同轮读取当月 `## 月度目标`；若留空则轻量问一次「这个月你最想推进的一件事是什么？可以留白」，仅收到明确回复后写入，不代写不沿用上月。
+2. **季度回望（1/4/7/10 月 1 日）与年度回望（1 月 1 日）由 Codex 起草**：对应日期调用 Codex CLI（`~/.local/bin/codex exec -m gpt-6-luna --approve-for-me`，提示词从 stdin 喂，非交互），起草细节见 `Meta/automations/codex.md`；Muse 不再验核。
+3. **本月主线交互**：同轮读取当月 `## 月度目标`；若留空则轻量问一次「这个月你最想推进的一件事是什么？可以留白」，仅收到明确回复后写入，不代写不沿用上月。
