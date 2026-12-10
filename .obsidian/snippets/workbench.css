@@ -442,13 +442,6 @@ body.is-mobile .workbench .wb-quicknav {
   white-space:nowrap;
   cursor:pointer;
 }
-.workbench .wb-recent-link .wb-num {
-  display:inline-flex;
-  align-items:center;
-  justify-content:center;
-  flex:none;
-  font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",emoji !important;
-}
 .workbench .wb-recent-link .wb-lbl {
   white-space:nowrap;
   min-width:0;
@@ -3228,4 +3221,254 @@ body.theme-dark .workspace-leaf-content[data-type="markdown"] > .view-content:ha
 }
 body.is-mobile .markdown-preview-view {
   padding-bottom:calc(96px + env(safe-area-inset-bottom, 0px)) !important;
+}
+
+/* ===== Home 视觉重设计 · v2.307 · 2026-12-10 · 底部空白根因修复＋动态色阶／字体／移动端排版／去噪 =====
+   0. 底部空白根因修复（最高优先级，补 v2.306 的漏）：
+      v2.306 只归零了 .markdown-preview-pusher，且用了严格子代链；但宿主还给
+      .markdown-preview-sizer（兼 .markdown-preview-section）留了 min-height＋padding-bottom
+      （社区实测底垫可达数百 px），普通笔记没有 Home 的 wb-full-range-ready、
+      也没有看板的 data-board-ready 的 sizer 归零规则，空白因此保留；
+      空白随视口／内容变化，手机上看起来越来越大。
+      修法：普通笔记的阅读视图 sizer 一并归零，pusher 改后代选择器再归零一次；
+      手机阅读视图仍保留 96px＋安全区底垫；编辑视图不动。
+   1. 动态色阶：--home-accent-* 基于 --wb-accent-source（与 --wb-accent 同源，跟随主题粉）；
+      画布 var(--background-secondary)，卡片 var(--background-primary)＋1px 细描边、去扩散阴影；
+      次级跳转链接统一 var(--text-muted)，悬停变 --home-accent-text；月份选中态改微透胶囊。
+   2. 字体分工：默认无衬线（--wb-sans 显式栈，不用被改写成衬线的 --font-interface）；
+      衬线仅用于问候、看板大标与日记／回望正文片段；日期与统计数字齐线等宽。
+   3. 移动端列表：本周重点／跨月周安排双行结构；类型胶囊改浅中性灰底；
+      年度足迹分类词加轻量圆角胶囊；首页 12 月卡内月度回望去嵌套底色卡、改细分割线。
+   4. 去噪：顶部 Tab 去彩色 Emoji（脚本侧改纯文字，见 home-everyday.js）；
+      年度地图隐藏重复 Markdown H1，年份选择器与大标题同行右对齐；
+      季度空卡去虚线改浅底实色卡；冗余解释文案弱化。
+   无硬编码颜色：本节只用 Obsidian 主题变量与 color-mix 动态计算。 */
+
+/* --- 0. 底部空白根因修复 --- */
+.markdown-preview-view:not(.workbench):not(:has(.wb-monthboard, .wb-yearmap)) > .markdown-preview-sizer {
+  min-height:0 !important;
+  padding-bottom:0 !important;
+  margin-bottom:0 !important;
+}
+.markdown-preview-view .markdown-preview-pusher {
+  height:0 !important;
+  min-height:0 !important;
+  margin:0 !important;
+  padding:0 !important;
+}
+
+/* --- 1. 动态色阶与画布 --- */
+:is(.workbench,.wb-monthboard,.wb-yearmap,.wb-library,.wb-week-plan) {
+  --wb-sans:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC","Noto Sans SC",sans-serif;
+  /* 主题色三档：源色沿用 --wb-accent-source 链路（--jade-tint → --interactive-accent → --color-accent），
+     与 --wb-accent 同源；不用裸 var(--interactive-accent)，防止主题只设 --jade-tint 时串色。 */
+  --home-accent-text:color-mix(in srgb,var(--wb-accent-source) 70%,var(--text-normal));
+  --home-accent-bg:color-mix(in srgb,var(--wb-accent-source) 14%,transparent);
+  --home-accent-border:color-mix(in srgb,var(--wb-accent-source) 32%,transparent);
+  --wb-canvas:var(--background-secondary);
+  --wb-editorial-ui:var(--wb-sans);
+  --wb-date-number-font:var(--wb-sans);
+}
+.theme-dark :is(.workbench,.wb-monthboard,.wb-yearmap,.wb-library,.wb-week-plan) {
+  --wb-canvas:var(--background-secondary);
+  --wb-tint-soft:color-mix(in srgb,var(--wb-accent) 8%,var(--background-primary));
+}
+/* 画布跟随主题次级底色（覆盖 #f5f5f7 / #1a1b1f 的写死值）。 */
+body .markdown-preview-view.workbench,
+body .markdown-source-view.workbench,
+body .workspace-leaf-content[data-type="markdown"] > .view-content:has(> .markdown-reading-view > .markdown-preview-view.workbench),
+body .workspace-leaf-content[data-type="markdown"] > .view-content:has(> .markdown-source-view.workbench),
+.markdown-preview-view:has(.wb-monthboard, .wb-yearmap),
+.workspace-leaf-content[data-type="markdown"] > .view-content:has(.wb-monthboard, .wb-yearmap) {
+  --wb-canvas:var(--background-secondary);
+  background-color:var(--wb-canvas) !important;
+}
+body.theme-dark .markdown-preview-view.workbench,
+body.theme-dark .markdown-source-view.workbench,
+body.theme-dark .workspace-leaf-content[data-type="markdown"] > .view-content:has(> .markdown-reading-view > .markdown-preview-view.workbench),
+body.theme-dark .workspace-leaf-content[data-type="markdown"] > .view-content:has(> .markdown-source-view.workbench),
+.theme-dark .markdown-preview-view:has(.wb-monthboard, .wb-yearmap),
+.theme-dark .workspace-leaf-content[data-type="markdown"] > .view-content:has(.wb-monthboard, .wb-yearmap) {
+  --wb-canvas:var(--background-secondary);
+  background-color:var(--wb-canvas) !important;
+}
+
+/* --- 1b. 卡片：主底色＋1px 细描边，去扩散阴影 --- */
+.workbench .wb-month-block,
+.wb-board-card,
+.wb-month-index,
+.wb-quarter-cell.has-content,
+.wb-quarter-cell[data-has-content="true"],
+.workbench .wb-recent-native .wb-panel {
+  border:1px solid var(--background-modifier-border);
+  box-shadow:none;
+}
+.workbench .wb-reunion-section .wb-reunion-note {
+  border:1px solid var(--background-modifier-border) !important;
+  box-shadow:none !important;
+}
+.theme-dark .workbench .wb-month-block,
+.theme-dark .workbench .wb-recent-native .wb-panel,
+.theme-dark .wb-board-card,
+.theme-dark .wb-month-index,
+.theme-dark .wb-quarter-cell.has-content,
+.theme-dark .wb-quarter-cell[data-has-content="true"] {
+  background:var(--background-primary);
+  border:1px solid var(--background-modifier-border);
+  box-shadow:none;
+}
+.theme-dark .workbench .wb-reunion-section .wb-reunion-note {
+  background:var(--background-primary) !important;
+  border:1px solid var(--background-modifier-border) !important;
+  box-shadow:none !important;
+}
+.theme-dark .workbench .wb-reunion-section {
+  --wb-reunion-paper:color-mix(in srgb,var(--wb-accent) 16%,var(--background-primary));
+  --wb-reunion-face:var(--background-primary);
+}
+
+/* --- 1c. 次级跳转链接统一中性浅灰，悬停变主题色文字 --- */
+.workbench .wb-month-block-year,
+.workbench .wb-month-block-more,
+.workbench .wb-reunion-section .wb-reunion-note-foot button.wb-reunion-note-stamp,
+.markdown-preview-view .wb-monthboard a,
+.markdown-preview-view .wb-yearmap a,
+.markdown-preview-view .wb-monthboard a.wb-empty-line,
+.markdown-preview-view .wb-yearmap a.wb-timeline-link,
+.markdown-preview-view .wb-yearmap .wb-timeline-meta a,
+.markdown-preview-view .wb-yearmap .wb-wish-src a {
+  color:var(--text-muted) !important;
+}
+.workbench .wb-month-block-year:hover,
+.workbench .wb-month-block-more:hover,
+.workbench .wb-reunion-section .wb-reunion-note-foot button.wb-reunion-note-stamp:not(:disabled):hover,
+.workbench .wb-reunion-section .wb-reunion-note-foot button.wb-reunion-note-stamp:not(:disabled):active,
+.markdown-preview-view .wb-monthboard a:hover,
+.markdown-preview-view .wb-yearmap a:hover,
+.markdown-preview-view .wb-monthboard a.wb-empty-line:hover,
+.markdown-preview-view .wb-yearmap a.wb-timeline-link:hover,
+.markdown-preview-view .wb-yearmap .wb-timeline-meta a:hover,
+.markdown-preview-view .wb-yearmap .wb-wish-src a:hover {
+  color:var(--home-accent-text) !important;
+}
+
+/* --- 1d. 月份选中态：微透胶囊（不用纯粉底压白字） --- */
+.wb-month-index > .wb-month-index-item[aria-current="date"],
+.wb-month-index > .wb-month-index-item.is-active {
+  background:var(--home-accent-bg) !important;
+  color:var(--home-accent-text) !important;
+  border:1px solid var(--home-accent-border) !important;
+  font-weight:600;
+}
+.wb-month-index > .wb-month-index-item:active {
+  background:var(--home-accent-bg) !important;
+  color:var(--home-accent-text) !important;
+}
+.wb-month-index > .wb-month-index-item {
+  font-family:var(--wb-sans) !important;
+}
+
+/* --- 2. 字体分工：默认无衬线；衬线仅用于问候、看板大标与日记／回望正文片段 --- */
+.workbench {
+  font-family:var(--wb-sans);
+}
+.wb-monthboard,
+.wb-yearmap {
+  font-family:var(--wb-sans);
+}
+.wb-board-title {
+  font-family:var(--wb-editorial-title) !important;
+}
+/* 刊头日期改无衬线（覆盖 1416 行的衬线设定）。 */
+.workbench .wb-infobar .wb-date {
+  font-family:var(--wb-sans) !important;
+}
+/* 日记／月度回望正文片段用衬线。 */
+.workbench .wb-month-review-text {
+  font-family:var(--wb-editorial-copy);
+}
+.wb-story-card > div:not(.wb-board-sec-label):not(.wb-board-sub):not(.wb-story-day) {
+  font-family:var(--wb-editorial-copy);
+}
+.wb-story-day > div {
+  font-family:var(--wb-editorial-copy);
+}
+/* 日期与统计数字齐线等宽（补齐未覆盖的几处）。 */
+.workbench .wb-cat-num,
+.workbench .wb-card .wb-num,
+.wb-monthboard .wb-board-sub,
+.wb-yearmap .wb-board-sub {
+  font-variant-numeric:lining-nums tabular-nums;
+}
+
+/* --- 3. 移动端列表双行结构：正文独占一行，日期＋类型胶囊落第二行元信息 --- */
+.workbench .wb-month-sec-row .wb-month-sec-text,
+.wb-monthboard .wb-plan-row .wb-plan-text {
+  flex:1 1 100%;
+  order:-1;
+}
+.workbench .wb-month-sec-row,
+.wb-monthboard .wb-plan-row {
+  gap:4px 8px;
+}
+/* 类型胶囊与足迹分类词改浅中性灰底（不再用浅主题色）。 */
+.workbench .wb-month-type,
+.wb-monthboard .wb-plan-type,
+.wb-yearmap .wb-timeline-kind {
+  background:var(--background-secondary);
+}
+
+/* --- 3b. 首页 12 月卡内「月度回望」去嵌套底色卡，改细分割线 --- */
+.workbench .wb-month-review {
+  background:transparent;
+  border-top:1px solid var(--background-modifier-border);
+  border-radius:0;
+  padding:12px 0 0;
+}
+.theme-dark .workbench .wb-month-review {
+  background:transparent;
+}
+
+/* --- 4. 年度地图：隐藏重复 Markdown H1，年份选择器与大标题同行右对齐 --- */
+.markdown-preview-view:has(.wb-yearmap) .markdown-preview-sizer > div > h1 {
+  display:none !important;
+}
+.wb-board-hero {
+  align-items:center;
+}
+.wb-board-hero .wb-board-title {
+  white-space:nowrap;
+}
+
+/* --- 4b. 季度空卡：去虚线，改浅底实色卡；Q 弱化衬线置左上，「待回望」浅灰置右下 --- */
+.wb-quarter-cell {
+  display:flex;
+  flex-direction:column;
+  justify-content:space-between;
+  align-items:stretch;
+  border:0;
+  background:var(--background-secondary);
+  text-align:left;
+}
+.wb-quarter-empty-q {
+  font-family:var(--wb-editorial-title);
+  color:var(--text-muted);
+  font-size:14px;
+  font-weight:600;
+  line-height:1.4;
+  text-align:left;
+}
+.wb-quarter-empty-label {
+  color:var(--text-faint);
+  font-size:12px;
+  font-weight:400;
+  line-height:1.4;
+  text-align:right;
+}
+
+/* --- 4c. 冗余解释文案弱化 --- */
+.wb-board-note {
+  font-size:11px !important;
+  color:var(--text-faint) !important;
+  opacity:0.8;
 }

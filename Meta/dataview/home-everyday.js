@@ -218,7 +218,7 @@ const addTab = (icon, num, lbl, render, footerLabel=lbl, extraCls="", footerActi
     const name = num === null ? lbl : lbl + " " + String(num);
     card.setAttribute("aria-label", name);
     card.setAttribute("title", name);
-    card.createEl("span", { cls: "wb-num", text: icon, attr: { "aria-hidden": "true" } });
+    if(icon)card.createEl("span", { cls: "wb-num", text: icon, attr: { "aria-hidden": "true" } });
     const label = card.createEl("span", { cls: "wb-lbl" });
     label.createEl("span", { cls: "wb-recent-label-full", text: lbl });
     label.createEl("span", { cls: "wb-recent-label-short", text: ({"最新笔记":"最新","今日编辑":"今日"})[lbl] ?? lbl, attr: {"aria-hidden":"true"} });
@@ -228,10 +228,10 @@ const addTab = (icon, num, lbl, render, footerLabel=lbl, extraCls="", footerActi
     render(next);
     const foot=next.createEl("div",{cls:"wb-meta-title wb-recent-footer"});
     if(footerAction){
-      const btn=foot.createEl("button",{cls:"wb-recent-footer-link wb-link-chevron",text:icon+" "+footerLabel,attr:{type:"button","aria-label":"打开"+footerLabel+"原文"}});
+      const btn=foot.createEl("button",{cls:"wb-recent-footer-link wb-link-chevron",text:(icon?icon+" ":"")+footerLabel,attr:{type:"button","aria-label":"打开"+footerLabel+"原文"}});
       btn.addEventListener("click",footerAction);
     }else{
-      foot.setText(icon+" "+footerLabel);
+      foot.setText((icon?icon+" ":"")+footerLabel);
     }
     if(panel.innerHTML!==next.innerHTML)panel.replaceChildren(...next.children);
   };
@@ -253,9 +253,9 @@ const addTab = (icon, num, lbl, render, footerLabel=lbl, extraCls="", footerActi
 };
 
 
-addTab("🌱", null, "最新笔记", latestPanel);
-addTab("👀", null, "最近", viewedPanel, "最近浏览");
-addTab("📝", null, "今日编辑", recentPanel);
+addTab("", null, "最新笔记", latestPanel);
+addTab("", null, "最近", viewedPanel, "最近浏览");
+addTab("", null, "今日编辑", recentPanel);
 })();
 
 function list(text,section){
