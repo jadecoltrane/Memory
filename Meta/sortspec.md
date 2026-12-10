@@ -6,6 +6,7 @@ sorting-spec: |
   /folders Concepts
   /folders Diary
   /folders Works
+  /folders projects
   /folders Archive
   /folders Meta
   /folders Profile
