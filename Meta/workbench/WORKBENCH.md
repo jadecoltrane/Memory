@@ -8,7 +8,7 @@
 | --- | --- | --- |
 | 1 | `Meta/dataview/home-diagnostics.js` | 索引完整性提醒、手机阅读范围控制 |
 | 2 | `Meta/dataview/home-header.js` | 刊头统计、问候、日期、分类及概念面板 |
-| 3 | `Meta/dataview/home-everyday.js` | EVERYDAY 近期书签（最新笔记／最近浏览／今日编辑，各最多 8 条）；月度/年度看板各占一排，放在生活总卡下面 |
+| 3 | `Meta/dataview/home-everyday.js` | EVERYDAY 近期书签（最新笔记／最近浏览／今日编辑，各最多 8 条）；筛选项下面嵌当月看板单块（本月方向、本周重点、本月安排、月度回望摘要），年度只留当月区块右上角一行小链接 |
 | 4 | `Meta/dataview/home-explore.js` | 随机重逢（仅此一张，不切换） |
 
 `Home.md` 只保留 4 行 `await dv.view(...)` 入口，脚本维护于 `Meta/dataview/home-*.js`（防双击逻辑共用 `Meta/dataview/home-doubletap.js`）。frontmatter 保留 `cssclasses: workbench` 与 `generated: YYYY-MM-DD`（北京时间，超 48 小时页面告警）。日更只原位更新 `generated`，保持 4 个 `dv.view(...)` 块原样。
@@ -29,7 +29,7 @@
 | 财务 | `Profile/生活费周账.md`（周账）、`Profile/财务.md`（存款）；月度看板只读，不放记账组件 |
 | 成长档案 | `Profile/成长轨迹.md`（原始成长数据库，只追加不删改旧记录，不放 Home 展示） |
 | 年度回望 | `Profile/2027年度生活地图.md`（年度主题、方向、愿望、足迹、月度/季度/年度回望的数据中心） |
-| 月度看板 | `Profile/月度生活看板.md`（日常只读看板：本月方向、跨月相交周安排、当月回望、折叠的财务摘要） |
+| 月度看板 | `Profile/月度生活看板.md`（日常只读看板，月→周→日：本月方向、跨月周安排、本月安排、月度回望、折叠的财务摘要；Home 嵌的是它当月那份） |
 
 证据口径（推进／完成如何写入 Diary）见 `Meta/automations/common.md` 二、6。两份看板顶部共用 `.wb-board-nav` 互跳及返回 Home。
 

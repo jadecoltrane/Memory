@@ -28,6 +28,28 @@ try {
 }
 // 🌿 生活节奏：月度方向、近期书签；近期书签自动呈现已有笔记，不推断进步结论。
 const MONTH_GOAL_SOURCE="Profile/2027年度生活地图.md";
+const WEEK_PLAN_SOURCE="Profile/每周计划.md";
+function validDate(s){if(!/^\d{4}-\d{2}-\d{2}$/.test(s||""))return false;const d=new Date(s+"T00:00:00Z");return Number.isFinite(d.getTime())&&d.toISOString().slice(0,10)===s;}
+// 北京时间今天所在的周一（YYYY-MM-DD）。
+function mondayOf(dateStr){
+  const d=new Date(dateStr+"T00:00:00Z");
+  const back=(d.getUTCDay()+6)%7;
+  return new Date(d.getTime()-back*86400000).toISOString().slice(0,10);
+}
+function overlaps(monday,whichMonth){
+  if(!validDate(monday))return false;
+  const start=Date.parse(whichMonth+"-01T00:00:00Z"),last=Date.UTC(Number(whichMonth.slice(0,4)),Number(whichMonth.slice(5)),0);
+  const at=Date.parse(monday+"T00:00:00Z");return at<=last&&at+6*86400000>=start;
+}
+function diaryParts(text,prefix){
+  const found=[],matches=[...text.matchAll(/^## (\d{4}-\d{2}-\d{2})\s*$/gm)];
+  for(let i=0;i<matches.length;i++){
+    const d=matches[i][1];if(!d.startsWith(prefix))continue;
+    const v=text.slice(matches[i].index+matches[i][0].length,i+1<matches.length?matches[i+1].index:text.length).trim().replace(/\s+/g," ");
+    if(v)found.push({date:d,text:v});
+  }
+  return found;
+}
 // 每个可见/编辑视图各自管理生活卡，避免共用 workspace-leaf 的隐藏视图抢走根节点。
 // Obsidian 可能先执行 DataviewJS、随后才把容器接入 DOM，不能用 isConnected 阻止首次渲染。
 // 在当前容器创建生活卡，避免复用其他视图的 DOM。
@@ -260,14 +282,17 @@ async function render(indexRefresh=false){
   if(!rhythmActive())return;
   const lookup=path=>app.vault.getAbstractFileByPath(path);
   const monthGoalFile=lookup(MONTH_GOAL_SOURCE);
+  const weekFile=lookup(WEEK_PLAN_SOURCE);
   const optional=file=>file?app.vault.read(file).catch(e=>{if(planInputs)throw e;return null;}):null;
   const cn=Object.fromEntries(new Intl.DateTimeFormat("en-US",{timeZone:"Asia/Shanghai",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",hourCycle:"h23"}).formatToParts(new Date()).filter(p=>p.type!=="literal").map(p=>[p.type,p.value]));
   const nowDate=[cn.year,cn.month,cn.day].join("-");
-  let monthText,nextInputs;
+  const monthKey=nowDate.slice(0,7);
+  const diaryFile=lookup("Diary/"+cn.year+"/"+monthKey+".md");
+  let monthText,weekText,diaryText,nextInputs;
   try{
-    monthText=await optional(monthGoalFile);
+    [monthText,weekText,diaryText]=await Promise.all([optional(monthGoalFile),optional(weekFile),optional(diaryFile)]);
     if(thisRender!==renderSerial||!rhythmActive())return;
-    nextInputs=[monthGoalFile,monthText,nowDate];
+    nextInputs=[monthGoalFile,monthText,weekFile,weekText,diaryFile,diaryText,nowDate];
     if(indexRefresh&&planInputs&&nextInputs.every((value,i)=>value===planInputs[i])){
       return;
     }
@@ -282,24 +307,9 @@ async function render(indexRefresh=false){
     console.warn("Home 生活节奏读取失败",e);
     return;
   }
-  // 在离屏容器构建生活卡，旧卡及近期页签一直保留到全部初始读取完成。
+  // 在离屏容器构建当月看板，旧卡及近期页签一直保留到全部初始读取完成。
   const draft=lifeCore.ownerDocument.createElement("div");
-  // 短动效只由真实用户操作触发；重新渲染和初始同步不播放。
-  const lifeMotions=new WeakMap();
-  const lifeCanAnimate=el=>rhythmActive()&&el?.isConnected&&typeof el.animate==="function"&&!el.ownerDocument.defaultView?.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
-  const stopLifeMotion=el=>{const anim=lifeMotions.get(el);if(anim){anim.cancel();lifeMotions.delete(el);}};
-  const lifeMotion=async(el,frames,duration=180)=>{
-    if(!lifeCanAnimate(el))return;
-    stopLifeMotion(el);
-    try{
-      const anim=el.animate(frames,{duration,easing:"cubic-bezier(.2,.7,.2,1)"});
-      lifeMotions.set(el,anim);
-      try{await anim.finished;}catch(_){}
-      if(lifeMotions.get(el)===anim)lifeMotions.delete(el);
-    }catch(_){}
-  };
   // 月度层只保留一个方向。
-  const monthKey=nowDate.slice(0,7);
   let goals={main:""},readable=false;
   if(monthText!==null){
     try{
@@ -308,58 +318,83 @@ async function render(indexRefresh=false){
     }catch(e){}
   }
   if(thisRender!==renderSerial||!rhythmActive())return;
-  // 月度/年度双子便签卡：左右并排等高，首页只做摘要，点开看完整内容。
-  // 月度卡：顶部是月份胶囊标签＋进入箭头，正文是简短方向（最多两行）；
-  // 空状态用虚线边框＋更轻的底色，文案「本月留白中，点此设定」，整卡可点进月度看板。
-  const monthBoard=draft.createEl("div",{cls:"wb-month-board wb-month-board-month"+(goals.main?"":" wb-board-empty"),attr:{role:"link",tabindex:"0","aria-label":"打开"+Number(cn.month)+"月月度看板"}});
-  const openMonthBoard=()=>{
-    app.workspace.openLinkText("Profile/月度生活看板.md","",false);
+  // 当月看板（纯 A）：筛选项下面直接嵌当月完整内容——本月方向、本周重点、本月安排、月度回望摘要。
+  // 年度只留右上角一行小链接。整块不是月度页的照搬：不带月份切换、不带财务摘要。
+  const block=draft.createEl("div",{cls:"wb-month-block"});
+  const openMonthBoard=()=>{app.workspace.openLinkText("Profile/月度生活看板.md","",false);};
+  const openYearMap=()=>{app.workspace.openLinkText("Profile/2027年度生活地图.md","",false);};
+  const head=block.createEl("div",{cls:"wb-month-block-head"});
+  const monthTag=head.createEl("span",{cls:"wb-board-tag",text:String(Number(cn.month))+"月",attr:{role:"link",tabindex:"0","aria-label":"打开"+Number(cn.month)+"月月度看板",title:"进入月度看板"}});
+  monthTag.addEventListener("click",openMonthBoard);
+  monthTag.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();openMonthBoard();}});
+  const yearLink=head.createEl("a",{cls:"wb-month-block-year",attr:{href:"#","aria-label":"打开年度生活地图",title:"打开年度生活地图"}});
+  yearLink.setText("年度生活地图 →");
+  yearLink.addEventListener("click",e=>{e.preventDefault();e.stopPropagation();openYearMap();});
+  const sec=(labelText)=>{
+    const s=block.createEl("section",{cls:"wb-month-sec"});
+    s.createEl("div",{cls:"wb-month-sec-label",text:labelText});
+    return s;
   };
-  monthBoard.addEventListener("click",openMonthBoard);
-  monthBoard.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();openMonthBoard();}});
-  const monthHead=monthBoard.createEl("div",{cls:"wb-month-inline-head"});
-  monthHead.createEl("span",{cls:"wb-board-tag",text:String(Number(cn.month))+"月"});
-  const monthBoardJump=monthHead.createEl("a",{cls:"wb-month-board-jump wb-link-chevron wb-meta-icon-action",attr:{
-    href:"#","aria-label":"打开"+Number(cn.month)+"月月度看板",title:"进入月度看板"}});
-  monthBoardJump.addEventListener("click",e=>{
-    e.preventDefault();e.stopPropagation();
-    openMonthBoard();
-  });
-  const monthPreview=monthBoard.createEl("div",{cls:"wb-month-preview"});
-  monthPreview.createEl("div",{cls:goals.main?"wb-month-main":"wb-growth-empty",
-    text:goals.main|| (readable?"本月留白中，点此设定":"月度方向数据暂时无法读取。")});
-  // 年度卡：整块可点，进年度生活地图；首页只展示年度主题句，
-  // 底部一行轻量提示「N 个维度 ›」，5 条长文只在二级页看。
-  const yearBoard=draft.createEl("a",{cls:"wb-month-board wb-month-board-year",attr:{
-    href:"#","aria-label":"打开年度看板"}});
-  const yearHead=yearBoard.createEl("div",{cls:"wb-month-inline-head"});
-  yearHead.createEl("span",{cls:"wb-board-tag",text:"年度"});
-  let yearTheme="";
-  try{
-    const themeRow=list(monthText||"","年度主题").find(row=>row[0]==="2027");
-    yearTheme=(themeRow?.[1]||"").trim();
-  }catch(e){}
-  yearBoard.createEl("div",{cls:yearTheme?"wb-month-board-theme":"wb-month-board-hint",
-    text:yearTheme||"打开年度生活地图"});
-  let yearDirections=[];
-  try{
-    yearDirections=list(monthText||"","年度方向").filter(row=>row[0]==="2027"&&(row[2]||"").trim());
-  }catch(e){}
-  if(yearDirections.length){
-    yearBoard.createEl("div",{cls:"wb-year-dimensions",text:yearDirections.length+" 个维度 ›"});
-  }else if(readable){
-    yearBoard.createEl("div",{cls:"wb-month-board-hint",text:"这一年的方向还没有写入。"});
+  const row=(parent,text,dim=false)=>{
+    return parent.createEl("div",{cls:"wb-month-sec-row"+(dim?" wb-month-sec-empty":""),text});
+  };
+  // 一、本月方向。
+  const dirSec=sec("本月方向");
+  row(dirSec,goals.main||(readable?"本月留白中，点此设定":"月度方向数据暂时无法读取。"),!goals.main);
+  // 二、本周重点：只取本周一那组周重点。
+  const weekSec=sec("本周重点");
+  let weekRows=[];
+  try{weekRows=list(weekText||"","周重点");}catch(e){}
+  const thisMonday=mondayOf(nowDate);
+  const thisWeek=weekRows.filter(r=>r[0]===thisMonday);
+  if(thisWeek.length){
+    thisWeek.forEach(r=>row(weekSec,"· "+(r[1]||"计划")+" · "+r.slice(2).join("／")));
+  }else{
+    row(weekSec,"本周还没有写重点。",true);
   }
-  yearBoard.addEventListener("click",e=>{
-    e.preventDefault();e.stopPropagation();
-    app.workspace.openLinkText("Profile/2027年度生活地图.md","",false);
-  });
+  // 三、本月安排：当月已确定日期＋除本周外的跨月周重点，最多 8 条。
+  const planSec=sec("本月安排");
+  let dateRows=[];
+  try{dateRows=list(weekText||"","确定日期");}catch(e){}
+  const fixed=dateRows.filter(r=>validDate(r[0])&&r[0].startsWith(monthKey+"-"));
+  const otherWeeks=weekRows.filter(r=>overlaps(r[0],monthKey)&&r[0]!==thisMonday);
+  const planLines=[
+    ...otherWeeks.map(r=>"· "+r[0].slice(5)+" · "+(r[1]||"计划")+" · "+r.slice(2).join("／")),
+    ...fixed.map(r=>"· "+r[0].slice(5)+" · "+r.slice(1).join("／"))
+  ];
+  if(planLines.length){
+    planLines.slice(0,8).forEach(t=>row(planSec,t));
+    if(planLines.length>8)row(planSec,"还有更多安排在每周计划中。",true);
+  }else{
+    row(planSec,"这个月还没有写下具体安排，可以留白。",true);
+  }
+  // 四、月度回望摘要：有当月回望就展示，没有就取最近 3 天日记片段。
+  const reviewSec=sec("月度回望");
+  let monthReview="";
+  try{
+    const found=list(monthText||"","月度回顾").find(r=>r[0]===monthKey);
+    monthReview=(found?.[1]||"").trim();
+  }catch(e){}
+  if(monthReview){
+    row(reviewSec,monthReview);
+  }else{
+    const days=diaryParts(diaryText||"",monthKey);
+    if(days.length){
+      days.slice(-3).forEach(r=>row(reviewSec,r.date.slice(5)+" · "+r.text.slice(0,70)+(r.text.length>70?"…":"")));
+    }else{
+      row(reviewSec,"本月尚未结束，完整月度回望会在下月初整理。",true);
+    }
+  }
+  // 底部进完整月度看板。
+  const more=block.createEl("a",{cls:"wb-month-block-more",attr:{href:"#","aria-label":"打开完整月度看板",title:"打开完整月度看板"}});
+  more.setText("查看完整月度看板 ›");
+  more.addEventListener("click",e=>{e.preventDefault();e.stopPropagation();openMonthBoard();});
 
   if(thisRender!==renderSerial||!rhythmActive())return;
   // 同一同步提交内保留稳定页签、替换已完整构建的栏目；不主动写 scrollTop。
   resetLifeBody();
   boardsCore.replaceChildren(...draft.children);
-  
+
   planInputs=nextInputs;
   lastRenderedDate=nowDate;
   rhythmInstance.refreshMonthLabel?.();

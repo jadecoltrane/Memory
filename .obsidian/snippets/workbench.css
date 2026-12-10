@@ -1402,7 +1402,7 @@ body.is-mobile .workbench .wb-life-core.wb-life-mockup-layout {
   word-spacing:normal !important;
 }
 
-.markdown-source-view.workbench .cm-content, .workbench, .workbench .callout-content, .workbench .callout-content :is(p,li), .workbench .callout[data-callout="feed"] .callout-content > p:has(> strong:first-child), .workbench .callout[data-callout="feed"] .callout-content > p:not(:has(> strong:first-child)), .workbench .callout[data-callout="feed"].wb-feed-carousel-mode .wb-feed-detail-body, .workbench .callout[data-callout="feed"].wb-feed-carousel-mode .wb-feed-detail-body :is(p,li,ul,ol,blockquote,span,a,strong,b,em,i), .workbench .wb-daily-painting-desc, .workbench .wb-feed-carousel-mode .wb-feed-detail-body, .workbench .wb-painting-guide, .workbench .wb-painting-guide > p, .workbench .wb-painting-guide > p:not(.wb-painting-guide-source), .workbench .wb-panel-empty, .workbench .wb-panel-row-title, .workbench .wb-panel-search-input, .workbench .wb-rhythm-loading, .workbench .wb-training-task, .workbench :is(.wb-daily-painting-desc, .wb-feed-carousel-mode .wb-feed-detail-body), .workbench :is(.wb-daily-painting-desc, .wb-meta-value, .wb-month-main, .wb-panel-row-title) :where(span,strong,b,em,i,a):not(:where(.wb-training-duration,.wb-training-duration *)), .workbench :where(p,li,ul,ol,blockquote,dd,dt,td,th,pre,code,span,a,strong,b,em,i,input,textarea), :is(.markdown-preview-view.workbench,.markdown-source-view.workbench) {
+.markdown-source-view.workbench .cm-content, .workbench, .workbench .callout-content, .workbench .callout-content :is(p,li), .workbench .callout[data-callout="feed"] .callout-content > p:has(> strong:first-child), .workbench .callout[data-callout="feed"] .callout-content > p:not(:has(> strong:first-child)), .workbench .callout[data-callout="feed"].wb-feed-carousel-mode .wb-feed-detail-body, .workbench .callout[data-callout="feed"].wb-feed-carousel-mode .wb-feed-detail-body :is(p,li,ul,ol,blockquote,span,a,strong,b,em,i), .workbench .wb-daily-painting-desc, .workbench .wb-feed-carousel-mode .wb-feed-detail-body, .workbench .wb-painting-guide, .workbench .wb-painting-guide > p, .workbench .wb-painting-guide > p:not(.wb-painting-guide-source), .workbench .wb-panel-empty, .workbench .wb-panel-row-title, .workbench .wb-panel-search-input, .workbench .wb-rhythm-loading, .workbench .wb-training-task, .workbench :is(.wb-daily-painting-desc, .wb-feed-carousel-mode .wb-feed-detail-body), .workbench :is(.wb-daily-painting-desc, .wb-meta-value, .wb-panel-row-title) :where(span,strong,b,em,i,a):not(:where(.wb-training-duration,.wb-training-duration *)), .workbench :where(p,li,ul,ol,blockquote,dd,dt,td,th,pre,code,span,a,strong,b,em,i,input,textarea), :is(.markdown-preview-view.workbench,.markdown-source-view.workbench) {
   font-size:var(--home-fs-body) !important;
   line-height:1.6 !important;
 }
@@ -2149,122 +2149,6 @@ body.is-mobile .workbench dialog.wb-art-viewer {
    年度只展示主题句＋底部「N 个维度 ›」；完整 5 条方向只在二级页看。
    本月方向不在 Home 里编辑，月份胶囊与方向文案只做展示，整卡可点进月度看板。 */
 
-/* 月度/年度双子卡：两列等宽等高，单独放在生活总卡下面。 */
-.workbench .wb-boards {
-  display:grid;
-  grid-template-columns:repeat(2,minmax(0,1fr));
-  gap:12px;
-  margin-top:12px;
-}
-.workbench .wb-month-board {
-  position:relative;
-  box-sizing:border-box;
-  display:flex;
-  flex-direction:column;
-  gap:var(--wb-editorial-label-gap, 6px);
-  min-width:0;
-  min-height:0;
-  height:100%;
-  padding:14px 16px;
-  border:1px solid var(--wb-card-border);
-  border-radius:20px;
-  background:var(--wb-card-surface);
-  box-shadow:none;
-}
-/* 月度空状态：主题浅色虚线边框＋更轻的底色，留白感。 */
-.workbench .wb-month-board.wb-board-empty {
-  border:1px dashed color-mix(in srgb,var(--wb-accent) 32%,transparent);
-  background:color-mix(in srgb,var(--wb-accent) 4%,var(--wb-card-surface));
-}
-.workbench .wb-month-board .wb-month-inline-head {
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  gap:6px;
-  min-width:0;
-}
-/* 双子卡顶部轻量胶囊标签（12月／年度）：深一阶主题墨色＋浅底，浅色下也可读。 */
-.workbench .wb-month-board .wb-board-tag {
-  display:inline-flex;
-  align-items:center;
-  height:20px;
-  padding:0 8px;
-  border-radius:999px;
-  background:color-mix(in srgb,var(--wb-accent) 10%,var(--wb-card-surface));
-  color:var(--wb-text-accent-ink);
-  font-size:var(--home-fs-meta) !important;
-  font-weight:var(--wb-editorial-title-weight);
-  line-height:1;
-  white-space:nowrap;
-}
-/* 月度卡 › 与年度卡 ::after 同一套右上角位置、尺寸与颜色。 */
-.workbench .wb-month-board .wb-month-board-jump {
-  position:absolute;
-  top:14px;
-  right:12px;
-  color:var(--text-normal);
-  text-decoration:none !important;
-}
-.workbench .wb-month-board .wb-month-board-jump::after {
-  opacity:.6;
-}
-.workbench .wb-month-board .wb-month-preview { flex:1 1 auto; }
-.workbench .wb-month-board .wb-month-preview .wb-month-main,
-.workbench .wb-month-board-theme {
-  display:-webkit-box;
-  -webkit-box-orient:vertical;
-  -webkit-line-clamp:2;
-  overflow:hidden;
-  font-size:var(--home-fs-body) !important;
-  line-height:1.6 !important;
-}
-.workbench .wb-month-board .wb-month-preview .wb-growth-empty,
-.workbench .wb-month-board-hint {
-  display:-webkit-box;
-  -webkit-box-orient:vertical;
-  -webkit-line-clamp:2;
-  overflow:hidden;
-  font-size:var(--home-fs-meta) !important;
-  line-height:1.4 !important;
-  color:var(--text-muted);
-}
-.workbench .wb-month-board .wb-month-preview .wb-month-main { color:var(--text-normal); }
-.workbench .wb-month-board .wb-month-preview .wb-growth-empty { color:var(--text-muted); }
-.workbench .wb-month-board-year {
-  text-decoration:none;
-  color:var(--text-normal);
-  cursor:pointer;
-}
-.workbench .wb-month-board-year:hover { text-decoration:none; }
-.workbench .wb-month-board-year::after {
-  content:"";
-  position:absolute;
-  top:14px;
-  right:12px;
-  width:10px;
-  height:10px;
-  background:currentColor;
-  opacity:.6;
-  -webkit-mask:var(--wb-chevron-right-mask) center / contain no-repeat;
-  mask:var(--wb-chevron-right-mask) center / contain no-repeat;
-}
-.workbench .wb-month-board-year:focus-visible,
-.workbench .wb-month-board-month:focus-visible {
-  outline:2px solid var(--interactive-accent);
-  outline-offset:2px;
-}
-/* 年度卡底部轻量提示：钉在卡片底部，与正文拉开主次。 */
-.workbench .wb-month-board-year .wb-year-dimensions {
-  margin-top:auto;
-  padding-top:6px;
-  font-size:var(--home-fs-meta) !important;
-  line-height:1.4 !important;
-  color:var(--wb-text-accent-ink);
-}
-@media (max-width:380px) {
-  .workbench .wb-month-board { padding:12px; }
-}
-
 /* 卡片切换轻量淡入动画。 */
 @keyframes wb-explore-fade-in {
   from { opacity:0; transform:translateY(4px); }
@@ -2323,32 +2207,6 @@ body .workspace-leaf-content[data-type="markdown"] > .view-content:has(> .markdo
 body:not(.is-mobile) .workbench .wb-life-core.wb-life-mockup-layout {
   grid-template-columns: minmax(0, 1fr);
 }
-/* 2.3 双子卡：已设定卡用实底 --background-primary，无边框无阴影；
-   空态卡用略微下沉的半透明底＋极细中性虚线框。 */
-.workbench .wb-month-board {
-  background: var(--background-primary);
-  border: 0;
-  box-shadow: none;
-}
-.workbench .wb-month-board.wb-board-empty {
-  border: 1px dashed var(--background-modifier-border);
-  background: var(--dash-empty-bg);
-}
-/* 顶部标签去掉色块底框，改为宽字距、小号极简文字标签，柔和主题色文字高亮。 */
-.workbench .wb-month-board .wb-board-tag {
-  height: auto;
-  padding: 0;
-  border-radius: 0;
-  background: transparent;
-  color: var(--wb-text-accent-ink);
-  font-size: var(--home-fs-meta) !important;
-  font-weight: 400;
-  letter-spacing: .18em;
-  line-height: 1.4;
-}
-/* 年度卡去掉右上角重复的 ›，只留底部「N 个维度 ›」。月度卡右上角 › 保留。 */
-.workbench .wb-month-board-year::after { content: none !important; display: none !important; }
-
 /* 2.5 移动端底部留白：页面容器底部保留 96px＋安全区，防止内容被悬浮导航栏遮挡。
    覆盖旧的 max(12px, 安全区) 规则；v2.199 起「页尾无额外空白」硬约束改由本条取代。 */
 .markdown-preview-view.workbench { padding-bottom: var(--dash-page-bottom) !important; }
@@ -2356,3 +2214,106 @@ body:not(.is-mobile) .workbench .wb-life-core.wb-life-mockup-layout {
   padding-bottom: var(--dash-page-bottom) !important;
 }
 .markdown-source-view.workbench .cm-scroller { padding-bottom: var(--dash-page-bottom) !important; }
+
+/* ===== Home A 重构 · 2026-12-10 · 当月嵌进 Home =====
+   筛选项去掉外框卡片感：生活总卡在双端都不画边框/底色，筛选项是干净的分段控件；
+   当月看板单块嵌在筛选项下面，年度只留右上角一行小链接。 */
+
+/* 筛选项外框：盖掉手机端 body.is-mobile .wb-life-core 的旧边框（特异度相同，靠后出现获胜）。 */
+body.is-mobile .workbench .wb-life-core.wb-life-mockup-layout,
+body:not(.is-mobile) .workbench .wb-life-core.wb-life-mockup-layout {
+  padding:0;
+  border:0;
+  border-radius:0;
+  background:transparent;
+  box-shadow:none;
+}
+/* 筛选项容器本身也不画框、不垫底。 */
+.workbench .wb-recent-native .wb-recent-tools {
+  border:0;
+  background:transparent;
+  box-shadow:none;
+}
+
+/* 当月看板单块：筛选项下面一整块，单列。 */
+.workbench .wb-boards {
+  display:block;
+  margin-top:12px;
+}
+.workbench .wb-month-block {
+  box-sizing:border-box;
+  display:flex;
+  flex-direction:column;
+  gap:12px;
+  min-width:0;
+  padding:14px 16px;
+  border:0;
+  border-radius:20px;
+  background:var(--background-primary);
+  box-shadow:none;
+}
+/* 块头：左月份标签（可点进月度看板），右年度小链接。 */
+.workbench .wb-month-block-head {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+  min-width:0;
+}
+.workbench .wb-month-block-head .wb-board-tag {
+  height:auto;
+  padding:0;
+  border-radius:0;
+  background:transparent;
+  color:var(--wb-text-accent-ink);
+  font-size:var(--home-fs-meta) !important;
+  font-weight:400;
+  letter-spacing:.18em;
+  line-height:1.4;
+  white-space:nowrap;
+  cursor:pointer;
+}
+.workbench .wb-month-block-year {
+  flex:0 0 auto;
+  color:var(--wb-text-accent-ink);
+  font-size:var(--home-fs-meta) !important;
+  line-height:1.4 !important;
+  text-decoration:none;
+  white-space:nowrap;
+  cursor:pointer;
+}
+.workbench .wb-month-block-year:hover { text-decoration:underline; }
+/* 四块内容：本月方向、本周重点、本月安排、月度回望。 */
+.workbench .wb-month-sec { min-width:0; }
+.workbench .wb-month-sec-label {
+  margin-bottom:2px;
+  color:var(--wb-text-accent-ink);
+  font-size:var(--home-fs-meta) !important;
+  font-weight:400;
+  letter-spacing:.18em;
+  line-height:1.4;
+}
+.workbench .wb-month-sec-row {
+  font-size:var(--home-fs-body) !important;
+  line-height:1.6 !important;
+  color:var(--text-normal);
+  overflow-wrap:anywhere;
+}
+.workbench .wb-month-sec-row.wb-month-sec-empty {
+  font-size:var(--home-fs-meta) !important;
+  line-height:1.4 !important;
+  color:var(--text-muted);
+}
+/* 底部进完整月度看板。 */
+.workbench .wb-month-block-more {
+  align-self:flex-start;
+  color:var(--wb-text-accent-ink);
+  font-size:var(--home-fs-meta) !important;
+  line-height:1.4 !important;
+  text-decoration:none;
+  cursor:pointer;
+}
+.workbench .wb-month-block-more:hover { text-decoration:underline; }
+@media (max-width:380px) {
+  .workbench .wb-month-block { padding:12px; }
+}
