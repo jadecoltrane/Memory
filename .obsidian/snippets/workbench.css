@@ -2537,6 +2537,12 @@ body.theme-dark .workspace-leaf-content[data-type="markdown"] > .view-content:ha
   border-left:2px solid var(--wb-accent-line);
   padding-left:8px;
 }
+/* 本月安排、月度回望：与本周重点同一条 2px 约束粉短竖标；字距用正文 0。 */
+.workbench .wb-month-sec.wb-month-sec-bar .wb-month-sec-label {
+  border-left:2px solid var(--wb-accent-line);
+  padding-left:8px;
+  letter-spacing:0 !important;
+}
 /* 结构化行：日期＋类型胶囊＋正文，行距 7px。 */
 .workbench .wb-month-sec-row {
   display:flex;

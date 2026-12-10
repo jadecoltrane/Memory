@@ -366,12 +366,20 @@ async function render(indexRefresh=false){
   }
   // 三、本月安排：当月已确定日期＋除本周外的跨月周重点，最多 8 条。
   const planSec=sec("本月安排");
+  planSec.classList.add("wb-month-sec-bar");
   let dateRows=[];
   try{dateRows=list(weekText||"","确定日期");}catch(e){}
   const fixed=dateRows.filter(r=>validDate(r[0])&&r[0].startsWith(monthKey+"-"));
-  const otherWeeks=weekRows.filter(r=>overlaps(r[0],monthKey)&&r[0]!==thisMonday);
+  // 跨月周重点只留仍在延续的项：已过去的一次性事项不带入本月；
+  // 持续项的显示日期改为该周落在本月内的第一天，不留上月日期。
+  const monthStart=monthKey+"-01";
+  const otherWeeks=weekRows.filter(r=>{
+    if(!overlaps(r[0],monthKey)||r[0]===thisMonday)return false;
+    if((r[1]||"")==="一次"&&r[0]<monthStart)return false;
+    return true;
+  });
   const planRows=[
-    ...otherWeeks.map(r=>({date:r[0].slice(5),type:r[1]||"计划",body:r.slice(2).join("／")})),
+    ...otherWeeks.map(r=>({date:(r[0]<monthStart?monthStart:r[0]).slice(5),type:r[1]||"计划",body:r.slice(2).join("／")})),
     ...fixed.map(r=>({date:r[0].slice(5),type:null,body:r.slice(1).join("／")}))
   ];
   if(planRows.length){
@@ -381,7 +389,7 @@ async function render(indexRefresh=false){
     row(planSec,"这个月还没有写下具体安排，可以留白。",true);
   }
   // 四、月度回望抽屉：卡内微灰内嵌区；每个日期一行，左日期、右取前 2 句用“ · ”连接（CSS 限 2 行）。
-  const reviewSec=block.createEl("section",{cls:"wb-month-sec wb-month-review"});
+  const reviewSec=block.createEl("section",{cls:"wb-month-sec wb-month-review wb-month-sec-bar"});
   reviewSec.createEl("div",{cls:"wb-month-sec-label",text:"月度回望"});
   let monthReview="";
   try{
