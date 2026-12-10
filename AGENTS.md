@@ -8,7 +8,7 @@
 
 **目录与排除边界**：`Notes/` 收藏、`Concepts/` 概念枢纽、`Profile/` 画像、`Meta/` 规则与脚本、`Archive/` 退役区、`Works/` 成品草稿、`Diary/` 经历。`Archive/`、`Works/` 不进索引/图谱/lint；`Diary/` 仅近一月进索引、不进图谱/lint、**GC 绝不去重合并**。`Profile/` 中 `type: data` 为数据文件（如成长轨迹、生活费周账），跳过画像覆盖与 lint/GC；书影音唯一收藏在书影音空间，不进愿望池或兴趣爱好。
 
-**统一时间与仓库安全**：对话、计划、记账、日记及任务一律按**北京时间（Asia/Shanghai，UTC+08:00）**解释，涉及时刻须用可信时间源（本地 `TZ=Asia/Shanghai date +%H:%M` 等），不可凭空猜测。写入仓库前确认目标为 `main` 最新版，不把内容留在临时分支，不覆盖并发提交，关联改动原子提交前比对 HEAD。每次写入文件、提交推送前，必须先执行 `git pull --rebase` 拉取最新更改再提交，避免和她本地的 Obsidian 笔记产生冲突。**用户说「我推了一下」时必须先 fetch 对一眼 diff**（防 Obsidian Git 快进覆盖），看清再合。
+**统一时间与仓库安全**：对话、计划、记账、日记及任务一律按**北京时间（Asia/Shanghai，UTC+08:00）**解释，涉及时刻须用可信时间源（本地 `TZ=Asia/Shanghai date +%H:%M` 等），不可凭空猜测。写入仓库前确认目标为 `main` 最新版，不把内容留在临时分支，不覆盖并发提交，关联改动原子提交前比对 HEAD。**用户说「我推了一下」时必须先 fetch 对一眼 diff**（防 Obsidian Git 快进覆盖），看清再合。
 
 **按需检索**：纯通用问题不加载记忆库；需个人上下文时先读 `Meta/index.md`，本地优先 `python3 Meta/scripts/search_memory.py 查询词`，无本地环境则结合索引与 GitHub API 检索，禁止无目标全库遍历。
 
