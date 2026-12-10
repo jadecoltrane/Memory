@@ -2318,20 +2318,100 @@ body:not(.is-mobile) .workbench .wb-life-core.wb-life-mockup-layout {
   .workbench .wb-month-block { padding:12px; }
 }
 
-/* ===== Home 视觉重设计 · 方案 B · 2026-12-10 =====
-   轻阶纸卡手账：灰画布＋无边框白卡＋卡内微灰回望区。
-   只追加新规则；幽灵覆盖已在原处修掉（约 1447 行删 .wb-life-core 项；
-   节标签字距见下 .wb-month-sec-label / .wb-board-sec-label 的 !important）。
-   令牌：问候 26px/600/1.35；看板大标 22px/600/1.3；卡片主标 15px/600/1.4；
-   正文 14px/400/1.6；辅助/节标 12px/500（节标）或 400（辅助）/1.4；
-   微型标签 11px/400/1.3。块间 16px；刊头到筛选项 18px；筛选项到当月块 10px；
-   主卡内距 16px（桌面 20px 22px）；卡内节距 14px；列表行距 7px。
-   主卡 18px 圆角、内嵌区 12px、胶囊 999px/10px。 */
-.workbench,
-.wb-monthboard,
-.wb-yearmap {
-  --wb-accent-ink:color-mix(in srgb,var(--interactive-accent) 82%,var(--text-muted) 18%);
-  --wb-accent-tint:color-mix(in srgb,var(--interactive-accent) 10%,transparent);
+/* ===== Home 视觉重设计 · 方案 B 第二轮（v2.301）· 2026-12-10 =====
+   轻阶纸卡手账 · 石墨墨灰体系：彻底脱离 Obsidian 主题强调色（不再跟 --interactive-accent / --jade-tint 走），
+   保住「灰画布＋无边框白卡＋卡内微灰回望区＋虚线空态」，交互与装饰统一收束到固定中性石墨墨灰，
+   仅「年度愿望 · 已达成」保留低饱和鼠尾草墨绿语义徽章。 */
+:is(.workbench,.wb-monthboard,.wb-yearmap,.wb-library,.wb-week-plan) {
+  --wb-canvas:#f5f5f7;
+  --wb-drawer-bg:#f6f6f8;
+  --wb-ink-primary:#2c2f36;
+  --wb-ink-link:#4a4f58;
+  --wb-ink-link-hover:#1f2228;
+  --wb-ink-quiet:#686d76;
+  --wb-ink-line:#969ba4;
+  --wb-ink-fill:rgba(44,47,54,0.075);
+  --wb-ink-fill-hover:rgba(44,47,54,0.11);
+  --wb-ink-border:rgba(44,47,54,0.22);
+  --wb-mark-ink:#7a7f88;
+  --wb-botanical-ink:#737882;
+  --wb-crest-arch:rgba(44,47,54,0.045);
+  --wb-sage-ink:#4e745c;
+  --wb-sage-bg:rgba(78,116,92,0.10);
+  /* 覆盖旧主题色派生令牌，阻断主题粉向 Home 与看板任何子组件泄漏。 */
+  --wb-accent:var(--wb-ink-link);
+  --wb-accent-ink:var(--wb-ink-link);
+  --wb-accent-tint:var(--wb-ink-fill);
+  --wb-accent-soft:var(--wb-ink-fill);
+  --wb-accent-line:var(--wb-ink-border);
+  --wb-accent-text:var(--wb-ink-link);
+  --wb-text-accent-ink:var(--wb-ink-link);
+  --wb-control-accent:var(--wb-ink-primary);
+  --wb-control-ink:var(--wb-ink-primary);
+  --wb-control-active-border:var(--wb-ink-border);
+  --dash-accent-soft:var(--wb-ink-fill);
+  --dash-accent-line:var(--wb-ink-line);
+}
+.theme-dark :is(.workbench,.wb-monthboard,.wb-yearmap,.wb-library,.wb-week-plan) {
+  --wb-canvas:#1a1b1f;
+  --wb-drawer-bg:#1f2025;
+  --wb-night-card:color-mix(in srgb,var(--background-primary) 96%,var(--text-normal) 4%);
+  --wb-ink-primary:#eceef2;
+  --wb-ink-link:#c5c9d1;
+  --wb-ink-link-hover:#f2f3f5;
+  --wb-ink-quiet:#989da7;
+  --wb-ink-line:#6f7580;
+  --wb-ink-fill:rgba(255,255,255,0.10);
+  --wb-ink-fill-hover:rgba(255,255,255,0.15);
+  --wb-ink-border:rgba(255,255,255,0.26);
+  --wb-mark-ink:#8c919b;
+  --wb-botanical-ink:#8c919b;
+  --wb-crest-arch:rgba(255,255,255,0.06);
+  --wb-sage-ink:#b0cbb7;
+  --wb-sage-bg:rgba(176,203,183,0.14);
+  --wb-accent:var(--wb-ink-link);
+  --wb-accent-ink:var(--wb-ink-link);
+  --wb-accent-tint:var(--wb-ink-fill);
+  --wb-accent-soft:var(--wb-ink-fill);
+  --wb-accent-line:var(--wb-ink-border);
+  --wb-accent-text:var(--wb-ink-link);
+  --wb-text-accent-ink:var(--wb-ink-link);
+  --wb-control-accent:var(--wb-ink-primary);
+  --wb-control-ink:var(--wb-ink-primary);
+  --wb-control-active-border:var(--wb-ink-border);
+  --dash-accent-soft:var(--wb-ink-fill);
+  --dash-accent-line:var(--wb-ink-line);
+}
+
+/* Home 与看板纯净灰纸画布（直接定义在画布祖先容器上，不受 border-reading.css 淡粉侧栏纸色影响）。 */
+body .markdown-preview-view.workbench,
+body .markdown-source-view.workbench,
+body .workspace-leaf-content[data-type="markdown"] > .view-content:has(> .markdown-reading-view > .markdown-preview-view.workbench),
+body .workspace-leaf-content[data-type="markdown"] > .view-content:has(> .markdown-source-view.workbench),
+.markdown-preview-view:has(.wb-monthboard, .wb-yearmap),
+.workspace-leaf-content[data-type="markdown"] > .view-content:has(.wb-monthboard, .wb-yearmap) {
+  --wb-canvas:#f5f5f7;
+  background-color:var(--wb-canvas) !important;
+}
+body.theme-dark .markdown-preview-view.workbench,
+body.theme-dark .markdown-source-view.workbench,
+body.theme-dark .workspace-leaf-content[data-type="markdown"] > .view-content:has(> .markdown-reading-view > .markdown-preview-view.workbench),
+body.theme-dark .workspace-leaf-content[data-type="markdown"] > .view-content:has(> .markdown-source-view.workbench),
+.theme-dark .markdown-preview-view:has(.wb-monthboard, .wb-yearmap),
+.theme-dark .workspace-leaf-content[data-type="markdown"] > .view-content:has(.wb-monthboard, .wb-yearmap) {
+  --wb-canvas:#1a1b1f;
+  background-color:var(--wb-canvas) !important;
+}
+.workbench .wb-card:focus-visible,
+.workbench .wb-recent-link:focus-visible,
+.workbench .wb-reunion-section .wb-reunion-note-main:focus-visible {
+  outline:1.5px solid var(--wb-ink-border);
+  outline-offset:2px;
+}
+.workbench .wb-card:active,
+.workbench .wb-card.is-active {
+  background:transparent !important;
+  color:var(--wb-ink-primary);
 }
 
 /* 节标签宽字距：特异度高于全域 .workbench * 的 letter-spacing:0 !important。 */
@@ -2342,7 +2422,7 @@ body:not(.is-mobile) .workbench .wb-life-core.wb-life-mockup-layout {
   letter-spacing:.18em !important;
 }
 
-/* 筛选项：透明画布上的分段胶囊（Segmented Control），常态只有灰文字。 */
+/* 筛选项：透明画布上的分段胶囊（Segmented Control），常态只有灰文字，修正 Emoji 与中文视觉中线对齐。 */
 .workbench .wb-recent-native .wb-recent-tools {
   gap:4px;
   padding:2px;
@@ -2352,6 +2432,10 @@ body:not(.is-mobile) .workbench .wb-life-core.wb-life-mockup-layout {
   box-shadow:none;
 }
 .workbench .wb-recent-tools > .wb-recent-link {
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:6px;
   min-height:34px;
   padding:6px 12px !important;
   border:0 !important;
@@ -2360,6 +2444,20 @@ body:not(.is-mobile) .workbench .wb-life-core.wb-life-mockup-layout {
   box-shadow:none !important;
   color:var(--text-muted) !important;
 }
+.workbench .wb-recent-native .wb-recent-tools > .wb-recent-link .wb-num {
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  height:14px;
+  font-size:13px !important;
+  line-height:1 !important;
+  transform:translateY(-0.5px);
+}
+.workbench .wb-recent-native .wb-recent-tools > .wb-recent-link .wb-lbl {
+  display:inline-flex;
+  align-items:center;
+  line-height:1.25 !important;
+}
 .workbench .wb-recent-native .wb-recent-tools > .wb-recent-link:hover {
   background:color-mix(in srgb,var(--text-normal) 4%,transparent) !important;
   color:var(--text-normal) !important;
@@ -2367,9 +2465,12 @@ body:not(.is-mobile) .workbench .wb-life-core.wb-life-mockup-layout {
 .workbench .wb-recent-native .wb-recent-tools > .wb-recent-link.is-active,
 .workbench .wb-recent-tools > .wb-recent-link.is-active {
   background:var(--background-primary) !important;
-  box-shadow:0 1px 4px rgba(0,0,0,0.04) !important;
-  color:var(--wb-accent-ink) !important;
+  box-shadow:0 1px 4px rgba(0,0,0,0.05) !important;
+  color:var(--wb-ink-primary) !important;
   font-weight:600;
+}
+.workbench .wb-recent-native .wb-recent-tools > .wb-recent-link.is-active .wb-lbl {
+  font-weight:600 !important;
 }
 
 /* 块间距：筛选项到当月块 10px；当月块到重逢卡 16px。 */
@@ -2383,7 +2484,7 @@ body:not(.is-mobile) .workbench .wb-life-core.wb-life-mockup-layout {
   border:0;
   border-radius:18px;
   background:var(--background-primary);
-  box-shadow:0 1px 6px rgba(0,0,0,0.03);
+  box-shadow:0 1px 6px rgba(0,0,0,0.035);
 }
 @media (min-width:768px) {
   .workbench .wb-month-block { padding:20px 22px; }
@@ -2397,17 +2498,20 @@ body:not(.is-mobile) .workbench .wb-life-core.wb-life-mockup-layout {
   line-height:1.4 !important;
 }
 .workbench .wb-month-block-year {
-  color:var(--text-muted) !important;
+  color:var(--wb-ink-quiet) !important;
   font-size:12px !important;
   font-weight:400 !important;
 }
+.workbench .wb-month-block-year:hover {
+  color:var(--wb-ink-link-hover) !important;
+}
 
-/* 方向微条：有方向时 6% 主题微底高亮一行；空态一行 12px 浅灰。 */
+/* 方向微条：有方向时中性淡灰微底高亮一行；空态一行 12px 可读灰。 */
 .workbench .wb-month-dir {
   box-sizing:border-box;
   padding:8px 10px;
   border-radius:10px;
-  background:color-mix(in srgb,var(--interactive-accent) 6%,transparent);
+  background:var(--wb-ink-fill);
   color:var(--text-normal);
   font-size:14px;
   line-height:1.6;
@@ -2416,21 +2520,21 @@ body:not(.is-mobile) .workbench .wb-life-core.wb-life-mockup-layout {
 .workbench .wb-month-dir-empty {
   padding:2px 0;
   background:transparent;
-  color:var(--text-faint);
+  color:var(--wb-ink-quiet);
   font-size:12px;
   line-height:1.4;
 }
 
-/* 节标签：12px/500 中性灰，不再是粉色。 */
+/* 节标签：12px/500 中性灰。 */
 .workbench .wb-month-sec-label {
   color:var(--text-muted) !important;
   font-size:12px !important;
   font-weight:500 !important;
   line-height:1.4 !important;
 }
-/* 本周重点那节：左侧一条 2px 淡粉短竖标。 */
+/* 本周重点那节：左侧一条 2px 石墨灰短竖标（去粉）。 */
 .workbench .wb-month-sec.wb-month-sec-focus .wb-month-sec-label {
-  border-left:2px solid color-mix(in srgb,var(--interactive-accent) 45%,transparent);
+  border-left:2px solid var(--wb-ink-line);
   padding-left:8px;
 }
 /* 结构化行：日期＋类型胶囊＋正文，行距 7px。 */
@@ -2462,7 +2566,7 @@ body:not(.is-mobile) .workbench .wb-life-core.wb-life-mockup-layout {
 }
 .workbench .wb-month-sec-text { min-width:0; flex:1 1 auto; }
 
-/* 底部回望抽屉：卡内嵌 12px 圆角极浅灰区。 */
+/* 底部回望抽屉：卡内嵌 12px 圆角纯净微灰区。 */
 .workbench .wb-month-review {
   display:flex;
   flex-direction:column;
@@ -2470,7 +2574,7 @@ body:not(.is-mobile) .workbench .wb-life-core.wb-life-mockup-layout {
   box-sizing:border-box;
   padding:12px 14px;
   border-radius:12px;
-  background:color-mix(in srgb,var(--background-secondary) 70%,var(--background-primary));
+  background:var(--wb-drawer-bg);
 }
 .workbench .wb-month-review-row {
   display:flex;
@@ -2499,20 +2603,34 @@ body:not(.is-mobile) .workbench .wb-life-core.wb-life-mockup-layout {
   line-height:1.6;
   overflow-wrap:anywhere;
 }
-/* 抽屉底部右侧：全屏唯一粉色主文字链。 */
+/* 抽屉底部右侧：中性墨灰主文字链（去粉）。 */
 .workbench .wb-month-block-more {
-  color:var(--wb-accent-ink) !important;
+  color:var(--wb-ink-link) !important;
+  font-weight:500 !important;
+}
+.workbench .wb-month-block-more:hover {
+  color:var(--wb-ink-link-hover) !important;
+  text-decoration:underline;
+  text-underline-offset:3px;
 }
 .workbench .wb-month-review .wb-month-block-more {
   align-self:flex-end;
   margin-top:5px;
 }
 
-/* 随机重逢：去硬边框，圆角统一 18px，背纸偏移收小；去重逢胶囊保留 8% 淡粉微底。 */
-.workbench .wb-reunion-section { --wb-reunion-radius:18px; }
+/* 随机重逢：去硬边框与粉色背纸，圆角统一 18px；右下「去重逢」改纯文字出口，去药丸底边。 */
+.workbench .wb-reunion-section {
+  --wb-reunion-radius:18px;
+  --wb-reunion-paper:#eaecef;
+  --wb-reunion-face:var(--background-primary);
+  --wb-accent:var(--wb-ink-link);
+  --wb-accent-text:var(--wb-ink-link);
+  --wb-accent-line:var(--wb-ink-border);
+}
 .workbench .wb-reunion-section .wb-reunion-note {
   border:0 !important;
   border-radius:18px !important;
+  box-shadow:0 1px 6px rgba(0,0,0,0.035) !important;
 }
 .workbench .wb-reunion-section .wb-reunion-back-paper {
   border-radius:18px !important;
@@ -2523,13 +2641,43 @@ body:not(.is-mobile) .workbench .wb-life-core.wb-life-mockup-layout {
     transform:translate(3px,5px) !important;
   }
 }
-.workbench .wb-reunion-section button.wb-reunion-note-stamp {
-  color:var(--wb-accent-ink) !important;
+.workbench .wb-reunion-section .wb-reunion-note-foot button.wb-reunion-note-stamp {
+  height:auto !important;
+  min-height:28px !important;
+  max-height:none !important;
+  padding:2px 0 !important;
+  border:0 !important;
+  border-radius:4px !important;
+  background:transparent !important;
+  box-shadow:none !important;
+  color:var(--wb-ink-link) !important;
+  font-weight:500 !important;
+  gap:0;
+}
+.workbench .wb-reunion-section .wb-reunion-note-foot button.wb-reunion-note-stamp:not(:disabled):hover,
+.workbench .wb-reunion-section .wb-reunion-note-foot button.wb-reunion-note-stamp:not(:disabled):active {
+  color:var(--wb-ink-link-hover) !important;
+  background:transparent !important;
+  border:0 !important;
+  text-decoration:underline !important;
+  text-underline-offset:3px;
+}
+.workbench .wb-reunion-section .wb-reunion-note-foot button.wb-reunion-note-stamp:not(:disabled):focus-visible {
+  color:var(--wb-ink-link-hover) !important;
+  background:transparent !important;
+  border:0 !important;
+  outline:1.5px solid var(--wb-ink-border) !important;
+  outline-offset:3px !important;
 }
 
-/* ===== 看板画布（供月度／年度页用）：灰画布＋行高/链接重置 ===== */
-.markdown-preview-view:has(.wb-monthboard, .wb-yearmap) {
-  background-color:var(--background-secondary);
+/* ===== 看板画布（供月度／年度页用）：去 H1 粉竖标＋链接墨灰收敛 ===== */
+/* 看板页顶部 H1 去掉 Border 主题的粉色竖标与缩进。 */
+.markdown-preview-view:has(.wb-monthboard, .wb-yearmap) .markdown-preview-sizer > div > h1 {
+  text-indent:0 !important;
+}
+.markdown-preview-view:has(.wb-monthboard, .wb-yearmap) .markdown-preview-sizer > div > h1::before {
+  content:none !important;
+  display:none !important;
 }
 .wb-monthboard,
 .wb-yearmap {
@@ -2537,12 +2685,39 @@ body:not(.is-mobile) .workbench .wb-life-core.wb-life-mockup-layout {
 }
 .markdown-preview-view .wb-monthboard a,
 .markdown-preview-view .wb-yearmap a {
+  color:var(--wb-ink-link) !important;
+  font-weight:500;
   text-decoration:none;
   border-bottom:0;
 }
 .markdown-preview-view .wb-monthboard a:hover,
 .markdown-preview-view .wb-yearmap a:hover {
+  color:var(--wb-ink-link-hover) !important;
   text-decoration:underline;
+  text-underline-offset:3px;
+}
+/* 重复出现与空态弱链接（足迹日记链、愿望来源、空态引导）：退为低调次灰，不抢正文。 */
+.markdown-preview-view .wb-monthboard a.wb-empty-line,
+.markdown-preview-view .wb-yearmap a.wb-timeline-link,
+.markdown-preview-view .wb-yearmap .wb-timeline-meta a,
+.markdown-preview-view .wb-yearmap .wb-wish-src a {
+  color:var(--wb-ink-quiet) !important;
+  font-size:12px;
+  font-weight:400;
+}
+.markdown-preview-view .wb-monthboard a.wb-empty-line:hover,
+.markdown-preview-view .wb-yearmap a.wb-timeline-link:hover,
+.markdown-preview-view .wb-yearmap .wb-timeline-meta a:hover,
+.markdown-preview-view .wb-yearmap .wb-wish-src a:hover {
+  color:var(--wb-ink-link-hover) !important;
+}
+
+/* 看板徽标：统一 72×32px 中性淡灰拱底＋石墨灰线稿，彻底去粉。 */
+:is(.wb-monthboard,.wb-yearmap) .wb-board-crest::before {
+  background:var(--wb-crest-arch);
+}
+:is(.wb-monthboard,.wb-yearmap) .wb-board-crest::after {
+  background-color:var(--wb-botanical-ink);
 }
 
 /* 看板通用：无框轻量文本导航。 */
@@ -2573,9 +2748,19 @@ body:not(.is-mobile) .workbench .wb-life-core.wb-life-mockup-layout {
   cursor:pointer;
 }
 .wb-board-nav > button:hover,
-.wb-board-nav > a:hover {
-  color:var(--text-normal);
+.wb-board-nav > button:active,
+.wb-board-nav > a:hover,
+.wb-board-nav > a:active {
+  color:var(--wb-ink-primary) !important;
+  background:transparent !important;
   text-decoration:none;
+}
+.wb-board-nav > button:focus-visible,
+.wb-board-nav > a:focus-visible {
+  color:var(--wb-ink-primary) !important;
+  background:transparent !important;
+  outline:1.5px solid var(--wb-ink-border) !important;
+  outline-offset:2px;
 }
 .wb-board-title {
   margin:0;
@@ -2596,7 +2781,7 @@ body:not(.is-mobile) .workbench .wb-life-core.wb-life-mockup-layout {
   border:0;
   border-radius:18px;
   background:var(--background-primary);
-  box-shadow:0 1px 6px rgba(0,0,0,0.03);
+  box-shadow:0 1px 6px rgba(0,0,0,0.035);
 }
 @media (min-width:768px) {
   .wb-board-card { padding:20px 22px; }
@@ -2608,7 +2793,7 @@ body:not(.is-mobile) .workbench .wb-life-core.wb-life-mockup-layout {
   line-height:1.4;
 }
 
-/* 月份索引：白底托盘 14px 圆角；手机 6×2、桌面 12×1；选中 12% 粉底＋10px 胶囊＋600。 */
+/* 月份索引：白底托盘 14px 圆角；手机 6×2、桌面 12×1；选中中性雾灰底＋深墨 600 字（去粉）。 */
 .wb-month-index {
   display:grid;
   grid-template-columns:repeat(6,minmax(0,1fr));
@@ -2619,7 +2804,7 @@ body:not(.is-mobile) .workbench .wb-life-core.wb-life-mockup-layout {
   border:0;
   border-radius:14px;
   background:var(--background-primary);
-  box-shadow:0 1px 6px rgba(0,0,0,0.03);
+  box-shadow:0 1px 6px rgba(0,0,0,0.035);
 }
 @media (min-width:768px) {
   .wb-month-index { grid-template-columns:repeat(12,minmax(0,1fr)); }
@@ -2629,10 +2814,22 @@ body:not(.is-mobile) .workbench .wb-life-core.wb-life-mockup-layout {
   background:transparent !important;
   color:var(--text-muted);
 }
+.wb-month-index > .wb-month-index-item:hover {
+  color:var(--text-normal) !important;
+  background:color-mix(in srgb,var(--text-normal) 4%,transparent) !important;
+}
+.wb-month-index > .wb-month-index-item:active {
+  color:var(--wb-ink-primary) !important;
+  background:var(--wb-ink-fill-hover) !important;
+}
+.wb-month-index > .wb-month-index-item:focus-visible {
+  outline:1.5px solid var(--wb-ink-border) !important;
+  outline-offset:-1px;
+}
 .wb-month-index > .wb-month-index-item[aria-current="date"],
 .wb-month-index > .wb-month-index-item.is-active {
-  background:color-mix(in srgb,var(--interactive-accent) 12%,transparent) !important;
-  color:var(--wb-accent-ink) !important;
+  background:var(--wb-ink-fill) !important;
+  color:var(--wb-ink-primary) !important;
   font-weight:600;
 }
 .wb-month-index > .wb-month-index-item[aria-current="date"]::after,
@@ -2647,12 +2844,12 @@ body:not(.is-mobile) .workbench .wb-life-core.wb-life-mockup-layout {
   border-top:1px dashed color-mix(in srgb,var(--text-normal) 14%,transparent);
 }
 
-/* 愿望内贴条与状态徽章。 */
+/* 愿望内贴条与状态徽章：已完成保留低饱和鼠尾草墨绿语义，去粉。 */
 .wb-wish-strip {
   box-sizing:border-box;
   padding:12px 14px;
   border-radius:12px;
-  background:color-mix(in srgb,var(--background-secondary) 70%,var(--background-primary));
+  background:var(--wb-drawer-bg);
 }
 .wb-wish-state {
   display:inline-flex;
@@ -2667,7 +2864,10 @@ body:not(.is-mobile) .workbench .wb-life-core.wb-life-mockup-layout {
   white-space:nowrap;
 }
 .wb-wish-state.is-done,
-.wb-wish-state[data-state="done"] { color:var(--wb-accent-ink); }
+.wb-wish-state[data-state="done"] {
+  color:var(--wb-sage-ink);
+  background:var(--wb-sage-bg);
+}
 .wb-wish-kind {
   color:var(--text-muted);
   font-size:11px;
@@ -2690,7 +2890,7 @@ body:not(.is-mobile) .workbench .wb-life-core.wb-life-mockup-layout {
 }
 .wb-wish-src:hover { text-decoration:underline; }
 
-/* 季度回望 2×2 网格（桌面 4×1）；空态虚线 54px 格，有内容变白底卡。 */
+/* 季度回望 2×2 网格（桌面 4×1）；空态中性虚线 54px 格，有内容变白底卡。 */
 .wb-quarter-grid {
   display:grid;
   grid-template-columns:repeat(2,minmax(0,1fr));
@@ -2706,10 +2906,10 @@ body:not(.is-mobile) .workbench .wb-life-core.wb-life-mockup-layout {
   justify-content:center;
   min-height:54px;
   padding:10px 12px;
-  border:1px dashed color-mix(in srgb,var(--text-normal) 14%,transparent);
+  border:1px dashed color-mix(in srgb,var(--text-normal) 16%,transparent);
   border-radius:12px;
   background:transparent;
-  color:var(--text-faint);
+  color:var(--wb-ink-quiet);
   font-size:12px;
   font-weight:400;
   line-height:1.4;
@@ -2721,18 +2921,18 @@ body:not(.is-mobile) .workbench .wb-life-core.wb-life-mockup-layout {
   text-align:left;
   border:0;
   background:var(--background-primary);
-  box-shadow:0 1px 6px rgba(0,0,0,0.03);
+  box-shadow:0 1px 6px rgba(0,0,0,0.035);
   color:var(--text-normal);
   font-size:14px;
   line-height:1.6;
 }
 
-/* 足迹时间线：左 1.5px 垂直细线＋7px 空心圆点。 */
+/* 足迹时间线：左 1.5px 垂直细线＋7px 中性石墨灰空心圆点（去粉）。 */
 .wb-timeline {
   position:relative;
   margin:0;
   padding-left:16px;
-  border-left:1.5px solid color-mix(in srgb,var(--text-normal) 10%,transparent);
+  border-left:1.5px solid color-mix(in srgb,var(--text-normal) 11%,transparent);
 }
 .wb-timeline-item { position:relative; padding-bottom:14px; }
 .wb-timeline-item:last-child { padding-bottom:0; }
@@ -2745,7 +2945,7 @@ body:not(.is-mobile) .workbench .wb-life-core.wb-life-mockup-layout {
   height:7px;
   border-radius:50%;
   background:var(--background-primary);
-  border:1.5px solid color-mix(in srgb,var(--interactive-accent) 45%,transparent);
+  border:1.5px solid var(--wb-ink-line);
   box-sizing:border-box;
 }
 .wb-timeline-date {
@@ -2773,7 +2973,7 @@ body:not(.is-mobile) .workbench .wb-life-core.wb-life-mockup-layout {
   overflow-wrap:anywhere;
 }
 
-/* 财务双列对齐：左标签右等宽数字；静默空态行。 */
+/* 财务双列对齐：左标签右等宽数字；静默空态行（提升可读对比度）。 */
 .wb-finance-row {
   display:flex;
   align-items:baseline;
@@ -2787,15 +2987,18 @@ body:not(.is-mobile) .workbench .wb-life-core.wb-life-mockup-layout {
   white-space:nowrap;
 }
 .wb-empty-line {
-  color:var(--text-faint);
+  color:var(--wb-ink-quiet);
   font-size:12px;
   font-weight:400;
   line-height:1.4;
 }
 
-/* 看板纵向节奏：根容器直接子块之间 16px。 */
+/* 看板纵向节奏：兼容根容器直接子块与内层包装 div，块间统一 16px；徽标与主标贴近留 6px。 */
 .wb-monthboard > * + *,
-.wb-yearmap > * + * { margin-top:16px; }
+.wb-yearmap > * + *,
+.wb-monthboard > div > * + *,
+.wb-yearmap > div > * + * { margin-top:16px; }
+.wb-monthboard > div > .wb-board-crest + .wb-board-head { margin-top:6px; }
 
 /* 年度方向＋愿望：手机单列、桌面两列。 */
 .wb-year-grid {
@@ -2810,20 +3013,41 @@ body:not(.is-mobile) .workbench .wb-life-core.wb-life-mockup-layout {
 /* 卡内节奏：节标到内容 8px；计划分区自带 14px 分隔线边距。 */
 .wb-board-card > * + *:not(.wb-plan-zone-sep):not(.wb-plan-zone) { margin-top:8px; }
 
-/* 看板刊头：标题在左、年份选择在右；年度刊头徽标与主题句各占一行。 */
-.wb-board-head,
-.wb-board-hero {
+/* 看板刊头：月度一行左标右选；年度改为两列网格，日出徽标保持 72×32px 不拉爆全宽，主题句/空态独立占行。 */
+.wb-board-head {
   display:flex;
   flex-wrap:wrap;
   align-items:baseline;
   gap:4px 12px;
 }
-.wb-board-hero .wb-board-crest { flex:0 0 100%; }
-.wb-board-head .wb-board-title,
-.wb-board-hero .wb-board-title { flex:1 1 auto; }
-.wb-board-head select,
-.wb-board-hero select { margin-left:auto; }
-.wb-board-hero .wb-board-sub { flex:0 0 100%; }
+.wb-board-head .wb-board-title { flex:1 1 auto; }
+.wb-board-head select { margin-left:auto; }
+.wb-board-hero {
+  display:grid;
+  grid-template-columns:minmax(0,1fr) auto;
+  align-items:baseline;
+  gap:4px 12px;
+}
+.wb-board-hero .wb-board-crest {
+  grid-column:1 / -1;
+  justify-self:start;
+  width:72px;
+  height:32px;
+  margin:0 0 2px;
+}
+.wb-board-hero .wb-board-title {
+  grid-column:1;
+  min-width:0;
+}
+.wb-board-hero select {
+  grid-column:2;
+  justify-self:end;
+  margin-left:0;
+}
+.wb-board-hero .wb-board-sub,
+.wb-board-hero .wb-empty-line {
+  grid-column:1 / -1;
+}
 
 /* 愿望卡头：节标在左、计数在右；愿望条顶行：状态＋类别在左、切换按钮在右。 */
 .wb-wish-head {
@@ -2920,21 +3144,22 @@ body:not(.is-mobile) .workbench .wb-life-core.wb-life-mockup-layout {
   margin:0 12px 3px 0;
 }
 
-/* 财务摘要：折叠块按卡内嵌区处理。 */
-.wb-monthboard > details {
+/* 财务摘要：折叠块按卡内嵌区处理（命中内层包装 div 下的 details）。 */
+.wb-monthboard details {
   box-sizing:border-box;
   padding:12px 14px;
   border-radius:12px;
-  background:color-mix(in srgb,var(--background-secondary) 70%,var(--background-primary));
+  background:var(--wb-drawer-bg);
 }
-.wb-monthboard > details summary {
+.wb-monthboard details summary {
   color:var(--text-muted);
   font-size:12px;
   font-weight:500;
   line-height:1.4;
   cursor:pointer;
 }
-.wb-monthboard > details .wb-finance-row + .wb-finance-row { margin-top:7px; }
+.wb-monthboard details .wb-finance-row + .wb-finance-row { margin-top:7px; }
+.wb-monthboard details > .wb-finance-row:first-of-type { margin-top:8px; }
 
 /* ===== 方案 B 深色主题 ===== */
 .theme-dark .workbench .wb-month-block,
@@ -2945,18 +3170,24 @@ body:not(.is-mobile) .workbench .wb-life-core.wb-life-mockup-layout {
   background:var(--wb-night-card);
   box-shadow:inset 0 1px 0 rgba(255,255,255,0.05);
 }
+.theme-dark .workbench .wb-reunion-section {
+  --wb-reunion-paper:#2c2e35;
+  --wb-reunion-face:var(--wb-night-card);
+}
+.theme-dark .workbench .wb-reunion-section .wb-reunion-note {
+  box-shadow:inset 0 1px 0 rgba(255,255,255,0.05) !important;
+}
 .theme-dark .workbench .wb-month-review,
-.theme-dark .wb-wish-strip {
-  background:var(--background-secondary);
+.theme-dark .wb-wish-strip,
+.theme-dark .wb-monthboard details {
+  background:var(--wb-drawer-bg);
 }
 .theme-dark .workbench .wb-recent-native .wb-recent-tools > .wb-recent-link.is-active,
 .theme-dark .workbench .wb-recent-tools > .wb-recent-link.is-active {
   background:var(--wb-night-card) !important;
   box-shadow:inset 0 1px 0 rgba(255,255,255,0.05) !important;
 }
-.theme-dark .markdown-preview-view:has(.wb-monthboard, .wb-yearmap) {
-  background-color:#1a1b1f;
-}
 .theme-dark .wb-plan-zone-sep { border-top-color:rgba(255,255,255,0.12); }
-.theme-dark .wb-quarter-cell { border-color:rgba(255,255,255,0.12); }
+.theme-dark .wb-quarter-cell { border-color:rgba(255,255,255,0.14); }
 .theme-dark .wb-timeline { border-left-color:rgba(255,255,255,0.12); }
+.theme-dark .wb-timeline-item::before { background:var(--wb-night-card); }

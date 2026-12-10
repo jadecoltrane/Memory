@@ -4,7 +4,7 @@ try {
 } catch (error) {
   console.warn("Home double-tap protection unavailable",error);
 }
-// 随机重逢:选中的笔记存 localStorage,重开页面保持不变,点击卡片或主动横滑才换一篇；只有重逢胶囊打开原笔记(存的那篇被删/改名则退回随机一篇)
+// 随机重逢:选中的笔记存 localStorage,重开页面保持不变,点击卡片或主动横滑才换一篇；只有重逢文字出口打开原笔记(存的那篇被删/改名则退回随机一篇)
 
 const REUNION_KEY = "wb-reunion-pick";
 const open = (path) => app.workspace.openLinkText(path, "/", false);
@@ -145,9 +145,9 @@ const renderReunion = async (container, forceNew = false, direction = -1, startX
   };
   if(days!==null&&days>0){
     stamp.createEl("span",{cls:"wb-reunion-note-date",text:String(days)});
-    stamp.createEl("span",{text:" 天 · 去重逢"});
+    stamp.createEl("span",{text:" 天 · 去重逢 ›"});
   } else {
-    stamp.createEl("span",{text:days===0?"今天 · 去重逢":"去重逢"});
+    stamp.createEl("span",{text:days===0?"今天 · 去重逢 ›":"去重逢 ›"});
   }
   container.onclick=event=>{
     if(reunionBusy||Date.now()<reunionSuppressUntil||event.target.closest?.("button,a,input")||String(reunionView.getSelection?.()||""))return;
