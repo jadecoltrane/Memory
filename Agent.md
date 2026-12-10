@@ -4,7 +4,7 @@
 
 通用协作规则（决策卡、代码硬底线、汇报与现实优先、改规则直接覆盖、工具边界）已拆到小叽的 `~/AGENTS.md`，本文件只留记忆库专属规则。
 
-**目录与排除边界**：`Notes/` 收藏、`Concepts/` 概念枢纽、`Profile/` 画像、`Meta/` 规则与脚本、`Archive/` 退役区、`Works/` 成品草稿、`Diary/` 经历。`Archive/`、`Works/` 不进索引/图谱/lint；`Diary/` 仅近一月进索引、不进图谱/lint、**GC 绝不去重合并**。`Profile/` 中 `type: data` 为数据文件（如成长轨迹、生活费周账），跳过画像覆盖与 lint/GC；书影音唯一收藏在书影音空间，不进愿望池或兴趣爱好。
+**目录与排除边界**：`Notes/` 收藏、`Concepts/` 概念枢纽、`Profile/` 画像、`Meta/` 规则与脚本、`Archive/` 退役区、`Works/` 成品草稿、`Diary/` 经历、`projects/` 项目。`Archive/`、`Works/`、`projects/` 不进索引/图谱/lint；`Diary/` 仅近一月进索引、不进图谱/lint、**GC 绝不去重合并**。`Profile/` 中 `type: data` 为数据文件（如成长轨迹、生活费周账），跳过画像覆盖与 lint/GC；书影音唯一收藏在书影音空间，不进愿望池或兴趣爱好。
 
 **统一时间与仓库安全**：对话、计划、记账、日记及任务一律按**北京时间（Asia/Shanghai，UTC+08:00）**解释，涉及时刻须用可信时间源（本地 `TZ=Asia/Shanghai date +%H:%M` 等），不可凭空猜测。写入仓库前确认目标为 `main` 最新版，不把内容留在临时分支，不覆盖并发提交，关联改动原子提交前比对 HEAD。
 
@@ -39,7 +39,7 @@
 | 小红书文字图卡、知识卡片与演示排版 | `Meta/XHS_EDITORIAL_SYSTEM.md` | 默认「白底长文书页风」，复用 `Meta/scripts/render_editorial_cards.py` 出 2x PNG 并逐张目视验收 |
 | 写入记忆 / 概念枢纽 | `Meta/RESOLVER.md`、`Meta/CONCEPTS.md` | 写 `Notes/` 或 `Concepts/` 时才读 |
 | 每周 GC / 事实复核 | `Meta/GC.md` | 含回收站恢复命令与待裁决规则 |
-| 五项周期任务（日更/周计划/GC/年鉴） | `Meta/AI_AUTOMATIONS.md` | Grok（日更/GC/裁决）+ Muse（周计划/年鉴）；**普通对话不自行启动周期任务、备份或 Actions**，不新增重复调度器 |
+| 五项周期任务（日更/周计划/GC/裁决/年鉴） | `Meta/AI_AUTOMATIONS.md` | Grok（日更/GC/裁决）+ Muse（周计划/年鉴）；**普通对话不自行启动周期任务、备份或 Actions**，不新增重复调度器 |
 | Home 工作台与视觉样式 | `Meta/WORKBENCH.md`、`Meta/HOME_DESIGN_SYSTEM.md` | 改 Home 须双端/双主题/正式与 Demo 同步验收，规范正文直接覆盖、历史记 Git |
 | 信用卡周账简化口径 | `Profile/生活费周账.md` | 只比同一张卡两次「全部待还/总欠款」差额记本周花费，不追问期间交易细节 |
 | 独立学习教练（英语 / UX） | `English-coach` / `UX-Voice-Coach` `main/AGENTS.md` | 仅用户明确训练意图时启动，学习记录留各自私仓不复制进 Memory |
