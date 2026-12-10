@@ -27,8 +27,8 @@ try {
   console.warn("Home double-tap protection unavailable",error);
 }
 // 🌿 生活节奏：月度方向、近期书签；近期书签自动呈现已有笔记，不推断进步结论。
-const MONTH_GOAL_SOURCE="Profile/2027年度生活地图.md";
-const WEEK_PLAN_SOURCE="Profile/每周计划.md";
+const MONTH_GOAL_SOURCE="Profile/规划/2027年度生活地图.md";
+const WEEK_PLAN_SOURCE="Profile/规划/每周计划.md";
 function validDate(s){if(!/^\d{4}-\d{2}-\d{2}$/.test(s||""))return false;const d=new Date(s+"T00:00:00Z");return Number.isFinite(d.getTime())&&d.toISOString().slice(0,10)===s;}
 // 北京时间今天所在的周一（YYYY-MM-DD）。
 function mondayOf(dateStr){
@@ -324,8 +324,8 @@ async function render(indexRefresh=false){
   // 当月看板（纯 A）：筛选项下面直接嵌当月完整内容——本月方向、本周重点、本月安排、月度回望摘要。
   // 年度只留右上角一行小链接。整块不是月度页的照搬：不带月份切换、不带财务摘要。
   const block=draft.createEl("div",{cls:"wb-month-block"});
-  const openMonthBoard=()=>{app.workspace.openLinkText("Profile/月度生活看板.md","",false);};
-  const openYearMap=()=>{app.workspace.openLinkText("Profile/2027年度生活地图.md","",false);};
+  const openMonthBoard=()=>{app.workspace.openLinkText("Profile/规划/月度生活看板.md","",false);};
+  const openYearMap=()=>{app.workspace.openLinkText("Profile/规划/2027年度生活地图.md","",false);};
   const head=block.createEl("div",{cls:"wb-month-block-head"});
   const monthTag=head.createEl("span",{cls:"wb-board-tag",text:String(Number(cn.month))+"月",attr:{role:"link",tabindex:"0","aria-label":"打开"+Number(cn.month)+"月月度看板",title:"进入月度看板"}});
   monthTag.addEventListener("click",openMonthBoard);

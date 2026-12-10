@@ -158,7 +158,7 @@ def main():
 
     # 1. 画像过期
     stale = []
-    for p in sorted((ROOT / "Profile").glob("*.md")):
+    for p in sorted((ROOT / "Profile").rglob("*.md")):
         f = fm(p.read_text(encoding="utf-8"))
         if f.get("type") == "data":
             continue  # 数据文件(习惯打卡)天天被工作台写,updated 不是"这条结论多久没复核"
@@ -217,7 +217,7 @@ def main():
 
     # 5b. 画像正文里已经过期的时间承诺
     promises = []
-    for p in sorted((ROOT / "Profile").glob("*.md")):
+    for p in sorted((ROOT / "Profile").rglob("*.md")):
         text = p.read_text(encoding="utf-8")
         if fm(text).get("type") == "data":
             continue  # 打卡记录里全是日期,逐行扫会把每一条流水都报成"过期承诺"

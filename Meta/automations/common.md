@@ -12,11 +12,11 @@
 
 | 逻辑 ID | 任务名称 | 绑定平台 | 调度（北京时间） | 独占例行写入范围 |
 | --- | --- | --- | --- | --- |
-| `daily-workbench` | 执行 Memory 工作台日更 | Grok | 每日 00:00 | `Home.md` frontmatter `generated`、`Profile/成长轨迹.md ## 成长笔记回望` |
-| `weekly-life` | 每周生活计划 | Muse | 每周日 18:00 | `Profile/每周计划.md`、`Profile/生活费周账.md`（收输入才写）、`Profile/2027年度生活地图.md ## 年度愿望`、书影音空间（published actions）、`Diary/YYYY/YYYY-MM.md`（当轮明确经历追加）、`Meta/automations/愿望提炼进度.md` |
+| `daily-workbench` | 执行 Memory 工作台日更 | Grok | 每日 00:00 | `Home.md` frontmatter `generated`、`Profile/数据/成长轨迹.md ## 成长笔记回望` |
+| `weekly-life` | 每周生活计划 | Muse | 每周日 18:00 | `Profile/规划/每周计划.md`、`Profile/数据/生活费周账.md`（收输入才写）、`Profile/规划/2027年度生活地图.md ## 年度愿望`、书影音空间（published actions）、`Diary/YYYY/YYYY-MM.md`（当轮明确经历追加）、`Meta/automations/愿望提炼进度.md` |
 | `weekly-gc` | 执行每周 Memory GC | Grok | 每周一 04:00 | `Notes/`、`Concepts/`、`Profile/`（仅 `type: profile`）、`每周 GC:待裁决` Issue（仅提不关） |
 | `gc-adjudication` | 每周 GC 裁决处理 | Grok | 每周一 19:00 | 落实 `jadecoltrane` 明确批准的待裁决改动及对应 Issue 关闭 |
-| `monthly-retrospective` | 每月生活年鉴整理 | Muse（月）＋ Codex（季/年） | 每月 1 日 10:00 | `Profile/2027年度生活地图.md`（`## 月度回顾`、`## 季度回顾`、`## 年度回望`、`## 足迹`；收到回复才写 `## 月度目标`） |
+| `monthly-retrospective` | 每月生活年鉴整理 | Muse（月）＋ Codex（季/年） | 每月 1 日 10:00 | `Profile/规划/2027年度生活地图.md`（`## 月度回顾`、`## 季度回顾`、`## 年度回望`、`## 足迹`；收到回复才写 `## 月度目标`） |
 
 **多 AI 分工边界**：
 - **Grok**：独占 3 项后台任务（`daily-workbench`、`weekly-gc`、`gc-adjudication`）。步骤见 `grok.md`。

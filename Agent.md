@@ -44,5 +44,5 @@
 | 每周 GC / 事实复核 | `Meta/governance/GC.md` | 含回收站恢复命令与待裁决规则 |
 | 五项周期任务（日更/周计划/GC/裁决/年鉴） | `Meta/automations/`（公共 `common.md`；Grok 读 `grok.md`，Muse 读 `muse.md`，Codex 读 `codex.md`；总索引见 `Meta/AI_AUTOMATIONS.md`） | Grok（日更/GC/裁决）+ Muse（周计划/年鉴）；**普通对话不自行启动周期任务、备份或 Actions**，不新增重复调度器 |
 | Home 工作台与视觉样式 | `Meta/workbench/WORKBENCH.md`、`Meta/workbench/HOME_DESIGN_SYSTEM.md` | 改 Home 须双端/双主题/正式与 Demo 同步验收，规范正文直接覆盖、历史记 Git |
-| 信用卡周账简化口径 | `Profile/生活费周账.md` | 只比同一张卡两次「全部待还/总欠款」差额记本周花费，不追问期间交易细节 |
+| 信用卡周账简化口径 | `Profile/数据/生活费周账.md` | 只比同一张卡两次「全部待还/总欠款」差额记本周花费，不追问期间交易细节 |
 | 独立学习教练（英语 / UX） | `English-coach` / `UX-Voice-Coach` `main/AGENTS.md` | 仅用户明确训练意图时启动，学习记录留各自私仓不复制进 Memory |

@@ -5,7 +5,7 @@
 ## 一、每日工作台（`daily-workbench` · 每日 00:00）
 
 1. **核对基线**：读取最新 `Agent.md`、`Meta/index.md`、`Meta/workbench/WORKBENCH.md`、`Home.md`。
-2. **成长笔记回望补齐**：从最近三个自然月的 `Notes/个人/`、`Notes/思考/`、`Notes/练习/`（`tier: 核心`、`source` 确认本人自述/提问/亲历/原话，按真实 `created` 倒序、同日按路径序）取最新 **2 篇**。已有记录一律保留不重写；缺摘要时阅读全文后向 `Profile/成长轨迹.md ## 成长笔记回望` 幂等追加 `- Notes/完整路径.md | 35–90字来源核对过的AI回望 | 20–40字本人当时关注点短句`（禁止半角 `|`、换行与臆测；逐字保留 `## 成长瞬间` 等全部既有内容）。两篇均已有摘要则零写入。
+2. **成长笔记回望补齐**：从最近三个自然月的 `Notes/个人/`、`Notes/思考/`、`Notes/练习/`（`tier: 核心`、`source` 确认本人自述/提问/亲历/原话，按真实 `created` 倒序、同日按路径序）取最新 **2 篇**。已有记录一律保留不重写；缺摘要时阅读全文后向 `Profile/数据/成长轨迹.md ## 成长笔记回望` 幂等追加 `- Notes/完整路径.md | 35–90字来源核对过的AI回望 | 20–40字本人当时关注点短句`（禁止半角 `|`、换行与臆测；逐字保留 `## 成长瞬间` 等全部既有内容）。两篇均已有摘要则零写入。
 3. **Home 写入与提交前校验**：`Home.md` 本体只剩 frontmatter 与 4 块 `await dv.view(...)` 入口（界面逻辑已外移至 `Meta/dataview/home-{diagnostics,header,everyday,explore}.js`）。每日只原位更新 frontmatter 的 `generated: YYYY-MM-DD`，不写任何探索 Callout；**逐字锁定 `cssclasses: workbench` 与全部 4 块 `await dv.view(...)`，严禁修改 `Meta/dataview/*.js`**。有 Python 时跑通 `lint_memory.py` 再原子提交并回读验证。
 
 ## 二、每周 Memory GC 与裁决处理（周一两段式）
