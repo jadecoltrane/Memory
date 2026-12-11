@@ -1,6 +1,6 @@
 # 自动化公共部分 · 所有 AI 都读
 
-> 谁读：Grok、Muse、Gemini、Codex——所有 AI 都读。读哪部分：任务清单、通用硬约束、GitHub Actions 安全网。各 AI 的专属执行步骤见同目录下对应文件（Grok 读 `grok.md`，Muse 读 `muse.md`，Gemini 读 `gemini.md`，Codex 读 `codex.md`）。
+> 谁读：Grok、Muse、Gemini——所有 AI 都读。读哪部分：任务清单、通用硬约束、GitHub Actions 安全网。各 AI 的专属执行步骤见同目录下对应文件（Grok 读 `grok.md`，Muse 读 `muse.md`，Gemini 读 `gemini.md`）。
 
 本文件只管 **5 项周期任务的调度、写入边界、跨任务交接**；业务规则属于仓库，不属于任何单一厂商调度器（Muse 跑成长回望/周计划/年鉴，Gemini 跑 GC/裁决，Grok 只做按需抓取/市场调研）。领域细则只维护在各自权威文件（`Agent.md`、`Meta/workbench/WORKBENCH.md`、`Meta/governance/GC.md`、`Meta/governance/RESOLVER.md`、`Meta/governance/CONCEPTS.md`），不在此重复。**维护原则**：修改规范直接原位覆盖对应段落，不打补丁、不留退役旧说明，历史交由 Git。
 
@@ -16,7 +16,7 @@
 | `weekly-life` | 每周生活计划 | Muse | 每周日 18:00 | `Profile/规划/每周计划.md`、`Profile/数据/生活费周账.md`（收输入才写）、`Profile/规划/2027年度生活地图.md ## 年度愿望`、书影音空间（published actions）、`Diary/YYYY/YYYY-MM.md`（当轮明确经历追加）、`Meta/automations/愿望提炼进度.md` |
 | `weekly-gc` | 执行每周 Memory GC | Gemini | 每周一 04:00 | `Notes/`、`Concepts/`、`Profile/`（仅 `type: profile`）、`每周 GC:待裁决` Issue（仅提不关） |
 | `gc-adjudication` | 每周 GC 裁决处理 | Gemini | 每周一 19:00 | 落实 `jadecoltrane` 明确批准的待裁决改动及对应 Issue 关闭 |
-| `monthly-retrospective` | 每月生活年鉴整理 | Muse（月）＋ Codex（季/年） | 每月 1 日 10:00 | `Profile/规划/2027年度生活地图.md`（`## 月度回顾`、`## 季度回顾`、`## 年度回望`、`## 足迹`；收到回复才写 `## 月度目标`） |
+| `monthly-retrospective` | 每月生活年鉴整理 | Muse | 每月 1 日 10:00 | `Profile/规划/2027年度生活地图.md`（`## 月度回顾`、`## 季度回顾`、`## 年度回望`、`## 足迹`；收到回复才写 `## 月度目标`） |
 
 **多 AI 分工边界**：
 - **Grok**：无定时任务，只做按需抓取与市场调研。角色见 `grok.md`。
