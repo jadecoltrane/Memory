@@ -40,12 +40,6 @@ function weekRangeOf(dateStr){
     sunday:new Date(mon+6*86400000).toISOString().slice(0,10),
   };
 }
-function prevMonthInfo(yearNum,monthNum){
-  const y=monthNum===1?yearNum-1:yearNum;
-  const m=monthNum===1?12:monthNum-1;
-  const mm=String(m).padStart(2,"0");
-  return {year:String(y),monthKey:y+"-"+mm,path:"Diary/"+y+"/"+y+"-"+mm+".md"};
-}
 // 提取当月日记顶部的「本月主线」。
 function parseMainLine(text){
   if(!text)return "";
@@ -54,21 +48,6 @@ function parseMainLine(text){
   if(!m)return "";
   const val=m[1].trim();
   return /^(?:留白|暂无|空|无|-|—)$/.test(val)?"":val;
-}
-// 提取上月日记顶部 `> [!summary]` Callout 中的「本月一句话」。
-function parseMonthlyQuote(text){
-  if(!text)return "";
-  const head=text.split(/^---$/m)[0]||text.slice(0,1200);
-  const lines=head.split(/\r?\n/);
-  const start=lines.findIndex(l=>/^\s*>\s*\[!summary\]/i.test(l));
-  if(start<0)return "";
-  const body=[];
-  for(let i=start+1;i<lines.length;i++){
-    if(!/^\s*>/.test(lines[i]))break;
-    const clean=lines[i].replace(/^\s*>\s?/,"").trim();
-    if(clean)body.push(clean);
-  }
-  return body.join(" ").trim();
 }
 // 解析当月每日日记段落，只保留非空正文行。
 function diaryParts(text,prefix){
@@ -243,18 +222,16 @@ async function render(indexRefresh=false){
   const optional=file=>file?app.vault.read(file).catch(e=>{if(planInputs)throw e;return null;}):Promise.resolve(null);
   const cn=Object.fromEntries(new Intl.DateTimeFormat("en-US",{timeZone:"Asia/Shanghai",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",hourCycle:"h23"}).formatToParts(new Date()).filter(p=>p.type!=="literal").map(p=>[p.type,p.value]));
   const nowDate=[cn.year,cn.month,cn.day].join("-");
-  const monthNum=Number(cn.month),dayNum=Number(cn.day);
+  const monthNum=Number(cn.month);
   const monthKey=nowDate.slice(0,7);
   const diaryPath="Diary/"+cn.year+"/"+monthKey+".md";
-  const prev=prevMonthInfo(Number(cn.year),monthNum);
   const weekFile=lookup(WEEK_PLAN_SOURCE);
   const diaryFile=lookup(diaryPath);
-  const prevDiaryFile=lookup(prev.path);
-  let weekText,diaryText,prevDiaryText,nextInputs;
+  let weekText,diaryText,nextInputs;
   try{
-    [weekText,diaryText,prevDiaryText]=await Promise.all([optional(weekFile),optional(diaryFile),optional(prevDiaryFile)]);
+    [weekText,diaryText]=await Promise.all([optional(weekFile),optional(diaryFile)]);
     if(thisRender!==renderSerial||!rhythmActive())return;
-    nextInputs=[weekFile,weekText,diaryFile,diaryText,prevDiaryFile,prevDiaryText,nowDate];
+    nextInputs=[weekFile,weekText,diaryFile,diaryText,nowDate];
     if(indexRefresh&&planInputs&&nextInputs.every((value,i)=>value===planInputs[i]))return;
   }catch(e){
     if(thisRender===renderSerial&&rhythmActive()){
@@ -271,16 +248,12 @@ async function render(indexRefresh=false){
   const openFile=(path)=>app.workspace.openLinkText(path,"",false);
   const block=draft.createEl("div",{cls:"wb-month-block"});
 
-  // 卡头：左「M 月」直达当月日记；右「上月总结 › · 年度地图 ›」。
+  // 卡头：左「M 月」直达当月日记；右「年度地图 ›」。
   const head=block.createEl("div",{cls:"wb-month-block-head"});
   const monthTag=head.createEl("span",{cls:"wb-board-tag",text:String(monthNum)+" 月",attr:{role:"link",tabindex:"0","aria-label":"打开"+monthNum+"月日记",title:"打开本月日记"}});
   monthTag.addEventListener("click",()=>openFile(diaryPath));
   monthTag.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();openFile(diaryPath);}});
   const headLinks=head.createEl("div",{cls:"wb-month-head-links"});
-  if(prevDiaryFile){
-    const prevLink=headLinks.createEl("a",{cls:"wb-month-block-year",text:"上月总结 ›",attr:{href:"#","aria-label":"打开上月总结",title:"打开上月总结"}});
-    prevLink.addEventListener("click",e=>{e.preventDefault();e.stopPropagation();openFile(prev.path);});
-  }
   const yearLink=headLinks.createEl("a",{cls:"wb-month-block-year",text:"年度地图 ›",attr:{href:"#","aria-label":"打开年度生活地图",title:"打开年度生活地图"}});
   yearLink.addEventListener("click",e=>{e.preventDefault();e.stopPropagation();openFile(YEAR_MAP_SOURCE);});
 
@@ -323,7 +296,7 @@ async function render(indexRefresh=false){
     emptyPlan.addEventListener("click",e=>{e.preventDefault();openFile(WEEK_PLAN_SOURCE);});
   }
 
-  // ③ 最近留痕：月初 1–3 号且本月未写日记时显示上月「本月一句话」；有日记后显示最近 2 天（单行）。
+  // ③ 最近留痕：本月有日记时显示最近 2 天（单行）；尚无日记时轻声提示。
   const reviewSec=block.createEl("section",{cls:"wb-month-sec wb-month-review"});
   reviewSec.createEl("div",{cls:"wb-month-sec-label",text:"最近留痕"});
   const days=diaryParts(diaryText||"",monthKey);
@@ -334,14 +307,7 @@ async function render(indexRefresh=false){
       r.createEl("span",{cls:"wb-month-review-text",text:d.sentences.join(" ")});
     });
   }else{
-    const lastQuote=dayNum<=3?parseMonthlyQuote(prevDiaryText||""):"";
-    if(lastQuote){
-      const quoteBox=reviewSec.createEl("div",{cls:"wb-month-last-quote"});
-      quoteBox.createEl("span",{cls:"wb-month-review-date",text:"上月"});
-      quoteBox.createEl("span",{cls:"wb-month-review-text is-quote",text:lastQuote});
-    }else{
-      reviewSec.createEl("div",{cls:"wb-month-sec-empty",text:"这个月还没留痕，想记什么直接跟 Muse 说。"});
-    }
+    reviewSec.createEl("div",{cls:"wb-month-sec-empty",text:"这个月还没留痕，想记什么直接跟 Muse 说。"});
   }
   const more=reviewSec.createEl("a",{cls:"wb-month-block-more",text:"打开本月日记 ›",attr:{href:"#","aria-label":"打开本月日记",title:"打开本月日记"}});
   more.addEventListener("click",e=>{e.preventDefault();e.stopPropagation();openFile(diaryPath);});

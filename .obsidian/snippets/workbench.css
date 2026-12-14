@@ -1,9 +1,9 @@
-/* Workbench CSS · v2.310 (2026-12-14)
+/* Workbench CSS · v2.311 (2026-12-14)
    适用于 Home (.workbench)、年度生活地图 (.wb-yearmap)、每周计划 (.wb-week-plan)、
    成长档案 (.growth-data) 及全局阅读底部留白修正。设计语言：轻阶纸卡手账 · 90 / 8 / 2。 */
 
 /* ===== 1. 共享设计令牌（字族、字号、90/8/2 色阶、控件与遮罩） ===== */
-:is(.workbench, .wb-week-plan, .wb-link-chevron) {
+:is(.workbench, .wb-yearmap, .wb-week-plan, .wb-link-chevron) {
   --wb-chevron-right-mask: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2012%2012%22%3E%3Cpath%20d%3D%22M4.25%202.5L7.75%206L4.25%209.5%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.25%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fsvg%3E");
 }
 :is(.workbench, .wb-yearmap, .wb-week-plan) {
@@ -399,7 +399,7 @@ body.is-mobile .workbench .wb-infobar .wb-greet { white-space: normal; overflow:
   display: flex; flex-direction: column; gap: 7px; padding-top: 12px;
   border-top: 1px solid var(--background-modifier-border);
 }
-.workbench :is(.wb-month-review-row, .wb-month-last-quote) { display: flex; align-items: baseline; gap: 8px; min-width: 0; }
+.workbench .wb-month-review-row { display: flex; align-items: baseline; gap: 8px; min-width: 0; }
 .workbench .wb-month-review-date {
   flex: 0 0 38px; width: 38px; color: var(--text-muted); font-family: var(--wb-sans);
   font-size: var(--home-fs-meta); line-height: 1.4; font-variant-numeric: lining-nums tabular-nums; white-space: nowrap;
@@ -407,9 +407,6 @@ body.is-mobile .workbench .wb-infobar .wb-greet { white-space: normal; overflow:
 .workbench .wb-month-review-text {
   min-width: 0; flex: 1 1 auto; font-family: var(--wb-editorial-copy); font-size: var(--home-fs-body);
   line-height: 1.6; color: var(--text-normal); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-}
-.workbench .wb-month-review-text.is-quote {
-  white-space: normal; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden;
 }
 
 /* ===== 6. Home · 随机重逢（双层纸卡）与页末植物签名 ===== */
@@ -579,6 +576,100 @@ body.is-mobile .workbench .wb-infobar .wb-greet { white-space: normal; overflow:
 }
 .wb-quarter-empty-q { font-family: var(--wb-editorial-title); color: var(--text-muted); font-size: 14px; font-weight: 600; }
 .wb-quarter-empty-label { color: var(--text-faint); font-size: 12px; text-align: right; }
+
+.wb-monthly-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.wb-monthly-list { display: flex; flex-direction: column; min-width: 0; }
+.wb-monthly-item { margin: 0; padding: 0; border: 0; background: transparent; }
+.wb-monthly-item + .wb-monthly-item { border-top: 1px solid color-mix(in srgb, var(--text-normal) 6%, transparent); }
+.wb-monthly-summary {
+  display: grid; grid-template-columns: 44px minmax(0, 1fr) 12px; align-items: start; gap: 10px;
+  padding: 11px 0; list-style: none; cursor: pointer; -webkit-tap-highlight-color: transparent;
+}
+.wb-monthly-item:first-child > .wb-monthly-summary { padding-top: 6px; }
+.wb-monthly-item:last-child:not([open]) > .wb-monthly-summary { padding-bottom: 2px; }
+.wb-monthly-summary::-webkit-details-marker { display: none; }
+.wb-monthly-summary::marker { content: ""; }
+.wb-monthly-summary:focus-visible { outline: 1.5px solid var(--wb-accent-border); outline-offset: 2px; border-radius: 6px; }
+.wb-monthly-month {
+  color: var(--text-muted); font-family: var(--wb-sans); font-size: 13px; font-weight: 600;
+  line-height: 1.6; font-variant-numeric: lining-nums tabular-nums; white-space: nowrap; transition: color 150ms ease;
+}
+.wb-monthly-item[open] > .wb-monthly-summary .wb-monthly-month { color: var(--wb-accent-ink); }
+.wb-monthly-quote {
+  min-width: 0; color: var(--text-normal); font-family: var(--wb-editorial-copy); font-size: 14px;
+  line-height: 1.6; overflow-wrap: anywhere;
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden;
+}
+.wb-monthly-item[open] > .wb-monthly-summary .wb-monthly-quote {
+  display: block; -webkit-line-clamp: unset; overflow: visible;
+}
+.wb-monthly-chevron {
+  width: 12px; height: 12px; margin-top: 5px; background-color: var(--text-faint);
+  -webkit-mask: var(--wb-chevron-right-mask) center / 10px 10px no-repeat;
+  mask: var(--wb-chevron-right-mask) center / 10px 10px no-repeat;
+  transition: transform 180ms var(--wb-ease), background-color 150ms ease;
+}
+.wb-monthly-item[open] > .wb-monthly-summary .wb-monthly-chevron {
+  transform: rotate(90deg); background-color: var(--wb-accent-ink);
+}
+@media (hover: hover) and (pointer: fine) {
+  .wb-monthly-summary:hover .wb-monthly-month { color: var(--wb-accent-ink); }
+  .wb-monthly-summary:hover .wb-monthly-chevron { background-color: var(--text-muted); }
+}
+.wb-monthly-body {
+  display: flex; flex-direction: column; gap: 10px;
+  margin: 0 0 12px 10px; padding-left: 12px;
+  border-left: 2px solid color-mix(in srgb, var(--text-normal) 10%, transparent);
+}
+.wb-monthly-item:last-child > .wb-monthly-body { margin-bottom: 4px; }
+@media (min-width: 768px) { .wb-monthly-body { margin-left: 14px; padding-left: 14px; } }
+.wb-monthly-mainline {
+  align-self: flex-start; box-sizing: border-box; max-width: 100%; padding: 4px 10px; border-radius: 8px;
+  background: var(--wb-tint-soft); color: var(--text-normal); font-family: var(--wb-sans);
+  font-size: 12px; line-height: 1.5; overflow-wrap: anywhere;
+}
+.wb-monthly-events {
+  display: flex; flex-direction: column; gap: 6px; margin: 0; padding: 0; list-style: none;
+}
+.wb-monthly-events li {
+  position: relative; padding-left: 12px; color: var(--text-normal); font-family: var(--wb-sans);
+  font-size: 14px; line-height: 1.65; overflow-wrap: anywhere;
+}
+.wb-monthly-events li::before {
+  content: "·"; position: absolute; left: 0; top: 0; color: var(--text-faint); font-weight: 600;
+}
+.wb-monthly-events li strong { font-weight: 600; color: var(--text-normal); }
+.wb-monthly-reflection {
+  display: flex; flex-direction: column; gap: 8px; color: var(--text-normal);
+  font-family: var(--wb-editorial-copy); font-size: 14px; line-height: 1.75; overflow-wrap: anywhere;
+}
+.wb-monthly-reflection p { margin: 0; }
+.wb-monthly-slices { margin: 0; color: var(--text-muted); font-family: var(--wb-sans); font-size: 12px; line-height: 1.6; }
+.wb-monthly-slices-toggle {
+  display: inline-flex; align-items: center; gap: 6px; padding: 2px 0; list-style: none;
+  color: var(--text-muted); font-size: 12px; line-height: 1.5; cursor: pointer; -webkit-tap-highlight-color: transparent;
+}
+.wb-monthly-slices-toggle::-webkit-details-marker { display: none; }
+.wb-monthly-slices-toggle::marker { content: ""; }
+.wb-monthly-slices-toggle::before {
+  content: "▸"; display: inline-block; font-size: 10px; color: var(--text-faint); transition: transform 150ms ease;
+}
+.wb-monthly-slices[open] > .wb-monthly-slices-toggle::before { transform: rotate(90deg); }
+.wb-monthly-slices-toggle:focus-visible { outline: 1.5px solid var(--wb-accent-border); outline-offset: 2px; border-radius: 4px; }
+.wb-monthly-slices-list {
+  display: flex; flex-direction: column; gap: 4px; margin: 6px 0 0; padding: 0 0 0 12px;
+  list-style: none; color: var(--text-muted); font-size: 12px; line-height: 1.6;
+}
+.wb-monthly-slices-list li { position: relative; padding-left: 10px; overflow-wrap: anywhere; }
+.wb-monthly-slices-list li::before { content: "·"; position: absolute; left: 0; color: var(--text-faint); }
+.wb-monthly-slices-list code {
+  padding: 0 4px; border-radius: 4px; background: var(--background-secondary); font-size: 11px;
+}
+.wb-monthly-foot { display: flex; justify-content: flex-end; margin-top: 2px; }
+.markdown-preview-view .wb-yearmap a.wb-monthly-open { margin: 0; font-weight: 500; }
+@media (prefers-reduced-motion: reduce) {
+  .wb-monthly-month, .wb-monthly-chevron, .wb-monthly-slices-toggle::before { transition: none !important; }
+}
 
 .wb-timeline {
   position: relative; margin: 0; padding-left: 16px;
