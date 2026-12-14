@@ -3,7 +3,7 @@ type: note
 source: 2026-11-28 本人关于线下创业、B2B、BD、银行家和零基础学习的口述；知识框架由 AI 整理，实操结论待市场验证
 tier: 方法
 created: 2026-11-28
-verified: false
+checkable: false
 ---
 
 # 从零认识 B2B 与线下服务创业：商业知识和上海验证路线

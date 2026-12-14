@@ -11,4 +11,4 @@
 
 ## 二、GC 裁决处理（`gc-adjudication` · 每周一 19:00）
 
-仅读取 open 的 `每周 GC:待裁决` Issue 完整评论，严格只落实仓库主人 `jadecoltrane` 明确批准且尚未完成的裁决（不重跑完整 GC）；更改正文时在 `## 复核记录` 标明来源 Issue 与日期；核对 HEAD 原子提交、确认体检通过并回读后再关闭已完全落实的 Issue，未回复或含糊的保持 open。
+仅读取 open 的 `每周 GC:待裁决` Issue 完整评论，严格只落实仓库主人 `jadecoltrane` 明确批准且尚未完成的裁决（不重跑完整 GC）；更改正文时在 Git commit message 标明来源 Issue 与依据；核对 HEAD 原子提交、确认体检通过并回读后再关闭已完全落实的 Issue，未回复或含糊的保持 open。

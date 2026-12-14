@@ -4,7 +4,7 @@ tier: 方法
 created: 2026-07-22
 source: 与 Claude 的对话（2026-07-22，从原理到实操的系统梳理）
 checkable: true
-verified: false
+verified: true
 last-surfaced: 2026-12-04
 ---
 
@@ -80,9 +80,3 @@ git checkout <commit哈希> -- 文件路径
 ```
 
 从指定历史 commit 把文件取出来放回工作区，再重新 commit 即可。
-
-
-## 复核记录
-
-- 2026-07-26：有争议（部分不准确）。四区域模型、"存快照不存差异+内容寻址复用 blob"、push 前必须 pull 的非快进拒绝机制、`git checkout <commit> -- 文件` 恢复误删文件、GitHub 2008 年成立等核心陈述均查有可靠来源、准确。但"Git 是 1991 年 Linus Torvalds 写的"有误：Git 由 Linus Torvalds 创建于 2005 年（首次提交 2005-04-07，因 BitKeeper 授权纠纷而写），1991 年是 Linux 内核的诞生年份，笔记把两者混淆了。来源：https://git-scm.com/book/en/v2/Getting-Started-A-Short-History-of-Git ，https://github.blog/open-source/git/git-turns-20-a-qa-with-linus-torvalds/ ，https://en.wikipedia.org/wiki/GitHub （GitHub 2008-02-08 成立/2008-04-10 上线），https://github.blog/open-source/git/commits-are-snapshots-not-diffs/ 。下次复核约一周后（2026-08 初）。
-- 2026-07-27：用户按 issue #11 裁决，选择方案①，正文年份已改正为 2005 并说明 1991 是 Linux 内核诞生年，此项裁决完结。

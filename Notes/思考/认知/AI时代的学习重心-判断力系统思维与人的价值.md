@@ -2,8 +2,7 @@
 type: note
 tier: 核心
 created: 2026-12-02
-checkable: true
-verified: false
+checkable: false
 tags: [AI, 学习, 判断力, 系统思维, Agent, 伦理, 主体性]
 source: 提炼自 2026-12-02 关于 AI 时代学习方向、人类角色、智能体治理、判断力与人的价值的连续对话
 ---

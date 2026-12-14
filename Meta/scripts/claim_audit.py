@@ -72,6 +72,8 @@ def main() -> int:
             source = front(text, "source")
             origin = origin_of(source)
             tally[origin] = tally.get(origin, 0) + 1
+            if front(text, "checkable").lower() != "true" or front(text, "verified").lower() == "true":
+                continue
             tier = front(text, "tier") or "—"
             rel = str(path.relative_to(ROOT))
             seen = set()
@@ -97,14 +99,11 @@ def main() -> int:
           f"引用这些笔记时必须连来源一起报,否则等于把模型回忆洗成事实。")
 
     unver = [q for q in queue if q[4]]
-    core = [q for q in queue if q[0] == "核心"]
-    print(f"\n🔍 引用状主张 {len(queue)} 条,其中 {len(unver)} 条所在笔记/行明确写了未核实;"
-          f"{len(core)} 条落在 🧠 核心层(错了代价最大,优先核)。")
+    print(f"\n🔍 待核硬事实笔记（checkable: true 且未 verified）中的引用状主张 {len(queue)} 条，其中 {len(unver)} 条明确写了未核实。")
 
     if show_queue:
-        print("\n待核实队列(核心层在前):")
-        for tier, rel, origin, claim, flagged in sorted(
-                queue, key=lambda q: (q[0] != "核心", q[1])):
+        print("\n待核实队列:")
+        for tier, rel, origin, claim, flagged in sorted(queue, key=lambda q: q[1]):
             mark = "未核实" if flagged else "  ?  "
             print(f"  [{mark}] {tier:<3} {claim[:56]:<56} ← {rel}")
     else:

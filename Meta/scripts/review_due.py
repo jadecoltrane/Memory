@@ -1,8 +1,11 @@
 #!/usr/bin/env python3
-"""还有没有到期未做的 notes 复核?给 weekly-gc.yml 的省成本闸门用。
+"""还有没有到期未做的硬事实 notes 复核?给 weekly-gc 的省成本闸门用。
 
-闸门原来只看"这周有没有新提交",但复核是**按时间**到期的,和有没有新内容无关。
-两个条件必须是或的关系,否则安静的一周会把到期的复核一起顺延,一路积压下去。
+新口径（Meta/governance/GC.md）：
+- 仅 `checkable: true` 的硬事实笔记进入队列，`checkable: false` 一律跳过。
+- 一次核完关键硬事实并收窄表述后改 `verified: true` 直接结案出队，不再每 180 天重查。
+- 尚未核实（`verified != true`）的 `checkable: true` 笔记：建库满 30 天即到期；缺有效 `created` 立即到期。
+- 时效会变的参考层内容交由 `expires`（gc_report.py）承接，不叠床架屋。
 
 输出一行 `due=N`,退出码恒为 0。
 """
@@ -13,14 +16,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent.parent
 TODAY = datetime.date.today()
 
-FIRST_CHECK_DAYS = 30    # 从没复核过的,建库 30 天内必查
-SUPPORTED_DAYS = 180     # 上次结论「支持」,180 天后再查
-# 「存疑」「找不到依据」不设间隔:下次 GC 就该继续查(Meta/governance/GC.md)
-
-REC = re.compile("^- (\\d{4}-\\d{2}-\\d{2})[:\uff1a](.*)$", re.M)
-# 复核记录按 Meta/governance/GC.md 要求会写一句「下次复核约 X」——那是上一轮自己排的期,
-# 比任何启发式都准,优先认它
-NEXT = re.compile("下次复核约?\\s*[(\uff08]?(\\d{4})[-\u5e74\\.]?\\s*(\\d{1,2})?")
+FIRST_CHECK_DAYS = 30    # 从没核过的硬事实笔记,建库 30 天内查一次
 
 
 def frontmatter(text: str) -> dict:
@@ -28,93 +24,34 @@ def frontmatter(text: str) -> dict:
     out = {}
     if m:
         for line in m.group(1).splitlines():
-            if ":" in line and not line.startswith((" ", "-")):
+            if ":" in line and not line[:1].isspace():
                 k, _, v = line.partition(":")
                 out[k.strip()] = v.strip()
     return out
 
 
-def due_notes() -> list:
+def due_notes(root: Path | None = None, today: datetime.date | None = None) -> list:
+    base = root if root is not None else ROOT
+    now = today if today is not None else TODAY
+    notes_dir = base / "Notes"
+    if not notes_dir.is_dir():
+        return []
     out = []
-    for p in sorted((ROOT / "Notes").rglob("*.md")):
+    for p in sorted(notes_dir.rglob("*.md")):
         text = p.read_text(encoding="utf-8")
         fm = frontmatter(text)
         if str(fm.get("checkable", "")).lower() != "true":
             continue
         if str(fm.get("verified", "")).lower() == "true":
-            continue  # 已核实的不做真实性复核
-        i = text.find("## 复核记录")
-        if i < 0:
-            # 从没复核过:按 created 起算,没有 created 就当立刻到期
-            d = fm.get("created", "")
-            try:
-                start = datetime.date.fromisoformat(d)
-            except ValueError:
-                out.append(p)
-                continue
-            if (TODAY - start).days >= FIRST_CHECK_DAYS:
-                out.append(p)
-            continue
-        recs = REC.findall(text[i:])
-        if not recs:
-            out.append(p)
-            continue
-
-        def is_partial_claim(body: str) -> bool:
-            """单条核查/反例补充不算整篇复核，不能冲掉此前写下的下次复核日期。"""
-            s = body.strip()
-            return s.startswith(("反例", "核查补充", "单条")) or s.startswith("修正正文") or "反例补充" in s[:40]
-
-        def scheduled(body: str):
-            m = NEXT.search(body)
-            if not m:
-                return None
-            return int(m.group(1)), int(m.group(2) or 1)
-
-        last_date, last_body = recs[-1]
+            continue  # 核过即结案，不再循环重查
+        d = fm.get("created", "")
         try:
-            last = datetime.date.fromisoformat(last_date)
+            start = datetime.date.fromisoformat(d)
         except ValueError:
             out.append(p)
             continue
-        mdate = scheduled(last_body)
-        if mdate is None and is_partial_claim(last_body):
-            # 从更新的记录往回找最近一次整篇复核写下的「下次复核约 X」或「支持」
-            for prev_date, prev_body in reversed(recs[:-1]):
-                prev_sched = scheduled(prev_body)
-                if prev_sched:
-                    mdate = prev_sched
-                    last_body = prev_body
-                    try:
-                        last = datetime.date.fromisoformat(prev_date)
-                    except ValueError:
-                        pass
-                    break
-                if prev_body.strip().startswith("支持"):
-                    last_body = prev_body
-                    try:
-                        last = datetime.date.fromisoformat(prev_date)
-                    except ValueError:
-                        pass
-                    break
-        if mdate:
-            y, mo = mdate
-            if (y, mo) > (TODAY.year, TODAY.month):
-                continue          # 上一轮排的下次复核时间还没到
+        if (now - start).days >= FIRST_CHECK_DAYS:
             out.append(p)
-            continue
-        # 没写下次时间才用启发式:「用户裁决」和「结论支持」都算这一轮结束
-        # (Meta/governance/GC.md:存疑要一直查到用户裁决或转为支持),之后按 180 天再排
-        # 结论词必须锚定在这条记录的开头(格式是"- 日期:结论,依据..."),
-        # 否则"不再支持该理论"这类正文里的"支持"会被误判成结论本身
-        closed = last_body.strip().startswith("支持") or any(
-            w in last_body for w in ("裁决", "完结", "修正", "已改正")
-        )
-        if closed:
-            if (TODAY - last).days >= SUPPORTED_DAYS:
-                out.append(p)
-        else:
-            out.append(p)  # 存疑 / 找不到依据 → 下次就查
     return out
 
 
