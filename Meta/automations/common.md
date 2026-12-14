@@ -19,7 +19,7 @@
 | `monthly-retrospective` | 每月生活年鉴整理 | Muse | 每月 1 日 10:00 | `Profile/规划/2027年度生活地图.md`（`## 月度回顾`、`## 季度回顾`、`## 年度回望`、`## 足迹`；收到回复才写 `## 月度目标`） |
 
 **多 AI 分工边界**：
-- **Grok**：无定时任务，只做按需抓取与市场调研。角色见 `grok.md`。
+- **Grok**：在 Memory 仓库无定时写入任务（外部仅每日抓 X 新闻进 Feed），做按需抓取与市场调研。角色见 `grok.md`。
 - **Muse**：承担随身生活轻推送（画作、简讯、三餐灵感、训练建议，不写仓库）+ 每日成长回望（`growth-retrospective`）+ 2 项交互任务（`weekly-life`、`monthly-retrospective`）；严禁修改 `Home.md`、`Notes/`、`Concepts/`、`Meta/dataview/` 或破坏年度地图的 DataviewJS 与 HTML 注释边界（成长回望只读 `Notes/`、只写 `Profile/数据/成长轨迹.md`）。步骤见 `muse.md`。
 - **Gemini**：独占 2 项后台任务（`weekly-gc`、`gc-adjudication`）。步骤见 `gemini.md`。
 - **Antigravity**：仅在本人主动开工时用于开发、界面与规则改造，不承担周期任务。

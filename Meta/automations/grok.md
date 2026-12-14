@@ -1,15 +1,10 @@
 # Grok 自动化 · Grok 读
 
-> 谁读：Grok。读哪部分：无定时任务，只做按需抓取与市场调研。先读 `common.md`（任务清单与硬约束）。
+> 谁读：Grok。读哪部分：在 Memory 仓库无定时写入任务（外部仅每日抓 X 新闻进 Feed），做按需抓取与市场调研。先读 `common.md`（任务清单与硬约束）。
 
-## 一、无定时任务
+## 一、定时任务口径
 
-Grok 不再承担任何周期任务。原先的三项后台任务已于 2026-12-10 按 Jade 的新分工转走：
-
-- 每日成长回望 → Muse（`growth-retrospective`，每日 00:00），步骤见 `muse.md`；
-- 每周 Memory GC（`weekly-gc`，周一 04:00）与 GC 裁决处理（`gc-adjudication`，周一 19:00）→ Gemini，步骤见 `gemini.md`。
-
-Grok 不得自行启动、接手或重建上述任务，也不得向 `Home.md`、`Profile/数据/成长轨迹.md`、`Notes/`、`Concepts/` 写入周期任务内容。
+Grok 在 Memory 仓库不承担周期写入任务；外部仅每日抓 X 新闻进 Feed。不得向 `Home.md`、`Profile/数据/成长轨迹.md`、`Notes/`、`Concepts/` 写入周期任务内容。
 
 ## 二、按需抓取与市场调研
 
