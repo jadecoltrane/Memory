@@ -473,6 +473,30 @@ HOME_EXPECTED_VIEWS = (
     "Meta/dataview/home-everyday",
     "Meta/dataview/home-explore",
 )
+YEAR_MAP_PATH = "Profile/规划/年度生活地图.md"
+GROWTH_ARCHIVE_PATH = "Profile/数据/成长轨迹.md"
+RETIRED_PLANNING_FILES = (
+    "Profile/规划/2027年度生活地图.md",
+    "Profile/规划/月度生活看板.md",
+)
+RETIRED_YEAR_MAP_SECTIONS = ("## 月度目标", "## 月度回顾")
+RETIRED_PATH_TOKENS = (
+    "2027年度生活地图",
+    "月度生活看板",
+    "growth-retrospective",
+)
+ACTIVE_REF_CHECK_FILES = (
+    "Home.md",
+    "Agent.md",
+    "Diary/README.md",
+    "Meta/AI_AUTOMATIONS.md",
+)
+ACTIVE_REF_CHECK_GLOBS = (
+    ("Meta/automations", "*.md"),
+    ("Meta/workbench", "*.md"),
+    ("Meta/dataview", "*.js"),
+    ("Profile/规划", "*.md"),
+)
 DV_VIEW_CALL_RE = re.compile(r'await\s+dv\.view\(\s*["\']([^"\']+)["\']')
 
 
@@ -559,6 +583,45 @@ def collect_defined_css_vars() -> set[str]:
     return defined
 
 
+def check_planning_layout() -> None:
+    """校验年/月/日新架构路径边界：年度生活地图存在且不含月度区、退役文件未复活、成长轨迹保持只读冻结。"""
+    for rel in RETIRED_PLANNING_FILES:
+        if (ROOT / rel).exists():
+            errors.append(f"{rel}: 已退役文件被重新创建——请删除并改用 `{YEAR_MAP_PATH}` 或 `Diary/YYYY/YYYY-MM.md`")
+    year_map = ROOT / YEAR_MAP_PATH
+    if not year_map.is_file():
+        errors.append(f"{YEAR_MAP_PATH}: 缺失年度生活地图文件")
+    else:
+        ym_text = year_map.read_text(encoding="utf-8")
+        for heading in RETIRED_YEAR_MAP_SECTIONS:
+            if re.search(rf"^{re.escape(heading)}\s*$", ym_text, re.M):
+                errors.append(f"{YEAR_MAP_PATH}: 含已迁出的 `{heading}`——月度主线与月度总结唯一归属 `Diary/YYYY/YYYY-MM.md` 顶部")
+    growth = ROOT / GROWTH_ARCHIVE_PATH
+    if growth.is_file():
+        growth_text = growth.read_text(encoding="utf-8")
+        if "已冻结为只读历史档案" not in growth_text:
+            warnings.append(f"{GROWTH_ARCHIVE_PATH}: 缺少「已冻结为只读历史档案」声明，防止自动化任务误写入")
+
+
+def check_retired_path_refs() -> None:
+    """防止规则文档、自动化配置、Home 脚本与规划页回流已退役路径或任务 ID。"""
+    targets: list[Path] = []
+    for rel in ACTIVE_REF_CHECK_FILES:
+        p = ROOT / rel
+        if p.is_file():
+            targets.append(p)
+    for rel_dir, pattern in ACTIVE_REF_CHECK_GLOBS:
+        d = ROOT / rel_dir
+        if d.is_dir():
+            targets.extend(sorted(d.glob(pattern)))
+    for p in targets:
+        rel = p.relative_to(ROOT).as_posix()
+        text = p.read_text(encoding="utf-8")
+        for token in RETIRED_PATH_TOKENS:
+            if token in text:
+                errors.append(f"{rel}: 残留已退役引用「{token}」——请同步更新为现行路径与四项周期任务")
+
+
 def check_css_custom_properties() -> None:
     """校验无回退值的自有 CSS 变量必须有定义，防止未定义令牌被浏览器静默忽略。"""
     defined = collect_defined_css_vars()
@@ -584,6 +647,8 @@ def main():
     check_git_quotepath()
     check_css_custom_properties()
     check_dataview_js_files()
+    check_planning_layout()
+    check_retired_path_refs()
     for top in ["Notes", "Concepts", "Profile"]:
         d = ROOT / top
         if not d.is_dir():
@@ -594,6 +659,7 @@ def main():
             check_frontmatter(p)
             check_append_scars(p)
             if top == "Profile":
+                check_dataviewjs_blocks(p)
                 check_profile_body_dates(p)
                 check_profile_ai_traces(p)
             if top == "Notes":

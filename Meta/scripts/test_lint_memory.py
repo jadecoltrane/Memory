@@ -302,5 +302,50 @@ class PlaceholderAndHomeViewGuardTests(unittest.TestCase):
                 self.assertIn("以行注释结尾", lint.errors[1])
 
 
+class PlanningLayoutAndRetiredRefTests(unittest.TestCase):
+    def test_repo_planning_layout_and_refs_pass(self):
+        with (
+            mock.patch.object(lint, "errors", []),
+            mock.patch.object(lint, "warnings", []),
+        ):
+            lint.check_planning_layout()
+            lint.check_retired_path_refs()
+            self.assertEqual(lint.errors, [])
+            self.assertEqual(lint.warnings, [])
+
+    def test_blocks_retired_files_sections_and_stale_refs(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            (root / "Profile" / "规划").mkdir(parents=True)
+            (root / "Profile" / "数据").mkdir(parents=True)
+            (root / "Meta" / "dataview").mkdir(parents=True)
+            (root / "Meta" / "automations").mkdir(parents=True)
+            (root / "Profile" / "规划" / "2027年度生活地图.md").write_text("# old\n", encoding="utf-8")
+            (root / "Profile" / "规划" / "月度生活看板.md").write_text("# old\n", encoding="utf-8")
+            (root / "Profile" / "规划" / "年度生活地图.md").write_text("## 月度目标\n", encoding="utf-8")
+            (root / "Profile" / "数据" / "成长轨迹.md").write_text("# 成长轨迹\n", encoding="utf-8")
+            (root / "Meta" / "dataview" / "home-everyday.js").write_text(
+                'const X = "Profile/规划/月度生活看板.md";\n', encoding="utf-8"
+            )
+            (root / "Meta" / "automations" / "muse.md").write_text(
+                "growth-retrospective 每日任务\n", encoding="utf-8"
+            )
+            with (
+                mock.patch.object(lint, "ROOT", root),
+                mock.patch.object(lint, "errors", []),
+                mock.patch.object(lint, "warnings", []),
+            ):
+                lint.check_planning_layout()
+                lint.check_retired_path_refs()
+                self.assertEqual(len(lint.errors), 5)
+                self.assertTrue(any("2027年度生活地图.md" in e for e in lint.errors))
+                self.assertTrue(any("月度生活看板.md" in e for e in lint.errors))
+                self.assertTrue(any("## 月度目标" in e for e in lint.errors))
+                self.assertTrue(any("月度生活看板" in e for e in lint.errors))
+                self.assertTrue(any("growth-retrospective" in e for e in lint.errors))
+                self.assertEqual(len(lint.warnings), 1)
+                self.assertIn("已冻结为只读历史档案", lint.warnings[0])
+
+
 if __name__ == "__main__":
     unittest.main()

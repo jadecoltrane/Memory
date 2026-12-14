@@ -2,7 +2,7 @@
 
 `jadecoltrane/memory` 是纯 Markdown + Git 的个人记忆库（可迁移，任何获授权 AI 均可接入；完整入口规范以本文件为准）。
 
-**目录与排除边界**：`Notes/` 收藏、`Concepts/` 概念枢纽、`Profile/` 画像、`Meta/` 规则与脚本、`Archive/` 退役区、`Works/` 成品草稿、`Diary/` 经历、`projects/` 项目。`Archive/`、`Works/`、`projects/` 不进索引/图谱/lint；`Diary/` 仅近一月进索引、不进图谱/lint、**GC 绝不去重合并**。`Profile/` 中 `type: data` 为数据文件（如成长轨迹、生活费周账），跳过画像覆盖与 lint/GC；书影音唯一收藏在书影音空间，不进愿望池或兴趣爱好。**仓库里不放图片**（包括 `Notes/assets/`）：图片改走 GitHub Release 附件，note 里贴链接并写一段文字提炼（做法见 `Meta/governance/RESOLVER.md`「图片」一节）。
+**目录与排除边界**：`Notes/` 收藏、`Concepts/` 概念枢纽、`Profile/` 画像、`Meta/` 规则与脚本、`Archive/` 退役区、`Works/` 成品草稿、`Diary/` 经历（`Diary/YYYY/YYYY-MM.md` 下半部记每日真实经历，顶部承载月度总结；年层档案在 `Profile/规划/年度生活地图.md`）、`projects/` 项目。`Archive/`、`Works/`、`projects/` 不进索引/图谱/lint；`Diary/` 仅近一月进索引、不进图谱/lint、**GC 绝不去重合并**。`Profile/` 中 `type: data` 为数据文件（如生活费周账、只读历史档案成长轨迹），跳过画像覆盖与 lint/GC；书影音唯一收藏在书影音空间，不进愿望池或兴趣爱好。**仓库里不放图片**（包括 `Notes/assets/`）：图片改走 GitHub Release 附件，note 里贴链接并写一段文字提炼（做法见 `Meta/governance/RESOLVER.md`「图片」一节）。
 
 **统一时间与仓库安全**：对话、计划、记账、日记及任务一律按**北京时间（Asia/Shanghai，UTC+08:00）**解释，涉及时刻须用可信时间源（本地 `TZ=Asia/Shanghai date +%H:%M` 等），不可凭空猜测。写入仓库前确认目标为 `main` 最新版，不把内容留在临时分支，不覆盖并发提交，关联改动原子提交前比对 HEAD。
 
@@ -42,7 +42,7 @@
 | 小红书文字图卡、知识卡片与演示排版 | `Meta/collaboration/XHS_EDITORIAL_SYSTEM.md` | 默认「白底长文书页风」，复用 `Meta/scripts/render_editorial_cards.py` 出 2x PNG 并逐张目视验收 |
 | 写入记忆 / 概念枢纽 | `Meta/governance/RESOLVER.md`、`Meta/governance/CONCEPTS.md` | 写 `Notes/` 或 `Concepts/` 时才读 |
 | 每周 GC / 事实复核 | `Meta/governance/GC.md` | 含回收站恢复命令与待裁决规则 |
-| 五项周期任务（成长回望/周计划/GC/裁决/年鉴） | `Meta/automations/`（公共 `common.md`；Muse 读 `muse.md`，Gemini 读 `gemini.md`，Grok 读 `grok.md`；总索引见 `Meta/AI_AUTOMATIONS.md`） | Muse（成长回望/周计划/年鉴）+ Gemini（GC/裁决）；**普通对话不自行启动周期任务、备份或 Actions**，不新增重复调度器 |
+| 四项周期任务（周计划/GC/裁决/年鉴） | `Meta/automations/`（公共 `common.md`；Muse 读 `muse.md`，Gemini 读 `gemini.md`，Grok 读 `grok.md`；总索引见 `Meta/AI_AUTOMATIONS.md`） | Muse（周计划/年鉴）+ Gemini（GC/裁决）；**普通对话不自行启动周期任务、备份或 Actions**，不新增重复调度器 |
 | Home 工作台与视觉样式 | `Meta/workbench/WORKBENCH.md`、`Meta/workbench/HOME_DESIGN_SYSTEM.md` | 改 Home 须双端/双主题/正式与 Demo 同步验收，规范正文直接覆盖、历史记 Git |
 | 信用卡周账简化口径 | `Profile/数据/生活费周账.md` | 只比同一张卡两次「全部待还/总欠款」差额记本周花费，不追问期间交易细节 |
 | 独立学习教练（英语 / UX） | `English-coach` / `UX-Voice-Coach` `main/AGENTS.md` | 仅用户明确训练意图时启动，学习记录留各自私仓不复制进 Memory |

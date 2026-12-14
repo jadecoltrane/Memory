@@ -1051,3 +1051,52 @@ body.theme-light :is(.markdown-preview-view.workbench,.markdown-source-view.work
   background-image:none !important;
 }
 
+/* 月度总结轻纸面 Callout：无花哨图标，仅 2px 极细主题粉左线 + 4% 淡底。 */
+.markdown-preview-view:not(.workbench) .callout[data-callout="summary"] {
+  --callout-color: var(--interactive-accent);
+  background: color-mix(in srgb, var(--interactive-accent) 4%, var(--background-primary));
+  border: 0;
+  border-inline-start: 2px solid color-mix(in srgb, var(--interactive-accent) 55%, transparent);
+  border-radius: 6px;
+  padding: 12px 14px;
+  margin: 12px 0 18px;
+}
+.markdown-preview-view:not(.workbench) .callout[data-callout="summary"] .callout-icon {
+  display: none;
+}
+.markdown-preview-view:not(.workbench) .callout[data-callout="summary"] .callout-title {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-muted);
+  letter-spacing: 0.08em;
+  margin-bottom: 6px;
+}
+.markdown-preview-view:not(.workbench) .callout[data-callout="summary"] .callout-content p {
+  font-size: 15px;
+  line-height: 1.75;
+  margin: 0;
+}
+
+/* 本月切片折叠块：中性弱底，不抢正文，手机触控区舒适。 */
+.markdown-preview-view:not(.workbench) .callout[data-callout="abstract"] {
+  background: var(--background-secondary);
+  border: 1px solid var(--background-modifier-border);
+  border-radius: 10px;
+  padding: 10px 14px;
+  margin: 14px 0 20px;
+}
+.markdown-preview-view:not(.workbench) .callout[data-callout="abstract"] .callout-icon {
+  display: none;
+}
+.markdown-preview-view:not(.workbench) .callout[data-callout="abstract"] .callout-title {
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--text-muted);
+  min-height: 28px;
+  align-items: center;
+}
+.markdown-preview-view:not(.workbench) .callout[data-callout="abstract"] .callout-content ul {
+  margin-block: 6px 2px;
+}
+
+
