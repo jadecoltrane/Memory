@@ -26,7 +26,7 @@ try {
 } catch (error) {
   console.warn("Home double-tap protection unavailable",error);
 }
-// 🌿 生活节奏：三枚轻文字抽屉（默认收起）＋当月主卡（本月主线、本周事项、最近留痕）。
+// 生活节奏：三枚轻文字抽屉（默认收起）＋本周独立纸卡＋当月主卡。
 const WEEK_PLAN_SOURCE="Profile/规划/每周计划.md";
 const YEAR_MAP_SOURCE="Profile/规划/年度生活地图.md";
 function validDate(s){if(!/^\d{4}-\d{2}-\d{2}$/.test(s||""))return false;const d=new Date(s+"T00:00:00Z");return Number.isFinite(d.getTime())&&d.toISOString().slice(0,10)===s;}
@@ -263,9 +263,16 @@ async function render(indexRefresh=false){
   dirEl.setText(mainLine||"本月留白");
 
   // ② 这周在做什么（仅本周周重点 + 本周确定日期，单行列表上限 6 条，无类型胶囊）。
-  const weekSec=block.createEl("section",{cls:"wb-month-sec wb-month-sec-focus"});
-  weekSec.createEl("div",{cls:"wb-month-sec-label",text:"这周在做什么"});
   const {monday,sunday}=weekRangeOf(nowDate);
+  const weekSec=draft.createEl("section",{cls:"wb-month-block wb-week-widget",attr:{"aria-label":"这周在做什么"}});
+  draft.insertBefore(weekSec,block);
+  const weekHead=weekSec.createEl("div",{cls:"wb-week-widget-head"});
+  const weekTitle=weekHead.createEl("div",{cls:"wb-week-widget-heading"});
+  weekTitle.createEl("div",{cls:"wb-week-widget-date",text:monday.slice(5)+" — "+sunday.slice(5)});
+  weekTitle.createEl("div",{cls:"wb-week-widget-title",text:"这周在做什么"});
+  const planLink=weekHead.createEl("a",{cls:"wb-month-block-year wb-week-widget-link",text:"每周计划 ›",attr:{href:"#","aria-label":"打开每周计划"}});
+  planLink.addEventListener("click",e=>{e.preventDefault();openFile(WEEK_PLAN_SOURCE);});
+  const weekList=weekSec.createEl("div",{cls:"wb-week-widget-list"});
   const weekRows=list(weekText||"","周重点").filter(r=>r[0]===monday);
   const dateRows=list(weekText||"","确定日期").filter(r=>validDate(r[0])&&r[0]>=monday&&r[0]<=sunday);
   const weekItems=[
@@ -279,7 +286,7 @@ async function render(indexRefresh=false){
   ];
   if(weekItems.length){
     weekItems.slice(0,6).forEach(item=>{
-      const r=weekSec.createEl("div",{cls:"wb-month-sec-row"});
+      const r=weekList.createEl("div",{cls:"wb-month-sec-row"});
       if(item.date){
         r.createEl("span",{cls:"wb-month-sec-date",text:item.date});
       }else{
@@ -288,7 +295,7 @@ async function render(indexRefresh=false){
       r.createEl("span",{cls:"wb-month-sec-text",text:item.body});
     });
     if(weekItems.length>6){
-      const morePlan=weekSec.createEl("a",{cls:"wb-month-inline-link",text:"还有更多，去每周计划看 ›",attr:{href:"#"}});
+      const morePlan=weekSec.createEl("a",{cls:"wb-month-inline-link",text:"还有 "+(weekItems.length-6)+" 项，去每周计划看 ›",attr:{href:"#"}});
       morePlan.addEventListener("click",e=>{e.preventDefault();openFile(WEEK_PLAN_SOURCE);});
     }
   }else{

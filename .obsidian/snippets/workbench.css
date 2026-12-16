@@ -335,8 +335,8 @@ body.is-mobile .workbench .wb-infobar .wb-greet { white-space: normal; overflow:
   color: var(--text-faint); font-family: var(--wb-sans); font-size: var(--home-fs-meta); text-align: center;
 }
 
-/* 当月主卡：18px 圆角白卡 + 1px 细描边，3 个轻小节 */
-.workbench .wb-boards { display: block; margin-top: 10px; }
+/* 本周纸卡与当月主卡：独立卡片，沿用主题纸面。 */
+.workbench .wb-boards { display: flex; flex-direction: column; gap: 10px; margin-top: 10px; }
 .workbench .wb-month-block {
   box-sizing: border-box; display: flex; flex-direction: column; gap: 14px; min-width: 0;
   padding: 16px; border: 1px solid var(--background-modifier-border); border-radius: 18px; background: var(--background-primary);
@@ -379,9 +379,18 @@ body.is-mobile .workbench .wb-infobar .wb-greet { white-space: normal; overflow:
   margin-bottom: 6px; color: var(--text-muted); font-family: var(--wb-sans);
   font-size: var(--home-fs-meta); font-weight: 500; line-height: 1.4; letter-spacing: 0.08em !important;
 }
-.workbench .wb-month-sec.wb-month-sec-focus .wb-month-sec-label {
-  border-left: 2px solid var(--wb-accent-line); padding-left: 8px;
-}
+.workbench .wb-week-widget { gap: 12px; }
+.workbench .wb-week-widget-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-width: 0; }
+.workbench .wb-week-widget-heading { min-width: 0; border-left: 2px solid var(--wb-accent-line); padding-left: 9px; }
+.workbench .wb-week-widget-date { color: var(--text-muted); font-family: var(--wb-sans); font-size: var(--home-fs-meta); font-variant-numeric: tabular-nums; line-height: 1.4; }
+.workbench .wb-week-widget-title { color: var(--text-normal); font-family: var(--wb-sans); font-size: 18px; font-weight: 600; line-height: 1.4; }
+.workbench .wb-week-widget-link { flex: 0 0 auto; padding: 8px 0; }
+.workbench .wb-week-widget-list { min-width: 0; }
+.workbench .wb-week-widget-list .wb-month-sec-row { align-items: baseline; gap: 8px; }
+.workbench .wb-week-widget-list :is(.wb-month-item-bullet, .wb-month-sec-date) { min-width: 40px; text-align: left; }
+.workbench .wb-week-widget-list .wb-month-sec-text { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.workbench .wb-week-widget .wb-month-inline-link { margin-top: 0; }
+.workbench .wb-week-widget-list:empty { display: none; }
 .workbench .wb-month-sec-row {
   display: flex; align-items: baseline; gap: 8px; min-width: 0;
   font-size: var(--home-fs-body); line-height: 1.6; color: var(--text-normal);
