@@ -9,7 +9,7 @@ published:
 
 - 源文件：`deck.json`
 - 成品图：按需本地渲染至 `png/`（已由 `.gitignore` 排除，不入 Git 以保持仓库轻量）
-- 重绘命令：`python3 ../AI-Playbook/scripts/render_editorial_cards.py Works/小红书/VibeCoding-提示词工作流/deck.json --out Works/小红书/VibeCoding-提示词工作流/png`
+- 重绘命令：`python3 ../AI-Playbook/scripts/render_editorial_cards.py Works/VibeCoding-提示词工作流/deck.json --out Works/VibeCoding-提示词工作流/png`
 
 ## 可直接复制的发帖配文
 

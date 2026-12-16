@@ -9,7 +9,7 @@ published:
 
 - 源文件：`deck.json`
 - 成品图：按需本地渲染至 `png/`（已由 `.gitignore` 排除，不入 Git 以保持仓库轻量）
-- 重绘命令：`python3 ../AI-Playbook/scripts/render_editorial_cards.py Works/小红书/English-Coach-私有仓库练英语/deck.json --out Works/小红书/English-Coach-私有仓库练英语/png`
+- 重绘命令：`python3 ../AI-Playbook/scripts/render_editorial_cards.py Works/English-Coach-私有仓库练英语/deck.json --out Works/English-Coach-私有仓库练英语/png`
 
 ## 可直接复制的发帖配文
 
