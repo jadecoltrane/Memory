@@ -2,7 +2,7 @@
 
 `jadecoltrane/memory` 是纯 Markdown + Git 的个人记忆库（可迁移，任何获授权 AI 均可接入；完整入口规范以本文件为准）。
 
-**目录与排除边界**：`Notes/` 收藏、`Concepts/` 概念枢纽、`Profile/` 画像、`Meta/` 规则与脚本、`Archive/` 退役区、`Works/` 成品草稿、`Diary/` 经历（`Diary/YYYY/YYYY-MM.md` 下半部记每日真实经历，顶部承载月度总结；年层档案在 `Profile/规划/年度生活地图.md`）、`projects/` 项目。`Archive/`、`Works/`、`projects/` 不进索引/图谱/lint；`Diary/` 仅近一月进索引、不进图谱/lint、**GC 绝不去重合并**。`Profile/` 中 `type: data` 为数据文件（如生活费周账、只读历史档案成长轨迹），跳过画像覆盖与 lint/GC；书影音唯一收藏在书影音空间，不进愿望池或兴趣爱好。**仓库里不放图片**（包括 `Notes/assets/`）：图片改走 GitHub Release 附件，note 里贴链接并写一段文字提炼（做法见 `Meta/governance/RESOLVER.md`「图片」一节）。
+**目录与排除边界**：`Notes/` 收藏、`Concepts/` 概念枢纽、`Profile/` 画像、`Meta/` 规则与脚本、`Archive/` 退役区、`Works/` 成品草稿、`Diary/` 经历（`Diary/YYYY/YYYY-MM.md` 下半部记每日真实经历，顶部承载月度总结；年层档案在 `Profile/规划/年度生活地图.md`）、`projects/` 项目。`Archive/`、`Works/`、`projects/` 不进索引/图谱/lint；`Diary/` 仅近一月进索引、不进图谱/lint、**GC 绝不去重合并**。`Profile/` 中 `type: data` 为数据文件（如生活费周账、只读历史档案成长轨迹），跳过画像覆盖与 lint/GC；书影音唯一收藏在书影音空间，不进愿望池或兴趣爱好。**仓库里不放图片与大文件**（包括 `Notes/assets/`）：图片与大文件走 Google Drive，note 里贴 Drive 链接并写一段文字提炼（做法见 `Meta/governance/RESOLVER.md`「图片」一节）。
 
 **统一时间与仓库安全**：对话、计划、记账、日记及任务一律按**北京时间（Asia/Shanghai，UTC+08:00）**解释，涉及时刻须用可信时间源（本地 `TZ=Asia/Shanghai date +%H:%M` 等），不可凭空猜测。写入仓库前确认目标为 `main` 最新版，不把内容留在临时分支，不覆盖并发提交，关联改动原子提交前比对 HEAD。
 
@@ -12,7 +12,7 @@
 
 ## 开工时（必做）
 
-**项目管理与过程留存**：见 `Meta/collaboration/PROJECTS.md`（立项、分轨、日志写法、触发回执、版本号统一）。做项目、多步骤任务或提到已有项目时，先读该文件与 `projects/INDEX.md`。
+**项目管理与过程留存**：见 `Meta/collaboration/PROJECTS.md`（立项、事件收割、故事板、触发回执）。做项目、多步骤任务或提到已有项目时，先读该文件与 `projects/INDEX.md`。
 
 ## 回答问题时
 
