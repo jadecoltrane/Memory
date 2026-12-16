@@ -1,4 +1,4 @@
-/* Workbench CSS · v2.315 (2026-12-16)
+/* Workbench CSS · v2.316 (2026-12-16)
    适用于 Home (.workbench)、年度生活地图 (.wb-yearmap)、每周计划 (.wb-week-plan)、
    成长档案 (.growth-data) 及全局阅读底部留白修正。设计语言：轻阶纸卡手账 · 90 / 8 / 2。 */
 
@@ -543,12 +543,12 @@ body.is-mobile .workbench .wb-infobar .wb-greet { white-space: normal; overflow:
   mask: var(--wb-board-crest) center / 72px 30px no-repeat;
 }
 .wb-board-title {
-  grid-column: 1; min-width: 0; margin: 0; color: var(--text-normal);
+  grid-column: 1; grid-row: 2; min-width: 0; margin: 0; color: var(--text-normal);
   font-family: var(--wb-editorial-title); font-size: 22px; font-weight: 600; line-height: 1.3;
   font-variant-numeric: lining-nums tabular-nums; white-space: nowrap;
 }
-.wb-board-hero select { grid-column: 2; justify-self: end; }
-.wb-board-hero :is(.wb-board-sub, .wb-empty-line) { grid-column: 1 / -1; }
+.wb-board-hero select { grid-column: 2; grid-row: 2 / 4; justify-self: end; align-self: center; }
+.wb-board-hero :is(.wb-board-sub, .wb-empty-line) { grid-column: 1; grid-row: 3; }
 .wb-board-sub {
   color: var(--text-muted); font-family: var(--wb-sans); font-size: var(--home-fs-meta);
   font-weight: 400; line-height: 1.4; font-variant-numeric: lining-nums tabular-nums;
