@@ -1,6 +1,6 @@
-/* Workbench CSS · v2.314 (2026-12-16)
+/* Workbench CSS · v2.312 (2026-12-14)
    适用于 Home (.workbench)、年度生活地图 (.wb-yearmap)、每周计划 (.wb-week-plan)、
-   成长档案 (.growth-data) 及全局阅读底部留白修正。设计语言：Home 轻阶纸卡手账 · 90/8/2；年度生活地图暖纸四季 · 85/10/5。 */
+   成长档案 (.growth-data) 及全局阅读底部留白修正。设计语言：轻阶纸卡手账 · 90 / 8 / 2。 */
 
 /* ===== 1. 共享设计令牌（字族、字号、90/8/2 色阶、控件与遮罩） ===== */
 :is(.workbench, .wb-yearmap, .wb-week-plan, .wb-link-chevron) {
@@ -73,20 +73,13 @@ body.is-mobile .markdown-preview-view,
 .markdown-preview-view:has(.wb-yearmap) {
   padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px)) !important;
 }
-/* Home 中性画布（覆盖 border-reading.css 普通阅读纸色）。 */
+/* Home 与年度地图中性画布（覆盖 border-reading.css 普通阅读纸色）。 */
 body .markdown-preview-view.workbench,
 body .markdown-source-view.workbench,
 body .workspace-leaf-content[data-type="markdown"] > .view-content:has(> .markdown-reading-view > .markdown-preview-view.workbench),
-body .workspace-leaf-content[data-type="markdown"] > .view-content:has(> .markdown-source-view.workbench) {
-  background-color: var(--background-secondary) !important;
-}
-/* 年度生活地图暖纸画布（浅色 #FAF8F5，深色沿用 --background-secondary）。 */
+body .workspace-leaf-content[data-type="markdown"] > .view-content:has(> .markdown-source-view.workbench),
 .markdown-preview-view:has(.wb-yearmap),
 .workspace-leaf-content[data-type="markdown"] > .view-content:has(.wb-yearmap) {
-  background-color: #FAF8F5 !important;
-}
-.theme-dark .markdown-preview-view:has(.wb-yearmap),
-.theme-dark .workspace-leaf-content[data-type="markdown"] > .view-content:has(.wb-yearmap) {
   background-color: var(--background-secondary) !important;
 }
 
@@ -492,63 +485,12 @@ body.is-mobile .workbench .wb-infobar .wb-greet { white-space: normal; overflow:
   mask: var(--wb-mark-botanical) center / 38px 30px no-repeat; pointer-events: none;
 }
 
-/* ===== 7. 年度生活地图（.wb-yearmap · 暖纸四季 85/10/5） ===== */
+/* ===== 7. 年度生活地图（.wb-yearmap） ===== */
 .markdown-preview-view:has(.wb-yearmap) .markdown-preview-sizer > div > h1 { display: none !important; }
 .wb-yearmap {
-  --ym-serif: var(--jade-font-text, "Noto Serif SC", "Songti SC", Georgia, serif);
-  --ym-canvas: #FAF8F5;
-  --ym-card: #FFFFFF;
-  --ym-surface-sub: #F3EFEA;
-  --ym-ink: #1F1E1C;
-  --ym-ink-muted: #6E6A63;
-  --ym-ink-faint: #969087;
-  --ym-border: rgba(31, 30, 28, 0.06);
-  --ym-divider: rgba(31, 30, 28, 0.06);
-  --ym-shadow: 0 1px 2px rgba(31, 30, 28, 0.03), 0 6px 20px rgba(31, 30, 28, 0.035);
-  --ym-q1: #4D7C6F;
-  --ym-q1-soft: #EEF4F2;
-  --ym-q2: #C87D55;
-  --ym-q2-soft: #F9F1EC;
-  --ym-q3: #B5654D;
-  --ym-q3-soft: #F7EFEA;
-  --ym-q4: #546E8A;
-  --ym-q4-soft: #EEF2F6;
-  --ym-poster-book: #F1F5F3;
-  --ym-poster-film: #F8F2EE;
-  --ym-poster-game: #F0F3F7;
-  --wb-control-surface: var(--ym-card);
-  --wb-control-border: var(--ym-border);
-  font-family: var(--wb-sans); line-height: 1.6; color: var(--ym-ink); touch-action: manipulation;
+  font-family: var(--wb-sans); line-height: 1.6; touch-action: manipulation;
   --wb-board-crest: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2072%2030%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.25%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M6%2025%20Q36%20-3%2066%2025%22%2F%3E%3Cpath%20d%3D%22M20%2024%20A16%2016%200%200%201%2052%2024%20M36%204%20V8%20M21%209%20L24%2012%20M51%209%20L48%2012%20M13%2017%20L17%2019%20M59%2017%20L55%2019%22%2F%3E%3Cpath%20d%3D%22M12%2027%20Q36%2023%2060%2027%22%20opacity%3D%22.6%22%2F%3E%3C%2Fsvg%3E");
 }
-.theme-dark .wb-yearmap {
-  --ym-canvas: var(--background-secondary);
-  --ym-card: var(--background-primary);
-  --ym-surface-sub: color-mix(in srgb, var(--background-primary) 86%, white 6%);
-  --ym-ink: var(--text-normal);
-  --ym-ink-muted: var(--text-muted);
-  --ym-ink-faint: var(--text-faint);
-  --ym-border: rgba(255, 255, 255, 0.08);
-  --ym-divider: rgba(255, 255, 255, 0.08);
-  --ym-shadow: 0 2px 10px rgba(0, 0, 0, 0.24);
-  --ym-q1: #7FB3A4;
-  --ym-q1-soft: rgba(127, 179, 164, 0.14);
-  --ym-q2: #DFA07B;
-  --ym-q2-soft: rgba(223, 160, 123, 0.14);
-  --ym-q3: #D48E78;
-  --ym-q3-soft: rgba(212, 142, 120, 0.14);
-  --ym-q4: #89A7C7;
-  --ym-q4-soft: rgba(137, 167, 199, 0.14);
-  --ym-poster-book: color-mix(in srgb, var(--ym-q1) 10%, var(--ym-card));
-  --ym-poster-film: color-mix(in srgb, var(--ym-q2) 10%, var(--ym-card));
-  --ym-poster-game: color-mix(in srgb, var(--ym-q4) 10%, var(--ym-card));
-  --wb-control-surface: color-mix(in srgb, var(--background-primary) 96%, var(--text-normal) 4%);
-  --wb-control-border: rgba(255, 255, 255, 0.10);
-}
-.wb-yearmap [data-season="q1"] { --ym-season: var(--ym-q1); --ym-season-soft: var(--ym-q1-soft); }
-.wb-yearmap [data-season="q2"] { --ym-season: var(--ym-q2); --ym-season-soft: var(--ym-q2-soft); }
-.wb-yearmap [data-season="q3"] { --ym-season: var(--ym-q3); --ym-season-soft: var(--ym-q3-soft); }
-.wb-yearmap [data-season="q4"] { --ym-season: var(--ym-q4); --ym-season-soft: var(--ym-q4-soft); }
 .wb-yearmap > * + *, .wb-yearmap > div > * + * { margin-top: 16px; }
 
 .wb-board-nav { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; margin: 0 0 12px; }
@@ -575,178 +517,119 @@ body.is-mobile .workbench .wb-infobar .wb-greet { white-space: normal; overflow:
   -webkit-mask: var(--wb-board-crest) center / 72px 30px no-repeat;
   mask: var(--wb-board-crest) center / 72px 30px no-repeat;
 }
-.wb-yearmap .wb-board-title {
-  grid-column: 1; min-width: 0; margin: 0; color: var(--ym-ink);
-  font-family: var(--ym-serif); font-size: 24px; font-weight: 600; line-height: 1.3;
-  font-variant-numeric: lining-nums tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+.wb-board-title {
+  grid-column: 1; min-width: 0; margin: 0; color: var(--text-normal);
+  font-family: var(--wb-editorial-title); font-size: 22px; font-weight: 600; line-height: 1.3; white-space: nowrap;
 }
 .wb-board-hero select { grid-column: 2; justify-self: end; }
 .wb-board-hero :is(.wb-board-sub, .wb-empty-line) { grid-column: 1 / -1; }
-.wb-yearmap .wb-board-sub { color: var(--ym-ink-muted); font-size: 12px; line-height: 1.4; font-variant-numeric: lining-nums tabular-nums; }
-.wb-yearmap .wb-empty-line { color: var(--ym-ink-faint); font-size: 12px; line-height: 1.5; }
+.wb-board-sub { color: var(--text-muted); font-size: 12px; line-height: 1.4; font-variant-numeric: lining-nums tabular-nums; }
+.wb-empty-line { color: var(--wb-empty-ink); font-size: 12px; line-height: 1.4; }
 
-/* 统一卡片骨架与页眉 */
-.wb-yearmap .wb-board-card {
-  box-sizing: border-box; padding: 16px; border: 1px solid var(--ym-border);
-  border-radius: 16px; background: var(--ym-card); box-shadow: var(--ym-shadow);
+.wb-board-card {
+  box-sizing: border-box; padding: 16px; border: 1px solid var(--background-modifier-border);
+  border-radius: 18px; background: var(--background-primary);
 }
-@media (min-width: 768px) { .wb-yearmap .wb-board-card { padding: 20px 22px; } }
-.wb-yearmap .wb-board-card > * + * { margin-top: 10px; }
-.wb-yearmap .wb-card-head {
-  display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between;
-  gap: 4px 12px; min-width: 0;
-}
-.wb-yearmap .wb-card-head-left { display: inline-flex; align-items: center; gap: 8px; min-width: 0; }
-.wb-yearmap .wb-card-mark {
-  flex: 0 0 auto; width: 6px; height: 6px; border-radius: 50%;
-  background: var(--wb-accent); opacity: 0.78;
-}
-.wb-yearmap .wb-card-title {
-  font-family: var(--ym-serif); font-size: 16px; font-weight: 600; line-height: 1.35; color: var(--ym-ink);
-}
-.wb-yearmap .wb-card-meta {
-  font-family: var(--wb-sans); font-size: 12px; line-height: 1.4; color: var(--ym-ink-muted);
-  font-variant-numeric: lining-nums tabular-nums;
-}
+@media (min-width: 768px) { .wb-board-card { padding: 20px 22px; } }
+.wb-board-card > * + * { margin-top: 8px; }
+.wb-board-sec-label { color: var(--text-muted); font-size: 12px; font-weight: 500; line-height: 1.4; letter-spacing: 0.14em; }
 .markdown-preview-view .wb-yearmap a {
-  display: inline-block; margin: 0 12px 3px 0; color: var(--ym-ink-muted) !important;
+  display: inline-block; margin: 0 12px 3px 0; color: var(--text-muted) !important;
   font-size: 12px; font-weight: 400; text-decoration: none;
 }
 .markdown-preview-view .wb-yearmap a:hover { color: var(--home-accent-text) !important; text-decoration: underline; text-underline-offset: 3px; }
 
-/* 年度方向与年度愿望 */
-.wb-yearmap .wb-year-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
-@media (min-width: 768px) { .wb-yearmap .wb-year-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-.wb-yearmap .wb-dir-row {
-  display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; padding: 8px 0;
-  border-bottom: 1px solid var(--ym-divider);
+.wb-year-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
+@media (min-width: 768px) { .wb-year-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.wb-dir-row {
+  display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; padding: 7px 0;
+  border-bottom: 1px solid color-mix(in srgb, var(--text-normal) 6%, transparent);
 }
-.wb-yearmap .wb-dir-row:last-child { border-bottom: 0; padding-bottom: 2px; }
-.wb-yearmap .wb-dir-name { flex: 0 0 auto; color: var(--ym-ink-muted); font-size: 12px; font-weight: 500; line-height: 1.4; white-space: nowrap; }
-.wb-yearmap .wb-dir-text { min-width: 0; flex: 1 1 auto; color: var(--ym-ink); font-size: 14px; line-height: 1.6; overflow-wrap: anywhere; }
+.wb-dir-row:last-child { border-bottom: 0; }
+.wb-dir-name { flex: 0 0 auto; color: var(--text-muted); font-size: 12px; font-weight: 500; line-height: 1.4; white-space: nowrap; }
+.wb-dir-text { min-width: 0; flex: 1 1 auto; font-size: 14px; }
 
-.wb-yearmap .wb-wish-strip { box-sizing: border-box; padding: 12px 14px; border-radius: 12px; background: var(--ym-surface-sub); }
-.wb-yearmap .wb-wish-top { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-.wb-yearmap .wb-wish-top .wb-control-pill { margin-left: auto; }
-.wb-yearmap .wb-wish-state {
-  display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 999px;
-  background: var(--wb-tint-soft); color: var(--ym-ink-muted); font-size: 11px; line-height: 1.3; white-space: nowrap;
+.wb-wish-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.wb-wish-strip { box-sizing: border-box; padding: 12px 14px; border-radius: 12px; background: var(--wb-drawer-bg); }
+.wb-wish-top { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.wb-wish-top .wb-control-pill { margin-left: auto; }
+.wb-wish-state {
+  display: inline-flex; align-items: center; padding: 1px 8px; border-radius: 999px;
+  background: var(--wb-tint-soft); color: var(--text-muted); font-size: 11px; line-height: 1.3; white-space: nowrap;
 }
-.wb-yearmap .wb-wish-state.is-done { color: var(--wb-sage-ink); background: var(--wb-sage-bg); }
-.wb-yearmap .wb-wish-kind { color: var(--ym-ink-muted); font-size: 11px; line-height: 1.3; }
-.wb-yearmap .wb-wish-text { margin-top: 6px; color: var(--ym-ink); font-size: 14px; font-weight: 500; line-height: 1.6; overflow-wrap: anywhere; }
-.wb-yearmap .wb-wish-src { margin-top: 4px; }
+.wb-wish-state.is-done { color: var(--wb-sage-ink); background: var(--wb-sage-bg); }
+.wb-wish-kind { color: var(--text-muted); font-size: 11px; line-height: 1.3; }
+.wb-wish-text { margin-top: 6px; color: var(--text-normal); font-size: 14px; font-weight: 500; line-height: 1.6; overflow-wrap: anywhere; }
+.wb-wish-src { margin-top: 4px; }
 
-/* 四季与月度主干（Q1→Q4 季节章节带） */
-.wb-yearmap .wb-seasons > * + * { margin-top: 12px; }
-.wb-yearmap .wb-season-stack { display: flex; flex-direction: column; gap: 12px; }
-.wb-yearmap .wb-season-card {
-  position: relative; box-sizing: border-box; overflow: hidden;
-  padding: 18px 16px 16px; border: 1px solid var(--ym-border); border-radius: 16px;
-  background: var(--ym-card); box-shadow: var(--ym-shadow);
+.wb-quarter-sec > * + * { margin-top: 7px; }
+.wb-quarter-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+@media (min-width: 768px) { .wb-quarter-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.wb-quarter-cell {
+  box-sizing: border-box; display: flex; flex-direction: column; justify-content: space-between; align-items: stretch;
+  min-height: 58px; padding: 10px 12px; border: 0; border-radius: 12px;
+  background: var(--background-secondary); color: var(--wb-empty-ink); font-size: 12px; line-height: 1.4;
 }
-.wb-yearmap .wb-season-card::before {
-  content: ""; position: absolute; inset: 0 0 auto 0; height: 3px; background: var(--ym-season);
+.wb-quarter-cell.has-content {
+  display: block; border: 1px solid var(--background-modifier-border);
+  background: var(--background-primary); color: var(--text-normal); font-size: 14px; line-height: 1.6;
 }
-@media (min-width: 768px) { .wb-yearmap .wb-season-card { padding: 20px 22px; } }
-.wb-yearmap .wb-season-layout {
-  display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; min-width: 0;
-}
-@media (min-width: 768px) {
-  .wb-yearmap .wb-season-layout {
-    grid-template-columns: minmax(210px, 0.85fr) minmax(0, 1.55fr); gap: 0 22px; align-items: start;
-  }
-}
-.wb-yearmap .wb-season-side { min-width: 0; }
-.wb-yearmap .wb-season-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-width: 0; }
-.wb-yearmap .wb-season-head-left { display: inline-flex; align-items: center; gap: 8px; min-width: 0; }
-.wb-yearmap .wb-season-badge {
-  display: inline-flex; align-items: center; justify-content: center;
-  padding: 2px 8px; border-radius: 999px; background: var(--ym-season-soft); color: var(--ym-season);
-  font-family: var(--wb-sans); font-size: 11px; font-weight: 600; line-height: 1.4; white-space: nowrap;
-}
-.wb-yearmap .wb-season-title {
-  font-family: var(--ym-serif); font-size: 17px; font-weight: 600; line-height: 1.3;
-  color: var(--ym-ink); font-variant-numeric: lining-nums tabular-nums;
-}
-.wb-yearmap .wb-season-range {
-  font-family: var(--wb-sans); font-size: 12px; line-height: 1.4; color: var(--ym-ink-muted);
-  font-variant-numeric: lining-nums tabular-nums; white-space: nowrap;
-}
-.wb-yearmap .wb-season-review {
-  margin-top: 10px; color: var(--ym-ink); font-family: var(--wb-editorial-copy);
-  font-size: 14px; line-height: 1.75; overflow-wrap: anywhere;
-}
-.wb-yearmap .wb-season-empty {
-  margin-top: 10px; color: var(--ym-ink-faint); font-family: var(--wb-sans); font-size: 12px; line-height: 1.5;
-}
-.wb-yearmap .wb-season-months {
-  min-width: 0; padding-top: 12px; border-top: 1px solid var(--ym-divider);
-}
-@media (min-width: 768px) {
-  .wb-yearmap .wb-season-months {
-    padding-top: 0; border-top: 0; padding-left: 22px; border-left: 1px solid var(--ym-divider);
-  }
-}
-.wb-yearmap .wb-season-months-empty {
-  color: var(--ym-ink-faint); font-family: var(--wb-sans); font-size: 12px; line-height: 1.6; padding: 2px 0;
-}
+.wb-quarter-empty-q { font-family: var(--wb-editorial-title); color: var(--text-muted); font-size: 14px; font-weight: 600; }
+.wb-quarter-empty-label { color: var(--text-faint); font-size: 12px; text-align: right; }
 
-/* 月度总结手风琴（嵌入季节章节右侧） */
-.wb-yearmap .wb-monthly-list { display: flex; flex-direction: column; min-width: 0; overflow-anchor: none; }
-.wb-yearmap .wb-monthly-item { margin: 0; padding: 0; border: 0; background: transparent; min-width: 0; }
-.wb-yearmap .wb-monthly-item + .wb-monthly-item { border-top: 1px solid var(--ym-divider); }
-.wb-yearmap .wb-monthly-summary {
-  display: grid; grid-template-columns: 46px minmax(0, 1fr) auto; align-items: center; gap: 10px;
-  min-height: 42px; padding: 10px 0; list-style: none; cursor: pointer;
+.wb-monthly-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.wb-monthly-list { display: flex; flex-direction: column; min-width: 0; overflow-anchor: none; }
+.wb-monthly-item { margin: 0; padding: 0; border: 0; background: transparent; }
+.wb-monthly-item + .wb-monthly-item { border-top: 1px solid color-mix(in srgb, var(--text-normal) 6%, transparent); }
+.wb-monthly-summary {
+  display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; align-items: start; gap: 10px;
+  min-height: 44px; padding: 11px 0; list-style: none; cursor: pointer;
   touch-action: manipulation; -webkit-tap-highlight-color: transparent;
 }
-.wb-yearmap .wb-monthly-item:first-child > .wb-monthly-summary { padding-top: 2px; }
-.wb-yearmap .wb-monthly-item:last-child:not([open]) > .wb-monthly-summary { padding-bottom: 2px; }
-.wb-yearmap .wb-monthly-summary::-webkit-details-marker { display: none; }
-.wb-yearmap .wb-monthly-summary::marker { content: ""; }
-.wb-yearmap .wb-monthly-summary:focus-visible { outline: 1.5px solid var(--ym-season, var(--wb-accent-border)); outline-offset: 2px; border-radius: 6px; }
-.wb-yearmap .wb-monthly-month {
-  color: var(--ym-ink-muted); font-family: var(--ym-serif); font-size: 14px; font-weight: 600;
-  line-height: 1.5; font-variant-numeric: lining-nums tabular-nums; white-space: nowrap; transition: color 150ms ease;
+.wb-monthly-item:first-child > .wb-monthly-summary { padding-top: 6px; }
+.wb-monthly-item:last-child:not([open]) > .wb-monthly-summary { padding-bottom: 2px; }
+.wb-monthly-summary::-webkit-details-marker { display: none; }
+.wb-monthly-summary::marker { content: ""; }
+.wb-monthly-summary:focus-visible { outline: 1.5px solid var(--wb-accent-border); outline-offset: 2px; border-radius: 6px; }
+.wb-monthly-month {
+  color: var(--text-muted); font-family: var(--wb-sans); font-size: 13px; font-weight: 600;
+  line-height: 1.6; font-variant-numeric: lining-nums tabular-nums; white-space: nowrap; transition: color 150ms ease;
 }
-.wb-yearmap .wb-monthly-item[open] > .wb-monthly-summary .wb-monthly-month { color: var(--ym-season, var(--wb-accent-ink)); }
-.wb-yearmap .wb-monthly-quote {
-  min-width: 0; color: var(--ym-ink); font-family: var(--wb-editorial-copy); font-size: 14px;
-  line-height: 1.55; overflow: hidden; overflow-wrap: anywhere;
-  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2;
+.wb-monthly-item[open] > .wb-monthly-summary .wb-monthly-month { color: var(--wb-accent-ink); }
+.wb-monthly-quote {
+  min-width: 0; color: var(--text-normal); font-family: var(--wb-editorial-copy); font-size: 14px;
+  line-height: 1.6; overflow-wrap: anywhere;
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden;
 }
-.wb-yearmap .wb-monthly-item[open] > .wb-monthly-summary { align-items: start; }
-.wb-yearmap .wb-monthly-item[open] > .wb-monthly-summary .wb-monthly-quote {
-  display: block; overflow: visible; -webkit-line-clamp: none;
+.wb-monthly-item[open] > .wb-monthly-summary .wb-monthly-quote {
+  display: block; -webkit-line-clamp: unset; overflow: visible;
 }
-.wb-yearmap .wb-monthly-toggle {
-  display: inline-flex; align-items: center; gap: 3px; white-space: nowrap;
+.wb-monthly-toggle {
+  display: inline-flex; align-items: center; gap: 3px; margin-top: 4px; white-space: nowrap;
 }
-.wb-yearmap .wb-monthly-item[open] > .wb-monthly-summary .wb-monthly-toggle { margin-top: 4px; }
-.wb-yearmap .wb-monthly-chevron {
-  width: 12px; height: 12px; background-color: var(--ym-ink-faint);
+.wb-monthly-chevron {
+  width: 12px; height: 12px; background-color: var(--text-faint);
   -webkit-mask: var(--wb-chevron-right-mask) center / 10px 10px no-repeat;
   mask: var(--wb-chevron-right-mask) center / 10px 10px no-repeat;
   transition: transform 180ms var(--wb-ease), background-color 150ms ease;
 }
-.wb-yearmap .wb-monthly-item[open] > .wb-monthly-summary .wb-monthly-chevron {
-  transform: rotate(-90deg); background-color: var(--ym-season, var(--wb-accent-ink));
+.wb-monthly-item[open] > .wb-monthly-summary .wb-monthly-chevron {
+  transform: rotate(-90deg); background-color: var(--wb-accent-ink);
 }
 @media (hover: hover) and (pointer: fine) {
-  .wb-yearmap .wb-monthly-summary:hover .wb-monthly-month { color: var(--ym-season, var(--wb-accent-ink)); }
-  .wb-yearmap .wb-monthly-summary:hover .wb-monthly-chevron { background-color: var(--ym-ink-muted); }
+  .wb-monthly-summary:hover .wb-monthly-month { color: var(--wb-accent-ink); }
+  .wb-monthly-summary:hover .wb-monthly-chevron { background-color: var(--text-muted); }
 }
-.wb-yearmap .wb-monthly-body {
+.wb-monthly-body {
   display: flex; flex-direction: column; gap: 10px;
-  margin: 0 0 12px 8px; padding-left: 12px;
-  border-left: 2px solid color-mix(in srgb, var(--ym-season, var(--wb-accent)) 32%, transparent);
+  margin: 0 0 12px 10px; padding-left: 12px;
+  border-left: 2px solid color-mix(in srgb, var(--text-normal) 10%, transparent);
 }
-.wb-yearmap .wb-monthly-item:last-child > .wb-monthly-body { margin-bottom: 4px; }
-@media (min-width: 768px) { .wb-yearmap .wb-monthly-body { margin-left: 12px; padding-left: 14px; } }
-.wb-yearmap .wb-monthly-mainline {
+.wb-monthly-item:last-child > .wb-monthly-body { margin-bottom: 4px; }
+@media (min-width: 768px) { .wb-monthly-body { margin-left: 14px; padding-left: 14px; } }
+.wb-monthly-mainline {
   align-self: flex-start; box-sizing: border-box; max-width: 100%; padding: 4px 10px; border-radius: 8px;
-  background: var(--ym-season-soft, var(--wb-tint-soft)); color: var(--ym-ink); font-family: var(--wb-sans);
+  background: var(--wb-tint-soft); color: var(--text-normal); font-family: var(--wb-sans);
   font-size: 12px; line-height: 1.5; overflow-wrap: anywhere;
 }
 body .markdown-preview-view.markdown-rendered .wb-yearmap .wb-monthly-body ul.wb-monthly-events,
@@ -754,133 +637,91 @@ body .markdown-preview-view.markdown-rendered .wb-yearmap .wb-monthly-body ul.wb
   display: flex; flex-direction: column; gap: 6px; margin: 0 !important; padding: 0 !important;
   padding-inline-start: 0 !important; list-style: none;
 }
-.wb-yearmap .wb-monthly-events li {
-  position: relative; margin-top: 0 !important; padding-left: 12px; color: var(--ym-ink); font-family: var(--wb-sans);
+.wb-monthly-events li {
+  position: relative; margin-top: 0 !important; padding-left: 12px; color: var(--text-normal); font-family: var(--wb-sans);
   font-size: 14px; line-height: 1.65; overflow-wrap: anywhere;
 }
-.wb-yearmap .wb-monthly-events li::before {
-  content: "·"; position: absolute; left: 0; top: 0; color: var(--ym-ink-faint); font-weight: 600;
+.wb-monthly-events li::before {
+  content: "·"; position: absolute; left: 0; top: 0; color: var(--text-faint); font-weight: 600;
 }
-.wb-yearmap .wb-monthly-events li strong { font-weight: 600; color: var(--ym-ink); }
-.wb-yearmap .wb-monthly-reflection {
-  display: flex; flex-direction: column; gap: 8px; color: var(--ym-ink);
+.wb-monthly-events li strong { font-weight: 600; color: var(--text-normal); }
+.wb-monthly-reflection {
+  display: flex; flex-direction: column; gap: 8px; color: var(--text-normal);
   font-family: var(--wb-editorial-copy); font-size: 14px; line-height: 1.75; overflow-wrap: anywhere;
 }
-.wb-yearmap .wb-monthly-reflection p { margin: 0; }
-.wb-yearmap .wb-monthly-slices { margin: 0; color: var(--ym-ink-muted); font-family: var(--wb-sans); font-size: 12px; line-height: 1.6; }
-.wb-yearmap .wb-monthly-slices-toggle {
+.wb-monthly-reflection p { margin: 0; }
+.wb-monthly-slices { margin: 0; color: var(--text-muted); font-family: var(--wb-sans); font-size: 12px; line-height: 1.6; }
+.wb-monthly-slices-toggle {
   display: inline-flex; align-items: center; gap: 6px; min-height: 30px; padding: 2px 0; list-style: none;
-  color: var(--ym-ink-muted); font-size: 12px; line-height: 1.5; cursor: pointer;
+  color: var(--text-muted); font-size: 12px; line-height: 1.5; cursor: pointer;
   touch-action: manipulation; -webkit-tap-highlight-color: transparent;
 }
-.wb-yearmap .wb-monthly-slices-toggle::-webkit-details-marker { display: none; }
-.wb-yearmap .wb-monthly-slices-toggle::marker { content: ""; }
-.wb-yearmap .wb-monthly-slices-toggle::before {
-  content: "▸"; display: inline-block; font-size: 10px; color: var(--ym-ink-faint); transition: transform 150ms ease;
+.wb-monthly-slices-toggle::-webkit-details-marker { display: none; }
+.wb-monthly-slices-toggle::marker { content: ""; }
+.wb-monthly-slices-toggle::before {
+  content: "▸"; display: inline-block; font-size: 10px; color: var(--text-faint); transition: transform 150ms ease;
 }
-.wb-yearmap .wb-monthly-slices[open] > .wb-monthly-slices-toggle::before { transform: rotate(90deg); }
-.wb-yearmap .wb-monthly-slices-toggle:focus-visible { outline: 1.5px solid var(--ym-season, var(--wb-accent-border)); outline-offset: 2px; border-radius: 4px; }
+.wb-monthly-slices[open] > .wb-monthly-slices-toggle::before { transform: rotate(90deg); }
+.wb-monthly-slices-toggle:focus-visible { outline: 1.5px solid var(--wb-accent-border); outline-offset: 2px; border-radius: 4px; }
 body .markdown-preview-view.markdown-rendered .wb-yearmap .wb-monthly-body ul.wb-monthly-slices-list,
 .wb-yearmap .wb-monthly-slices-list {
   display: flex; flex-direction: column; gap: 4px; margin: 6px 0 0 !important; padding: 0 0 0 12px !important;
-  padding-inline-start: 12px !important; list-style: none; color: var(--ym-ink-muted); font-size: 12px; line-height: 1.6;
+  padding-inline-start: 12px !important; list-style: none; color: var(--text-muted); font-size: 12px; line-height: 1.6;
 }
-.wb-yearmap .wb-monthly-slices-list li { position: relative; margin-top: 0 !important; padding-left: 10px; overflow-wrap: anywhere; }
-.wb-yearmap .wb-monthly-slices-list li::before { content: "·"; position: absolute; left: 0; color: var(--ym-ink-faint); }
-.wb-yearmap .wb-monthly-slices-list code {
-  padding: 0 4px; border-radius: 4px; background: var(--ym-surface-sub); font-size: 11px;
+.wb-monthly-slices-list li { position: relative; margin-top: 0 !important; padding-left: 10px; overflow-wrap: anywhere; }
+.wb-monthly-slices-list li::before { content: "·"; position: absolute; left: 0; color: var(--text-faint); }
+.wb-monthly-slices-list code {
+  padding: 0 4px; border-radius: 4px; background: var(--background-secondary); font-size: 11px;
 }
-.wb-yearmap .wb-monthly-foot {
+.wb-monthly-foot {
   display: flex; align-items: center; justify-content: space-between; gap: 12px;
-  margin-top: 4px; padding-top: 8px; border-top: 1px solid var(--ym-divider);
+  margin-top: 4px; padding-top: 8px;
+  border-top: 1px solid color-mix(in srgb, var(--text-normal) 6%, transparent);
 }
-.wb-yearmap .wb-monthly-collapse {
+.wb-monthly-collapse {
   appearance: none; -webkit-appearance: none; display: inline-flex; align-items: center; gap: 4px;
   min-height: 36px; padding: 4px 2px; border: 0 !important; background: transparent !important;
-  box-shadow: none !important; color: var(--ym-ink-muted); font-family: var(--wb-sans);
+  box-shadow: none !important; color: var(--text-muted); font-family: var(--wb-sans);
   font-size: 12px; font-weight: 500; line-height: 1.4; cursor: pointer;
   touch-action: manipulation; -webkit-tap-highlight-color: transparent; transition: color 150ms ease;
 }
-.wb-yearmap .wb-monthly-collapse-icon {
+.wb-monthly-collapse-icon {
   display: inline-block; width: 11px; height: 11px; background-color: currentColor;
   -webkit-mask: var(--wb-chevron-right-mask) center / 10px 10px no-repeat;
   mask: var(--wb-chevron-right-mask) center / 10px 10px no-repeat;
   transform: rotate(-90deg);
 }
-.wb-yearmap .wb-monthly-collapse:is(:active, :focus-visible) { color: var(--ym-season, var(--wb-accent-ink)); }
-.wb-yearmap .wb-monthly-collapse:focus-visible { outline: 1.5px solid var(--ym-season, var(--wb-accent-border)); outline-offset: 2px; border-radius: 4px; }
+.wb-monthly-collapse:is(:active, :focus-visible) { color: var(--wb-accent-ink); }
+.wb-monthly-collapse:focus-visible { outline: 1.5px solid var(--wb-accent-border); outline-offset: 2px; border-radius: 4px; }
 @media (hover: hover) and (pointer: fine) {
-  .wb-yearmap .wb-monthly-collapse:hover { color: var(--home-accent-text); }
+  .wb-monthly-collapse:hover { color: var(--home-accent-text); }
 }
 .markdown-preview-view .wb-yearmap a.wb-monthly-open {
   display: inline-flex; align-items: center; min-height: 36px; margin: 0; font-weight: 500;
 }
 @media (prefers-reduced-motion: reduce) {
-  .wb-yearmap :is(.wb-monthly-month, .wb-monthly-chevron, .wb-monthly-slices-toggle::before, .wb-monthly-collapse) { transition: none !important; }
+  .wb-monthly-month, .wb-monthly-chevron, .wb-monthly-slices-toggle::before, .wb-monthly-collapse { transition: none !important; }
 }
 
-/* 书影音清单（2:3 纯文字竖版海报格） */
-.wb-yearmap .wb-media-groups { display: flex; flex-direction: column; gap: 14px; }
-.wb-yearmap .wb-media-group + .wb-media-group { padding-top: 14px; border-top: 1px solid var(--ym-divider); }
-.wb-yearmap .wb-media-group-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
-.wb-yearmap .wb-media-group-label { font-family: var(--ym-serif); font-size: 14px; font-weight: 600; color: var(--ym-ink); }
-.wb-yearmap .wb-media-group-count {
-  font-family: var(--wb-sans); font-size: 12px; color: var(--ym-ink-muted); font-variant-numeric: lining-nums tabular-nums;
-}
-.wb-yearmap .wb-poster-grid {
-  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px;
-}
-@media (min-width: 560px) { .wb-yearmap .wb-poster-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
-@media (min-width: 768px) { .wb-yearmap .wb-poster-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; } }
-@media (min-width: 1024px) { .wb-yearmap .wb-poster-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
-.wb-yearmap .wb-poster {
-  box-sizing: border-box; aspect-ratio: 2 / 3; min-width: 0;
-  display: flex; flex-direction: column; justify-content: space-between; gap: 6px;
-  padding: 10px 9px; border-radius: 10px; border: 1px solid var(--ym-border);
-  background: var(--ym-surface-sub); overflow: hidden;
-}
-.wb-yearmap .wb-poster[data-kind="书"] { background: linear-gradient(160deg, var(--ym-poster-book) 0%, var(--ym-card) 100%); }
-.wb-yearmap .wb-poster[data-kind="影"] { background: linear-gradient(160deg, var(--ym-poster-film) 0%, var(--ym-card) 100%); }
-.wb-yearmap .wb-poster[data-kind="游戏"] { background: linear-gradient(160deg, var(--ym-poster-game) 0%, var(--ym-card) 100%); }
-.wb-yearmap .wb-poster-kind {
-  font-family: var(--wb-sans); font-size: 10px; font-weight: 500; line-height: 1.3;
-  color: var(--ym-ink-muted); letter-spacing: 0.06em;
-}
-.wb-yearmap .wb-poster-title {
-  font-family: var(--ym-serif); font-size: 13px; font-weight: 600; line-height: 1.4; color: var(--ym-ink);
-  overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden;
-}
-.wb-yearmap .wb-poster-meta { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
-.wb-yearmap .wb-poster-creator {
-  font-family: var(--wb-sans); font-size: 10px; line-height: 1.35; color: var(--ym-ink-muted);
-  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-}
-.wb-yearmap .wb-poster-date {
-  font-family: var(--wb-sans); font-size: 10px; line-height: 1.3; color: var(--ym-ink-faint);
-  font-variant-numeric: lining-nums tabular-nums;
-}
-.wb-yearmap .wb-media-empty { margin: 0; }
-
-/* 真实足迹时间轴与年度回望 */
-.wb-yearmap .wb-timeline {
+.wb-timeline {
   position: relative; margin: 0; padding-left: 16px;
-  border-left: 1.5px solid var(--ym-divider);
+  border-left: 1.5px solid color-mix(in srgb, var(--text-normal) 11%, transparent);
 }
-.wb-yearmap .wb-timeline-item { position: relative; padding-bottom: 14px; }
-.wb-yearmap .wb-timeline-item:last-child { padding-bottom: 0; }
-.wb-yearmap .wb-timeline-item::before {
+.wb-timeline-item { position: relative; padding-bottom: 14px; }
+.wb-timeline-item:last-child { padding-bottom: 0; }
+.wb-timeline-item::before {
   content: ""; position: absolute; left: -21px; top: 6px; width: 7px; height: 7px; border-radius: 50%;
-  background: var(--ym-card); border: 1.5px solid var(--ym-season, var(--wb-accent-line)); box-sizing: border-box;
+  background: var(--background-primary); border: 1.5px solid var(--wb-accent-line); box-sizing: border-box;
 }
-.wb-yearmap .wb-timeline-meta { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; }
-.wb-yearmap .wb-timeline-meta + .wb-timeline-text { margin-top: 2px; }
-.wb-yearmap .wb-timeline-date { color: var(--ym-ink-muted); font-size: 12px; line-height: 1.4; font-variant-numeric: lining-nums tabular-nums; white-space: nowrap; }
-.wb-yearmap .wb-timeline-kind {
+.wb-timeline-meta { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; }
+.wb-timeline-meta + .wb-timeline-text { margin-top: 2px; }
+.wb-timeline-date { color: var(--text-muted); font-size: 12px; line-height: 1.4; font-variant-numeric: lining-nums tabular-nums; white-space: nowrap; }
+.wb-timeline-kind {
   display: inline-flex; align-items: center; padding: 1px 7px; border-radius: 999px;
-  background: var(--ym-surface-sub); color: var(--ym-ink-muted); font-size: 11px; line-height: 1.3; white-space: nowrap;
+  background: var(--background-secondary); color: var(--text-muted); font-size: 11px; line-height: 1.3; white-space: nowrap;
 }
-.wb-yearmap .wb-timeline-text { color: var(--ym-ink); font-size: 14px; line-height: 1.65; overflow-wrap: anywhere; }
-.wb-yearmap .wb-story-card > div:not(.wb-card-head) { font-family: var(--wb-editorial-copy); font-size: 14px; line-height: 1.75; color: var(--ym-ink); }
+.wb-timeline-text { color: var(--text-normal); font-size: 14px; line-height: 1.6; overflow-wrap: anywhere; }
+.wb-story-card > div:not(.wb-board-sec-label):not(.wb-board-sub) { font-family: var(--wb-editorial-copy); font-size: 14px; line-height: 1.75; }
 
 /* ===== 8. 独立每周计划（.wb-week-plan） ===== */
 .wb-week-plan {
