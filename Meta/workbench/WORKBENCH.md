@@ -11,7 +11,7 @@
 | 3 | `Meta/dataview/home-everyday.js` | 顶部三枚轻文字抽屉（最新笔记／最近浏览／今日编辑，默认全收起，点击原位展开，各最多 8 条）＋当月主卡（卡头左直达当月日记、右「年度地图 ›」；含本月主线、这周在做什么（仅本周，上限 6 条）、最近留痕（近 2 天，本月尚无日记时轻声提示）） |
 | 4 | `Meta/dataview/home-explore.js` | 随机重逢（单张双层纸卡，点击或横滑换篇） |
 
-`Home.md` 只保留 4 行 `await dv.view(...)` 入口，脚本维护于 `Meta/dataview/home-*.js`（防双击逻辑共用 `Meta/dataview/home-doubletap.js`）。frontmatter 只保留 `cssclasses: workbench`，日常运行不改 `Home.md`。
+`Home.md` 保留官方 iOS 小组件用的首段纯文本预览与原 4 行 `await dv.view(...)` 入口，脚本维护于 `Meta/dataview/home-*.js`（防双击逻辑共用 `Meta/dataview/home-doubletap.js`）。frontmatter 只保留 `cssclasses: workbench`，现有索引生成器只更新首段预览，不修改其他内容。
 
 ## 二、唯一数据源契约
 
@@ -29,4 +29,4 @@
 
 ## 三、官方 iOS 查看笔记小组件
 
-`Meta/workbench/这周在做什么.md` 是官方 View Note 组件的纯 Markdown 展示产物（已加入书签），由 `Meta/scripts/build_week_widget.py` 随现有索引重建流程从每周计划生成，按北京时间周一至周日筛选、最多 6 条，不手工编辑、不写回源文件。Home 的 Dataview 布局不变；手机小组件的字体、底色与刷新由 Obsidian/iOS 控制。周计划推送后经现有流程生成，待手机同步后显示。
+组件直接选择 `Home.md`，无需独立笔记或第三方 App。现有 `Meta/scripts/build_memory_index.py` 从每周计划生成本周首段纯文本预览，最多 6 条；现有索引重建流程随推送及北京时间周一换周更新。Home 阅读模式隐藏该段，原有 Dataview 布局不变。实际组件刷新取决于手机同步及 iOS。

@@ -62,5 +62,22 @@ class BuildMemoryIndexTests(unittest.TestCase):
         self.assertEqual(bmi.today_shanghai(utc_evening), datetime.date(2026, 12, 2))
 
 
+    def test_home_widget_preserves_dataview_and_rolls_week(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            source = root / "Profile/规划/每周计划.md"
+            source.parent.mkdir(parents=True)
+            source.write_text("## 周重点\n- 2026-12-14 | 持续 | 本周\n- 2026-12-21 | 一次 | 下周\n## 确定日期\n- 2026-12-20 | 周日\n- 2026-12-21 | 周一\n", encoding="utf-8")
+            home = root / "Home.md"
+            code = "```dataviewjs\nawait dv.view(\"Meta/dataview/home-diagnostics\");\n```\n"
+            home.write_text(bmi.HOME_FRONT + code, encoding="utf-8")
+            self.assertTrue(bmi.sync_home_widget(root, datetime.date(2026, 12, 16)))
+            self.assertEqual(home.read_text(encoding="utf-8"), bmi.HOME_FRONT + "这周在做什么 · 12.14 — 12.20\n· 本周\n· 12-20 周日\n\n" + code)
+            self.assertFalse(bmi.sync_home_widget(root, datetime.date(2026, 12, 16)))
+            self.assertTrue(bmi.sync_home_widget(root, datetime.date(2026, 12, 21)))
+            self.assertIn("· 下周\n· 12-21 周一", home.read_text(encoding="utf-8"))
+            self.assertTrue(home.read_text(encoding="utf-8").endswith(code))
+
+
 if __name__ == "__main__":
     unittest.main()

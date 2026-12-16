@@ -132,8 +132,85 @@ def sync_index(
     return True, total
 
 
+def week_plan_rows(text, heading):
+    active = False
+    for line in text.splitlines():
+        if line.strip() == "## " + heading:
+            active = True
+            continue
+        if active and line.startswith("## "):
+            break
+        if active and line.lstrip().startswith("- "):
+            yield [part.strip() for part in line.lstrip()[2:].split("|")]
+
+
+def render_home_widget_summary(text, today):
+    monday = today - datetime.timedelta(days=today.weekday())
+    sunday = monday + datetime.timedelta(days=6)
+    items = []
+    for row in week_plan_rows(text, "周重点"):
+        if len(row) < 3 or row[0] != monday.isoformat():
+            continue
+        if row[1] in ("持续", "一次"):
+            body = row[2] + ("（" + "／".join(row[3:]) + "）" if len(row) > 3 and row[3] else "")
+        else:
+            body = "／".join(row[2:])
+        if body.strip():
+            items.append(body.strip())
+    for row in week_plan_rows(text, "确定日期"):
+        if len(row) < 2:
+            continue
+        try:
+            day = datetime.date.fromisoformat(row[0])
+        except ValueError:
+            continue
+        body = "／".join(row[1:]).strip()
+        if row[0] == day.isoformat() and monday <= day <= sunday and body:
+            items.append(day.strftime("%m-%d") + " " + body)
+    lines = ["这周在做什么 · " + monday.strftime("%m.%d") + " — " + sunday.strftime("%m.%d")]
+    lines.extend("· " + item for item in items[:6])
+    if len(items) > 6:
+        lines.append("另有 " + str(len(items) - 6) + " 项")
+    if not items:
+        lines.append("这周留白")
+    return "\n".join(lines)
+
+
+
+HOME_FRONT = "---\ncssclasses: workbench\n---\n\n"
+HOME_CODE = "```dataviewjs\n"
+
+def sync_home_widget(root: Path = ROOT, generated_date: datetime.date | None = None) -> bool:
+    """只替换 Home 的首段组件预览，完整保留四个 Dataview 入口。"""
+    path = root / "Home.md"
+    source = root / "Profile/规划/每周计划.md"
+    old = path.read_text(encoding="utf-8")
+    if not old.startswith(HOME_FRONT):
+        raise ValueError("Unexpected Home frontmatter")
+    body = old[len(HOME_FRONT):]
+    if body.startswith(HOME_CODE):
+        suffix = body
+    elif body.startswith("这周在做什么 · "):
+        _, sep, suffix = body.partition("\n\n" + HOME_CODE)
+        if not sep:
+            raise ValueError("Missing Home Dataview boundary")
+        suffix = HOME_CODE + suffix
+    else:
+        raise ValueError("Unexpected Home preview boundary")
+    plan = source.read_text(encoding="utf-8")
+    if not all(re.search(r"^## " + name + r"\s*$", plan, re.M) for name in ("周重点", "确定日期")):
+        raise ValueError("Missing weekly plan sections")
+    summary = render_home_widget_summary(plan, generated_date or today_shanghai())
+    new = HOME_FRONT + summary + "\n\n" + suffix
+    if new == old:
+        return False
+    path.write_text(new, encoding="utf-8")
+    return True
+
 def main() -> None:
     changed, total = sync_index()
+    if sync_home_widget():
+        print("Home.md 本周组件预览已更新")
     if changed:
         print(f"Meta/index.md 已更新,共 {total} 条记忆")
     else:

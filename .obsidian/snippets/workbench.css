@@ -778,3 +778,6 @@ body .markdown-preview-view.markdown-rendered .wb-yearmap .wb-monthly-body ul.wb
   .wb-week-plan .wb-week-plan-wish-form > input[type="text"] { grid-column: 2 / -1; }
   .wb-week-plan .wb-week-plan-add { grid-column: 2; justify-self: end; }
 }
+
+/* Home 首段是官方 iOS View Note 组件的原文预览；工作台阅读模式不重复显示。 */
+.markdown-preview-view.workbench > .markdown-preview-sizer > .el-p { display: none !important; }

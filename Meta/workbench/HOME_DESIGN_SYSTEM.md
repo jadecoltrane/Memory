@@ -20,7 +20,7 @@
 
 | 文件 | 维护内容 |
 | --- | --- |
-| `Home.md` | 4 行 `await dv.view(...)` 入口 |
+| `Home.md` | 官方 iOS 小组件用首段纯文本预览 + 原 4 行 `await dv.view(...)` 入口 |
 | `Meta/dataview/home-{diagnostics,header,everyday,explore}.js` | 正式 Home 四块独立 DataviewJS 视图源码 |
 | `Meta/dataview/home-doubletap.js` | 窗口级防双击逻辑，四块视图共享并按引用计数清理监听 |
 | `.obsidian/snippets/workbench.css` | Home、年度生活地图、每周计划与共享控件样式 |
@@ -124,4 +124,4 @@ Home（`.workbench`）、年度地图（`.wb-yearmap`）与每周计划（`.wb-w
 
 ### 官方 iOS 查看笔记小组件
 
-独立书签 `Meta/workbench/这周在做什么.md` 仅保留周区间和最多 6 条纯 Markdown 列表（文件名即标题），不含 frontmatter、Dataview、HTML、CSS 或额外说明。由官方组件决定字号、背景与截断；Obsidian Home 样式不受影响。
+官方组件仍选择 `Home.md`。首段纯文本预览由每周计划生成，阅读模式仅隐藏该段，不改变 Home 的任何现有卡片、布局与设计令牌。官方组件字体、底色与截断由 Obsidian/iOS 控制。
