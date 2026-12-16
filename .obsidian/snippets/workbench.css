@@ -707,6 +707,7 @@ body .markdown-preview-view.markdown-rendered .wb-yearmap .wb-monthly-body ul.wb
   position: relative; margin: 0; padding-left: 16px;
   border-left: 1.5px solid color-mix(in srgb, var(--text-normal) 11%, transparent);
 }
+.wb-board-card > .wb-timeline { margin-top: 16px; }
 .wb-timeline-item { position: relative; padding-bottom: 14px; }
 .wb-timeline-item:last-child { padding-bottom: 0; }
 .wb-timeline-item::before {
