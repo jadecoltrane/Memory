@@ -607,10 +607,6 @@ body.is-mobile .workbench .wb-infobar .wb-greet { white-space: normal; overflow:
 .wb-monthly-toggle {
   display: inline-flex; align-items: center; gap: 3px; margin-top: 4px; white-space: nowrap;
 }
-.wb-monthly-toggle-text {
-  display: none; color: var(--wb-accent-ink); font-family: var(--wb-sans); font-size: 12px; font-weight: 500; line-height: 1.3;
-}
-.wb-monthly-item[open] > .wb-monthly-summary .wb-monthly-toggle-text { display: inline; }
 .wb-monthly-chevron {
   width: 12px; height: 12px; background-color: var(--text-faint);
   -webkit-mask: var(--wb-chevron-right-mask) center / 10px 10px no-repeat;
