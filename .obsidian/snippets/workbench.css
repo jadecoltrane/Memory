@@ -1,4 +1,4 @@
-/* Workbench CSS · v2.312 (2026-12-14)
+/* Workbench CSS · v2.314 (2026-12-16)
    适用于 Home (.workbench)、年度生活地图 (.wb-yearmap)、每周计划 (.wb-week-plan)、
    成长档案 (.growth-data) 及全局阅读底部留白修正。设计语言：轻阶纸卡手账 · 90 / 8 / 2。 */
 
@@ -19,6 +19,10 @@
   --home-fs-body: 14px;
   --home-fs-meta: 12px;
   --home-tracking-text: 0;
+  /* 标题间距三档（全站唯一）：主标题行→正文 16px；节标/眉题→正文 8px；标题→副标题 4px。 */
+  --wb-title-body-gap: 16px;
+  --wb-label-body-gap: 8px;
+  --wb-title-sub-gap: 4px;
   --wb-canvas: var(--background-secondary);
   --wb-drawer-bg: #f6f6f8;
   --wb-empty-ink: #686d76;
@@ -206,7 +210,7 @@ body.is-mobile .workbench .wb-quicknav { padding: 12px 0 8px; }
 }
 body.is-mobile .workbench .wb-infobar .wb-greet { white-space: normal; overflow: visible; }
 .workbench .wb-infobar .wb-date {
-  margin-top: 4px; font-family: var(--wb-sans); font-size: var(--home-fs-meta);
+  margin-top: var(--wb-title-sub-gap); font-family: var(--wb-sans); font-size: var(--home-fs-meta);
   line-height: 1.4; font-variant-numeric: lining-nums tabular-nums; color: var(--text-muted);
 }
 .workbench .wb-header-tools { display: contents; }
@@ -344,7 +348,7 @@ body.is-mobile .workbench .wb-infobar .wb-greet { white-space: normal; overflow:
 @media (min-width: 768px) { .workbench .wb-month-block { padding: 20px 22px; } }
 @media (max-width: 380px) { .workbench .wb-month-block { padding: 14px; } }
 
-.workbench .wb-month-block-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-width: 0; }
+.workbench .wb-month-block-head { margin-bottom: calc(var(--wb-title-body-gap) - 14px); display: flex; align-items: center; justify-content: space-between; gap: 10px; min-width: 0; }
 .workbench .wb-month-block-head .wb-board-tag {
   color: var(--text-normal); font-family: var(--wb-sans); font-size: 16px; font-weight: 600;
   line-height: 1.4; white-space: nowrap; cursor: pointer; transition: color 150ms ease;
@@ -376,7 +380,7 @@ body.is-mobile .workbench .wb-infobar .wb-greet { white-space: normal; overflow:
 
 .workbench .wb-month-sec { min-width: 0; }
 .workbench .wb-month-sec-label {
-  margin-bottom: 6px; color: var(--text-muted); font-family: var(--wb-sans);
+  margin-bottom: var(--wb-label-body-gap); color: var(--text-muted); font-family: var(--wb-sans);
   font-size: var(--home-fs-meta); font-weight: 500; line-height: 1.4; letter-spacing: 0.08em !important;
 }
 .workbench .wb-month-sec.wb-month-sec-focus .wb-month-sec-label {
@@ -436,11 +440,11 @@ body.is-mobile .workbench .wb-infobar .wb-greet { white-space: normal; overflow:
   pointer-events: none; transition: none !important; user-select: none;
 }
 .workbench .wb-reunion-note[aria-busy="true"] { cursor: default; }
-.workbench .wb-reunion-note-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
+.workbench .wb-reunion-note-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: var(--wb-label-body-gap); }
 .workbench .wb-reunion-note-kicker { color: var(--text-muted); font-family: var(--wb-sans); font-size: var(--home-fs-meta); font-weight: 500; line-height: 1.4; }
 .workbench .wb-reunion-note-main { min-width: 0; }
 .workbench .wb-reunion-note-title {
-  margin: 0 0 4px; color: var(--text-normal); font-family: var(--wb-editorial-title);
+  margin: 0 0 var(--wb-label-body-gap); color: var(--text-normal); font-family: var(--wb-editorial-title);
   font-size: var(--home-fs-title); font-weight: 600; line-height: 1.4; overflow-wrap: anywhere;
 }
 .workbench :is(.wb-reunion-note-excerpt, .wb-reunion-note-empty) {
@@ -532,6 +536,9 @@ body.is-mobile .workbench .wb-infobar .wb-greet { white-space: normal; overflow:
 }
 @media (min-width: 768px) { .wb-board-card { padding: 20px 22px; } }
 .wb-board-card > * + * { margin-top: 8px; }
+/* 卡片主标题行（首行）到正文统一 16px，与足迹一致；正文块之间仍 8px。 */
+.wb-board-card > :first-child + * { margin-top: var(--wb-title-body-gap); }
+.wb-board-card > .wb-board-sec-label + .wb-dir-row { padding-top: 0; }
 .wb-board-sec-label { color: var(--text-muted); font-size: 12px; font-weight: 500; line-height: 1.4; letter-spacing: 0.14em; }
 .markdown-preview-view .wb-yearmap a {
   display: inline-block; margin: 0 12px 3px 0; color: var(--text-muted) !important;
@@ -562,7 +569,8 @@ body.is-mobile .workbench .wb-infobar .wb-greet { white-space: normal; overflow:
 .wb-wish-text { margin-top: 6px; color: var(--text-normal); font-size: 14px; font-weight: 500; line-height: 1.6; overflow-wrap: anywhere; }
 .wb-wish-src { margin-top: 4px; }
 
-.wb-quarter-sec > * + * { margin-top: 7px; }
+.wb-quarter-sec > .wb-board-sub { margin-top: var(--wb-title-sub-gap); }
+.wb-quarter-sec > .wb-quarter-grid { margin-top: var(--wb-title-body-gap); }
 .wb-quarter-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 @media (min-width: 768px) { .wb-quarter-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 .wb-quarter-cell {
@@ -586,7 +594,7 @@ body.is-mobile .workbench .wb-infobar .wb-greet { white-space: normal; overflow:
   min-height: 44px; padding: 11px 0; list-style: none; cursor: pointer;
   touch-action: manipulation; -webkit-tap-highlight-color: transparent;
 }
-.wb-monthly-item:first-child > .wb-monthly-summary { padding-top: 6px; }
+.wb-monthly-item:first-child > .wb-monthly-summary { padding-top: 0; }
 .wb-monthly-item:last-child:not([open]) > .wb-monthly-summary { padding-bottom: 2px; }
 .wb-monthly-summary::-webkit-details-marker { display: none; }
 .wb-monthly-summary::marker { content: ""; }
@@ -651,6 +659,7 @@ body .markdown-preview-view.markdown-rendered .wb-yearmap .wb-monthly-body ul.wb
 }
 .wb-monthly-reflection p { margin: 0; }
 .wb-monthly-slices { margin: 0; color: var(--text-muted); font-family: var(--wb-sans); font-size: 12px; line-height: 1.6; }
+.wb-monthly-head + .wb-monthly-slices > .wb-monthly-slices-toggle { align-items: flex-start; padding-top: 0; }
 .wb-monthly-slices-toggle {
   display: inline-flex; align-items: center; gap: 6px; min-height: 30px; padding: 2px 0; list-style: none;
   color: var(--text-muted); font-size: 12px; line-height: 1.5; cursor: pointer;
@@ -707,7 +716,7 @@ body .markdown-preview-view.markdown-rendered .wb-yearmap .wb-monthly-body ul.wb
   position: relative; margin: 0; padding-left: 16px;
   border-left: 1.5px solid color-mix(in srgb, var(--text-normal) 11%, transparent);
 }
-.wb-board-card > .wb-timeline { margin-top: 16px; }
+.wb-board-card > .wb-timeline { margin-top: var(--wb-title-body-gap); }
 .wb-timeline-item { position: relative; padding-bottom: 14px; }
 .wb-timeline-item:last-child { padding-bottom: 0; }
 .wb-timeline-item::before {
@@ -736,10 +745,12 @@ body .markdown-preview-view.markdown-rendered .wb-yearmap .wb-monthly-body ul.wb
 .wb-week-plan .wb-week-plan-period strong { color: var(--text-normal); font-weight: var(--wb-editorial-title-weight); }
 .wb-week-plan .wb-week-plan-section { border-bottom: 1px solid var(--background-modifier-border); padding: 18px 0 20px; }
 .wb-week-plan .wb-week-plan-section-title {
-  margin: 0 0 9px; color: var(--text-normal); font-family: var(--wb-editorial-title);
+  margin: 0 0 var(--wb-title-body-gap); color: var(--text-normal); font-family: var(--wb-editorial-title);
   font-weight: var(--wb-editorial-title-weight); font-size: var(--home-fs-title); line-height: 1.4;
 }
 .wb-week-plan .wb-week-plan-hint { color: var(--text-faint); font-family: var(--wb-sans); font-size: var(--home-fs-meta); margin: 6px 0 10px; }
+.wb-week-plan .wb-week-plan-section-title + .wb-week-plan-hint { margin-top: 0; }
+.wb-week-plan .wb-week-plan-section-title + .wb-week-plan-item { padding-top: 0; }
 .wb-week-plan .wb-week-plan-item {
   display: flex; align-items: center; flex-wrap: wrap; gap: 4px 10px; padding: 10px 0;
   border-bottom: 1px solid var(--background-modifier-border-hover);

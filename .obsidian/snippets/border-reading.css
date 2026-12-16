@@ -139,19 +139,19 @@ body:not(.is-mobile) .markdown-source-view.mod-cm6:not(.workbench) .cm-content {
 .markdown-source-view.mod-cm6:not(.workbench) .cm-line.HyperMD-header-1 {
   line-height: var(--h1-line-height, 1.2);
 }
-.markdown-preview-view:not(.workbench) h1 { margin-block: 1.45em 0.65em; }
+.markdown-preview-view:not(.workbench) h1 { margin-block: 1.45em 16px; } /* 主标题→正文统一 16px（见 HOME_DESIGN_SYSTEM） */
 
 .markdown-preview-view:not(.workbench) h2,
 .markdown-source-view.mod-cm6:not(.workbench) .cm-line.HyperMD-header-2 {
   line-height: var(--h2-line-height, 1.2);
 }
-.markdown-preview-view:not(.workbench) h2 { margin-block: 1.55em 0.58em; }
+.markdown-preview-view:not(.workbench) h2 { margin-block: 1.55em 16px; }
 
 .markdown-preview-view:not(.workbench) h3,
 .markdown-source-view.mod-cm6:not(.workbench) .cm-line.HyperMD-header-3 {
   line-height: var(--h3-line-height, 1.3);
 }
-.markdown-preview-view:not(.workbench) h3 { margin-block: 1.35em 0.48em; }
+.markdown-preview-view:not(.workbench) h3 { margin-block: 1.35em 16px; }
 /* 个人版使用 Border 原生 H1–H6 标题指示器，不叠加公开版的竖线、底线和圆点。 */
 /* 苹果系统字体使用标准 Medium 强调，只作用于语义标记。 */
 .markdown-preview-view:not(.workbench) :is(p, li, blockquote, td) strong,
@@ -1069,7 +1069,7 @@ body.theme-light :is(.markdown-preview-view.workbench,.markdown-source-view.work
   font-weight: 500;
   color: var(--text-muted);
   letter-spacing: 0.08em;
-  margin-bottom: 6px;
+  margin-bottom: 8px;
 }
 .markdown-preview-view:not(.workbench) .callout[data-callout="summary"] .callout-content p {
   font-size: 15px;
@@ -1096,7 +1096,7 @@ body.theme-light :is(.markdown-preview-view.workbench,.markdown-source-view.work
   align-items: center;
 }
 .markdown-preview-view:not(.workbench) .callout[data-callout="abstract"] .callout-content ul {
-  margin-block: 6px 2px;
+  margin-block: 8px 2px;
 }
 
 
