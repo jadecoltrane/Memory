@@ -1,4 +1,4 @@
-/* Workbench CSS · v2.316 (2026-12-16)
+/* Workbench CSS · v2.317 (2026-12-16)
    适用于 Home (.workbench)、年度生活地图 (.wb-yearmap)、每周计划 (.wb-week-plan)、
    成长档案 (.growth-data) 及全局阅读底部留白修正。设计语言：轻阶纸卡手账 · 90 / 8 / 2。 */
 
@@ -78,15 +78,28 @@ body.is-mobile .markdown-preview-view,
   padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px)) !important;
 }
 /* Home 与年度地图中性画布（覆盖 border-reading.css 普通阅读纸色，显式提权以兼容片段加载顺序）。 */
+body:is(.theme-light, .theme-dark) .workspace-leaf-content[data-type="markdown"] > .view-content > .markdown-reading-view > .markdown-preview-view.workbench,
+body:is(.theme-light, .theme-dark) .workspace-leaf-content[data-type="markdown"] > .view-content > .markdown-source-view.workbench,
+body:is(.theme-light, .theme-dark) .workspace-leaf-content[data-type="markdown"] > .view-content:has(> .markdown-reading-view > .markdown-preview-view.workbench),
+body:is(.theme-light, .theme-dark) .workspace-leaf-content[data-type="markdown"] > .view-content:has(> .markdown-source-view.workbench),
 body .markdown-preview-view.workbench,
 body .markdown-source-view.workbench,
-body .workspace-leaf-content[data-type="markdown"] > .view-content:has(> .markdown-reading-view > .markdown-preview-view.workbench),
-body .workspace-leaf-content[data-type="markdown"] > .view-content:has(> .markdown-source-view.workbench),
 body:is(.theme-light, .theme-dark) .workspace-leaf-content[data-type="markdown"] > .view-content > .markdown-reading-view > .markdown-preview-view:has(.wb-yearmap),
 body:is(.theme-light, .theme-dark) .workspace-leaf-content[data-type="markdown"] > .view-content:has(> .markdown-reading-view > .markdown-preview-view .wb-yearmap),
 .markdown-preview-view:has(.wb-yearmap),
 .workspace-leaf-content[data-type="markdown"] > .view-content:has(.wb-yearmap) {
   background-color: var(--background-secondary) !important;
+}
+
+.workbench {
+  --wb-home-inset: var(--wb-drawer-bg);
+  --wb-home-hairline: color-mix(in srgb, var(--text-normal) 6%, transparent);
+  --wb-home-inset-border: color-mix(in srgb, var(--text-normal) 7%, transparent);
+}
+.theme-dark .workbench {
+  --wb-home-inset: color-mix(in srgb, var(--text-normal) 4%, var(--background-primary));
+  --wb-home-hairline: color-mix(in srgb, var(--text-normal) 8%, transparent);
+  --wb-home-inset-border: color-mix(in srgb, var(--text-normal) 10%, transparent);
 }
 
 :is(.markdown-preview-view.workbench, .markdown-source-view.workbench) {
@@ -195,9 +208,9 @@ body:not(.is-mobile) .markdown-source-view.workbench .cm-sizer { padding-top: 0 
 .workbench .markdown-preview-sizer > *:has(.wb-header-diagnostics[hidden]),
 .workbench .cm-embed-block:has(.wb-header-diagnostics[hidden]) { display: none !important; }
 .workbench .wb-heartbeat {
-  display: inline-block; margin: 0 0 12px; padding: 5px 12px; border-radius: 999px;
+  display: block; margin: 0 0 12px; padding: 8px 12px; border-radius: 12px;
   background: color-mix(in srgb, var(--text-error, var(--text-normal)) 10%, transparent);
-  color: var(--text-error, var(--text-normal)); font-family: var(--wb-sans); font-size: var(--home-fs-meta); line-height: 1.4;
+  color: var(--text-error, var(--text-normal)); font-family: var(--wb-sans); font-size: var(--home-fs-meta); line-height: 1.45;
 }
 .workbench .wb-quicknav {
   display: grid; grid-template-columns: minmax(0, 1fr) max-content; column-gap: 10px; align-items: center;
@@ -222,13 +235,23 @@ body.is-mobile .workbench .wb-infobar .wb-greet { white-space: normal; overflow:
 }
 .workbench .wb-quick-icon, .workbench .wb-cards .wb-card .wb-num { display: none !important; }
 .workbench .wb-cards .wb-card {
-  display: inline-flex; align-items: center; gap: 4px; min-height: 22px; padding: 0; border: 0; border-radius: 4px;
+  display: inline-flex; align-items: center; gap: 4px; min-height: 0; padding: 0; border: 0; border-radius: 4px;
   background: transparent; color: var(--text-faint); font-family: var(--wb-sans); font-size: var(--home-fs-meta);
   line-height: 1.4; font-variant-numeric: lining-nums tabular-nums; white-space: nowrap; cursor: pointer;
   transition: color 180ms ease;
 }
 .workbench .wb-cards .wb-card::before { content: attr(aria-label); }
 .workbench .wb-cards .wb-card:not(:last-child)::after { content: "·"; color: var(--text-faint); }
+@container wb-home-content (max-width: 420px) {
+  .workbench .wb-quicknav { grid-template-columns: minmax(0, 1fr); row-gap: 6px; }
+  .workbench .wb-cards { grid-column: 1; justify-content: flex-start; flex-wrap: wrap; gap: 4px 6px; }
+  .workbench .wb-cards .wb-card { min-height: 26px; }
+}
+@media (max-width: 460px) {
+  .markdown-source-view.workbench .wb-quicknav { grid-template-columns: minmax(0, 1fr); row-gap: 6px; }
+  .markdown-source-view.workbench .wb-cards { grid-column: 1; justify-content: flex-start; flex-wrap: wrap; gap: 4px 6px; }
+  .markdown-source-view.workbench .wb-cards .wb-card { min-height: 26px; }
+}
 @media (hover: hover) and (pointer: fine) { .workbench .wb-cards .wb-card:hover { color: var(--text-muted); } }
 .workbench .wb-cards .wb-card:is(:active, .is-active) { color: var(--wb-accent-ink); }
 .workbench :is(.wb-card, .wb-recent-link, .wb-reunion-note-main, .wb-board-tag, .wb-month-block-year, .wb-month-inline-link, .wb-month-block-more):focus-visible {
@@ -237,14 +260,23 @@ body.is-mobile .workbench .wb-infobar .wb-greet { white-space: normal; overflow:
 
 /* 刊头展开面板（分类 / 概念）与共享列表行 */
 .workbench .wb-panel[hidden] { display: none !important; }
-.workbench .wb-panel { width: 100%; box-sizing: border-box; margin: 8px 0 4px; padding: 0; background: transparent; border: 0; }
+.workbench .wb-panel {
+  width: 100%; box-sizing: border-box; margin: 4px 0 8px; padding: 14px;
+  border: 1px solid var(--background-modifier-border); border-radius: 18px; background: var(--background-primary);
+}
+@media (min-width: 768px) { .workbench .wb-panel { padding: 16px 18px; } }
+@media (max-width: 380px) { .workbench .wb-panel { padding: 12px; } }
 .workbench .wb-panel-search { margin-bottom: 10px; }
 .workbench .wb-panel-search-input {
-  width: 100%; box-sizing: border-box; margin: 0; padding: 8px 12px; border: 0; border-radius: 12px;
-  background: color-mix(in srgb, var(--text-normal) 5%, transparent); color: var(--text-normal);
+  width: 100%; height: auto; box-sizing: border-box; margin: 0; padding: 8px 12px;
+  border: 1px solid var(--wb-home-inset-border); border-radius: 12px; box-shadow: none;
+  background: var(--wb-home-inset); color: var(--text-normal);
   font-family: var(--wb-sans); font-size: var(--home-fs-body); line-height: 1.5;
 }
-.workbench .wb-panel-search-input:focus { outline: 1.5px solid var(--wb-accent-border); outline-offset: 1px; }
+body.is-mobile .workbench .wb-panel-search-input { font-size: max(16px, 1em); }
+.workbench .wb-panel-search-input:focus {
+  border-color: var(--wb-accent-border); outline: 1.5px solid var(--wb-accent-border); outline-offset: 0; box-shadow: none;
+}
 .workbench .wb-panel-empty {
   padding: 10px; color: var(--wb-empty-ink); font-family: var(--wb-sans);
   font-size: var(--home-fs-meta); line-height: 1.5; text-align: center;
@@ -270,25 +302,30 @@ body.is-mobile .workbench .wb-infobar .wb-greet { white-space: normal; overflow:
 @media (hover: hover) and (pointer: fine) {
   .workbench .wb-panel-more:hover { color: var(--home-accent-text); text-decoration: underline; text-underline-offset: 3px; }
 }
-.workbench .wb-cat-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 10px; padding: 2px; margin-bottom: 8px; }
+.workbench .wb-cat-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 8px; padding: 0; margin: 0; }
+.workbench .wb-cat-grid + div:not(:empty) { margin-top: 10px; padding-top: 8px; border-top: 1px solid var(--wb-home-hairline); }
 .workbench .wb-cat-card {
-  min-width: 0; padding: 12px 10px; text-align: center; border-radius: 12px;
-  background: var(--wb-tint-soft); cursor: pointer; transition: background-color 180ms ease;
+  box-sizing: border-box; min-width: 0; padding: 10px 8px; text-align: center; border-radius: 12px;
+  border: 1px solid var(--wb-home-inset-border); background: var(--wb-home-inset); cursor: pointer;
+  transition: background-color 180ms ease, border-color 180ms ease;
 }
 @media (hover: hover) and (pointer: fine) {
-  .workbench .wb-cat-card:hover { background: color-mix(in srgb, var(--wb-accent) 12%, var(--background-primary)); }
+  .workbench .wb-cat-card:hover {
+    background: var(--wb-tint-soft); border-color: color-mix(in srgb, var(--wb-accent) 28%, transparent);
+  }
+  .workbench .wb-cat-card:hover .wb-cat-num { color: var(--home-accent-text); }
 }
 .workbench .wb-cat-num {
-  font-family: var(--wb-sans); font-size: var(--home-fs-body); font-weight: 500;
-  font-variant-numeric: lining-nums tabular-nums; color: var(--home-accent-text);
+  font-family: var(--wb-sans); font-size: var(--home-fs-body); font-weight: 600;
+  font-variant-numeric: lining-nums tabular-nums; color: var(--text-normal); transition: color 180ms ease;
 }
 .workbench .wb-cat-name {
   margin-top: 2px; color: var(--text-muted); font-family: var(--wb-sans); font-size: var(--home-fs-meta);
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
 .workbench .wb-panel-caption {
-  margin-top: 8px; padding: 2px 10px; color: var(--text-muted); font-family: var(--wb-sans);
-  font-size: var(--home-fs-meta); text-align: center;
+  margin-top: 10px; padding: 8px 0 0; border-top: 1px solid var(--wb-home-hairline);
+  color: var(--text-faint); font-family: var(--wb-sans); font-size: var(--home-fs-meta); text-align: center;
 }
 
 /* ===== 5. Home · EVERYDAY（3 枚轻文字抽屉＋单张当月主卡） ===== */
@@ -302,7 +339,7 @@ body.is-mobile .workbench .wb-infobar .wb-greet { white-space: normal; overflow:
 
 .workbench .wb-recent-native .wb-recent-tools {
   display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 6px;
-  width: 100%; box-sizing: border-box; margin: 0; padding: 2px; border: 0; background: transparent;
+  width: 100%; box-sizing: border-box; margin: 0; padding: 0; border: 0; background: transparent;
 }
 .workbench .wb-recent-tools > .wb-recent-link {
   appearance: none; -webkit-appearance: none; display: flex; align-items: center; justify-content: center;
@@ -328,16 +365,16 @@ body.is-mobile .workbench .wb-infobar .wb-greet { white-space: normal; overflow:
   color: var(--wb-accent-ink); font-weight: 600;
 }
 @media (prefers-reduced-motion: reduce) {
-  .workbench :is(.wb-cards .wb-card, .wb-recent-tools > .wb-recent-link) { transition: none; }
+  .workbench :is(.wb-cards .wb-card, .wb-cat-card, .wb-cat-num, .wb-recent-tools > .wb-recent-link) { transition: none; }
 }
 
 .workbench .wb-recent-native .wb-panel {
-  display: flex; flex-direction: column; margin: 8px 0 2px; padding: 8px 10px 10px;
+  display: flex; flex-direction: column; margin: 8px 0 0; padding: 8px 10px 10px;
   border: 1px solid var(--background-modifier-border); border-radius: 18px; background: var(--background-primary);
 }
 .workbench .wb-recent-native .wb-recent-list { display: flex; flex-direction: column; min-width: 0; }
 .workbench .wb-recent-native .wb-recent-footer {
-  margin-top: 6px; padding-top: 8px; border-top: 1px solid var(--background-modifier-border);
+  margin-top: 6px; padding-top: 8px; border-top: 1px solid var(--wb-home-hairline);
   color: var(--text-faint); font-family: var(--wb-sans); font-size: var(--home-fs-meta); text-align: center;
 }
 
@@ -353,7 +390,7 @@ body.is-mobile .workbench .wb-infobar .wb-greet { white-space: normal; overflow:
 .workbench .wb-month-block-head { margin-bottom: calc(var(--wb-title-body-gap) - 14px); display: flex; align-items: center; justify-content: space-between; gap: 10px; min-width: 0; }
 .workbench .wb-month-block-head .wb-board-tag {
   color: var(--text-normal); font-family: var(--wb-sans); font-size: 16px; font-weight: 600;
-  line-height: 1.4; white-space: nowrap; cursor: pointer; transition: color 150ms ease;
+  line-height: 1.4; font-variant-numeric: lining-nums tabular-nums; white-space: nowrap; cursor: pointer; transition: color 150ms ease;
 }
 @media (hover: hover) and (pointer: fine) {
   .workbench .wb-month-block-head .wb-board-tag:hover { color: var(--home-accent-text); }
@@ -364,8 +401,9 @@ body.is-mobile .workbench .wb-infobar .wb-greet { white-space: normal; overflow:
   font-weight: 400; line-height: 1.4; text-decoration: none !important; white-space: nowrap; cursor: pointer;
   transition: color 150ms ease;
 }
-.workbench .wb-month-block-more { align-self: flex-end; margin-top: 4px; font-weight: 500; }
+.workbench .wb-month-block-more { align-self: flex-end; margin-top: 10px; font-weight: 500; }
 .workbench .wb-month-inline-link { display: inline-block; margin-top: 6px; white-space: normal; }
+.workbench .wb-month-sec-label + .wb-month-inline-link { margin-top: 0; }
 @media (hover: hover) and (pointer: fine) {
   .workbench :is(.wb-month-block-year, .wb-month-inline-link, .wb-month-block-more):hover {
     color: var(--home-accent-text) !important; text-decoration: underline !important; text-underline-offset: 3px;
@@ -377,7 +415,7 @@ body.is-mobile .workbench .wb-infobar .wb-greet { white-space: normal; overflow:
   color: var(--text-normal); font-size: var(--home-fs-body); line-height: 1.6; overflow-wrap: anywhere;
 }
 .workbench .wb-month-dir.wb-month-dir-empty {
-  padding: 2px 0; background: transparent; color: var(--wb-empty-ink); font-size: var(--home-fs-meta); line-height: 1.4;
+  padding: 0; background: transparent; color: var(--wb-empty-ink); font-size: var(--home-fs-meta); line-height: 1.4;
 }
 
 .workbench .wb-month-sec { min-width: 0; }
@@ -402,12 +440,13 @@ body.is-mobile .workbench .wb-infobar .wb-greet { white-space: normal; overflow:
 .workbench .wb-month-sec-empty { color: var(--wb-empty-ink); font-size: var(--home-fs-meta); line-height: 1.5; }
 
 .workbench .wb-month-review {
-  display: flex; flex-direction: column; gap: 7px; padding-top: 12px;
-  border-top: 1px solid var(--background-modifier-border);
+  display: flex; flex-direction: column; padding-top: 14px;
+  border-top: 1px solid var(--wb-home-hairline);
 }
 .workbench .wb-month-review-row { display: flex; align-items: baseline; gap: 8px; min-width: 0; }
+.workbench .wb-month-review-row + .wb-month-review-row { margin-top: 7px; }
 .workbench .wb-month-review-date {
-  flex: 0 0 38px; width: 38px; color: var(--text-muted); font-family: var(--wb-sans);
+  flex: 0 0 auto; min-width: 38px; color: var(--text-muted); font-family: var(--wb-sans);
   font-size: var(--home-fs-meta); line-height: 1.4; font-variant-numeric: lining-nums tabular-nums; white-space: nowrap;
 }
 .workbench .wb-month-review-text {
@@ -429,9 +468,12 @@ body.is-mobile .workbench .wb-infobar .wb-greet { white-space: normal; overflow:
 }
 .workbench .wb-reunion-note {
   position: relative; z-index: 1; box-sizing: border-box; width: 100%; min-width: 0; margin: 0;
-  padding: 16px 18px 18px; background: var(--background-primary); border: 1px solid var(--background-modifier-border);
+  padding: 16px; background: var(--background-primary); border: 1px solid var(--background-modifier-border);
   border-radius: var(--wb-reunion-radius); color: var(--text-normal); cursor: pointer; transition: transform 200ms ease;
 }
+@media (min-width: 768px) { .workbench .wb-reunion-note { padding: 20px 22px; } }
+@media (max-width: 380px) { .workbench .wb-reunion-note { padding: 14px; } }
+.workbench .wb-reunion-note:not([data-reunion-state="ready"]) { cursor: default; }
 .workbench .wb-reunion-note:not(.wb-reunion-outgoing) { touch-action: pan-y pinch-zoom; }
 .workbench .wb-reunion-note-wrap.wb-reunion-motion { clip-path: inset(-12px -20px -12px 0); }
 .workbench .wb-reunion-motion :is(.wb-reunion-note, .wb-reunion-back-paper),
@@ -443,28 +485,33 @@ body.is-mobile .workbench .wb-infobar .wb-greet { white-space: normal; overflow:
 }
 .workbench .wb-reunion-note[aria-busy="true"] { cursor: default; }
 .workbench .wb-reunion-note-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: var(--wb-label-body-gap); }
-.workbench .wb-reunion-note-kicker { color: var(--text-muted); font-family: var(--wb-sans); font-size: var(--home-fs-meta); font-weight: 500; line-height: 1.4; }
-.workbench .wb-reunion-note-main { min-width: 0; }
+.workbench .wb-reunion-note-kicker {
+  color: var(--text-muted); font-family: var(--wb-sans); font-size: var(--home-fs-meta);
+  font-weight: 500; line-height: 1.4; letter-spacing: 0.08em !important;
+}
+.workbench .wb-reunion-note-main { min-width: 0; border-radius: 6px; }
 .workbench .wb-reunion-note-title {
   margin: 0 0 var(--wb-label-body-gap); color: var(--text-normal); font-family: var(--wb-editorial-title);
   font-size: var(--home-fs-title); font-weight: 600; line-height: 1.4; overflow-wrap: anywhere;
 }
-.workbench :is(.wb-reunion-note-excerpt, .wb-reunion-note-empty) {
+.workbench .wb-reunion-note-excerpt {
   margin: 0; color: var(--text-muted); font-family: var(--wb-editorial-copy);
   font-size: var(--home-fs-body); line-height: 1.6; overflow-wrap: anywhere;
-}
-.workbench .wb-reunion-note-excerpt {
   display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4;
   max-height: calc(4 * 1.6 * var(--home-fs-body)); overflow: hidden;
 }
-.workbench .wb-reunion-note-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 14px; }
+.workbench .wb-reunion-note-empty {
+  margin: 0; color: var(--wb-empty-ink); font-family: var(--wb-sans);
+  font-size: var(--home-fs-meta); line-height: 1.5; overflow-wrap: anywhere;
+}
+.workbench .wb-reunion-note-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 10px; }
 .workbench .wb-reunion-note-mark {
   flex: 1 1 auto; min-width: 0; color: var(--text-muted); font-family: var(--wb-sans);
   font-size: var(--home-fs-meta); line-height: 1.4; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
 }
 .workbench .wb-reunion-note-foot button.wb-reunion-note-stamp {
   appearance: none; -webkit-appearance: none; display: inline-flex; align-items: center; flex: 0 0 auto;
-  min-height: 28px; margin-inline-start: auto; padding: 2px 0; border: 0; border-radius: 4px;
+  height: auto; min-height: 28px; margin-inline-start: auto; padding: 2px 0; border: 0; border-radius: 4px;
   background: transparent; box-shadow: none; color: var(--text-muted); font-family: var(--wb-sans);
   font-size: var(--home-fs-meta); font-weight: 500; line-height: 1.4; cursor: pointer;
   touch-action: manipulation; transition: color 150ms ease;
@@ -472,7 +519,7 @@ body.is-mobile .workbench .wb-infobar .wb-greet { white-space: normal; overflow:
 .workbench .wb-reunion-note-stamp .wb-reunion-note-date { font-variant-numeric: lining-nums tabular-nums; }
 @media (hover: hover) and (pointer: fine) {
   .workbench .wb-reunion-note-foot button.wb-reunion-note-stamp:not(:disabled):hover {
-    color: var(--home-accent-text); text-decoration: underline; text-underline-offset: 3px;
+    background: transparent; box-shadow: none; color: var(--home-accent-text); text-decoration: underline; text-underline-offset: 3px;
   }
 }
 .workbench .wb-reunion-note-foot button.wb-reunion-note-stamp:focus-visible { outline: 1.5px solid var(--wb-accent-border); outline-offset: 3px; }

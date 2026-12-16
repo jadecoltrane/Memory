@@ -188,8 +188,11 @@ headerPanel.hidden = true;
 const panel = headerPanel;
 let panelMotion=null;
 const panelReduced=()=>Boolean(panel.ownerDocument.defaultView?.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches);
-const panelState=()=>panel.hidden?{height:"0px",marginTop:"0px",opacity:"0"}:{
-  height:getComputedStyle(panel).height,marginTop:getComputedStyle(panel).marginTop,opacity:getComputedStyle(panel).opacity
+const collapsedState={height:"0px",marginTop:"0px",marginBottom:"0px",paddingTop:"0px",paddingBottom:"0px",opacity:"0"};
+const panelState=()=>{
+  if(panel.hidden)return collapsedState;
+  const cs=getComputedStyle(panel);
+  return {height:cs.height,marginTop:cs.marginTop,marginBottom:cs.marginBottom,paddingTop:cs.paddingTop,paddingBottom:cs.paddingBottom,opacity:cs.opacity};
 };
 const animatePanel=(from,to,closing)=>{
   const finish=()=>{if(closing&&!activeCard){panel.hidden=true;panel.innerHTML="";}panel.inert=Boolean(closing&&!activeCard);};
@@ -244,7 +247,7 @@ const addTab = (icon, num, lbl, render) => {
     if(panelMotion){panelMotion.cancel();panelMotion=null;}
     if(activeCard===card){
       activeCard=null;card.classList.remove("is-active");card.setAttribute("aria-expanded","false");
-      panel.inert=true;animatePanel(from,{height:"0px",marginTop:"0px",opacity:"0"},true);return;
+      panel.inert=true;animatePanel(from,collapsedState,true);return;
     }
     if(activeCard){activeCard.classList.remove("is-active");activeCard.setAttribute("aria-expanded","false");}
     card.dispatchEvent(new CustomEvent(panelEvent,{bubbles:true}));
